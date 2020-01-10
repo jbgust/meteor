@@ -91,7 +91,7 @@ public class StarGrainComputationRequest extends BasicComputationRequest{
 
     @Override
     public String toString() {
-        return "FinocylComputationRequest{" +
+        return "StarComputationRequest{" +
                 "outerDiameter=" + outerDiameter +
                 ", innerDiameter=" + innerDiameter +
                 ", pointDiameter=" + pointDiameter +
