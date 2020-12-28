@@ -13,16 +13,16 @@ public class MeteorPropellant {
     @GeneratedValue
     private UUID id;
 
-    private String title;
+    private String name;
 
     private String description;
 
     @Column(name = "json_propellant", columnDefinition = "JSON")
     private String json;
 
-    public MeteorPropellant(UUID id, String title, String description, String json) {
+    public MeteorPropellant(UUID id, String name, String description, String json) {
         this.id = id;
-        this.title = title;
+        this.name = name;
         this.description = description;
         this.json = json;
     }
@@ -38,12 +38,12 @@ public class MeteorPropellant {
         this.id = id;
     }
 
-    public String getTitle() {
-        return title;
+    public String getName() {
+        return name;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getDescription() {
