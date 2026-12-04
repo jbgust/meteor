@@ -10,14 +10,19 @@
 
             <grain-preview :model-value="formValue" :units="units"/>
 
-            <div class="text-center" v-if="!disabledButtons" id="runComputationToolbar">
-                <v-btn class="mr-4" @click="reset" variant="tonal">
+            <div class="run-toolbar" v-if="!disabledButtons" id="runComputationToolbar">
+                <v-btn @click="reset" variant="text" prepend-icon="mdi-restore">
                     Reset
                 </v-btn>
-                <v-btn class="mr-4" @click="$refs.advanceSettings.show()" variant="tonal">
-                    <v-icon dark id="btnAdvancedSettings">mdi-cog</v-icon>
-                </v-btn>
-                <v-btn class="mr-4" @click="runComputation" color="primary" :loading="loading" variant="tonal">
+                <v-tooltip location="top">
+                    <template v-slot:activator="{ props }">
+                        <v-btn v-bind="props" @click="$refs.advanceSettings.show()" variant="tonal" color="primary" aria-label="Advanced configuration">
+                            <v-icon id="btnAdvancedSettings">mdi-tune-variant</v-icon>
+                        </v-btn>
+                    </template>
+                    <span>Advanced configuration</span>
+                </v-tooltip>
+                <v-btn class="run-toolbar__submit" @click="runComputation" color="primary" variant="flat" :loading="loading" prepend-icon="mdi-rocket-launch">
                     Submit
                 </v-btn>
             </div>
@@ -25,9 +30,7 @@
             <v-dialog ref="errorModal" max-width="700px" v-model="showError">
 
                 <v-card>
-                    <v-card-title
-                        class="text-headline-small bg-grey-lighten-2"
-                        primary-title>
+                    <v-card-title class="dialog-title">
                         Computation failed
                     </v-card-title>
 
@@ -63,7 +66,7 @@
         <v-overlay :model-value="loading" class="align-center justify-center">
             <v-row>
                 <v-col class="align-self-center text-center">
-                    <v-progress-circular class="align-center" indeterminate size="64" color="purple" width="6"></v-progress-circular>
+                    <v-progress-circular class="align-center" indeterminate size="64" color="accent" width="6"></v-progress-circular>
                     <div class="text-center mt-30"><h3 class="text-white">Computation in progress ...</h3></div>
                 </v-col>
             </v-row>
@@ -265,3 +268,16 @@ export default {
     }
 }
 </script>
+
+<style scoped>
+    .run-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 16px;
+        border-top: 1px solid var(--meteor-border);
+    }
+    .run-toolbar__submit {
+        flex: 1;
+    }
+</style>

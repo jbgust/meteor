@@ -2,8 +2,8 @@
     <v-bottom-sheet v-model="sheet" v-if="hasNews">
         <template v-slot:activator>
             <v-badge
-                color="red"
-                class="mr-5 ml-5 align-self-center"
+                color="accent"
+                class="mx-4 align-self-center news-bell"
                 :content="newNews.length"
                 v-show="newNews.length > 0"
             >
@@ -18,7 +18,7 @@
             <v-icon
                 v-show="newNews.length==0"
                 id="newsMeteorBtn2"
-                class="mr-5 ml-5 align-self-center"
+                class="mx-4 align-self-center news-bell"
                 size="large"
                 @click="sheet = true"
             >
@@ -26,10 +26,11 @@
             </v-icon>
         </template>
 
-        <v-sheet class="pb-5" theme="light">
-            <h1 align="center" id="bottomPageNews" class="pt-6">
+        <v-sheet class="news-sheet" theme="light">
+            <div class="text-center"><span class="meteor-eyebrow">Release notes</span></div>
+            <h2 align="center" id="bottomPageNews" class="mb-6">
                 What's new!
-            </h1>
+            </h2>
             <news-content :notReadNewsIds="newNews"/>
         </v-sheet>
     </v-bottom-sheet>
@@ -65,3 +66,15 @@ export default {
     }
 }
 </script>
+
+<style scoped>
+    .news-bell {
+        cursor: pointer;
+    }
+    .news-sheet {
+        border-radius: 20px 20px 0 0 !important;
+        padding: 28px 20px 12px;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+</style>

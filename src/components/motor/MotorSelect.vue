@@ -1,11 +1,7 @@
 <template>
     <v-dialog v-model="sheet" transition="dialog-bottom-transition" max-width="800">
         <v-card>
-            <v-card-title
-                class="text-headline-small bg-purple"
-                primary-title
-                style="color: white"
-            >
+            <v-card-title class="dialog-title">
                 Rocket motors
             </v-card-title>
             <v-card-text>
@@ -58,7 +54,7 @@
             max-width="400"
         >
             <v-card>
-                <v-card-title class="text-headline-small">
+                <v-card-title class="pt-5 px-6">
                     Delete "{{ motorToDelete ? motorToDelete.name : ''}}"
                 </v-card-title>
                 <v-card-text>Are you sure ?</v-card-text>

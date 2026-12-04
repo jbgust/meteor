@@ -5,9 +5,7 @@
             <v-layout>
                 <v-dialog scrollable v-model="dialog" persistent max-width="600px">
                     <v-card>
-                        <v-card-title
-                            class="text-headline-small bg-grey-lighten-2"
-                            primary-title>
+                        <v-card-title class="dialog-title">
                             RASP export
                         </v-card-title>
                         <v-card-text>

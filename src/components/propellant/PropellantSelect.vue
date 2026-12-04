@@ -1,11 +1,7 @@
 <template>
     <v-dialog v-model="sheet" transition="dialog-bottom-transition" max-width="800">
         <v-card>
-            <v-card-title
-                class="text-headline-small bg-purple"
-                primary-title
-                style="color: white"
-            >
+            <v-card-title class="dialog-title">
                 Propellants
             </v-card-title>
             <v-card-text>
@@ -77,7 +73,7 @@
             max-width="400"
         >
             <v-card>
-                <v-card-title class="text-headline-small">
+                <v-card-title class="pt-5 px-6">
                     Delete "{{ propellantToDelete ? propellantToDelete.name : ''}}"
                 </v-card-title>
                 <v-card-text>If motors use this propellant, you will have to choose another one to use them. Do you really want to delete it?</v-card-text>

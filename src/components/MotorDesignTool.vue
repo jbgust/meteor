@@ -1,51 +1,52 @@
 <template xmlns:v-slot="http://www.w3.org/1999/XSL/Transform">
-    <v-layout full-height class="bg-grey-lighten-3">
+    <v-layout full-height class="design-tool">
     <v-container fluid>
-        <v-row class="fill-height">
+        <v-row class="align-start">
             <v-col xl="3" lg="3" md="5">
                 <v-card>
-                    <v-card-actions v-if="!demo">
-                        <v-row no-gutters class="align-center">
-                        <v-tooltip location="top">
-                            <template v-slot:activator="{ props }">
-                                <v-btn id="btnNewMotor" icon="mdi-file-plus" v-bind="props" @click="resetAll" density="compact" color="purple">
-                                </v-btn>
-                            </template>
-                            <span>New motor</span>
-                        </v-tooltip>
-                        <v-tooltip location="top">
-                            <template v-slot:activator="{ props }">
-                                <v-btn id="btnDuplicateMotor" icon="mdi-content-duplicate" v-bind="props" @click="duplicateMotor" variant="text" density="compact" color="purple">
-                                </v-btn>
-                            </template>
-                            <span>Duplicate current motor</span>
-                        </v-tooltip>
-                        <v-tooltip location="top">
-                            <template v-slot:activator="{ props }">
-                                <v-btn id="btnSaveMotor" icon="mdi-content-save" v-bind="props" @click="saveMotor" variant="text" :loading="saveLoading" density="compact" color="purple">
-                                </v-btn>
-                            </template>
-                            <span>Save</span>
-                        </v-tooltip>
-                        <v-tooltip location="top">
-                            <template v-slot:activator="{ props }">
-                                <v-btn id="btnOpenMotor" icon="mdi-folder-open" v-bind="props" @click="$refs.motorSelect.show()" density="compact" color="purple">
-                                </v-btn>
-                            </template>
-                            <span>Open motor</span>
-                        </v-tooltip>
+                    <div class="form-toolbar" v-if="!demo">
+                        <div class="form-toolbar__group">
+                            <v-tooltip location="top">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnNewMotor" icon="mdi-file-plus-outline" v-bind="props" @click="resetAll" size="small" density="comfortable" variant="text" color="primary">
+                                    </v-btn>
+                                </template>
+                                <span>New motor</span>
+                            </v-tooltip>
+                            <v-tooltip location="top">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnDuplicateMotor" icon="mdi-content-duplicate" v-bind="props" @click="duplicateMotor" size="small" density="comfortable" variant="text" color="primary">
+                                    </v-btn>
+                                </template>
+                                <span>Duplicate current motor</span>
+                            </v-tooltip>
+                            <v-tooltip location="top">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnSaveMotor" icon="mdi-content-save-outline" v-bind="props" @click="saveMotor" :loading="saveLoading" size="small" density="comfortable" variant="text" color="primary">
+                                    </v-btn>
+                                </template>
+                                <span>Save</span>
+                            </v-tooltip>
+                            <v-tooltip location="top">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnOpenMotor" icon="mdi-folder-open-outline" v-bind="props" @click="$refs.motorSelect.show()" size="small" density="comfortable" variant="text" color="primary">
+                                    </v-btn>
+                                </template>
+                                <span>Open motor</span>
+                            </v-tooltip>
+                        </div>
                         <v-btn-toggle
                             v-model="unitSelected"
                             density="compact"
                             divided
                             variant="outlined"
-                            class="ml-5"
-                            color="light-blue-darken-4"
+                            class="unit-toggle"
+                            color="primary"
                             mandatory>
-                            <v-btn :value="siUnits"  density="compact" size="small">
+                            <v-btn :value="siUnits" size="x-small">
                                 METRIC
                             </v-btn>
-                            <v-btn :value="imperialUnits" density="compact" size="small">
+                            <v-btn :value="imperialUnits" size="x-small">
                                 IMPERIAL
                             </v-btn>
                         </v-btn-toggle>
@@ -54,21 +55,18 @@
 
                         <v-tooltip location="bottom">
                             <template v-slot:activator="{ props }">
-                                <v-btn id="btnHelp" icon="mdi-book-open-variant" v-bind="props" @click="$refs.helpDialog.show()" density="compact">
+                                <v-btn id="btnHelp" icon="mdi-book-open-variant" v-bind="props" @click="$refs.helpDialog.show()" size="small" density="comfortable" variant="tonal" color="primary">
                                 </v-btn>
                             </template>
                             <span>Documentation</span>
                         </v-tooltip>
-                        </v-row>
-                    </v-card-actions>
+                    </div>
 
                     <v-alert
                         :model-value="displayImportError"
-                        class="mt-5 ml-2 mr-2"
-                        border-color="top"
+                        class="mx-4 mt-3"
                         closable
                         border="start"
-                        variant="outlined"
                         density="compact"
                         type="warning"
                         icon="mdi-alert-box-outline">
@@ -76,11 +74,9 @@
                     </v-alert>
                     <v-alert
                         :model-value="displaySuccess"
-                        class="mt-5 ml-2 mr-2"
-                        variant="outlined"
+                        class="mx-4 mt-3"
                         density="compact"
                         type="success"
-                        border-color="top"
                         border="start"
                         icon="mdi-alert-box-outline">
                         {{ successMessage }}
@@ -89,9 +85,7 @@
                     <v-alert
                         :model-value="displayDefaultUnitInfo"
                         color="info"
-                        class="mt-5 ml-2 mr-2"
-                        variant="outlined"
-                        border-color="top"
+                        class="mx-4 mt-3"
                         border="start"
                         closable
                         icon="mdi-alert-box-outline">
@@ -99,9 +93,7 @@
                     </v-alert>
 
                     <v-alert
-                        class="mt-5 ml-2 mr-2"
-                        variant="outlined"
-                        border-color="top"
+                        class="mx-4 mt-3"
                         border="start"
                         :model-value="displayUnitInfo"
                         type="info"
@@ -109,8 +101,9 @@
                         Changing unit <b>doesn't convert values</b> in the form. Please check your values even in <b>advanced settings</b> and your <b>custom propellant</b>.
                     </v-alert>
 
-                    <div v-if="demo" style="padding: 15px 15px 0 15px;">
-                        <v-btn block :to="'/motorDesign'" color="success" data-cy="tryIt">Try it !</v-btn>
+                    <div v-if="demo" class="demo-banner">
+                        <div class="demo-banner__text"><v-icon size="18">mdi-play-circle-outline</v-icon> Demo motor, read only</div>
+                        <v-btn block :to="'/motorDesign'" color="accent" variant="flat" data-cy="tryIt" append-icon="mdi-arrow-right">Try it !</v-btn>
                     </div>
                     <solid-rocket-motor ref="form" :units="units" @computation-success="loadResult" @reset="formReset" @showDocumentation="$refs.helpDialog.show()"/>
 
@@ -118,23 +111,25 @@
             </v-col>
             <v-col xl="9" lg="9" md="7" v-show="hasResult">
                     <v-card>
-                        <v-card-actions>
-                            <v-app-bar flat density="compact" id="performanceInfosToolbar">
-                                <v-btn color="info" class="ml-4 tooglePerf" variant="tonal" density="compact">
-                                    <v-icon @click="showPerformanceInfo = !showPerformanceInfo">
-                                        {{showPerformanceInfo? 'mdi-chevron-up' : 'mdi-chevron-down'}}
-                                    </v-icon>
-                                </v-btn>
-                                <v-toolbar-title>Motor performance</v-toolbar-title>
-                            </v-app-bar>
-                        </v-card-actions>
-                        <v-card-text v-show="showPerformanceInfo" >
+                        <div class="result-header" id="performanceInfosToolbar">
+                            <div>
+                                <div class="meteor-eyebrow">Results</div>
+                                <h2 class="result-title">Motor performance</h2>
+                            </div>
+                            <v-spacer></v-spacer>
+                            <v-btn class="tooglePerf" variant="tonal" color="primary" size="small"
+                                   :icon="showPerformanceInfo ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+                                   :aria-label="showPerformanceInfo ? 'Hide performance' : 'Show performance'"
+                                   @click="showPerformanceInfo = !showPerformanceInfo">
+                            </v-btn>
+                        </div>
+                        <v-card-text v-show="showPerformanceInfo" class="pt-2">
                             <performance-info :units="units" ref="performanceResult"/>
                             <!-- Actions -->
-                            <v-row class="ml-2 mr-2">
+                            <div class="result-actions">
                                 <v-tooltip location="bottom">
                                     <template v-slot:activator="{ props }">
-                                        <v-btn v-bind="props" id="btnMotorRevert" variant="tonal" color="info" class="mr-5"  density="compact"
+                                        <v-btn v-bind="props" id="btnMotorRevert" variant="tonal" color="info" density="comfortable"
                                                :disabled="disabledPrevious" @click="restoreLastMotor">
                                             <v-icon>
                                                 mdi-undo-variant
@@ -151,7 +146,6 @@
                                             density="compact"
                                             color="primary"
                                             hide-details
-                                            style="margin-top: -7px"
                                             v-model="showComparison"
                                         ></v-switch>
                                     </template>
@@ -179,14 +173,20 @@
                                 </v-tooltip>
                                 <v-spacer></v-spacer>
                                 <export-rasp ref="rasp" :units="units"></export-rasp>
-                                <nozzle-design v-model="nozzleDesignValue" class="ml-4" ref="nozzleDesign" :units="units"></nozzle-design>
-                            </v-row>
+                                <nozzle-design v-model="nozzleDesignValue" ref="nozzleDesign" :units="units"></nozzle-design>
+                            </div>
                         </v-card-text>
                     </v-card>
 
-                <v-layout class="mt-5">
+                <v-card class="mt-4 chart-card">
+                    <div class="result-header pb-0">
+                        <div>
+                            <div class="meteor-eyebrow">Simulation</div>
+                            <h2 class="result-title">Thrust curve</h2>
+                        </div>
+                    </div>
                     <thrust-graphical-result :units="units" ref="thrustGraphicalResult"/>
-                </v-layout>
+                </v-card>
                 </v-col>
         </v-row>
         <help-dialog ref="helpDialog"></help-dialog>
@@ -464,12 +464,59 @@ export default {
 </script>
 
 <style lang="css" scoped>
-    .tooglePerf > span > i{
-        width: 45px;
+    .design-tool {
+        background: rgb(var(--v-theme-background));
     }
-
-    .tooglePerf {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+    .form-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--meteor-border);
+    }
+    .form-toolbar__group {
+        display: flex;
+        gap: 2px;
+    }
+    .unit-toggle {
+        height: 32px !important;
+    }
+    .demo-banner {
+        padding: 16px 16px 0;
+    }
+    .demo-banner__text {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+        font-size: .85rem;
+        color: rgba(15, 23, 42, .6);
+    }
+    .result-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px 8px;
+    }
+    .result-title {
+        font-size: 1.3rem;
+        line-height: 1.2;
+        color: #0F172A;
+    }
+    .result-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 16px;
+        margin-top: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--meteor-border);
+    }
+    .result-actions :deep(.v-switch) {
+        flex: 0 0 auto;
+    }
+    .chart-card {
+        padding-bottom: 8px;
     }
 </style>

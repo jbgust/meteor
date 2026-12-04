@@ -1,171 +1,106 @@
 <template>
     <v-app id="inspire">
-        <v-app-bar color="indigo" density="compact">
-            <v-toolbar-items class="hidden-sm-and-down">
-                <v-btn variant="text" :to="'/home'" icon="mdi-home">
-                </v-btn>
+        <v-app-bar color="navy" flat height="64" class="meteor-appbar">
+            <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer">
+            </v-app-bar-nav-icon>
+            <router-link to="/home" class="brand" aria-label="Meteor home">
+                <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
+                <span class="brand-name">Meteor</span>
+            </router-link>
+
+            <nav class="main-nav hidden-sm-and-down">
                 <v-btn variant="text" :to="'/motorDesign'">
-                    <v-icon start id="btnMeteor" size="25">mdi-rocket-launch</v-icon>
-                    Meteor
+                    <v-icon start id="btnMeteor">mdi-rocket-launch</v-icon>
+                    Motor design
                 </v-btn>
                 <v-btn variant="text" :to="'/learn'" @click="hideBadgeFct1">
-                    <v-icon start id="btnLearn" size="25">mdi-school-outline</v-icon>
+                    <v-icon start id="btnLearn">mdi-school-outline</v-icon>
                     Learn rocketry
                     <template v-slot:append v-if="highlightNewsFct1">
-                        <v-badge
-                            color="error"
-                            inline
-                            content="new"
-                        />
+                        <v-badge color="accent" inline content="new"/>
                     </template>
                 </v-btn>
                 <v-btn variant="text" href="mailto:meteor@open-sky.fr?subject=METEOR">
-                    <v-icon start id="contactMain" size="25">mdi-email-edit-outline</v-icon>
+                    <v-icon start id="contactMain">mdi-email-edit-outline</v-icon>
                     Contact
                 </v-btn>
-            </v-toolbar-items>
-            <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer">
-            </v-app-bar-nav-icon>
-            <v-toolbar-title class="hidden-md-and-up">Meteor</v-toolbar-title>
+            </nav>
 
-            <v-dialog max-width="500" >
-                <template v-slot:activator="{ props: activatorProps }">
-                    <div class="hidden-xs ml-10"
-                         style="padding: 3px; background-color: red; border: 2px solid purple; border-radius: 10px; color: black !important;"
-                         v-show="showMessageStarGrain">
-                        <b>&nbsp;End of life in December 2026</b> Wants to take over METEOR ?
-                        <v-btn  v-bind="activatorProps" color="white" text="black" density="compact"><b>click here</b></v-btn>
-                    </div>
-                </template>
-
-                <template v-slot:default="{ isActive }">
-                    <v-card>
-                        <v-card-title primary-title class="text-headline-small bg-red">
-                            METEOR EOL
-                        </v-card-title>
-                        <v-card-text>
-                            <p style="text-align: justify">
-                                <b>The METEOR application will be discontinued at the end of 2026.</b>
-                                I would like to thank everyone
-                                who has contributed to and supported the project over the years.
-                            </p>
-
-                            <br/>
-                            <p style="text-align: justify;">
-                                The project does not have to end here. <b>If anyone is interested
-                                in taking over METEOR</b>, please do not hesitate to contact me.
-                            </p>
-
-                            <br/>
-                            <p style="text-align: justify;">
-                                I will be happy to help you take over the project. All the code is open source and
-                                available on Github. You will still need some software development skills, particularly in Java and Vue.js.
-                                Infrastructure management is fully automated, with pipelines that handle all testing and production deployments.
-                                All dependency versions have been regularly updated. The frontend features are almost entirely
-                                covered by E2E tests, and the same is true for the backend. The source code has been written to a
-                                very high standard, which will make it much easier for one of you to take over. Here are the source code :
-                            </p>
-                            <ul>
-                                <li><a target="_blank" href="https://github.com/jbgust/meteor">Frontend</a></li>
-                                <li><a target="_blank" href="https://github.com/jbgust/rocket-motor-design">Backend</a></li>
-                                <li><a target="_blank" href="https://github.com/jbgust/jsrm">JSRM (computation model)</a></li>
-                            </ul>
-                            <br/>
-                            <h3>Please don't hesitate to contact me if you would like to take over the project.</h3>
-                        </v-card-text>
-
-                        <v-card-actions>
-                            <v-btn variant="outlined" href="mailto:meteor@open-sky.fr?subject=METEOR end of life">
-                                Contact us
-                                <v-icon end>mdi-email-edit-outline</v-icon>
-                            </v-btn>
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                color="primary"
-                                text="Close Dialog"
-                                @click="isActive.value = false"
-                            ></v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </template>
-            </v-dialog>
             <v-spacer></v-spacer>
-            <v-btn variant="text" :to="'/signin'" v-if="!isLogged" class="hidden-sm-and-down">
-                <v-icon start id="btnSignIn" size="25">mdi-login</v-icon>
-                Sign in
-            </v-btn>
-            <v-btn variant="text" :to="'/signup'" v-if="!isLogged" class="hidden-sm-and-down">
-                <v-icon start id="btnSignUp" size="25">mdi-account-plus</v-icon>
-                Sign up
-            </v-btn>
-            <v-btn variant="text" v-if="isLogged" @click="signOut" class="hidden-sm-and-down">
-                <v-icon start id="btnSignOut" size="25">mdi-logout</v-icon>
-                Sign out
-            </v-btn>
+
+            <div class="hidden-sm-and-down d-flex align-center ga-1 ml-2">
+                <v-btn variant="text" :to="'/signin'" v-if="!isLogged">
+                    <v-icon start id="btnSignIn">mdi-login</v-icon>
+                    Sign in
+                </v-btn>
+                <v-btn variant="flat" color="accent" :to="'/signup'" v-if="!isLogged">
+                    <v-icon start id="btnSignUp">mdi-account-plus</v-icon>
+                    Sign up
+                </v-btn>
+                <v-btn variant="text" v-if="isLogged" @click="signOut">
+                    <v-icon start id="btnSignOut">mdi-logout</v-icon>
+                    Sign out
+                </v-btn>
+            </div>
             <meteor-news/>
         </v-app-bar>
-        <v-navigation-drawer
-            v-model="drawer"
-            absolute
-            left
-            temporary>
-            <v-list nav density="compact">
-                        <v-list-item :to="'/home'" prepend-icon="mdi-home">
-                                Home
-                        </v-list-item>
-                        <v-list-item :to="'/motorDesign'" prepend-icon="mdi-rocket-launch">
-                            Meteor
-                        </v-list-item>
-                        <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1">
-                            Learn rocketry
-                            <template v-slot:append v-if="highlightNewsFct1">
-                                <v-badge
-                                    color="error"
-                                    inline
-                                    content="new"
-                                />
-                            </template>
-                        </v-list-item>
-                        <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline">
-                            Contact
-                        </v-list-item>
-                        <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login">
-                            Sign in
-                        </v-list-item>
-                        <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus">
-                            Sign up
-                        </v-list-item>
-                        <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout">
-                            Sign out
-                        </v-list-item>
+
+        <v-navigation-drawer v-model="drawer" temporary width="290" class="meteor-drawer">
+            <div class="drawer-header">
+                <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
+                <div>
+                    <div class="brand-name">Meteor</div>
+                    <div class="drawer-subtitle">Solid rocket motor design</div>
+                </div>
+            </div>
+            <v-list nav density="comfortable" color="primary">
+                <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" title="Home"/>
+                <v-list-item :to="'/motorDesign'" prepend-icon="mdi-rocket-launch" title="Motor design"/>
+                <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" title="Demo"/>
+                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" title="Learn rocketry">
+                    <template v-slot:append v-if="highlightNewsFct1">
+                        <v-badge color="accent" inline content="new"/>
+                    </template>
+                </v-list-item>
+                <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" title="Contact"/>
+                <v-divider class="my-2"/>
+                <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login" title="Sign in"/>
+                <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus" title="Sign up"/>
+                <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout" title="Sign out"/>
             </v-list>
         </v-navigation-drawer>
+
         <v-main>
             <router-view></router-view>
+            <footer class="meteor-footer">
+                <div class="footer-inner">
+                    <div class="footer-brand">
+                        <v-icon size="18">mdi-meteor</v-icon>
+                        <span>Meteor &middot; free solid rocket motor design, powered by
+                            <a href="https://github.com/jbgust/jsrm" target="_blank">JSRM</a></span>
+                    </div>
+                    <a class="footer-link" href="https://github.com/jbgust/meteor" target="_blank">
+                        <v-icon size="18">mdi-github</v-icon> Open source
+                    </a>
+                </div>
+            </footer>
         </v-main>
-        <v-footer app inset height="20px" class="hidden-sm-and-down bg-white">
-            <span class="footer-app" style="color: red; width: 100%; background-color: white; text-align: center">
-                <b>METEOR EOL </b>: end of life planned for decembre 2026
-            </span>
-        </v-footer>
 
         <v-dialog
             v-model="lostConnectDialog"
-            max-width="290">
+            max-width="360">
             <v-card>
-                <v-card-title
-                    class="text-headline-small bg-grey-lighten-2"
-                    primary-title>
-                    Token expired</v-card-title>
-                <v-card-text>
-                    <div class="mt-5 text--primary" style="font-size: large">
-                        To continue using METEOR, please sign in.
-                    </div>
+                <v-card-title class="dialog-title">
+                    Token expired
+                </v-card-title>
+                <v-card-text class="pt-5">
+                    To continue using METEOR, please sign in.
                 </v-card-text>
-                <v-card-actions>
+                <v-card-actions class="px-4 pb-4">
                     <v-spacer></v-spacer>
                     <v-btn
-                        color="green"
+                        color="primary"
+                        variant="flat"
                         @click="closeLostConnectionPopUp"
                     >
                         Sign in
@@ -206,7 +141,6 @@ export default {
         drawer: false,
         group: null,
         lostConnectDialog: false,
-        showMessageStarGrain: !localStorage.getItem('starEnabled'),
         highlightNewsFct1 : !localStorage.getItem('newsFct1Shown')
     }),
     methods: {
@@ -235,11 +169,105 @@ export default {
 }
 </script>
 
-<style>
-    .footer-app {
-        margin-left: 10px;
+<style scoped>
+    .meteor-appbar {
+        background: linear-gradient(90deg, var(--meteor-navy) 0%, var(--meteor-navy-2) 100%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, .06);
     }
-    body {
-        background-color: #fafafa;
+    .meteor-appbar :deep(.v-toolbar__content) {
+        padding: 0 12px;
+    }
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        margin: 0 8px 0 4px;
+    }
+    .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--meteor-accent) 0%, var(--meteor-accent-2) 100%);
+        box-shadow: 0 4px 14px rgba(242, 107, 29, .35);
+        flex-shrink: 0;
+    }
+    .brand-name {
+        font-family: var(--v-font-heading);
+        font-weight: 700;
+        font-size: 1.3rem;
+        letter-spacing: -.01em;
+    }
+    .main-nav {
+        display: flex;
+        gap: 2px;
+        margin-left: 20px;
+    }
+    .main-nav .v-btn {
+        color: rgba(255, 255, 255, .78);
+    }
+    .main-nav .v-btn--active {
+        color: #fff;
+    }
+    .main-nav .v-btn--active :deep(.v-btn__overlay) {
+        opacity: .12;
+    }
+    .main-nav .v-btn--active::after {
+        content: '';
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: -12px;
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: var(--meteor-accent);
+    }
+    .main-nav .v-btn {
+        overflow: visible;
+    }
+
+    .drawer-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 16px;
+        color: #fff;
+        background: linear-gradient(120deg, var(--meteor-navy) 0%, var(--meteor-navy-2) 100%);
+    }
+    .drawer-subtitle {
+        font-size: .8rem;
+        opacity: .7;
+    }
+
+    .meteor-footer {
+        background: var(--meteor-navy);
+        color: rgba(255, 255, 255, .7);
+        font-size: .85rem;
+    }
+    .footer-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 18px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 24px;
+    }
+    .footer-brand, .footer-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .meteor-footer a {
+        color: #fff;
+    }
+    .footer-link {
+        text-decoration: none;
     }
 </style>

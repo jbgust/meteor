@@ -8,6 +8,7 @@
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 import '@/styles/reset.css'
+import '@/styles/app.css'
 
 // Composables
 import { createVuetify } from 'vuetify'
@@ -28,10 +29,29 @@ export default createVuetify({
         themes: {
             light: {
                 colors: {
-                    primary: '#1867C0',
-                    secondary: '#5CBBF6'
+                    background: '#F4F6FB',
+                    surface: '#FFFFFF',
+                    primary: '#3651D4',
+                    secondary: '#0EA5E9',
+                    // meteor trail, used for the main calls to action
+                    accent: '#F26B1D',
+                    navy: '#0B1230',
+                    error: '#E5484D',
+                    info: '#0EA5E9',
+                    success: '#16A34A',
+                    warning: '#F59E0B'
                 }
             }
         }
+    },
+    defaults: {
+        VCard: { rounded: 'lg' },
+        VBtn: { rounded: 'lg' },
+        VBtnToggle: { rounded: 'lg' },
+        VAlert: { rounded: 'lg', variant: 'tonal' },
+        VTextField: { color: 'primary' },
+        VTextarea: { color: 'primary' },
+        VSelect: { color: 'primary' },
+        VSwitch: { color: 'primary', inset: true }
     }
 })

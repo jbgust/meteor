@@ -1,5 +1,5 @@
 <template>
-    <div class="grain-preview text-center my-4" id="grainPreview">
+    <div v-if="section || modelValue.grainType" class="grain-preview text-center my-4" id="grainPreview">
         <div v-if="section" class="d-flex justify-center align-center flex-wrap">
             <figure class="mx-3">
                 <svg :viewBox="crossSectionViewBox" class="grain-preview__svg" role="img" :aria-label="`${grainLabel} cross-section`">
@@ -163,6 +163,12 @@ export default {
 </script>
 
 <style scoped>
+.grain-preview {
+    background: rgb(var(--v-theme-background));
+    border-radius: 14px;
+    padding: 16px 12px 12px;
+}
+
 .grain-preview figure {
     margin: 0;
 }
@@ -174,14 +180,14 @@ export default {
 }
 
 .grain-preview__grain {
-    fill: #4fc3f7;
+    fill: #F7924A;
     stroke: none;
 }
 
 /* polygons get an inline stroke-width: it offsets them by the burnt web */
 .grain-preview__port {
-    fill: rgb(var(--v-theme-surface));
-    stroke: rgb(var(--v-theme-surface));
+    fill: rgb(var(--v-theme-background));
+    stroke: rgb(var(--v-theme-background));
     stroke-width: 0;
     stroke-linejoin: round;
 }

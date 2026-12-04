@@ -1,7 +1,7 @@
 <template>
     <v-dialog v-model="dialog" fullscreen :scrim="false" transition="dialog-bottom-transition">
         <v-card>
-            <v-card-title class="bg-purple">
+            <v-card-title class="dialog-title">
                 <v-btn
                     id="closePropellantEditor"
                     variant="tonal"

@@ -182,7 +182,7 @@ export default {
 
 <style>
   .thrust-graphic {
-    width: 100vw;
+    width: 100%;
     min-height: 600px;
   }
 </style>

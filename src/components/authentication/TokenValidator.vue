@@ -1,19 +1,18 @@
 <template>
-    <v-container fluid align="center">
+    <v-container fluid align="center" class="auth-page">
         <v-row class="justify-center">
             <v-col sm="6" lg="3">
                 <div class="pa-3">
                     <v-alert
                         v-if="showMessage"
                         border="start"
-                        border-color="top"
                         :type="messageType"
                         variant="tonal"
                     >
                         <p>{{ message }}</p>
                         <v-btn
                             v-if="messageType === 'success'"
-                            color="green"
+                            color="primary" variant="flat"
                             @click="$router.push({ name: 'Signin' })"
                         >
                             Sign in
@@ -35,7 +34,7 @@
                                 ref="form"
                                 v-model="valid"
                             >
-                                <v-text-field
+                                <v-text-field variant="outlined"
                                     id="newPassword"
                                     v-model="password"
                                     label="Password"
@@ -45,7 +44,7 @@
                                     @click:append-inner="showPassword = !showPassword"
                                     required
                                 ></v-text-field>
-                                <v-text-field
+                                <v-text-field variant="outlined"
                                     id="newPasswordConfirm"
                                     v-model="passwordConfirm"
                                     label="Confirm password"
@@ -58,7 +57,7 @@
                                 <v-btn
                                     width="100%"
                                     :disabled="!valid"
-                                    color="success"
+                                    color="primary" variant="flat"
                                     @click="resetPassword"
                                     :loading="loading"
                                 >

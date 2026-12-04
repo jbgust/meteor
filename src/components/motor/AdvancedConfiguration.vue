@@ -2,9 +2,7 @@
   <v-layout>
       <v-dialog  v-model="dialog" persistent max-width="600px">
           <v-card>
-              <v-card-title
-                  class="text-headline-small bg-grey-lighten-2"
-                  primary-title>
+              <v-card-title class="dialog-title">
                   Advanced settings
               </v-card-title>
               <v-card-text>
@@ -29,7 +27,7 @@
                   </v-row>
               </v-card-text>
               <v-card-actions>
-                  <v-btn @click="resetConfig" color="purple">Reset</v-btn>
+                  <v-btn @click="resetConfig" color="primary">Reset</v-btn>
                   <v-spacer></v-spacer>
                   <v-btn @click="closeWithoutSave">Discard</v-btn>
                   <v-btn @click="close" color="primary">Save</v-btn>

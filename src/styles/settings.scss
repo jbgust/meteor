@@ -2,8 +2,8 @@
  * src/styles/settings.scss
  *
  * Vuetify Sass settings (https://vuetifyjs.com/features/sass-variables/).
- * Keeps the Vuetify 3 look after the Vuetify 4 upgrade: breakpoints (also set in plugins/vuetify.js)
- * buttons (uppercase, letter spacing) and card titles.
+ * Breakpoints are the Vuetify 3 ones (also set in plugins/vuetify.js); buttons and card titles follow the
+ * Meteor design (see styles/app.css).
  */
 @use 'vuetify/settings' with (
     $grid-breakpoints: (
@@ -12,9 +12,10 @@
         'xl': 1920px,
         'xxl': 2560px,
     ),
-    $button-text-transform: uppercase,
-    $button-text-letter-spacing: .0892857143em,
-    $card-title-font-size: 1.25rem,
-    $card-title-font-weight: 500,
-    $card-title-letter-spacing: .0125em,
+    $button-text-transform: none,
+    $button-text-letter-spacing: .01em,
+    $button-font-weight: 600,
+    $card-title-font-size: 1.15rem,
+    $card-title-font-weight: 600,
+    $card-title-letter-spacing: 0,
 );

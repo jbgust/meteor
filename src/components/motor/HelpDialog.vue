@@ -1,7 +1,7 @@
 <template>
     <v-dialog v-model="dialog" fullscreen :scrim="false" transition="dialog-bottom-transition">
         <v-card>
-            <v-card-title class="bg-blue">
+            <v-card-title class="dialog-title">
                 <v-row no-gutters>
                     <p>Meteor Manual</p>
                     <v-spacer></v-spacer>
@@ -20,28 +20,28 @@
                         <v-card-text>
                             <v-col>
                                 <v-list variant="flat" density="compact">
-                                    <v-list-item @click="showElement('hollow')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('hollow')" class="text-primary">
                                         Hollow cylinder grain settings
                                     </v-list-item>
-                                    <v-list-item @click="showElement('rasp')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('rasp')" class="text-primary">
                                         RASP export and OpenRocket
                                     </v-list-item>
-                                    <v-list-item @click="showElement('finocyl')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('finocyl')" class="text-primary">
                                         Finocyl grain settings
                                     </v-list-item>
-                                    <v-list-item @click="showElement('star')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('star')" class="text-primary">
                                         Star grain settings
                                     </v-list-item>
-                                    <v-list-item @click="showElement('moonburner')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('moonburner')" class="text-primary">
                                         Moon burner grain settings
                                     </v-list-item>
-                                    <v-list-item @click="showElement('rodTube')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('rodTube')" class="text-primary">
                                         Rod and tube grain settings
                                     </v-list-item>
-                                    <v-list-item @click="showElement('cSlot')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('cSlot')" class="text-primary">
                                         C slot grain settings
                                     </v-list-item>
-                                    <v-list-item @click="showElement('endburner')" class="text-blue-darken-2">
+                                    <v-list-item @click="showElement('endburner')" class="text-primary">
                                         End burner grain settings
                                     </v-list-item>
                                 </v-list>

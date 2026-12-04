@@ -1,10 +1,10 @@
 <template>
-    <v-container fluid align="center">
+    <v-container fluid align="center" class="auth-page">
         <v-row class="justify-center">
             <v-col sm="6" lg="3">
                 <v-card>
                     <v-card-title>
-                        <v-icon size="80" color="purple">mdi-rocket-launch</v-icon>
+                        <v-icon size="80" color="primary">mdi-rocket-launch</v-icon>
                         <h2>
                             Reset your password
                         </h2>
@@ -13,8 +13,6 @@
                         <v-alert
                             v-if="showMessage"
                             border="start"
-                            border-color="top"
-                            variant="outlined"
                             :type="messageType"
                             class="mb-5"
                         >
@@ -24,7 +22,7 @@
                             ref="form"
                             v-model="valid"
                         >
-                            <v-text-field
+                            <v-text-field variant="outlined"
                                 id="emailResetPassword"
                                 v-model="email"
                                 label="E-mail"
@@ -34,7 +32,7 @@
                             <v-btn
                                 width="100%"
                                 :disabled="!valid"
-                                color="success"
+                                color="primary" variant="flat"
                                 @click="resetPassword"
                                 :loading="loading"
                             >

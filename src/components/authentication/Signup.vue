@@ -1,20 +1,18 @@
 <template>
-    <v-container fluid align="center">
+    <v-container fluid align="center" class="auth-page">
         <v-row class="justify-center">
             <v-col sm="6" lg="3">
                 <v-alert
                     v-show="showMessage"
                     border="start"
-                    border-color="top"
                     :type="messageType"
-                    variant="outlined"
                     class="mb-5"
                 >
                     {{ message }}
                 </v-alert>
                 <v-card v-if="!emailSent">
                     <v-card-title>
-                        <v-icon size="80" color="purple">mdi-rocket-launch</v-icon>
+                        <v-icon size="80" color="primary">mdi-rocket-launch</v-icon>
                         <h2>
                             Create an account
                         </h2>
@@ -24,14 +22,14 @@
                             ref="form"
                             v-model="valid"
                         >
-                            <v-text-field
+                            <v-text-field variant="outlined"
                                 id="signupEmail"
                                 v-model="email"
                                 label="E-mail"
                                 :rules="emailRules"
                                 required
                             ></v-text-field>
-                            <v-text-field
+                            <v-text-field variant="outlined"
                                 id="signupPassword"
                                 v-model="password"
                                 label="Password"
@@ -41,7 +39,7 @@
                                 @click:append-inner="showPassword = !showPassword"
                                 required
                             ></v-text-field>
-                            <v-text-field
+                            <v-text-field variant="outlined"
                                 id="signupPasswordConfirm"
                                 v-model="passwordConfirm"
                                 label="Confirm password"
@@ -54,7 +52,7 @@
                             <v-btn
                                 width="100%"
                                 :disabled="!valid"
-                                color="success"
+                                color="primary" variant="flat"
                                 @click="signup"
                                 :loading="loading"
                             >

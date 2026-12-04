@@ -6,7 +6,7 @@
 
         <v-dialog persistent ref="errorModal" width="470px" v-model="showNozzleDesignDialog">
             <v-card>
-                <v-card-title class="text-headline-small bg-grey-lighten-2" primary-title>
+                <v-card-title class="dialog-title">
                         Nozzle design tool
                 </v-card-title>
                 <v-card-text>
