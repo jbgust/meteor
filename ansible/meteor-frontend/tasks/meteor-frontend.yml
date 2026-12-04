@@ -1,10 +1,12 @@
 - name: Activation page maintenance
   shell: "/root/scripts/meteor-maintenance.sh {{frontFolder}} stopFront"
 
+# Un zip temporaire par dossier : les deploiements CI et prod tournent en parallele (push d'un commit et
+# de son tag) et ne doivent pas s'ecraser le livrable l'un l'autre.
 - name: Copie de la version à deployer
   copy:
     src: ../dist/meteor-dist.zip
-    dest: /tmp/meteor-dist.zip
+    dest: /tmp/{{frontFolder}}-dist.zip
 
 - name: Suppression de l'ancienne version
   shell: |
@@ -12,9 +14,14 @@
 
 - name: Unzip du livrable
   unarchive:
-    src: /tmp/meteor-dist.zip
+    src: /tmp/{{frontFolder}}-dist.zip
     dest: /var/www/{{frontFolder}}/
     remote_src: yes
+
+- name: Suppression du zip temporaire
+  file:
+    path: /tmp/{{frontFolder}}-dist.zip
+    state: absent
 
 
 #- name: Copie du build
