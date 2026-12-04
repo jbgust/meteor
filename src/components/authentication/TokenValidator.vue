@@ -15,7 +15,7 @@
                             color="primary" variant="flat"
                             @click="$router.push({ name: 'Signin' })"
                         >
-                            Sign in
+                            {{ $t('common.signIn') }}
                         </v-btn>
                     </v-alert>
                 </div>
@@ -24,7 +24,7 @@
                     color="primary"
                     @click="resentActivationLink"
                 >
-                    Click here to get a new link
+                    {{ $t('auth.newLinkButton') }}
                 </v-btn>
 
                 <div class="pa-3" v-if="isResetPassword && !isActivationCompte()">
@@ -37,7 +37,7 @@
                                 <v-text-field variant="outlined"
                                     id="newPassword"
                                     v-model="password"
-                                    label="Password"
+                                    :label="$t('auth.password')"
                                     :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                                     :type="showPassword ? 'text' : 'password'"
                                     :rules="passwordRules"
@@ -47,7 +47,7 @@
                                 <v-text-field variant="outlined"
                                     id="newPasswordConfirm"
                                     v-model="passwordConfirm"
-                                    label="Confirm password"
+                                    :label="$t('auth.confirmPassword')"
                                     :append-inner-icon="showPassword2 ? 'mdi-eye' : 'mdi-eye-off'"
                                     :type="showPassword2 ? 'text' : 'password'"
                                     :rules="confirmPasswordRule"
@@ -61,7 +61,7 @@
                                     @click="resetPassword"
                                     :loading="loading"
                                 >
-                                    Change password
+                                    {{ $t('auth.changePassword') }}
                                 </v-btn>
                             </v-form>
                         </v-card-text>
@@ -87,7 +87,6 @@ export default {
             messageType: null,
             showMessage: false,
             resentToken: false,
-            messageResentActivationLink: 'dfgfsdgd',
             valid: false,
             password: null,
             passwordConfirm: null,
@@ -118,13 +117,13 @@ export default {
                 email: this.email
             })
                 .then(() => {
-                    me.message = 'Your account has been validated'
+                    me.message = me.$t('auth.accountValidated')
                     me.messageType = 'success'
                     me.showMessage = true
                 })
                 .catch((error) => {
                     if (error.response.status === 404) {
-                        me.message = 'Token not found'
+                        me.message = me.$t('auth.tokenNotFound')
                     } else {
                         me.message = error.response.data.message
                     }
@@ -143,7 +142,7 @@ export default {
                 password: me.password
             })
                 .then(() => {
-                    me.message = 'Your password has been changed'
+                    me.message = me.$t('auth.passwordChanged')
                     me.messageType = 'success'
                     me.showMessage = true
                     me.successChange = true
@@ -152,7 +151,7 @@ export default {
                 .catch((error) => {
                     me.loading = false
                     if (error.response.status === 404) {
-                        me.message = 'Token not found'
+                        me.message = me.$t('auth.tokenNotFound')
                     } else {
                         me.message = error.response.data.message
                     }
@@ -169,18 +168,18 @@ export default {
             me.resentToken = false
             Axios.post(`/auth/resent-activation/${this.$route.query.token}`)
                 .then(() => {
-                    me.message = 'A new activation link has been sent to your address. Also please check the Spam folder in your mailbox.'
+                    me.message = me.$t('auth.newLinkSent')
                     me.messageType = 'info'
                     me.showMessage = true
                 })
                 .catch(() => {
-                    me.message = 'Failed to send new activation link. If the problem persist please contact us.'
+                    me.message = me.$t('auth.newLinkFailed')
                     me.messageType = 'error'
                     me.showMessage = true
                 })
         },
         confirmPasswordFunction(password) {
-            return value => value === password || 'Password don\'t match'
+            return value => value === password || this.$t('auth.passwordMismatch')
         },
         ...mapActions('authentication', ['clearToken'])
     },

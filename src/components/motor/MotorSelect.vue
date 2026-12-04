@@ -2,7 +2,7 @@
     <v-dialog v-model="sheet" transition="dialog-bottom-transition" max-width="800">
         <v-card>
             <v-card-title class="dialog-title">
-                Rocket motors
+                {{ $t('motors.title') }}
             </v-card-title>
             <v-card-text>
                 <v-row class="justify-center align-center">
@@ -28,14 +28,14 @@
                                             <v-btn icon="mdi-play" v-bind="props" color="green"  @click="loadMotor(item)" variant="text">
                                             </v-btn>
                                         </template>
-                                        <span>Run computation</span>
+                                        <span>{{ $t('motors.run') }}</span>
                                     </v-tooltip>
                                     <v-tooltip location="bottom">
                                         <template v-slot:activator="{ props }">
                                             <v-btn icon="mdi-delete" v-bind="props" color="red" @click="confirmDelete(item)" variant="text">
                                             </v-btn>
                                         </template>
-                                        <span>Delete</span>
+                                        <span>{{ $t('common.delete') }}</span>
                                     </v-tooltip>
                                 </template>
                             </v-data-table>
@@ -44,7 +44,7 @@
             <v-card-actions>
                 <v-spacer></v-spacer>
                 <v-btn @click="sheet = false">
-                    Close
+                    {{ $t('common.close') }}
                 </v-btn>
             </v-card-actions>
         </v-card>
@@ -55,23 +55,23 @@
         >
             <v-card>
                 <v-card-title class="pt-5 px-6">
-                    Delete "{{ motorToDelete ? motorToDelete.name : ''}}"
+                    {{ $t('common.deleteTitle', { name: motorToDelete ? motorToDelete.name : '' }) }}
                 </v-card-title>
-                <v-card-text>Are you sure ?</v-card-text>
+                <v-card-text>{{ $t('common.areYouSure') }}</v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
                     <v-btn
                         variant="outlined"
                         @click="cancelDelete"
                     >
-                        No
+                        {{ $t('common.no') }}
                     </v-btn>
                     <v-btn
                         color="red-darken-1"
                         variant="outlined"
                         @click="deleteItem"
                     >
-                        Yes
+                        {{ $t('common.yes') }}
                     </v-btn>
                 </v-card-actions>
             </v-card>
@@ -90,11 +90,6 @@ export default {
     emits: ['loadMotor'],
     data() {
         return {
-            headers: [
-                { title: 'Name', value: 'name' },
-                { title: 'Description', value: 'description' },
-                { title: 'Actions', value: 'actions', sortable: false, align: 'center' }
-            ],
             confirmDialog: false,
             motorToDelete: null,
             errorMessage: null,
@@ -158,6 +153,13 @@ export default {
         }
     },
     computed: {
+        headers() {
+            return [
+                { title: this.$t('common.name'), value: 'name' },
+                { title: this.$t('common.description'), value: 'description' },
+                { title: this.$t('common.actions'), value: 'actions', sortable: false, align: 'center' }
+            ]
+        },
         ...mapGetters('motors', ['motors', 'loadingMotors']),
         ...mapGetters('customPropellants', ['customPropellants'])
     }

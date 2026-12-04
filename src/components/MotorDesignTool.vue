@@ -11,28 +11,28 @@
                                     <v-btn id="btnNewMotor" icon="mdi-file-plus-outline" v-bind="props" @click="resetAll" size="small" density="comfortable" variant="text" color="primary">
                                     </v-btn>
                                 </template>
-                                <span>New motor</span>
+                                <span>{{ $t('tool.newMotor') }}</span>
                             </v-tooltip>
                             <v-tooltip location="top">
                                 <template v-slot:activator="{ props }">
                                     <v-btn id="btnDuplicateMotor" icon="mdi-content-duplicate" v-bind="props" @click="duplicateMotor" size="small" density="comfortable" variant="text" color="primary">
                                     </v-btn>
                                 </template>
-                                <span>Duplicate current motor</span>
+                                <span>{{ $t('tool.duplicate') }}</span>
                             </v-tooltip>
                             <v-tooltip location="top">
                                 <template v-slot:activator="{ props }">
                                     <v-btn id="btnSaveMotor" icon="mdi-content-save-outline" v-bind="props" @click="saveMotor" :loading="saveLoading" size="small" density="comfortable" variant="text" color="primary">
                                     </v-btn>
                                 </template>
-                                <span>Save</span>
+                                <span>{{ $t('common.save') }}</span>
                             </v-tooltip>
                             <v-tooltip location="top">
                                 <template v-slot:activator="{ props }">
                                     <v-btn id="btnOpenMotor" icon="mdi-folder-open-outline" v-bind="props" @click="$refs.motorSelect.show()" size="small" density="comfortable" variant="text" color="primary">
                                     </v-btn>
                                 </template>
-                                <span>Open motor</span>
+                                <span>{{ $t('tool.openMotor') }}</span>
                             </v-tooltip>
                         </div>
                         <v-btn-toggle
@@ -44,10 +44,10 @@
                             color="primary"
                             mandatory>
                             <v-btn :value="siUnits" size="x-small">
-                                METRIC
+                                {{ $t('tool.metric') }}
                             </v-btn>
                             <v-btn :value="imperialUnits" size="x-small">
-                                IMPERIAL
+                                {{ $t('tool.imperial') }}
                             </v-btn>
                         </v-btn-toggle>
 
@@ -58,7 +58,7 @@
                                 <v-btn id="btnHelp" icon="mdi-book-open-variant" v-bind="props" @click="$refs.helpDialog.show()" size="small" density="comfortable" variant="tonal" color="primary">
                                 </v-btn>
                             </template>
-                            <span>Documentation</span>
+                            <span>{{ $t('tool.documentation') }}</span>
                         </v-tooltip>
                     </div>
 
@@ -89,7 +89,7 @@
                         border="start"
                         closable
                         icon="mdi-alert-box-outline">
-                        By default you are on metric units. You can change it above.
+                        {{ $t('tool.defaultUnitInfo') }}
                     </v-alert>
 
                     <v-alert
@@ -98,12 +98,12 @@
                         :model-value="displayUnitInfo"
                         type="info"
                     >
-                        Changing unit <b>doesn't convert values</b> in the form. Please check your values even in <b>advanced settings</b> and your <b>custom propellant</b>.
+                        <span v-html="$t('tool.unitChangeInfo')"></span>
                     </v-alert>
 
                     <div v-if="demo" class="demo-banner">
-                        <div class="demo-banner__text"><v-icon size="18">mdi-play-circle-outline</v-icon> Demo motor, read only</div>
-                        <v-btn block :to="'/motorDesign'" color="accent" variant="flat" data-cy="tryIt" append-icon="mdi-arrow-right">Try it !</v-btn>
+                        <div class="demo-banner__text"><v-icon size="18">mdi-play-circle-outline</v-icon> {{ $t('tool.demoBanner') }}</div>
+                        <v-btn block :to="'/motorDesign'" color="accent" variant="flat" data-cy="tryIt" append-icon="mdi-arrow-right">{{ $t('tool.tryIt') }}</v-btn>
                     </div>
                     <solid-rocket-motor ref="form" :units="units" @computation-success="loadResult" @reset="formReset" @showDocumentation="$refs.helpDialog.show()"/>
 
@@ -113,13 +113,13 @@
                     <v-card>
                         <div class="result-header" id="performanceInfosToolbar">
                             <div>
-                                <div class="meteor-eyebrow">Results</div>
-                                <h2 class="result-title">Motor performance</h2>
+                                <div class="meteor-eyebrow">{{ $t('tool.results') }}</div>
+                                <h2 class="result-title">{{ $t('tool.motorPerformance') }}</h2>
                             </div>
                             <v-spacer></v-spacer>
                             <v-btn class="tooglePerf" variant="tonal" color="primary" size="small"
                                    :icon="showPerformanceInfo ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-                                   :aria-label="showPerformanceInfo ? 'Hide performance' : 'Show performance'"
+                                   :aria-label="showPerformanceInfo ? $t('tool.hidePerformance') : $t('tool.showPerformance')"
                                    @click="showPerformanceInfo = !showPerformanceInfo">
                             </v-btn>
                         </div>
@@ -136,20 +136,20 @@
                                             </v-icon>
                                         </v-btn>
                                     </template>
-                                    <span>Restore last motor configuration</span>
+                                    <span>{{ $t('tool.restoreLast') }}</span>
                                 </v-tooltip>
                                 <v-tooltip location="bottom">
                                     <template v-slot:activator="{ props }">
                                         <v-switch
                                             v-bind="props"
-                                            label="Compare motors"
+                                            :label="$t('tool.compareMotors')"
                                             density="compact"
                                             color="primary"
                                             hide-details
                                             v-model="showComparison"
                                         ></v-switch>
                                     </template>
-                                    <span>Compare with previous motor</span>
+                                    <span>{{ $t('tool.compareTooltip') }}</span>
                                 </v-tooltip>
                                 <v-tooltip location="bottom"  v-if="showUseRefBtn">
                                     <template v-slot:activator="{ props }">
@@ -167,9 +167,9 @@
                                             <v-icon start v-else>
                                                 mdi-tag
                                             </v-icon>
-                                            {{useAsRef ?  'Remove reference' : 'Use as reference'}}</v-btn>
+                                            {{ useAsRef ? $t('tool.removeReference') : $t('tool.useAsReference') }}</v-btn>
                                     </template>
-                                    <span>Use this motor as a reference for all comparisons, instead of using the engine from the previous computation.</span>
+                                    <span>{{ $t('tool.referenceTooltip') }}</span>
                                 </v-tooltip>
                                 <v-spacer></v-spacer>
                                 <export-rasp ref="rasp" :units="units"></export-rasp>
@@ -181,8 +181,8 @@
                 <v-card class="mt-4 chart-card">
                     <div class="result-header pb-0">
                         <div>
-                            <div class="meteor-eyebrow">Simulation</div>
-                            <h2 class="result-title">Thrust curve</h2>
+                            <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
+                            <h2 class="result-title">{{ $t('tool.thrustCurve') }}</h2>
                         </div>
                     </div>
                     <thrust-graphical-result :units="units" ref="thrustGraphicalResult"/>
@@ -271,7 +271,7 @@ export default {
             this.$refs.form.exportRASP()
         },
         propellantUnknown() {
-            this.errorMessage = 'You have deleted the propellant for this motor, please choose a new one'
+            this.errorMessage = this.$t('tool.propellantDeleted')
             this.displayImportError = true
             setTimeout(() => {
                 this.displayImportError = false
@@ -308,7 +308,7 @@ export default {
                     scope.importInProgress = false
                 })
             } else {
-                scope.errorMessage = `Your motor "${loadedConfig.name}" is invalid`
+                scope.errorMessage = scope.$t('tool.motorInvalid', { name: loadedConfig.name })
                 scope.displayImportError = true
             }
         },
@@ -363,14 +363,14 @@ export default {
             if (this.motorId) {
                 Axios.put(`/motors/${this.motorId}`, request)
                     .then(() => {
-                        this.successMessage = 'Motor saved'
+                        this.successMessage = this.$t('tool.motorSaved')
                         this.displaySuccess = true
                         setTimeout(() => {
                             this.displaySuccess = false
                         }, 4000)
                     })
                     .catch(() => {
-                        this.errorMessage = 'Saving failed due to unkonw reason! Please contact the support.'
+                        this.errorMessage = this.$t('tool.saveFailed')
                         this.displayImportError = true
                     })
                     .finally(() => {
@@ -380,7 +380,7 @@ export default {
                 Axios.post(`/motors`, request)
                     .then((response) => {
                         this.motorId = extractIdFromHateoasResponse(response)
-                        this.successMessage = 'Motor saved'
+                        this.successMessage = this.$t('tool.motorSaved')
                         this.displaySuccess = true
                         setTimeout(() => {
                             this.displaySuccess = false
@@ -389,10 +389,10 @@ export default {
                     .catch((error) => {
                         console.error(error)
                         if (error.response.status === 409) {
-                            this.errorMessage = 'You can\'t have two motors with the same name, please change it to before save as new motor'
+                            this.errorMessage = this.$t('tool.duplicateName')
                             this.displayImportError = true
                         } else {
-                            this.errorMessage = 'Saving failed due to unkonw reason! Please contact the support.'
+                            this.errorMessage = this.$t('tool.saveFailed')
                             this.displayImportError = true
                         }
                     })

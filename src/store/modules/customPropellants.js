@@ -1,5 +1,6 @@
 // initial state
 import Axios from 'axios'
+import { t } from '@/i18n/index.js'
 
 const state = () => ({
     customPropellants: [],
@@ -26,7 +27,7 @@ const actions = {
             })
             .catch(function(error) {
                 console.error(error)
-                showError('Failed to retrieve propellant list')
+                showError(t('propellants.loadFailed'))
             })
             .finally(() => commit('setLoadingPropellant', false))
     },
@@ -35,7 +36,7 @@ const actions = {
             .then(successCallback)
             .catch(function(error) {
                 console.error(error)
-                showError('Delete action failed')
+                showError(t('propellants.deleteFailed'))
             })
             .finally(() => dispatch('loadCustomPropellants'))
     }

@@ -12,18 +12,18 @@
 
             <div class="run-toolbar" v-if="!disabledButtons" id="runComputationToolbar">
                 <v-btn @click="reset" variant="text" prepend-icon="mdi-restore">
-                    Reset
+                    {{ $t('common.reset') }}
                 </v-btn>
                 <v-tooltip location="top">
                     <template v-slot:activator="{ props }">
-                        <v-btn v-bind="props" @click="$refs.advanceSettings.show()" variant="tonal" color="primary" aria-label="Advanced configuration">
+                        <v-btn v-bind="props" @click="$refs.advanceSettings.show()" variant="tonal" color="primary" :aria-label="$t('run.advanced')">
                             <v-icon id="btnAdvancedSettings">mdi-tune-variant</v-icon>
                         </v-btn>
                     </template>
-                    <span>Advanced configuration</span>
+                    <span>{{ $t('run.advanced') }}</span>
                 </v-tooltip>
                 <v-btn class="run-toolbar__submit" @click="runComputation" color="primary" variant="flat" :loading="loading" prepend-icon="mdi-rocket-launch">
-                    Submit
+                    {{ $t('run.submit') }}
                 </v-btn>
             </div>
 
@@ -31,7 +31,7 @@
 
                 <v-card>
                     <v-card-title class="dialog-title">
-                        Computation failed
+                        {{ $t('run.failed') }}
                     </v-card-title>
 
                     <v-card-text class="mt-5">
@@ -52,12 +52,12 @@
                         <v-btn
                             color="secondary"
                             @click="$emit('showDocumentation')">
-                            Read documentation
+                            {{ $t('run.readDocumentation') }}
                         </v-btn>
                         <v-btn
                             color="primary"
                             @click="showError = false">
-                            Close
+                            {{ $t('common.close') }}
                         </v-btn>
                     </v-card-actions>
                 </v-card>
@@ -67,7 +67,7 @@
             <v-row>
                 <v-col class="align-self-center text-center">
                     <v-progress-circular class="align-center" indeterminate size="64" color="accent" width="6"></v-progress-circular>
-                    <div class="text-center mt-30"><h3 class="text-white">Computation in progress ...</h3></div>
+                    <div class="text-center mt-30"><h3 class="text-white">{{ $t('run.inProgress') }}</h3></div>
                 </v-col>
             </v-row>
         </v-overlay>
@@ -190,7 +190,7 @@ export default {
                             if (error.response && error.response.data) {
                                 component.errorMessage = error.response.data.message
                             } else {
-                                component.errorMessage = 'Computation failed due to unknown error'
+                                component.errorMessage = component.$t('run.unknownError')
                             }
 
                             component.errorDetail = null
@@ -215,7 +215,7 @@ export default {
         },
         checkMotorDimensions() {
             if (this.formValue.chamberLength < this.formValue.grainConfig.segmentLength * this.formValue.grainConfig.numberOfSegment) {
-                this.errorDetail = `The 'combustion chamber length' should be >= 'grain segment length' times 'number of segment'. Otherwise your grain configuration will not fit into your motor. Increase your combustion chamber length and/or decrease : grain segment length, number of segment.`
+                this.errorDetail = this.$t('run.dimensionsError')
                 this.showError = true
                 return false
             }

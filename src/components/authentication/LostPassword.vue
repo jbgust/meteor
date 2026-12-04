@@ -6,7 +6,7 @@
                     <v-card-title>
                         <v-icon size="80" color="primary">mdi-rocket-launch</v-icon>
                         <h2>
-                            Reset your password
+                            {{ $t('auth.resetTitle') }}
                         </h2>
                     </v-card-title>
                     <v-card-text>
@@ -25,7 +25,7 @@
                             <v-text-field variant="outlined"
                                 id="emailResetPassword"
                                 v-model="email"
-                                label="E-mail"
+                                :label="$t('auth.email')"
                                 :rules="emailRules"
                                 required
                             ></v-text-field>
@@ -36,7 +36,7 @@
                                 @click="resetPassword"
                                 :loading="loading"
                             >
-                                Reset
+                                {{ $t('common.reset') }}
                             </v-btn>
                         </v-form>
                     </v-card-text>
@@ -73,13 +73,13 @@ export default {
                             email: this.email
                         })
                             .then(() => {
-                                me.message = 'A reset link has been sent to your address. Also please check the Spam folder in your mailbox.'
+                                me.message = me.$t('auth.resetSent')
                                 me.messageType = 'info'
                                 me.showMessage = true
                                 me.loading = false
                             })
                             .catch((error) => {
-                                me.message = 'Failed to send reset link, please double check your email. If the problem persist please contact us.'
+                                me.message = me.$t('auth.resetFailed')
                                 me.messageType = 'error'
                                 me.showMessage = true
                                 me.loading = false

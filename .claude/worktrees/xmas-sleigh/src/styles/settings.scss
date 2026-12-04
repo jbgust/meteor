@@ -1,0 +1,21 @@
+/**
+ * src/styles/settings.scss
+ *
+ * Vuetify Sass settings (https://vuetifyjs.com/features/sass-variables/).
+ * Breakpoints are the Vuetify 3 ones (also set in plugins/vuetify.js); buttons and card titles follow the
+ * Meteor design (see styles/app.css).
+ */
+@use 'vuetify/settings' with (
+    $grid-breakpoints: (
+        'md': 960px,
+        'lg': 1280px,
+        'xl': 1920px,
+        'xxl': 2560px,
+    ),
+    $button-text-transform: none,
+    $button-text-letter-spacing: .01em,
+    $button-font-weight: 600,
+    $card-title-font-size: 1.15rem,
+    $card-title-font-weight: 600,
+    $card-title-letter-spacing: 0,
+);

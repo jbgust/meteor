@@ -1,32 +1,32 @@
 <template>
         <v-btn id="btnShowRASPExport" class="pr-4" @click="show" color="primary" variant="tonal" density="compact">
             <v-icon start>mdi-file-export-outline</v-icon>
-            RASP export
+            {{ $t('rasp.title') }}
             <v-layout>
                 <v-dialog scrollable v-model="dialog" persistent max-width="600px">
                     <v-card>
                         <v-card-title class="dialog-title">
-                            RASP export
+                            {{ $t('rasp.title') }}
                         </v-card-title>
                         <v-card-text>
                             <v-layout column>
                                 <v-col>
                                     <div style="padding: 10px;">
                                         <v-form ref="exportRaspForm" class="mr-5 ml-5">
-                                            <v-text-field id="motorDiameter" label="Motor diameter:" v-model="config.motorDiameter" :rules="motorDiameterRules" :suffix="units.lengthUnit"/>
-                                            <v-text-field id="motorLength" label="Motor length:" :rules="motorLengthRules" :suffix="units.lengthUnit" v-model="config.motorLength"/>
-                                            <v-text-field id="motorWeight" label="Motor weight:" :rules="massRules" :suffix="units.massUnit" v-model="config.motorWeight"/>
-                                            <v-text-field id="delay" label="Delay:"  suffix="s" persistent-hint :hint="delayHint" :rules="delayRules" v-model="config.delay"/>
+                                            <v-text-field id="motorDiameter" :label="$t('rasp.motorDiameter')" v-model="config.motorDiameter" :rules="motorDiameterRules" :suffix="units.lengthUnit"/>
+                                            <v-text-field id="motorLength" :label="$t('rasp.motorLength')" :rules="motorLengthRules" :suffix="units.lengthUnit" v-model="config.motorLength"/>
+                                            <v-text-field id="motorWeight" :label="$t('rasp.motorWeight')" :rules="massRules" :suffix="units.massUnit" v-model="config.motorWeight"/>
+                                            <v-text-field id="delay" :label="$t('rasp.delay')" suffix="s" persistent-hint :hint="$t('rasp.delayHint')" :rules="delayRules" v-model="config.delay"/>
                                         </v-form>
                                     </div>
                                 </v-col>
                             </v-layout>
                         </v-card-text>
                         <v-card-actions>
-                            <v-btn @click="$refs.helpDialog.show()">Help</v-btn>
+                            <v-btn @click="$refs.helpDialog.show()">{{ $t('common.help') }}</v-btn>
                             <v-spacer></v-spacer>
-                            <v-btn @click="close">Close</v-btn>
-                            <v-btn id="btnExportRASP" v-if="isLogged" @click="isFormValid" :loading="computationInProgress" color="primary">Export</v-btn>
+                            <v-btn @click="close">{{ $t('common.close') }}</v-btn>
+                            <v-btn id="btnExportRASP" v-if="isLogged" @click="isFormValid" :loading="computationInProgress" color="primary">{{ $t('common.export') }}</v-btn>
                         </v-card-actions>
                     </v-card>
                 </v-dialog>
@@ -42,7 +42,6 @@ import { greaterThanRule, regexValidator, requiredValidator } from '../../module
 import HelpDialog from '../motor/HelpDialog.vue'
 import { mapGetters } from 'vuex'
 import { SI_UNITS } from '@/modules/computationUtils.mjs'
-const delayHintMessage = 'This is the list of available delays, separated by dashes. If the motor has an ejection charge but no delay use "0" and if it has no ejection charge at all use "P" (plugged).'
 export default {
     name: 'export-rasp',
     components: { HelpDialog },
@@ -58,9 +57,11 @@ export default {
             motorDiameterRules: [],
             motorLengthRules: [],
             massRules: [],
-            delayHint: delayHintMessage,
             computationInProgress: false,
-            delayRules: [requiredValidator('Field is required'), regexValidator(/^([0-9]+|P)(-([0-9]+|P))*$/g, `Invalid format. ${delayHintMessage}`)]
+            delayRules: [
+                requiredValidator(() => this.$t('validation.required')),
+                regexValidator(/^([0-9]+|P)(-([0-9]+|P))*$/g, () => this.$t('rasp.invalidFormat', { hint: this.$t('rasp.delayHint') }))
+            ]
         }
     },
     computed: {
@@ -128,7 +129,7 @@ export default {
                 })
                 .catch(function(error) {
                     me.computationInProgress = false
-                    alert('Export fail due to unknown error')
+                    alert(me.$t('rasp.exportFailed'))
                     console.error(error)
                 })
 

@@ -3,7 +3,7 @@
         <template v-slot:activator>
             <v-badge
                 color="accent"
-                class="mx-4 align-self-center news-bell"
+                class="mx-3 align-self-center news-bell"
                 :content="newNews.length"
                 v-show="newNews.length > 0"
             >
@@ -18,7 +18,7 @@
             <v-icon
                 v-show="newNews.length==0"
                 id="newsMeteorBtn2"
-                class="mx-4 align-self-center news-bell"
+                class="mx-3 align-self-center news-bell"
                 size="large"
                 @click="sheet = true"
             >
@@ -27,9 +27,9 @@
         </template>
 
         <v-sheet class="news-sheet" theme="light">
-            <div class="text-center"><span class="meteor-eyebrow">Release notes</span></div>
+            <div class="text-center"><span class="meteor-eyebrow">{{ $t('news.releaseNotes') }}</span></div>
             <h2 align="center" id="bottomPageNews" class="mb-6">
-                What's new!
+                {{ $t('news.whatsNew') }}
             </h2>
             <news-content :notReadNewsIds="newNews"/>
         </v-sheet>

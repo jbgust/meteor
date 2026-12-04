@@ -7,39 +7,34 @@
                 <div class="hero-text">
                     <div class="hero-chip">
                         <v-icon size="16">mdi-rocket-launch</v-icon>
-                        Free &middot; Open source &middot; Based on JSRM
+                        {{ $t('home.chip') }}
                     </div>
-                    <h1>
-                        Design your <span class="hero-highlight">solid rocket motor</span>
-                    </h1>
-                    <p class="hero-subtitle">
-                        Meteor is a modern and free application that helps you to design your motor:
-                        pick a propellant and a grain, get thrust, pressure and the optimal nozzle in seconds.
-                    </p>
+                    <i18n-t scope="global" keypath="home.title" tag="h1">
+                        <template v-slot:highlight><span class="hero-highlight">{{ $t('home.titleHighlight') }}</span></template>
+                    </i18n-t>
+                    <p class="hero-subtitle">{{ $t('home.subtitle') }}</p>
                     <div class="hero-actions">
                         <v-btn :to="'/motorDesign'" id="btnTryIt" color="accent" variant="flat" size="large" append-icon="mdi-arrow-right">
-                            Try it!
+                            {{ $t('home.tryIt') }}
                         </v-btn>
                         <v-btn :to="'/demo'" variant="outlined" size="large" class="hero-btn-ghost" prepend-icon="mdi-play">
-                            View demo
+                            {{ $t('home.viewDemo') }}
                         </v-btn>
                     </div>
-                    <div class="hero-signup">
-                        No account yet?
-                        <router-link to="/signup">Sign up for METEOR</router-link>
-                        to save your motors and propellants.
-                    </div>
+                    <i18n-t scope="global" keypath="home.signup" tag="div" class="hero-signup">
+                        <template v-slot:link><router-link to="/signup">{{ $t('home.signupLink') }}</router-link></template>
+                    </i18n-t>
                 </div>
                 <div class="hero-visual" aria-hidden="true">
                     <div class="hero-visual-glow"></div>
                     <hero-grain class="hero-grain-svg"/>
-                    <div class="hero-visual-caption">Finocyl grain &middot; burn simulation</div>
+                    <div class="hero-visual-caption">{{ $t('home.grainCaption') }}</div>
                 </div>
             </div>
             <div class="hero-stats">
-                <div><b>7</b><span>grain configurations</span></div>
-                <div><b>Any</b><span>solid propellant</span></div>
-                <div><b>100%</b><span>free, no ads</span></div>
+                <div><b>7</b><span>{{ $t('home.stats.grains') }}</span></div>
+                <div><b>{{ $t('home.stats.any') }}</b><span>{{ $t('home.stats.anyLabel') }}</span></div>
+                <div><b>100%</b><span>{{ $t('home.stats.free') }}</span></div>
             </div>
         </section>
 
@@ -47,34 +42,30 @@
             <div class="revival-card">
                 <div class="revival-icon"><v-icon size="30">mdi-robot-happy-outline</v-icon></div>
                 <div class="revival-body">
-                    <div class="meteor-eyebrow">Good news</div>
-                    <h2>Saved by AI: Meteor keeps flying!</h2>
-                    <p>
-                        Meteor was due to shut down at the end of 2026. Thanks to AI, the project has been saved:
-                        its maintenance and development are now carried out with the help of AI, so Meteor will keep
-                        helping you design your motors.
-                    </p>
+                    <div class="meteor-eyebrow">{{ $t('home.revival.eyebrow') }}</div>
+                    <h2>{{ $t('home.revival.title') }}</h2>
+                    <p>{{ $t('home.revival.text') }}</p>
                     <p class="revival-access">
                         <v-icon size="18">mdi-information-outline</v-icon>
-                        <span>The <b>access terms</b> of the application will change. More details will be published here soon.</span>
+                        <span v-html="$t('home.revival.access')"></span>
                     </p>
                 </div>
                 <div class="revival-actions">
-                    <v-btn color="primary" variant="flat" href="mailto:meteor@open-sky.fr?subject=METEOR" append-icon="mdi-email-edit-outline">Contact</v-btn>
+                    <v-btn color="primary" variant="flat" href="mailto:meteor@open-sky.fr?subject=METEOR" append-icon="mdi-email-edit-outline">{{ $t('common.contact') }}</v-btn>
                 </div>
             </div>
         </section>
 
         <section class="meteor-page pt-0">
             <div class="section-head">
-                <div class="meteor-eyebrow">Why using it?</div>
-                <h2>Everything you need to design your motor</h2>
+                <div class="meteor-eyebrow">{{ $t('home.why') }}</div>
+                <h2>{{ $t('home.whyTitle') }}</h2>
             </div>
             <div class="features">
-                <div class="feature" v-for="feature in features" :key="feature.title">
+                <div class="feature" v-for="feature in features" :key="feature.key">
                     <div class="feature-icon"><v-icon>{{ feature.icon }}</v-icon></div>
-                    <h3>{{ feature.title }}</h3>
-                    <p v-html="feature.text"></p>
+                    <h3>{{ $t(`home.features.${feature.key}.title`) }}</h3>
+                    <p v-html="$t(`home.features.${feature.key}.text`)"></p>
                 </div>
             </div>
         </section>
@@ -82,25 +73,24 @@
         <section class="band">
             <div class="meteor-page news-grid">
                 <div>
-                    <div class="meteor-eyebrow">Release notes</div>
-                    <h2 class="mb-6">What's new!</h2>
+                    <div class="meteor-eyebrow">{{ $t('news.releaseNotes') }}</div>
+                    <h2 class="mb-6">{{ $t('news.whatsNew') }}</h2>
                     <news-content/>
                 </div>
                 <div>
-                    <div class="meteor-eyebrow">Roadmap</div>
-                    <h2 class="mb-6">Next features</h2>
+                    <div class="meteor-eyebrow">{{ $t('home.roadmap') }}</div>
+                    <h2 class="mb-6">{{ $t('home.nextFeatures') }}</h2>
                     <ul class="roadmap">
                         <li class="roadmap-highlight">
                             <v-icon size="20">mdi-star-four-points-outline</v-icon>
-                            <span>New way to compute star grain, (contribution needed, feel free to contact us)</span>
+                            <span>{{ $t('home.roadmapItems.star') }}</span>
                         </li>
-                        <li><v-icon size="20">mdi-weather-windy</v-icon><span>Erosive burning design helper</span></li>
-                        <li><v-icon size="20">mdi-chart-multiple</v-icon><span>Comparison of multiple motor configurations on one same graph</span></li>
-                        <li><v-icon size="20">mdi-auto-fix</v-icon><span>Automatic optimization of the configuration (ex: finding best grain core diameter)</span></li>
-                        <li><v-icon size="20">mdi-translate</v-icon><span>Support of other languages (contribution needed, feel free to contact us)</span></li>
+                        <li><v-icon size="20">mdi-weather-windy</v-icon><span>{{ $t('home.roadmapItems.erosive') }}</span></li>
+                        <li><v-icon size="20">mdi-chart-multiple</v-icon><span>{{ $t('home.roadmapItems.compare') }}</span></li>
+                        <li><v-icon size="20">mdi-auto-fix</v-icon><span>{{ $t('home.roadmapItems.optimization') }}</span></li>
                     </ul>
                     <v-btn variant="outlined" color="primary" class="mt-4" href="mailto:meteor@open-sky.fr?subject=New Feature METEOR" append-icon="mdi-email-edit-outline">
-                        Request new feature
+                        {{ $t('home.requestFeature') }}
                     </v-btn>
                 </div>
             </div>
@@ -110,13 +100,13 @@
             <div class="about">
                 <div class="about-icon"><v-icon size="34">mdi-language-java</v-icon></div>
                 <div>
-                    <div class="meteor-eyebrow">About JSRM</div>
-                    <h2>Java Solid Rocket Motor</h2>
+                    <div class="meteor-eyebrow">{{ $t('home.about.eyebrow') }}</div>
+                    <h2>{{ $t('home.about.title') }}</h2>
                     <ul>
-                        <li>Meteor uses <a href="https://github.com/jbgust/jsrm" target="_blank">JSRM library</a> as computation model.</li>
-                        <li>It works with any solid propellant</li>
-                        <li>It works with many grain configuration</li>
-                        <li>JSRM is the Java implementation of SRM Excel file made By <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>.</li>
+                        <li v-html="$t('home.about.library')"></li>
+                        <li>{{ $t('home.about.anyPropellant') }}</li>
+                        <li>{{ $t('home.about.manyGrains') }}</li>
+                        <li v-html="$t('home.about.nakka')"></li>
                     </ul>
                 </div>
             </div>
@@ -134,16 +124,17 @@ export default {
     components: { NewsContent, HeroGrain },
     data() {
         return {
+            // texts in the home.features messages
             features: [
-                { icon: 'mdi-currency-usd-off', title: 'Free', text: 'It\'s free, why taking a paid solution?' },
-                { icon: 'mdi-check-decagram-outline', title: 'Reliable results', text: 'Meteor uses the same calculation model as the famous <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">SRM Excel file</a>' },
-                { icon: 'mdi-flask-outline', title: 'Any propellant', text: 'Compatible with any solid propellant' },
-                { icon: 'mdi-star-four-points-outline', title: 'Multiple grain configurations', text: 'C slot, end burner, finocyl, hollow cylinder, moon burner, rod and tube, star' },
-                { icon: 'mdi-gesture-tap', title: 'Easy to use', text: 'Fill the form, submit, read the thrust curve.' },
-                { icon: 'mdi-content-save-outline', title: 'Save your work', text: 'Keep your motors and custom propellants in your account.' },
-                { icon: 'mdi-cone', title: 'Optimal nozzle design', text: 'By default Meteor computes the best nozzle expansion ratio' },
-                { icon: 'mdi-tune-variant', title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' },
-                { icon: 'mdi-ruler-square-compass', title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' }
+                { key: 'free', icon: 'mdi-currency-usd-off' },
+                { key: 'reliable', icon: 'mdi-check-decagram-outline' },
+                { key: 'propellant', icon: 'mdi-flask-outline' },
+                { key: 'grains', icon: 'mdi-star-four-points-outline' },
+                { key: 'easy', icon: 'mdi-gesture-tap' },
+                { key: 'save', icon: 'mdi-content-save-outline' },
+                { key: 'nozzle', icon: 'mdi-cone' },
+                { key: 'advanced', icon: 'mdi-tune-variant' },
+                { key: 'dimensioning', icon: 'mdi-ruler-square-compass' }
             ]
         }
     }

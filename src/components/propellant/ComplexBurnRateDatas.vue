@@ -6,9 +6,9 @@
                     closable
                     variant="outlined">
                     <ul style="text-align: left">
-                        <li>Pressure intervals must not overlap.</li>
-                        <li>If combustion chamber encounters a value that is not covered by your data, the calculation will fail. </li>
-                        <li>Provide upper and lower pressure bounds that encompass the pressure range encountered by your motor.</li>
+                        <li>{{ $t('burnData.infoNoOverlap') }}</li>
+                        <li>{{ $t('burnData.infoNotCovered') }}</li>
+                        <li>{{ $t('burnData.infoBounds') }}</li>
                     </ul>
                 </v-alert>
             </v-col>
@@ -18,7 +18,7 @@
                     color="error"
                     icon="mdi-alert-box-outline"
                     variant="outlined">
-                    Your burn rate data should not be empty or has incorrect values.
+                    {{ $t('burnData.invalid') }}
                 </v-alert>
             </v-col>
 
@@ -27,19 +27,19 @@
             :headers="headers"
             :items="burnRateDatas"
             hide-default-footer
-            no-data-text="No burn rate data"
+            :no-data-text="$t('burnData.noData')"
             class="elevation-1">
 
             <template v-slot:top>
                 <v-toolbar flat color="white">
                     <v-btn @click="openEditor" id="addBurRateDateBtn">
                         <v-icon>mdi-playlist-plus</v-icon>
-                        add
+                        {{ $t('burnData.add') }}
                     </v-btn>
                 </v-toolbar>
             </template>
             <template v-slot:item.fromPressureIncluded="{ item }">
-                {{ `${item.fromPressureIncluded} to ${item.toPressureExcluded} ${units.pressureUnit}`}}
+                {{ $t('burnData.range', { from: item.fromPressureIncluded, to: item.toPressureExcluded, unit: units.pressureUnit }) }}
             </template>
             <template v-slot:item.action="{ item }">
                 <v-icon
@@ -71,14 +71,18 @@ export default {
     },
     data() {
         return {
-            headers: [
-                { title: 'Pressure', value: 'fromPressureIncluded' },
-                { title: 'Burn rate coeff.', value: 'burnRateCoefficient' },
-                { title: 'Pressure exp.', value: 'pressureExponent' },
-                { title: 'Actions', value: 'action', sortable: false }
-            ],
             burnRateDatas: [],
             showError: false
+        }
+    },
+    computed: {
+        headers() {
+            return [
+                { title: this.$t('burnData.pressure'), value: 'fromPressureIncluded' },
+                { title: this.$t('burnData.coefficient'), value: 'burnRateCoefficient' },
+                { title: this.$t('burnData.exponent'), value: 'pressureExponent' },
+                { title: this.$t('common.actions'), value: 'action', sortable: false }
+            ]
         }
     },
     methods: {

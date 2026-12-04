@@ -3,16 +3,16 @@
         <v-dialog scrollable v-model="dialog" persistent max-width="350px">
             <v-card>
                 <v-card-title class="dialog-title">
-                    Burn data editor
+                    {{ $t('burnData.title') }}
                 </v-card-title>
                 <v-card-text>
                     <v-layout>
                         <v-col>
                                 <v-form ref="burnRateEditorForm" class="mr-5 ml-5">
-                                    <v-text-field id="startPressureInput" label="From pressure (included):" v-model="burnData.fromPressureIncluded" :suffix="units.pressureUnit" :rules="numberRule"/>
-                                    <v-text-field id="endPressureInput" label="To pressure (excluded):" v-model="burnData.toPressureExcluded" :suffix="units.pressureUnit" :rules="numberRule" :error-messages="endPressureErrorMessage"/>
-                                    <v-text-field id="burnRateCoeffInput" label="Burn rate coefficient:" v-model="burnData.burnRateCoefficient" :hint="hintBurnRate" persistent-hint :rules="numberRule"/>
-                                    <v-text-field id="pressureExponentInput" label="Pressure exponent:" v-model="burnData.pressureExponent" :hint="hintBurnRate" persistent-hint :rules="numberRule"/>
+                                    <v-text-field id="startPressureInput" :label="$t('burnData.fromPressure')" v-model="burnData.fromPressureIncluded" :suffix="units.pressureUnit" :rules="numberRule"/>
+                                    <v-text-field id="endPressureInput" :label="$t('burnData.toPressure')" v-model="burnData.toPressureExcluded" :suffix="units.pressureUnit" :rules="numberRule" :error-messages="endPressureErrorMessage"/>
+                                    <v-text-field id="burnRateCoeffInput" :label="$t('burnData.burnRateCoefficient')" v-model="burnData.burnRateCoefficient" :hint="$t('propellantEditor.burnRateHint')" persistent-hint :rules="numberRule"/>
+                                    <v-text-field id="pressureExponentInput" :label="$t('burnData.pressureExponent')" v-model="burnData.pressureExponent" :hint="$t('propellantEditor.burnRateHint')" persistent-hint :rules="numberRule"/>
                                 </v-form>
 
                         </v-col>
@@ -20,8 +20,8 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn @click="cancel">Cancel</v-btn>
-                    <v-btn color="primary" @click="isFormValid" id="saveBurnRateDataBtn">Save</v-btn>
+                    <v-btn @click="cancel">{{ $t('common.cancel') }}</v-btn>
+                    <v-btn color="primary" @click="isFormValid" id="saveBurnRateDataBtn">{{ $t('common.save') }}</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -40,7 +40,6 @@ export default {
             dialog: false,
             burnData: {},
             originalBurnData: {},
-            hintBurnRate: 'Value is different between SI and Imperial',
             createMode: false,
             numberRule: numberRule()
         }
@@ -90,7 +89,7 @@ export default {
             let errors = []
             if (this.burnData && this.burnData.toPressureExcluded && this.burnData.fromPressureIncluded &&
                 parseFloat(this.burnData.fromPressureIncluded) >= parseFloat(this.burnData.toPressureExcluded)) {
-                errors.push('\'To pressure\' should be greater than \'From pressure\'')
+                errors.push(this.$t('burnData.toGreaterThanFrom'))
             }
             return errors
         }

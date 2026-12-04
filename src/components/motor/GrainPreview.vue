@@ -2,7 +2,7 @@
     <div v-if="section || modelValue.grainType" class="grain-preview text-center my-4" id="grainPreview">
         <div v-if="section" class="d-flex justify-center align-center flex-wrap">
             <figure class="mx-3">
-                <svg :viewBox="crossSectionViewBox" class="grain-preview__svg" role="img" :aria-label="`${grainLabel} cross-section`">
+                <svg :viewBox="crossSectionViewBox" class="grain-preview__svg" role="img" :aria-label="$t('preview.crossSectionAria', { grain: grainLabel })">
                     <defs>
                         <clipPath :id="clipId">
                             <circle cx="0" cy="0" :r="crossSection.grainRadius"/>
@@ -20,10 +20,10 @@
                     </g>
                     <circle class="grain-preview__outline" cx="0" cy="0" :r="section.outerRadius"/>
                 </svg>
-                <figcaption class="text-body-small text-medium-emphasis">Cross-section</figcaption>
+                <figcaption class="text-body-small text-medium-emphasis">{{ $t('preview.crossSection') }}</figcaption>
             </figure>
             <figure v-if="sideView" class="mx-3">
-                <svg :viewBox="sideViewBox" class="grain-preview__svg" :style="sideViewStyle" role="img" aria-label="End burner longitudinal section">
+                <svg :viewBox="sideViewBox" class="grain-preview__svg" :style="sideViewStyle" role="img" :aria-label="$t('preview.sideAria')">
                     <defs>
                         <clipPath :id="`${clipId}-side`">
                             <rect x="0" :y="-sideView.radius" :width="sideView.grainLength" :height="sideView.radius * 2"/>
@@ -36,22 +36,22 @@
                     </g>
                     <rect class="grain-preview__outline" x="0" :y="-sideView.radius" :width="section.sideView.length" :height="sideView.radius * 2"/>
                 </svg>
-                <figcaption class="text-body-small text-medium-emphasis">Side cut (nozzle side →)</figcaption>
+                <figcaption class="text-body-small text-medium-emphasis">{{ $t('preview.sideCut') }}</figcaption>
             </figure>
         </div>
         <div v-if="section && web > 0" class="d-flex justify-center align-center text-body-small text-medium-emphasis">
             <v-btn :icon="playing ? 'mdi-pause' : 'mdi-play'" size="x-small" variant="text" density="comfortable"
-                   id="grainBurnToggle" :aria-label="playing ? 'Pause burn animation' : 'Play burn animation'" @click="playing = !playing"/>
-            <span id="grainBurnProgress">Web burnt: {{ burnt.toFixed(1) }} / {{ web.toFixed(1) }} {{ lengthUnit }} ({{ Math.round(progress * 100) }}%)</span>
+                   id="grainBurnToggle" :aria-label="playing ? $t('preview.pause') : $t('preview.play')" @click="playing = !playing"/>
+            <span id="grainBurnProgress">{{ $t('preview.webBurnt', { burnt: burnt.toFixed(1), web: web.toFixed(1), unit: lengthUnit, percent: Math.round(progress * 100) }) }}</span>
         </div>
         <div v-else-if="section" class="text-body-small text-medium-emphasis">
-            No exposed surface in the cross-section: nothing to animate.
+            {{ $t('preview.noExposedSurface') }}
         </div>
         <div v-else-if="modelValue.grainType" class="text-body-small text-medium-emphasis">
-            Fill in the grain dimensions to see its shape.
+            {{ $t('preview.fillDimensions') }}
         </div>
         <div v-if="section && section.chamberRadius" class="text-body-small text-medium-emphasis">
-            Dashed line: combustion chamber
+            {{ $t('preview.chamberLine') }}
         </div>
         <div v-for="warning in warnings" :key="warning" class="text-body-small text-warning">
             <v-icon size="small" color="warning">mdi-alert</v-icon> {{ warning }}
@@ -66,6 +66,20 @@ import { createBurnLoop } from '@/modules/burnAnimation.mjs'
 let instanceCount = 0
 
 const SIDE_VIEW_MAX = { width: 260, height: 180 }
+
+// messages of grainGeometry.mjs -> keys of preview.warnings
+const WARNING_KEYS = {
+    'Core diameter must be smaller than outer diameter': 'coreTooLarge',
+    'Fin diameter must be smaller than outer diameter': 'finTooLarge',
+    'Star diameter must be smaller than outer diameter': 'starTooLarge',
+    'Hole diameter must be smaller than outer diameter': 'holeTooLarge',
+    'Hole depth is longer than the segment': 'holeTooDeep',
+    'Core (diameter + offset) goes past the outer diameter': 'coreOffsetTooLarge',
+    'Slot depth is larger than outer diameter': 'slotTooDeep',
+    'Tube inner diameter must be smaller than tube outer diameter': 'tubeInnerTooLarge',
+    'Rod diameter must be smaller than tube inner diameter': 'rodTooLarge',
+    'Grain is larger than the combustion chamber': 'grainTooLarge'
+}
 
 export default {
     name: 'GrainPreview',
@@ -106,10 +120,12 @@ export default {
             return this.units?.lengthUnit ?? ''
         },
         warnings() {
-            return this.section?.warnings ?? []
+            // the geometry module gives English messages: shown in the current language
+            return (this.section?.warnings ?? []).map(warning =>
+                WARNING_KEYS[warning] ? this.$t(`preview.warnings.${WARNING_KEYS[warning]}`) : warning)
         },
         grainLabel() {
-            return (this.modelValue.grainType ?? '').replace(/_/g, ' ').toLowerCase()
+            return this.modelValue.grainType ? this.$t(`grain.types.${this.modelValue.grainType}`) : ''
         },
         crossSectionViewBox() {
             const size = this.section.viewRadius * 1.05

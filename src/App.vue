@@ -4,26 +4,26 @@
             <christmas-decor v-if="isChristmasSeason"/>
             <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer">
             </v-app-bar-nav-icon>
-            <router-link to="/home" class="brand" aria-label="Meteor home">
+            <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
                 <span class="brand-name">Meteor</span>
             </router-link>
 
             <nav class="main-nav hidden-sm-and-down">
-                <v-btn variant="text" :to="'/motorDesign'">
+                <v-btn variant="text" :to="'/motorDesign'" :title="$t('nav.motorDesign')">
                     <v-icon start id="btnMeteor">mdi-rocket-launch</v-icon>
-                    Motor design
+                    <span class="nav-label">{{ $t('nav.motorDesign') }}</span>
                 </v-btn>
-                <v-btn variant="text" :to="'/learn'" @click="hideBadgeFct1">
+                <v-btn variant="text" :to="'/learn'" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <v-icon start id="btnLearn">mdi-school-outline</v-icon>
-                    Learn rocketry
+                    <span class="nav-label">{{ $t('nav.learn') }}</span>
                     <template v-slot:append v-if="highlightNewsFct1">
-                        <v-badge color="accent" inline content="new"/>
+                        <v-badge color="accent" inline :content="$t('common.newBadge')"/>
                     </template>
                 </v-btn>
-                <v-btn variant="text" href="mailto:meteor@open-sky.fr?subject=METEOR">
+                <v-btn variant="text" href="mailto:meteor@open-sky.fr?subject=METEOR" :title="$t('common.contact')">
                     <v-icon start id="contactMain">mdi-email-edit-outline</v-icon>
-                    Contact
+                    <span class="nav-label">{{ $t('common.contact') }}</span>
                 </v-btn>
             </nav>
 
@@ -32,17 +32,18 @@
             <div class="hidden-sm-and-down d-flex align-center ga-1 ml-2">
                 <v-btn variant="text" :to="'/signin'" v-if="!isLogged">
                     <v-icon start id="btnSignIn">mdi-login</v-icon>
-                    Sign in
+                    {{ $t('common.signIn') }}
                 </v-btn>
                 <v-btn variant="flat" color="accent" :to="'/signup'" v-if="!isLogged">
                     <v-icon start id="btnSignUp">mdi-account-plus</v-icon>
-                    Sign up
+                    {{ $t('common.signUp') }}
                 </v-btn>
                 <v-btn variant="text" v-if="isLogged" @click="signOut">
                     <v-icon start id="btnSignOut">mdi-logout</v-icon>
-                    Sign out
+                    {{ $t('common.signOut') }}
                 </v-btn>
             </div>
+            <locale-switcher/>
             <meteor-news/>
         </v-app-bar>
 
@@ -51,23 +52,23 @@
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
                 <div>
                     <div class="brand-name">Meteor</div>
-                    <div class="drawer-subtitle">Solid rocket motor design</div>
+                    <div class="drawer-subtitle">{{ $t('nav.subtitle') }}</div>
                 </div>
             </div>
             <v-list nav density="comfortable" color="primary">
-                <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" title="Home"/>
-                <v-list-item :to="'/motorDesign'" prepend-icon="mdi-rocket-launch" title="Motor design"/>
-                <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" title="Demo"/>
-                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" title="Learn rocketry">
+                <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" :title="$t('nav.home')"/>
+                <v-list-item :to="'/motorDesign'" prepend-icon="mdi-rocket-launch" :title="$t('nav.motorDesign')"/>
+                <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')"/>
+                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <template v-slot:append v-if="highlightNewsFct1">
-                        <v-badge color="accent" inline content="new"/>
+                        <v-badge color="accent" inline :content="$t('common.newBadge')"/>
                     </template>
                 </v-list-item>
-                <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" title="Contact"/>
+                <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" :title="$t('common.contact')"/>
                 <v-divider class="my-2"/>
-                <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login" title="Sign in"/>
-                <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus" title="Sign up"/>
-                <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout" title="Sign out"/>
+                <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login" :title="$t('common.signIn')"/>
+                <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus" :title="$t('common.signUp')"/>
+                <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout" :title="$t('common.signOut')"/>
             </v-list>
         </v-navigation-drawer>
 
@@ -77,11 +78,12 @@
                 <div class="footer-inner">
                     <div class="footer-brand">
                         <v-icon size="18">mdi-meteor</v-icon>
-                        <span>Meteor &middot; free solid rocket motor design, powered by
-                            <a href="https://github.com/jbgust/jsrm" target="_blank">JSRM</a></span>
+                        <i18n-t scope="global" keypath="footer.tagline" tag="span">
+                            <template v-slot:jsrm><a href="https://github.com/jbgust/jsrm" target="_blank">JSRM</a></template>
+                        </i18n-t>
                     </div>
                     <a class="footer-link" href="https://github.com/jbgust/meteor" target="_blank">
-                        <v-icon size="18">mdi-github</v-icon> Open source
+                        <v-icon size="18">mdi-github</v-icon> {{ $t('footer.openSource') }}
                     </a>
                 </div>
             </footer>
@@ -92,10 +94,10 @@
             max-width="360">
             <v-card>
                 <v-card-title class="dialog-title">
-                    Token expired
+                    {{ $t('session.expiredTitle') }}
                 </v-card-title>
                 <v-card-text class="pt-5">
-                    To continue using METEOR, please sign in.
+                    {{ $t('session.expiredText') }}
                 </v-card-text>
                 <v-card-actions class="px-4 pb-4">
                     <v-spacer></v-spacer>
@@ -104,7 +106,7 @@
                         variant="flat"
                         @click="closeLostConnectionPopUp"
                     >
-                        Sign in
+                        {{ $t('common.signIn') }}
                     </v-btn>
                 </v-card-actions>
             </v-card>
@@ -115,11 +117,12 @@
 <script>
 import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
+import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
 export default {
     name: 'app',
-    components: { MeteorNews, ChristmasDecor },
+    components: { MeteorNews, ChristmasDecor, LocaleSwitcher },
     created() {
         Axios.defaults.baseURL = import.meta.env.VITE_METEOR_BACKEND_BASE_URL
         this.loadToken()
@@ -183,6 +186,15 @@ export default {
     }
     .meteor-appbar :deep(.v-toolbar__content) {
         padding: 0 12px;
+    }
+    /* between 960 and 1279px the navigation shows icons only: the labels do not fit in every language */
+    @media (max-width: 1279px) {
+        .main-nav .nav-label {
+            display: none;
+        }
+        .main-nav :deep(.v-btn__prepend) {
+            margin-inline-end: 0;
+        }
     }
     /* bar content above the Christmas decoration */
     .meteor-appbar :deep(.v-toolbar__content) > :not(.xmas) {

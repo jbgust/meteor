@@ -1,6 +1,6 @@
 <template>
     <div class="news-timeline">
-        <div v-for="item in newsToDisplay" v-bind:key="item.id" v-html="item.html" :class="['news-item', ...newsClass(item.id)]" />
+        <div v-for="item in newsToDisplay" v-bind:key="item.id" v-html="item.html[$i18n.locale] || item.html.en" :class="['news-item', ...newsClass(item.id)]" />
     </div>
 </template>
 <script>

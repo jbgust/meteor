@@ -6,7 +6,7 @@
                     <v-card-title>
                         <v-icon size="80" color="primary">mdi-rocket-launch</v-icon>
                         <h2>
-                            Sign in to METEOR
+                            {{ $t('auth.signinTitle') }}
                         </h2>
                     </v-card-title>
                     <v-card-text class="mt-5">
@@ -25,7 +25,7 @@
                             <v-text-field variant="outlined"
                                 id="signinEmail"
                                 v-model="email"
-                                label="E-mail"
+                                :label="$t('auth.email')"
                                 :rules="emailRules"
                                 required
                             ></v-text-field>
@@ -33,7 +33,7 @@
                                 sty
                                 id="signinPassword"
                                 v-model="password"
-                                label="Password"
+                                :label="$t('auth.password')"
                                 :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                                 :type="showPassword ? 'text' : 'password'"
                                 :rules="passwordRules"
@@ -47,15 +47,15 @@
                                 @click="signin"
                                :loading="loading"
                             >
-                                Sign in
+                                {{ $t('common.signIn') }}
                             </v-btn>
 
                         </v-form>
                     </v-card-text>
                     <v-card-actions>
-                        <router-link to="/signup">Create an account</router-link>
+                        <router-link to="/signup">{{ $t('auth.createAccountLink') }}</router-link>
                         <v-spacer></v-spacer>
-                        <router-link :to="'/lost-password'">Forgot password?</router-link>
+                        <router-link :to="'/lost-password'">{{ $t('auth.forgotPassword') }}</router-link>
                     </v-card-actions>
                 </v-card>
             </v-col>
@@ -109,7 +109,7 @@ export default {
                             me.password = ''
                             me.showError = true
                             me.loading = false
-                            me.authenticationFailedMessage = 'Authentication failed'
+                            me.authenticationFailedMessage = me.$t('auth.authenticationFailed')
                             if(error.response.data) {
                                 me.authenticationFailedMessage = error.response.data
                             }

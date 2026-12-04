@@ -2,7 +2,7 @@
     <v-dialog v-model="sheet" transition="dialog-bottom-transition" max-width="800">
         <v-card>
             <v-card-title class="dialog-title">
-                Propellants
+                {{ $t('propellants.title') }}
             </v-card-title>
             <v-card-text>
                 <v-row class="justify-center align-center">
@@ -32,7 +32,7 @@
                                             <v-icon start>
                                                 mdi-plus
                                             </v-icon>
-                                            New propellant
+                                            {{ $t('propellants.newPropellant') }}
                                         </v-btn>
                                     </v-toolbar>
                                 </template>
@@ -42,14 +42,14 @@
                                             <v-btn icon="mdi-pencil" v-bind="props" @click="editPropellant(item)" variant="text" color="green">
                                             </v-btn>
                                         </template>
-                                        <span>Edit</span>
+                                        <span>{{ $t('common.edit') }}</span>
                                     </v-tooltip>
                                     <v-tooltip location="bottom">
                                         <template v-slot:activator="{ props }">
                                             <v-btn icon="mdi-delete" color="red" v-bind="props" @click="confirmDelete(item)" variant="text">
                                             </v-btn>
                                         </template>
-                                        <span>Delete</span>
+                                        <span>{{ $t('common.delete') }}</span>
                                     </v-tooltip>
                                 </template>
                             </v-data-table>
@@ -63,7 +63,7 @@
                 <v-btn
                     @click="sheet = false"
                 >
-                    Close
+                    {{ $t('common.close') }}
                 </v-btn>
             </v-card-actions>
         </v-card>
@@ -74,21 +74,21 @@
         >
             <v-card>
                 <v-card-title class="pt-5 px-6">
-                    Delete "{{ propellantToDelete ? propellantToDelete.name : ''}}"
+                    {{ $t('common.deleteTitle', { name: propellantToDelete ? propellantToDelete.name : '' }) }}
                 </v-card-title>
-                <v-card-text>If motors use this propellant, you will have to choose another one to use them. Do you really want to delete it?</v-card-text>
+                <v-card-text>{{ $t('propellants.deleteText') }}</v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
                     <v-btn
                         variant="outlined"
                         @click="cancelDelete"
-                    >No
+                    >{{ $t('common.no') }}
                     </v-btn>
                     <v-btn
                         color="red-darken-1"
                         variant="outlined"
                         @click="deleteItem"
-                    >Yes
+                    >{{ $t('common.yes') }}
                     </v-btn>
                 </v-card-actions>
             </v-card>
@@ -112,11 +112,6 @@ export default {
     },
     data() {
         return {
-            headers: [
-                { title: 'Name', value: 'name' },
-                { title: 'Description', value: 'description' },
-                { title: 'Actions', value: 'actions', sortable: false, align: 'center' }
-            ],
             confirmDialog: false,
             propellantToDelete: null,
             errorMessage: null,
@@ -175,6 +170,13 @@ export default {
         }
     },
     computed: {
+        headers() {
+            return [
+                { title: this.$t('common.name'), value: 'name' },
+                { title: this.$t('common.description'), value: 'description' },
+                { title: this.$t('common.actions'), value: 'actions', sortable: false, align: 'center' }
+            ]
+        },
         ...mapGetters('customPropellants', ['customPropellants', 'loadingPropellant'])
     }
 }

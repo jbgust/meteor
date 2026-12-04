@@ -1,10 +1,19 @@
+import { t } from '@/i18n/index.js'
+
+// A message is a string, or a function giving it when the validation fails (translated in the current language)
+function resolveMessage(message) {
+    return typeof message === 'function' ? message() : message
+}
+// translated message, resolved lazily so it follows a language change
+const msg = (key, params) => () => t(key, params)
+
 // Validators
 export function requiredValidator(valueIfFalse = false) {
-    return fieldValue => (fieldValue === 0 || !!fieldValue) || valueIfFalse
+    return fieldValue => (fieldValue === 0 || !!fieldValue) || resolveMessage(valueIfFalse)
 }
 
 export function numberValidator(valueIfFalse = false) {
-    return fieldValue => !isNaN(fieldValue) || valueIfFalse
+    return fieldValue => !isNaN(fieldValue) || resolveMessage(valueIfFalse)
 }
 
 // Password: 8 to 30 characters, no whitespace, at least one digit, lowercase, uppercase and special character.
@@ -12,11 +21,11 @@ const SPECIAL_CHARACTER = /[*.!@$%^&(){}[\]:;<>,?/~_+\-=|]/
 const PASSWORD = new RegExp(`^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*${SPECIAL_CHARACTER.source})(?!.*\\s).{8,30}$`)
 
 export function emailValidator(valueIfFalse = false) {
-    return fieldValue => /.+@.+\..+/.test(fieldValue) || valueIfFalse
+    return fieldValue => /.+@.+\..+/.test(fieldValue) || resolveMessage(valueIfFalse)
 }
 
 export function passwordValidator(valueIfFalse = false) {
-    return fieldValue => PASSWORD.test(fieldValue) || valueIfFalse
+    return fieldValue => PASSWORD.test(fieldValue) || resolveMessage(valueIfFalse)
 }
 
 function isFieldEmpty(fieldValue) {
@@ -24,61 +33,61 @@ function isFieldEmpty(fieldValue) {
 }
 
 export function numberValidatorNotRequired(valueIfFalse = false) {
-    return fieldValue => isFieldEmpty(fieldValue) || !isNaN(fieldValue) || valueIfFalse
+    return fieldValue => isFieldEmpty(fieldValue) || !isNaN(fieldValue) || resolveMessage(valueIfFalse)
 }
 
 export function integerValidator(valueIfFalse = false) {
     return fieldValue => {
         const convertedValue = typeof fieldValue === 'string' ? Number(fieldValue) : fieldValue
-        return Number.isInteger(convertedValue) || valueIfFalse
+        return Number.isInteger(convertedValue) || resolveMessage(valueIfFalse)
     }
 }
 
 export function rangeValidator(minValue, maxValue, valueIfFalse = false) {
-    return fieldValue => (fieldValue >= minValue && fieldValue <= maxValue) || valueIfFalse
+    return fieldValue => (fieldValue >= minValue && fieldValue <= maxValue) || resolveMessage(valueIfFalse)
 }
 
 export function greaterThanValidator(minValueExcluded, valueIfFalse = false) {
-    return fieldValue => (fieldValue > minValueExcluded) || valueIfFalse
+    return fieldValue => (fieldValue > minValueExcluded) || resolveMessage(valueIfFalse)
 }
 
 export function greaterThanValidatorNotRequired(minValueExcluded, valueIfFalse = false) {
-    return fieldValue => isFieldEmpty(fieldValue) || (fieldValue > minValueExcluded) || valueIfFalse
+    return fieldValue => isFieldEmpty(fieldValue) || (fieldValue > minValueExcluded) || resolveMessage(valueIfFalse)
 }
 
 export function greaterOrEqualsThanValidator(minValue, valueIfFalse = false) {
-    return fieldValue => (fieldValue >= minValue) || valueIfFalse
+    return fieldValue => (fieldValue >= minValue) || resolveMessage(valueIfFalse)
 }
 
 // Form Rules
-export const requiredRule = [requiredValidator('Field is required')]
+export const requiredRule = [requiredValidator(msg('validation.required'))]
 
 export function greaterThanRuleNotRequired(minValueExcluded) {
     return [
-        numberValidatorNotRequired('Value is not a number'),
-        greaterThanValidatorNotRequired(minValueExcluded, `Value must be > ${minValueExcluded}`)
+        numberValidatorNotRequired(msg('validation.notNumber')),
+        greaterThanValidatorNotRequired(minValueExcluded, msg('validation.greaterThan', { min: minValueExcluded }))
     ]
 }
 
 export function regexValidator(regex, valueIfFalse = false) {
-    return fieldValue => (fieldValue && fieldValue.match(regex) !== null) || valueIfFalse
+    return fieldValue => (fieldValue && fieldValue.match(regex) !== null) || resolveMessage(valueIfFalse)
 }
 
 export function greaterThanRule(minValueExcluded) {
     return [
-        requiredValidator('Field is required'),
-        numberValidator('Value is not a number'),
-        greaterThanValidator(minValueExcluded, `Value must be > ${minValueExcluded}`)
+        requiredValidator(msg('validation.required')),
+        numberValidator(msg('validation.notNumber')),
+        greaterThanValidator(minValueExcluded, msg('validation.greaterThan', { min: minValueExcluded }))
     ]
 }
 
 export function stringMaxSizeValidator(maxLength) {
-    return fieldValue => !fieldValue || (fieldValue.length <= maxLength) || `Max size ${maxLength} char.`
+    return fieldValue => !fieldValue || (fieldValue.length <= maxLength) || t('validation.maxSize', { max: maxLength })
 }
 
 export function stringRequiredMaxLengthRule(maxLength) {
     return [
-        requiredValidator('Field is required'),
+        requiredValidator(msg('validation.required')),
         stringMaxSizeValidator(maxLength)
     ]
 }
@@ -91,50 +100,50 @@ export function stringMaxLengthRule(maxLength) {
 
 export function integerGreaterThanRule(minValueExcluded) {
     return [
-        requiredValidator('Field is required'),
-        integerValidator('Value is not a integer'),
-        greaterThanValidator(minValueExcluded, `Value must be > ${minValueExcluded}`)
+        requiredValidator(msg('validation.required')),
+        integerValidator(msg('validation.notInteger')),
+        greaterThanValidator(minValueExcluded, msg('validation.greaterThan', { min: minValueExcluded }))
     ]
 }
 
 export function emailRule() {
     return [
-        requiredValidator('E-mail is required'),
-        emailValidator('E-mail must be valid')
+        requiredValidator(msg('validation.emailRequired')),
+        emailValidator(msg('validation.emailInvalid'))
     ]
 }
 
 export function passwordRule() {
     return [
-        requiredValidator('Field is required'),
-        fieldValue => /^.{8,30}$/.test(fieldValue) || 'Password should have between 8 and 30 characters',
-        fieldValue => /^(?=.*[0-9])/.test(fieldValue) || 'At least one number',
-        fieldValue => /^(?=.*[a-z])/.test(fieldValue) || 'At least one lowercase letter',
-        fieldValue => /^(?=.*[A-Z])/.test(fieldValue) || 'At least one uppercase letter',
-        fieldValue => SPECIAL_CHARACTER.test(fieldValue) || 'At least one special character',
-        fieldValue => /^(?!.*[\s])/.test(fieldValue) || 'No whitespace'
+        requiredValidator(msg('validation.required')),
+        fieldValue => /^.{8,30}$/.test(fieldValue) || t('validation.passwordLength'),
+        fieldValue => /^(?=.*[0-9])/.test(fieldValue) || t('validation.passwordNumber'),
+        fieldValue => /^(?=.*[a-z])/.test(fieldValue) || t('validation.passwordLowercase'),
+        fieldValue => /^(?=.*[A-Z])/.test(fieldValue) || t('validation.passwordUppercase'),
+        fieldValue => SPECIAL_CHARACTER.test(fieldValue) || t('validation.passwordSpecial'),
+        fieldValue => /^(?!.*[\s])/.test(fieldValue) || t('validation.passwordWhitespace')
     ]
 }
 
 export function greaterOrEqualsThanRule(minValue) {
     return [
-        requiredValidator('Field is required'),
-        numberValidator('Value is not a number'),
-        greaterOrEqualsThanValidator(minValue, `Value must be >= ${minValue}`)
+        requiredValidator(msg('validation.required')),
+        numberValidator(msg('validation.notNumber')),
+        greaterOrEqualsThanValidator(minValue, msg('validation.greaterOrEqual', { min: minValue }))
     ]
 }
 
 export function rangeRule(minValue, maxValue) {
     return [
-        requiredValidator('Field is required'),
-        numberValidator('Value is not a number'),
-        rangeValidator(minValue, maxValue, `Value must be in range [${minValue};${maxValue}]`)
+        requiredValidator(msg('validation.required')),
+        numberValidator(msg('validation.notNumber')),
+        rangeValidator(minValue, maxValue, msg('validation.range', { min: minValue, max: maxValue }))
     ]
 }
 
 export function numberRule() {
     return [
-        requiredValidator('Field is required'),
-        numberValidator('Value is not a number')
+        requiredValidator(msg('validation.required')),
+        numberValidator(msg('validation.notNumber'))
     ]
 }

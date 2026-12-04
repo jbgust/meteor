@@ -1,5 +1,6 @@
 // initial state
 import Axios from 'axios'
+import { t } from '@/i18n/index.js'
 
 const state = () => ({
     motors: [],
@@ -26,7 +27,7 @@ const actions = {
             })
             .catch(function(error) {
                 console.error(error)
-                showError('Failed to retrieve motor list')
+                showError(t('motors.loadFailed'))
             })
             .finally(() => commit('setLoadingMotors', false))
     },
@@ -34,7 +35,7 @@ const actions = {
         Axios.delete(`/motors/${motor.id}`)
             .catch(function(error) {
                 console.error(error)
-                showError('Delete action failed')
+                showError(t('motors.deleteFailed'))
             })
             .finally(() => dispatch('loadMotors'))
     }

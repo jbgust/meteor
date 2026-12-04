@@ -3,7 +3,7 @@
         <v-card>
             <v-card-title class="dialog-title">
                 <v-row no-gutters>
-                    <p>Meteor Manual</p>
+                    <p>{{ $t('help.title') }}</p>
                     <v-spacer></v-spacer>
                     <v-btn icon="mdi-close" @click="dialog = false"  variant="text" id="btnCloseHelp" density="compact">
                     </v-btn>
@@ -14,35 +14,35 @@
                     <v-card class="mb-5">
                         <v-toolbar>
                             <v-toolbar-title>
-                                Help content
+                                {{ $t('help.contents') }}
                             </v-toolbar-title>
                         </v-toolbar>
                         <v-card-text>
                             <v-col>
                                 <v-list variant="flat" density="compact">
                                     <v-list-item @click="showElement('hollow')" class="text-primary">
-                                        Hollow cylinder grain settings
+                                        {{ $t('help.sections.hollow') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('rasp')" class="text-primary">
-                                        RASP export and OpenRocket
+                                        {{ $t('help.sections.rasp') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('finocyl')" class="text-primary">
-                                        Finocyl grain settings
+                                        {{ $t('help.sections.finocyl') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('star')" class="text-primary">
-                                        Star grain settings
+                                        {{ $t('help.sections.star') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('moonburner')" class="text-primary">
-                                        Moon burner grain settings
+                                        {{ $t('help.sections.moonburner') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('rodTube')" class="text-primary">
-                                        Rod and tube grain settings
+                                        {{ $t('help.sections.rodTube') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('cSlot')" class="text-primary">
-                                        C slot grain settings
+                                        {{ $t('help.sections.cSlot') }}
                                     </v-list-item>
                                     <v-list-item @click="showElement('endburner')" class="text-primary">
-                                        End burner grain settings
+                                        {{ $t('help.sections.endburner') }}
                                     </v-list-item>
                                 </v-list>
                             </v-col>
@@ -53,7 +53,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="hollow">
-                                    Hollow cylinder grain settings
+                                    {{ $t('help.sections.hollow') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
@@ -68,19 +68,19 @@
                                     </v-layout>
                                     <v-layout>
                                         <v-col>
-                                            <h4>Outer surface</h4>
+                                            <h4>{{ $t('help.outerSurface') }}</h4>
                                             <v-col>
                                                 <v-img :src="outerSurfaceImage" max-width="220px"></v-img>
                                             </v-col>
                                         </v-col>
                                         <v-col>
-                                            <h4>End surface</h4>
+                                            <h4>{{ $t('help.endSurface') }}</h4>
                                             <v-col>
                                                 <v-img :src="endSurfaceImage" max-width="220px"></v-img>
                                             </v-col>
                                         </v-col>
                                         <v-col>
-                                            <h4>Core surface</h4>
+                                            <h4>{{ $t('help.coreSurface') }}</h4>
                                             <v-col>
                                                 <v-img :src="coreSurfaceImage" max-width="220px"></v-img>
                                             </v-col>
@@ -90,7 +90,7 @@
                                 <v-divider inset></v-divider>
                                 <br>
                                 <p>
-                                    When the surface is set to 'Exposed' it's meam that the surface is exposed to the combustion. If set to 'Inhibited' the surface will not burn.
+                                    {{ $t('help.surfaces') }}
                                 </p>
                             </v-card-text>
                         </v-card>
@@ -99,20 +99,17 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="rasp">
-                                    RASP export and OpenRocket
+                                    {{ $t('help.sections.rasp') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
                                 <v-col>
+                                    <p v-html="$t('help.raspIntro')"></p>
                                     <p>
-                                        With RASP export, you can use the motor you design in other application like <a href="http://openrocket.info/" target="_blank">OpenRocket</a>.
-                                        OpenRocket is a free, fully featured model rocket simulator that allows you to design and simulate your rockets before you build and flying them.
+                                        {{ $t('help.raspImport') }} <a href="http://wiki.openrocket.info/FAQ#How_do_I_add_motors_to_the_database.3F" target="_blank">http://wiki.openrocket.info/FAQ#How_do_I_add_motors_to_the_database.3F</a>
                                     </p>
                                     <p>
-                                        See here to find how import RASP file in OpenRocket : <a href="http://wiki.openrocket.info/FAQ#How_do_I_add_motors_to_the_database.3F" target="_blank">http://wiki.openrocket.info/FAQ#How_do_I_add_motors_to_the_database.3F</a>
-                                    </p>
-                                    <p>
-                                        If you want more information about RASP format : <a href="http://www.thrustcurve.org/raspformat.shtml" target="_blank">http://www.thrustcurve.org/raspformat.shtml</a>
+                                        {{ $t('help.raspFormat') }} <a href="http://www.thrustcurve.org/raspformat.shtml" target="_blank">http://www.thrustcurve.org/raspformat.shtml</a>
                                     </p>
                                 </v-col>
                             </v-card-text>
@@ -122,7 +119,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="finocyl">
-                                    Finocyl grain settings
+                                    {{ $t('help.sections.finocyl') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
@@ -137,7 +134,7 @@
                                 <v-divider inset></v-divider>
                                 <br>
                                 <p>
-                                    When the surface is set to 'Exposed' it's meam that the surface is exposed to the combustion. If set to 'Inhibited' the surface will not burn.
+                                    {{ $t('help.surfaces') }}
                                 </p>
                             </v-card-text>
                         </v-card>
@@ -146,7 +143,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="star">
-                                    Star grain settings
+                                    {{ $t('help.sections.star') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
@@ -161,7 +158,7 @@
                                 <v-divider inset></v-divider>
                                 <br>
                                 <p>
-                                    When the surface is set to 'Exposed' it's meam that the surface is exposed to the combustion. If set to 'Inhibited' the surface will not burn.
+                                    {{ $t('help.surfaces') }}
                                 </p>
                             </v-card-text>
                         </v-card>
@@ -170,7 +167,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="moonburner">
-                                    Moon burner grain settings
+                                    {{ $t('help.sections.moonburner') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
@@ -185,7 +182,7 @@
                                 <v-divider inset></v-divider>
                                 <br>
                                 <p>
-                                    When the surface is set to 'Exposed' it's meam that the surface is exposed to the combustion. If set to 'Inhibited' the surface will not burn.
+                                    {{ $t('help.surfaces') }}
                                 </p>
                             </v-card-text>
                         </v-card>
@@ -194,7 +191,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="rodTube">
-                                    Rod and tube grain settings
+                                    {{ $t('help.sections.rodTube') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
@@ -209,7 +206,7 @@
                                 <v-divider inset></v-divider>
                                 <br>
                                 <p>
-                                    When the surface is set to 'Exposed' it's meam that the surface is exposed to the combustion. If set to 'Inhibited' the surface will not burn.
+                                    {{ $t('help.surfaces') }}
                                 </p>
                             </v-card-text>
                         </v-card>
@@ -218,7 +215,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="cSlot">
-                                    C slot grain settings
+                                    {{ $t('help.sections.cSlot') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>
@@ -236,7 +233,7 @@
                                 <v-divider inset></v-divider>
                                 <br>
                                 <p>
-                                    When the surface is set to 'Exposed' it's meam that the surface is exposed to the combustion. If set to 'Inhibited' the surface will not burn.
+                                    {{ $t('help.surfaces') }}
                                 </p>
                             </v-card-text>
                         </v-card>
@@ -245,7 +242,7 @@
                         <v-card>
                             <v-toolbar>
                                 <v-toolbar-title id="endburner">
-                                    End burner grain settings
+                                    {{ $t('help.sections.endburner') }}
                                 </v-toolbar-title>
                             </v-toolbar>
                             <v-card-text>

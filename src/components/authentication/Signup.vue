@@ -14,7 +14,7 @@
                     <v-card-title>
                         <v-icon size="80" color="primary">mdi-rocket-launch</v-icon>
                         <h2>
-                            Create an account
+                            {{ $t('auth.signupTitle') }}
                         </h2>
                     </v-card-title>
                     <v-card-text class="mt-5">
@@ -25,14 +25,14 @@
                             <v-text-field variant="outlined"
                                 id="signupEmail"
                                 v-model="email"
-                                label="E-mail"
+                                :label="$t('auth.email')"
                                 :rules="emailRules"
                                 required
                             ></v-text-field>
                             <v-text-field variant="outlined"
                                 id="signupPassword"
                                 v-model="password"
-                                label="Password"
+                                :label="$t('auth.password')"
                                 :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                                 :type="showPassword ? 'text' : 'password'"
                                 :rules="passwordRules"
@@ -42,7 +42,7 @@
                             <v-text-field variant="outlined"
                                 id="signupPasswordConfirm"
                                 v-model="passwordConfirm"
-                                label="Confirm password"
+                                :label="$t('auth.confirmPassword')"
                                 :append-inner-icon="showPassword2 ? 'mdi-eye' : 'mdi-eye-off'"
                                 :type="showPassword2 ? 'text' : 'password'"
                                 :rules="confirmPasswordRule"
@@ -56,7 +56,7 @@
                                 @click="signup"
                                 :loading="loading"
                             >
-                                Create account
+                                {{ $t('auth.createAccount') }}
                             </v-btn>
                         </v-form>
                     </v-card-text>
@@ -92,7 +92,7 @@ export default {
     }),
     methods: {
         confirmPasswordFunction(password) {
-            return value => value === password || 'Password don\'t match'
+            return value => value === password || this.$t('auth.passwordMismatch')
         },
         signup() {
             if (this.password === this.passwordConfirm) {
@@ -105,7 +105,7 @@ export default {
                             password: this.password
                         })
                             .then(() => {
-                                this.message = 'An activation link has been sent to your address. Also please check the Spam folder in your mailbox.'
+                                this.message = this.$t('auth.activationSent')
                                 this.messageType = 'success'
                                 this.showMessage = true
                                 this.emailSent = true

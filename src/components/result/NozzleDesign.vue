@@ -2,12 +2,12 @@
     <div v-if="currentComputation">
         <v-btn @click="showNozzleDesignDialog = true" color="primary" variant="tonal"  density="compact">
             <v-icon start>mdi-ruler-square</v-icon>
-            Nozzle design</v-btn>
+            {{ $t('nozzle.button') }}</v-btn>
 
         <v-dialog persistent ref="errorModal" width="470px" v-model="showNozzleDesignDialog">
             <v-card>
                 <v-card-title class="dialog-title">
-                        Nozzle design tool
+                        {{ $t('nozzle.title') }}
                 </v-card-title>
                 <v-card-text>
                     <v-col>
@@ -19,30 +19,30 @@
                             :model-value="alert"
                             color="error"
                             icon="mdi-alert-box-outline">
-                            The form should be valid to close the dialog
+                            {{ $t('nozzle.formInvalid') }}
                         </v-alert>
                         <v-row>
                             <v-col class="pl-5 pr-5 mt-5">
                                     <v-form ref="nozzleDesignForm">
                                         <v-row>
-                                            <v-text-field id="convergenceAngle" label="Convergence angle" suffix="°" :oninput="formIsValid" v-model="modelValue.convergenceAngle" :rules="rangeRules" step="0.01" class="mr-2"></v-text-field>
-                                            <v-text-field id="divergenceAngle" label="Divergence angle" suffix="°" :oninput="formIsValid" v-model="modelValue.divergenceAngle" :rules="rangeRules" step="0.01"></v-text-field>
+                                            <v-text-field id="convergenceAngle" :label="$t('nozzle.convergenceAngle')" suffix="°" :oninput="formIsValid" v-model="modelValue.convergenceAngle" :rules="rangeRules" step="0.01" class="mr-2"></v-text-field>
+                                            <v-text-field id="divergenceAngle" :label="$t('nozzle.divergenceAngle')" suffix="°" :oninput="formIsValid" v-model="modelValue.divergenceAngle" :rules="rangeRules" step="0.01"></v-text-field>
                                         </v-row>
                                     </v-form>
                                 <div class="mt-5">
-                                    <span class="label-nozzle-desing">Convergence length:&nbsp;</span>
+                                    <span class="label-nozzle-desing">{{ $t('nozzle.convergenceLength') }}&nbsp;</span>
                                     <span v-text="convergenceLenght"></span>
                                 </div>
                                 <div>
-                                    <span class="label-nozzle-desing">Divergence length:&nbsp;</span>
+                                    <span class="label-nozzle-desing">{{ $t('nozzle.divergenceLength') }}&nbsp;</span>
                                     <span v-text="divergenceLenght"></span>
                                 </div>
                                 <div>
-                                    <span class="label-nozzle-desing">Nozzle exit diameter:&nbsp;</span>
+                                    <span class="label-nozzle-desing">{{ $t('nozzle.exitDiameter') }}&nbsp;</span>
                                     <span v-text="`${currentComputation.performanceResult.nozzleExitDiameter} ${units.lengthUnit}`">
                                     </span>
                                 </div>
-                                <h3 class="mt-5">Legend</h3>
+                                <h3 class="mt-5">{{ $t('nozzle.legend') }}</h3>
                                 <img src="../../assets/Nozzle_illustration.svg" width="100%"/>
                             </v-col>
                         </v-row>
@@ -52,7 +52,7 @@
                     <v-spacer></v-spacer>
                     <v-btn theme="dark" id="btnCloseNozzleDesign" @click="close" variant="tonal">
                         <v-icon>mdi-close</v-icon>
-                        close
+                        {{ $t('nozzle.close') }}
                     </v-btn>
                 </v-card-actions>
             </v-card>

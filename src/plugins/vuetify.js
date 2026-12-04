@@ -12,8 +12,15 @@ import '@/styles/app.css'
 
 // Composables
 import { createVuetify } from 'vuetify'
+import { createVueI18nAdapter } from 'vuetify/locale/adapters/vue-i18n'
+import { useI18n } from 'vue-i18n'
+import { i18n } from '@/i18n/index.js'
 
 export default createVuetify({
+    // Vuetify components follow the language of the application
+    locale: {
+        adapter: createVueI18nAdapter({ i18n, useI18n })
+    },
     // Vuetify 3 breakpoints, kept after the Vuetify 4 upgrade (also set in styles/settings.scss)
     display: {
         thresholds: {
