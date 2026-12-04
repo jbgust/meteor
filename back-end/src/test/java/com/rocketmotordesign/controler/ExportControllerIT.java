@@ -1,16 +1,17 @@
 package com.rocketmotordesign.controler;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.rocketmotordesign.controler.request.ExportRASPRequest;
 import com.rocketmotordesign.controler.request.HollowComputationRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
@@ -88,7 +89,7 @@ public class ExportControllerIT extends LegacySRMPropellant{
         exportRequest.setMotorWeight(7.054792); //pounds
         exportRequest.setProjectName("motorTest");
 
-        String request = Jackson2ObjectMapperBuilder.json().build().writeValueAsString(exportRequest);
+        String request = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build().writeValueAsString(exportRequest);
 
         // WHEN
         ResultActions resultActions = mvc.perform(post("/export/rasp")
@@ -137,7 +138,7 @@ public class ExportControllerIT extends LegacySRMPropellant{
         exportRequest.setSafeKN(true);
 
         // WHEN
-        ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper objectMapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
         ResultActions resultActions = mvc.perform(post("/export/rasp")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(exportRequest)));

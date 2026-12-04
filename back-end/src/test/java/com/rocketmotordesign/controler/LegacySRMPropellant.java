@@ -3,7 +3,7 @@ package com.rocketmotordesign.controler;
 import com.rocketmotordesign.propellant.entity.MeteorPropellant;
 import com.rocketmotordesign.propellant.repository.MeteorPropellantRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -16,7 +16,7 @@ public abstract class LegacySRMPropellant {
 
     public static final UUID KNDX_SRM_2014_UUID = UUID.fromString("0c748178-d36d-4a31-959c-a584934dbcde");
     public static final UUID KNSU_SRM_2014_UUID = UUID.fromString("c984f82a-e519-4492-98d4-35866fdf3c69");
-    @MockBean
+    @MockitoBean
     protected MeteorPropellantRepository propellantRepository;
     protected MeteorPropellant kndxSRM2014;
     protected MeteorPropellant knsuSRM2014;

@@ -1,7 +1,5 @@
 package com.rocketmotordesign.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.jbgust.jsrm.application.JSRMConfig;
 import com.github.jbgust.jsrm.application.JSRMConfigBuilder;
 import com.github.jbgust.jsrm.application.motor.CombustionChamber;
@@ -20,9 +18,11 @@ import com.rocketmotordesign.propellant.entity.MeteorPropellant;
 import com.rocketmotordesign.propellant.repository.MeteorPropellantRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.stereotype.Service;
 import tec.units.ri.quantity.Quantities;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.measure.Unit;
 import javax.measure.quantity.Length;
@@ -46,11 +46,14 @@ public class MeasureUnitService {
     private static final Logger LOGGER = LoggerFactory.getLogger(MeasureUnitService.class);
 
     private final MeteorPropellantRepository propellantRepository;
-    private ObjectMapper objectMapper;
+    private final JsonMapper objectMapper;
 
     public MeasureUnitService(MeteorPropellantRepository propellantRepository) {
         this.propellantRepository = propellantRepository;
-        objectMapper = Jackson2ObjectMapperBuilder.json().build();
+        // Same behavior as the former Jackson2ObjectMapperBuilder.json(): ignore unknown properties
+        objectMapper = JsonMapper.builder()
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
     }
 
     public SolidRocketMotor toSolidRocketMotor(BasicComputationRequest request) {
@@ -233,7 +236,7 @@ public class MeasureUnitService {
                     customPropellantRequest.getMolarMass(),
                     customPropellantRequest.getChamberTemperature(),
                     convertBurnRateDataToJSRM(customPropellantRequest));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             e.printStackTrace();
             throw new CustomPropellantProcessingException();
         }

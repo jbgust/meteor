@@ -1,7 +1,7 @@
 package com.rocketmotordesign.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.github.jbgust.jsrm.infra.propellant.BurnRateData;
 import com.google.common.collect.ImmutableRangeMap;
 import com.rocketmotordesign.controler.LegacySRMPropellant;
@@ -9,7 +9,8 @@ import com.rocketmotordesign.controler.request.*;
 import com.rocketmotordesign.propellant.entity.MeteorPropellant;
 import com.rocketmotordesign.service.MeasureUnit;
 import org.springframework.core.io.Resource;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.util.FileCopyUtils;
 
 import java.io.IOException;
@@ -32,7 +33,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 public class TestHelper {
 
-    private static ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json().build();
+    private static ObjectMapper objectMapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
 
     public static MeteorPropellant customPropellantToMeteorPropellant(CustomPropellantRequest customPropellant) {
 
@@ -44,7 +45,7 @@ public class TestHelper {
         int i = new Random().nextInt();
         try {
             return new MeteorPropellant("propellant-"+ i, "description-"+i, ""+objectMapper.writeValueAsString(customPropellant), unit);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             e.printStackTrace();
             return null;
         }
@@ -55,7 +56,7 @@ public class TestHelper {
         int i = new Random().nextInt();
         try {
             return new MeteorPropellant(name, "description-"+i, ""+objectMapper.writeValueAsString(customPropellant), SI);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             e.printStackTrace();
             return null;
         }
