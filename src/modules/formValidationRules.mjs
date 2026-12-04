@@ -7,12 +7,16 @@ export function numberValidator(valueIfFalse = false) {
     return fieldValue => !isNaN(fieldValue) || valueIfFalse
 }
 
+// Password: 8 to 30 characters, no whitespace, at least one digit, lowercase, uppercase and special character.
+const SPECIAL_CHARACTER = /[*.!@$%^&(){}[\]:;<>,?/~_+\-=|]/
+const PASSWORD = new RegExp(`^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*${SPECIAL_CHARACTER.source})(?!.*\\s).{8,30}$`)
+
 export function emailValidator(valueIfFalse = false) {
     return fieldValue => /.+@.+\..+/.test(fieldValue) || valueIfFalse
 }
 
 export function passwordValidator(valueIfFalse = false) {
-    return fieldValue => /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[\*\.\!\@\$\%\^\&\(\)\{\}\[\]\:\;\<\>\,\.\?\/\~\_\+\-\=\|])(?!.*[\s]).{8,30}$/.test(fieldValue) || valueIfFalse
+    return fieldValue => PASSWORD.test(fieldValue) || valueIfFalse
 }
 
 function isFieldEmpty(fieldValue) {
@@ -107,7 +111,7 @@ export function passwordRule() {
         fieldValue => /^(?=.*[0-9])/.test(fieldValue) || 'At least one number',
         fieldValue => /^(?=.*[a-z])/.test(fieldValue) || 'At least one lowercase letter',
         fieldValue => /^(?=.*[A-Z])/.test(fieldValue) || 'At least one uppercase letter',
-        fieldValue => /^(?=.*[\*\.\!\@\$\%\^\&\(\)\{\}\[\]\:\;\<\>\,\.\?\/\~\_\+\-\=\|])/.test(fieldValue) || 'At least one special character',
+        fieldValue => SPECIAL_CHARACTER.test(fieldValue) || 'At least one special character',
         fieldValue => /^(?!.*[\s])/.test(fieldValue) || 'No whitespace'
     ]
 }
@@ -128,7 +132,7 @@ export function rangeRule(minValue, maxValue) {
     ]
 }
 
-export function numberRule(minValueExcluded) {
+export function numberRule() {
     return [
         requiredValidator('Field is required'),
         numberValidator('Value is not a number')

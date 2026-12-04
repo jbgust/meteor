@@ -1,4 +1,4 @@
-import { generateId } from '../../support/commands'
+import { generateId } from '../../support/commands.js'
 
 const expectedResults = {
     motorClasss: 'H75',

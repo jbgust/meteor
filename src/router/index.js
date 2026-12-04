@@ -5,8 +5,9 @@ import Signup from '@/components/authentication/Signup.vue'
 import LostPassword from '@/components/authentication/LostPassword.vue'
 import TokenValidator from '@/components/authentication/TokenValidator.vue'
 import Home from '@/components/Home.vue'
-import MotorDesignTool from '@/components/MotorDesignTool.vue'
-import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication'
+// loaded on demand: it pulls amCharts, the largest dependency
+const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
+import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
 import { isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
 
@@ -78,9 +79,7 @@ const routes = [
             demo: false
         }
     },
-    { path: '/:pathMatch(.*)*', redirect: '/home' },
-    // if you omit the last `*`, the `/` character in params will be encoded when resolving or pushing
-    { path: '/:pathMatch(.*)', redirect: '/home' },
+    { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]
 
 const router = createRouter({
@@ -88,11 +87,17 @@ const router = createRouter({
     routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(to => {
     const isLogged = isTokenValid(localStorage.getItem(TOKEN_STORAGE_KEY))
-    if (!to.meta.publicAccess && !isLogged) next({ name: 'Signin' })
-    else next()
+    if (!to.meta.publicAccess && !isLogged) return { name: 'Signin' }
 })
 
+// After a deployment, a tab opened on the previous version asks for chunks that no longer exist:
+// load the page again to get the new version.
+router.onError((error, to) => {
+    if (/dynamically imported module|Importing a module script failed/.test(error.message)) {
+        window.location.assign(to.fullPath)
+    }
+})
 
 export default router

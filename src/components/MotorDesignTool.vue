@@ -1,11 +1,11 @@
 <template xmlns:v-slot="http://www.w3.org/1999/XSL/Transform">
     <v-layout full-height class="bg-grey-lighten-3">
     <v-container fluid>
-        <v-row row class="fill-height">
+        <v-row class="fill-height">
             <v-col xl="3" lg="3" md="5">
                 <v-card>
                     <v-card-actions v-if="!demo">
-                        <v-row no-gutters align="center">
+                        <v-row no-gutters class="align-center">
                         <v-tooltip location="top">
                             <template v-slot:activator="{ props }">
                                 <v-btn id="btnNewMotor" icon="mdi-file-plus" v-bind="props" @click="resetAll" density="compact" color="purple">
@@ -197,16 +197,16 @@
 
 <script>
 import { nextTick } from 'vue'
-import SolidRocketMotor from './SolidRocketMotor'
-import ThrustGraphicalResult from './result/ThrustGraphicalResult'
-import HelpDialog from './motor/HelpDialog'
-import PerformanceInfo from './result/PerformanceInfo'
-import { demoForm, demoFormRequest, demoResultData, defaultAdvanceConfig } from '../modules/dataDemo'
+import SolidRocketMotor from './SolidRocketMotor.vue'
+import ThrustGraphicalResult from './result/ThrustGraphicalResult.vue'
+import HelpDialog from './motor/HelpDialog.vue'
+import PerformanceInfo from './result/PerformanceInfo.vue'
+import { demoForm, demoFormRequest, demoResultData, defaultAdvanceConfig } from '../modules/dataDemo.mjs'
 import {
     validateImportVersion3,
     LAST_VERSION
-} from '../modules/importValidator'
-import NozzleDesign from './result/NozzleDesign'
+} from '../modules/importValidator.mjs'
+import NozzleDesign from './result/NozzleDesign.vue'
 import {
     cloneMotor,
     getSelectedUnit,
@@ -214,11 +214,11 @@ import {
     hasSelectedUnits, IMPERIAL_UNITS,
     setSelectedUnits,
     SI_UNITS
-} from '../modules/computationUtils'
-import ExportRasp from './result/ExportRASPForm'
-import MotorSelect from '@/components/motor/MotorSelect'
+} from '../modules/computationUtils.mjs'
+import ExportRasp from './result/ExportRASPForm.vue'
+import MotorSelect from '@/components/motor/MotorSelect.vue'
 import Axios from 'axios'
-import { extractIdFromHateoasResponse, scrollToElement } from '@/modules/utils'
+import { extractIdFromHateoasResponse, scrollToElement } from '@/modules/utils.mjs'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {

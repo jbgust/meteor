@@ -44,7 +44,7 @@
                 </v-col>
             </v-row>
             <v-row>
-                <GrainConfigurator :model-value="modelValue" @update:modelValue="modelValue = $event" :units="units" @grainConfigChange="$emit('resetValidation')"></GrainConfigurator>
+                <GrainConfigurator :model-value="modelValue" :units="units" @grainConfigChange="$emit('resetValidation')"></GrainConfigurator>
             </v-row>
 <!--        </v-col>-->
         <propellant-select :units= "units" ref="dialogPropellant" @propellantDeleted="catchDeletedPropellant"></propellant-select>
@@ -57,11 +57,11 @@ import {
     greaterThanRule,
     integerGreaterThanRule,
     stringRequiredMaxLengthRule, stringMaxLengthRule, rangeRule
-} from '@/modules/formValidationRules'
-import GrainConfigurator from './GrainConfigurator'
-import { NATIVE_PROPELLANTS } from '@/modules/grainsConstants'
+} from '@/modules/formValidationRules.mjs'
+import GrainConfigurator from './GrainConfigurator.vue'
+import { NATIVE_PROPELLANTS } from '@/modules/grainsConstants.mjs'
 import { mapActions, mapGetters } from 'vuex'
-import PropellantSelect from '@/components/propellant/PropellantSelect'
+import PropellantSelect from '@/components/propellant/PropellantSelect.vue'
 import { SI_UNITS } from '@/modules/computationUtils.mjs'
 
 export default {
@@ -71,7 +71,7 @@ export default {
         modelValue: Object,
         units: Object
     },
-    emits: ['update:modelValue', 'resetValidation'],
+    emits: ['update:modelValue', 'resetValidation', 'propellantDeleted'],
     data() {
         return {
             propellantType: NATIVE_PROPELLANTS,

@@ -1,10 +1,20 @@
 /**
  * src/styles/settings.scss
  *
- * Configures SASS variables and Vuetify overwrites
+ * Vuetify Sass settings (https://vuetifyjs.com/features/sass-variables/).
+ * Keeps the Vuetify 3 look after the Vuetify 4 upgrade: breakpoints (also set in plugins/vuetify.js)
+ * buttons (uppercase, letter spacing) and card titles.
  */
-
-// https://vuetifyjs.com/features/sass-variables/`
-// @use 'vuetify/settings' with (
-//   $color-pack: false
-// );
+@use 'vuetify/settings' with (
+    $grid-breakpoints: (
+        'md': 960px,
+        'lg': 1280px,
+        'xl': 1920px,
+        'xxl': 2560px,
+    ),
+    $button-text-transform: uppercase,
+    $button-text-letter-spacing: .0892857143em,
+    $card-title-font-size: 1.25rem,
+    $card-title-font-weight: 500,
+    $card-title-letter-spacing: .0125em,
+);

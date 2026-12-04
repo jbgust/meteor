@@ -48,7 +48,7 @@
                             </v-col>
                         </v-card-text>
                     </v-card>
-                <v-row wrap>
+                <v-row>
                     <v-col lg="6" md="6">
                         <v-card>
                             <v-toolbar>
@@ -58,7 +58,7 @@
                             </v-toolbar>
                             <v-card-text>
                                 <v-layout column>
-                                    <v-layout row wrap>
+                                    <v-layout>
                                         <v-col>
                                             <v-img :src="motorImage" max-width="450px"></v-img>
                                         </v-col>
@@ -66,7 +66,7 @@
                                             <v-img :src="grainImage" max-width="220px"></v-img>
                                         </v-col>
                                     </v-layout>
-                                    <v-layout row wrap>
+                                    <v-layout>
                                         <v-col>
                                             <h4>Outer surface</h4>
                                             <v-col>

@@ -1,6 +1,5 @@
 import { expect, test, describe } from 'vitest'
-import storeAuthConfig from '../../src/store/modules/authentication'
-import { cloneDeep } from 'lodash'
+import storeAuthConfig from '../../src/store/modules/authentication.js'
 import Axios from 'axios'
 const TOKEN_STORAGE_KEY = 'accessToken-1'
 import { createStore } from 'vuex'
@@ -69,10 +68,8 @@ describe('Test authentication store', () => {
     })
 
     function createStoreVuex() {
-        // const localVue = createApp()
-        // localVue.use(Vuex)
-        const store = createStore(cloneDeep(storeAuthConfig))
-        return store
+        // state is a factory function: every store gets a fresh state
+        return createStore(storeAuthConfig)
     }
 
     function buildToken() {

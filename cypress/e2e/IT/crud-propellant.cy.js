@@ -93,7 +93,7 @@ describe('Crud propellant', () => {
         cy.get('.v-select--single')
             .eq(3)
             .click()
-        cy.get('.v-overlay__content > .v-list')
+        cy.get('.v-overlay__content .v-list')
             .contains('Imperial').click()
 
         // check propellant form are in imperial

@@ -3,7 +3,7 @@ jobs:
   install:
     working_directory: ~/meteor
     docker:
-      - image: cimg/node:18.16.0
+      - image: cimg/node:22.23.5
     steps:
       - checkout
       - restore_cache:
@@ -25,7 +25,7 @@ jobs:
   unit-test:
     working_directory: ~/meteor
     docker:
-      - image: cimg/node:18.16.0
+      - image: cimg/node:22.23.5
     steps:
       - checkout
       - attach_workspace:
@@ -49,7 +49,7 @@ jobs:
       - run:
           name: Run cypress tests
           command: |
-            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:13.6.2 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD},urlAuth=https://ci.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci.meteor.open-sky.fr,defaultCommandTimeout=8000
+            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci.meteor.open-sky.fr,defaultCommandTimeout=8000
       - store_artifacts:
           path: ~/meteor/cypress/videos
       - store_artifacts:
@@ -64,7 +64,7 @@ jobs:
     working_directory: ~/meteor
     resource_class: large
     docker:
-      - image: cimg/node:18.16.0
+      - image: cimg/node:22.23.5
     steps:
       - checkout
       - attach_workspace:
@@ -88,7 +88,7 @@ jobs:
     working_directory: ~/meteor
     resource_class: large
     docker:
-      - image: cimg/node:18.16.0
+      - image: cimg/node:22.23.5
     steps:
       - checkout
       - attach_workspace:
@@ -141,7 +141,7 @@ jobs:
       - run:
           name: Run cypress tests
           command: |
-            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:13.6.2 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD},urlAuth=https://www.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
+            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://www.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
       - store_artifacts:
           path: ~/meteor/cypress/videos
       - store_artifacts:

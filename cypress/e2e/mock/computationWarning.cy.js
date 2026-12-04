@@ -1,4 +1,4 @@
-import { buildUrlIntercep } from '../../support/commands'
+import { buildUrlIntercep } from '../../support/commands.js'
 
 function buildComputationResult(portToThroatArea, portToThroatAreaWarning) {
     return {

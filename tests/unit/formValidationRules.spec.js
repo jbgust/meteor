@@ -19,7 +19,7 @@ import {
     requiredRule,
     requiredValidator,
     stringRequiredMaxLengthRule
-} from '../../src/modules/formValidationRules'
+} from '../../src/modules/formValidationRules.mjs'
 
 describe('Check Validators', () => {
     test('requiredValidator', () => {

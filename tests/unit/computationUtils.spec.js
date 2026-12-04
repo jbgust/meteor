@@ -4,7 +4,7 @@ import {
     hasSelectedUnits, IMPERIAL_UNITS,
     setSelectedUnits, SI_UNITS
     , getSelectedUnit, getSelectedUnitOrSI, comparePerformanceResults, mergeCharetResults
-} from '../../src/modules/computationUtils'
+} from '../../src/modules/computationUtils.mjs'
 
 describe('Nozzle length calculation (divergence and convergence length)', () => {
     test('should compute nozzle length', () => {

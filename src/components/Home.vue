@@ -122,11 +122,11 @@
 </template>
 
 <script>
-import { news } from '../modules/news'
-import NewsContent from './news/NewsContent'
+import { news } from '../modules/news.mjs'
+import NewsContent from './news/NewsContent.vue'
 
 export default {
-    name: 'home',
+    name: 'HomePage',
     components: { NewsContent },
     data() {
         return {

@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest'
-import { extractIdFromHateoasResponse, shortLabel } from '@/modules/utils'
+import { extractIdFromHateoasResponse, shortLabel } from '@/modules/utils.mjs'
 
 describe('Tests Utils module', () => {
     test('Should extract entity ID from HATEOAS response', () => {

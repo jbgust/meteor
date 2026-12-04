@@ -21,7 +21,7 @@
                 </template>
             </v-select>
         </v-row>
-        <v-row class="pl-1 pr-1" d-flex wrap lg="12">
+        <v-row class="pl-1 pr-1">
             <v-col lg="6" md="6" v-if="modelValue.grainType === hollowCode">
 
                 <v-text-field id="coreDiameter" label="Grain core diameter" :suffix="units.lengthUnit" variant="underlined" density="compact" v-model="modelValue.grainConfig.coreDiameter" :rules="numericGreater0Rules" step="0.01" />
@@ -107,7 +107,7 @@ import {
     requiredRule,
     rangeRule,
     greaterOrEqualsThanRule
-} from '../../modules/formValidationRules'
+} from '../../modules/formValidationRules.mjs'
 import {
     C_SLOT,
     END_BURNER,
@@ -117,11 +117,12 @@ import {
     INHIBITED,
     MOON_BURNER, ROD_TUBE,
     STAR
-} from '../../modules/grainsConstants'
-import HelpDialog from './HelpDialog'
+} from '../../modules/grainsConstants.mjs'
+import HelpDialog from './HelpDialog.vue'
 
 export default {
     name: 'GrainConfigurator',
+    emits: ['grainConfigChange'],
     components: { HelpDialog },
     props: {
         modelValue: Object,

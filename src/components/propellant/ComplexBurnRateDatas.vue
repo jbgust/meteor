@@ -1,5 +1,5 @@
 <template xmlns:v-slot="http://www.w3.org/1999/XSL/Transform">
-        <v-col >
+        <v-col>
             <v-col>
                 <v-alert
                     type="info"
@@ -61,8 +61,8 @@
 </template>
 
 <script>
-import BurnDataEditor from './BurnDataEditor'
-import { validateComplexBurnRateData } from '../../modules/customPropellant'
+import BurnDataEditor from './BurnDataEditor.vue'
+import { validateComplexBurnRateData } from '../../modules/customPropellant.mjs'
 export default {
     name: 'ComplexBurnRateDatas',
     components: { BurnDataEditor },

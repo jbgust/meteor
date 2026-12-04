@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest'
-import { news, getNewNewsIds, getReadNewsIds, markNewsAsRead } from '../../src/modules/news'
+import { news, getNewNewsIds, getReadNewsIds, markNewsAsRead } from '../../src/modules/news.mjs'
 
 describe('News content tests', () => {
     test('Should get ids of read news', () => {

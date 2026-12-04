@@ -17,37 +17,27 @@ export default defineConfig({
         vuetify({
             autoImport: true,
             styles: {
-                configFile: 'src/styles/settings.scss',
-            },
+                configFile: 'src/styles/settings.scss'
+            }
         }),
         ViteFonts({
             google: {
                 families: [{
                     name: 'Roboto',
-                    styles: 'wght@100;300;400;500;700;900',
-                }],
-            },
-        }),
+                    styles: 'wght@100;300;400;500;700;900'
+                }]
+            }
+        })
     ],
-    define: { 'process.env': {} },
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url))
-        },
-        extensions: [
-            '.js',
-            '.json',
-            '.jsx',
-            '.mjs',
-            '.ts',
-            '.tsx',
-            '.vue',
-        ],
+        }
     },
     server: {
-        port: 8080,
+        port: 8080
     },
     test: {
-        environment: 'jsdom',
-    },
+        environment: 'jsdom'
+    }
 })

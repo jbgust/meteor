@@ -2,8 +2,8 @@ import { expect, test, describe } from 'vitest'
 import {
     isCustomPropellant,
     validatePropellant, validateComplexBurnRateData
-} from '../../src/modules/customPropellant'
-import { KNDX } from '@/modules/grainsConstants'
+} from '../../src/modules/customPropellant.mjs'
+import { KNDX } from '@/modules/grainsConstants.mjs'
 
 describe('Identify custom propellant', () => {
     test('should identify custom propellant', () => {

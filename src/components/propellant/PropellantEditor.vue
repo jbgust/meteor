@@ -14,10 +14,10 @@
             </v-card-title>
             <v-card-text v-if="dialog">
                 <v-container fluid align="center">
-                    <v-col row wrap align-center justify-center>
+                    <v-col>
                         <v-form ref="formCustomPropellant">
                             <v-col lg="6">
-                                <v-row wrap no-gutters>
+                                <v-row no-gutters>
                                         <v-select
                                             v-model="propellant.unit"
                                             :items="unitList"
@@ -39,7 +39,7 @@
                                     label="Description"
                                     :rules="descriptionRule"
                                     v-model="propellant.description"/>
-                                    <v-row wrap>
+                                    <v-row>
                                         <v-text-field class="custom-prop-element" id="k" label="Specific heat ratio"
                                                       v-model="propellant.k" :rules="numericGreater0Rules" step="0.01"/>
                                         <v-text-field class="custom-prop-element" id="density"
@@ -61,7 +61,7 @@
                                             label="Use complexe burnrate coeff and pressure exponent">
                                         </v-switch>
                                     </v-row>
-                                        <v-row wrap>
+                                        <v-row>
                                             <v-text-field id="burnRateCoefficient" v-if="!useComplexBurnRate"
                                                           :hint="hintBurnRate" persistent-hint
                                                           label="Burn rate coefficient"
@@ -76,7 +76,7 @@
                                             <complex-burn-rate-datas v-show="useComplexBurnRate" :units="units"
                                                                      ref="burnRateDataEditor"></complex-burn-rate-datas>
                                         </v-row>
-                                    <v-row wrap>
+                                    <v-row>
                                         <v-col>
                                             <v-switch
                                                 hide-details
@@ -86,7 +86,7 @@
                                                 label="Set chamber temperature">
                                             </v-switch>
 
-                                            <v-row wrap d-flex lg="12">
+                                            <v-row>
                                                 <v-text-field class="custom-prop-element" id="cstar"
                                                               v-show="!useChamberTemperature" label="C*"
                                                               :suffix="units.speedUnit" v-model="propellant.cstar"
@@ -106,7 +106,7 @@
                                                 color="primary"
                                                 label="Use specific heat ratio for two-phase flow">
                                             </v-switch>
-                                            <v-row wrap d-flex lg="12">
+                                            <v-row>
                                             <v-text-field class="custom-prop-element" id="k2ph" v-show="useK2ph"
                                                           label="k2ph" hint="Specific heat ratio for two-phase flow"
                                                           v-model="propellant.k2ph" :rules="numericGreater0Rules"
@@ -147,21 +147,22 @@
 </template>
 
 <script>
-import { validatePropellant } from '../../modules/customPropellant'
+import { validatePropellant } from '../../modules/customPropellant.mjs'
 import {
     greaterThanRule,
     requiredRule,
     stringMaxLengthRule,
     stringRequiredMaxLengthRule
-} from '../../modules/formValidationRules'
-import ComplexBurnRateDatas from '../propellant/ComplexBurnRateDatas'
+} from '../../modules/formValidationRules.mjs'
+import ComplexBurnRateDatas from '../propellant/ComplexBurnRateDatas.vue'
 import { nextTick } from 'vue'
 import Axios from 'axios'
-import { getUnit, IMPERIAL_UNITS, SI_UNITS } from '@/modules/computationUtils'
+import { getUnit, IMPERIAL_UNITS, SI_UNITS } from '@/modules/computationUtils.mjs'
 import { mapGetters } from 'vuex'
 
 export default {
     name: 'PropellantEditor',
+    emits: ['propellantCommit'],
     components: { ComplexBurnRateDatas },
     data() {
         return {

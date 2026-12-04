@@ -1,15 +1,15 @@
 <template>
-  <v-layout row justify-center>
+  <v-layout>
       <v-dialog  v-model="dialog" persistent max-width="600px">
           <v-card>
               <v-card-title
-                  class="text-h5 bg-grey-lighten-2"
+                  class="text-headline-small bg-grey-lighten-2"
                   primary-title>
                   Advanced settings
               </v-card-title>
               <v-card-text>
                   <v-row>
-                      <v-col d-flex lg="6" md="6" sm="6" cols="12">
+                      <v-col lg="6" md="6" sm="6" cols="12">
                           <div style="padding: 10px;">
                               <v-text-field id="densityRatio" label="Propellant density ratio:" v-model="modelValue.densityRatio" :rules="ratioRules"/>
                               <v-text-field id="nozzleErosionInMillimeter" label="Nozzle erosion:" :suffix="units.lengthUnit" v-model="modelValue.nozzleErosionInMillimeter" :rules="numericGreaterOrEqual0Rules"/>
@@ -17,7 +17,7 @@
                               <v-text-field id="ambiantPressureInMPa" label="Ambiant pressure:" :hint="psiLabel" :persistent-hint="true" suffix="MPa" v-model="modelValue.ambiantPressureInMPa" :rules="pressureRules"/>
                           </div>
                       </v-col>
-                      <v-col d-flex lg="6" md="6" sm="6">
+                      <v-col lg="6" md="6" sm="6">
                           <div style="padding: 10px;">
                               <v-text-field id="erosiveBurningAreaRatioThreshold" label="Erosive burning area ratio threshold:" v-model="modelValue.erosiveBurningAreaRatioThreshold" :rules="numericGreaterOrEqual0Rules"/>
                               <v-text-field id="erosiveBurningVelocityCoefficient" label="Erosive burning velocity coefficient:" v-model="modelValue.erosiveBurningVelocityCoefficient" :rules="numericGreaterOrEqual0Rules"/>
@@ -40,13 +40,14 @@
 </template>
 
 <script>
-import { greaterOrEqualsThanRule, rangeRule, rangeValidator, greaterOrEqualsThanValidator } from '../../modules/formValidationRules'
+import { greaterOrEqualsThanRule, rangeRule, rangeValidator, greaterOrEqualsThanValidator } from '../../modules/formValidationRules.mjs'
 import { nextTick } from 'vue'
 
 const rationBounds = [0.3, 1]
 
 export default {
     name: 'advanced-configuration',
+    emits: ['reset'],
     props: {
         modelValue: Object,
         units: Object

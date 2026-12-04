@@ -40,7 +40,7 @@
 
                 <template v-slot:default="{ isActive }">
                     <v-card>
-                        <v-card-title primary-title class="text-h5 bg-red">
+                        <v-card-title primary-title class="text-headline-small bg-red">
                             METEOR EOL
                         </v-card-title>
                         <v-card-text>
@@ -154,7 +154,7 @@
             max-width="290">
             <v-card>
                 <v-card-title
-                    class="text-h5 bg-grey-lighten-2"
+                    class="text-headline-small bg-grey-lighten-2"
                     primary-title>
                     Token expired</v-card-title>
                 <v-card-text>
@@ -177,7 +177,7 @@
 </template>
 
 <script>
-import MeteorNews from './components/news/meteor-news'
+import MeteorNews from './components/news/meteor-news.vue'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
 export default {

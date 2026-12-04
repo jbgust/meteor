@@ -9,7 +9,7 @@ import {
     moonBurnerGrainConfigVersion2ValidatorSchema,
     cSlotGrainConfigVersion2ValidatorSchema,
     rodTubeGrainConfigVersion2ValidatorSchema
-} from '../../src/modules/importValidator'
+} from '../../src/modules/importValidator.mjs'
 import {
     C_SLOT,
     END_BURNER,
@@ -19,12 +19,11 @@ import {
     INHIBITED,
     MOON_BURNER, ROD_TUBE,
     STAR
-} from '../../src/modules/grainsConstants'
-import { createVersion1JsonConfig } from './importValidatorVersion1.spec'
-import { SI_UNITS } from '../../src/modules/computationUtils'
-import { createVersion2FinocylJsonConfig } from './importValidatorVersion2.spec'
-import { convertFromVersion2ToVersion3 } from '@/modules/importValidator'
-import { validatePropellant } from '@/modules/customPropellant'
+} from '../../src/modules/grainsConstants.mjs'
+import { assertAjvError, createVersion1JsonConfig, createVersion2FinocylJsonConfig } from './helpers/importConfigs.js'
+import { SI_UNITS } from '../../src/modules/computationUtils.mjs'
+import { convertFromVersion2ToVersion3 } from '@/modules/importValidator.mjs'
+import { validatePropellant } from '@/modules/customPropellant.mjs'
 
 function buildMotorV2WithComplexeCustomPropellant() {
     return Object.assign({
@@ -360,17 +359,6 @@ function createVersion3HollowJsonConfig() {
     return Object.assign(validJson)
 }
 
-function assertAjvError(dataPath, message = false, params = false) {
-    expect(ajvValidator.errors[0].dataPath).toBe(dataPath)
-    if (message) {
-        expect(ajvValidator.errors[0].message).toBe(message)
-    }
-
-    if (params) {
-        expect(ajvValidator.errors[0].params[params.field]).toBe(params.value)
-    }
-}
-
 describe('Import Version 3 Validation', () => {
     test('Convert From Version 2 to Version 3', () => {
         let motorVersion3 = convertFromVersion2ToVersion3(createVersion2FinocylJsonConfig())
@@ -439,7 +427,7 @@ describe('Import Version 3 Validation', () => {
         loadedConfig.grainType = 'NEW-GRAIN-TYPE'
 
         expect(validateImportVersion3(loadedConfig)).toBeFalsy()
-        assertAjvError('.grainType')
+        assertAjvError('/grainType')
     })
 
     test('should not import when grain type missing', () => {
@@ -462,7 +450,7 @@ describe('Import Version 3 Validation', () => {
         delete loadedConfig.grainConfig.finCount
 
         expect(validateImportVersion3(loadedConfig)).toBeFalsy()
-        assertAjvError('', "should have required property 'finCount'")
+        assertAjvError('', "must have required property 'finCount'")
     })
 
     test('should not import when hollow grain config invalid', () => {
@@ -470,12 +458,13 @@ describe('Import Version 3 Validation', () => {
         delete loadedConfig.grainConfig.coreDiameter
 
         expect(validateImportVersion3(loadedConfig)).toBeFalsy()
-        assertAjvError('', "should have required property 'coreDiameter'")
+        assertAjvError('', "must have required property 'coreDiameter'")
     })
 
     test('should not import version 1 JSON', () => {
         expect(validateImportVersion3(createVersion1JsonConfig())).toBeFalsy()
-        assertAjvError('.version')
+        // ajv checks required properties first: a V1 file has no top-level V3 fields
+        assertAjvError('', 'must have required property \'throatDiameter\'')
     })
 
     test('should import custom propellant', () => {
@@ -503,7 +492,7 @@ describe('Import Version 3 Validation', () => {
         jsonToValidate.grainConfig.endsSurface = 'inhibited'
         expect(validateImportVersion3(jsonToValidate)).toBeFalsy()
 
-        assertAjvError('.endsSurface')
+        assertAjvError('/endsSurface')
     })
 
     test('should not import invalid hollow core surface', () => {
@@ -517,7 +506,7 @@ describe('Import Version 3 Validation', () => {
         jsonToValidate.grainConfig.coreSurface = 'inhibited'
         expect(validateImportVersion3(jsonToValidate)).toBeFalsy()
 
-        assertAjvError('.coreSurface')
+        assertAjvError('/coreSurface')
     })
 
     test('should not import invalid hollow end surface', () => {
@@ -531,7 +520,7 @@ describe('Import Version 3 Validation', () => {
         jsonToValidate.grainConfig.endsSurface = 'inhibited'
         expect(validateImportVersion3(jsonToValidate)).toBeFalsy()
 
-        assertAjvError('.endsSurface')
+        assertAjvError('/endsSurface')
     })
 
     test('should not import invalid hollow outer surface', () => {
@@ -545,7 +534,7 @@ describe('Import Version 3 Validation', () => {
         jsonToValidate.grainConfig.outerSurface = 'inhibited'
         expect(validateImportVersion3(jsonToValidate)).toBeFalsy()
 
-        assertAjvError('.outerSurface')
+        assertAjvError('/outerSurface')
     })
 
     test('should not import invalid version', () => {
@@ -559,7 +548,7 @@ describe('Import Version 3 Validation', () => {
         jsonToValidate.version = 'fd'
         expect(validateImportVersion3(jsonToValidate)).toBeFalsy()
 
-        assertAjvError('.version', 'should be number')
+        assertAjvError('/version', 'must be number')
     })
 
     test('should import configs without nozzleDesign', () => {
@@ -633,7 +622,7 @@ describe('Import Version 3 Validation', () => {
 
     test('should failed when version is missing', () => {
         expect(validateImportVersion3({})).toBeFalsy()
-        assertAjvError('', 'should have required property \'version\'', { field: 'missingProperty', value: 'version' })
+        assertAjvError('', 'must have required property \'version\'', { field: 'missingProperty', value: 'version' })
     })
 
     test('should failed when required fields are missing in configs', () => {
@@ -668,7 +657,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(validateImportVersion3(json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -696,7 +685,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(hollowGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -726,7 +715,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(finocylGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -754,7 +743,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(starGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -776,7 +765,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(endBurnerGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -802,7 +791,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(moonBurnerGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -832,7 +821,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(cSlotGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -858,7 +847,7 @@ describe('Import Version 3 Validation', () => {
         ]
         requiredFields.forEach(field => {
             expect(ajvValidator.validate(rodTubeGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
-            assertAjvError('', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
         })
@@ -882,7 +871,7 @@ describe('Import Version 3 Validation', () => {
 
         Object.keys(requiredFields).forEach((key, value) => {
             expect(validateImportVersion3(json)).toBeFalsy()
-            assertAjvError('.extraConfig', `should have required property '${key}'`, { field: 'missingProperty', value: key })
+            assertAjvError('/extraConfig', `must have required property '${key}'`, { field: 'missingProperty', value: key })
 
             json.extraConfig[key] = value
         })
@@ -903,7 +892,7 @@ describe('Import Version 3 Validation', () => {
 
         fields.forEach(field => {
             expect(validateImportVersion3(json)).toBeFalsy()
-            assertAjvError('.nozzleDesign', `should have required property '${field}'`, { field: 'missingProperty', value: field })
+            assertAjvError('/nozzleDesign', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json.nozzleDesign[field] = requiredFields[field]
         })
@@ -917,27 +906,27 @@ describe('Import Version 3 Validation', () => {
         }
 
         expect(validateImportVersion3(json)).toBeFalsy()
-        assertAjvError('.nozzleDesign.divergenceAngle', 'should be >= 1')
+        assertAjvError('/nozzleDesign/divergenceAngle', 'must be >= 1')
 
         json.nozzleDesign = {
             divergenceAngle: 90.1,
             convergenceAngle: 35
         }
         expect(validateImportVersion3(json)).toBeFalsy()
-        assertAjvError('.nozzleDesign.divergenceAngle', 'should be <= 90')
+        assertAjvError('/nozzleDesign/divergenceAngle', 'must be <= 90')
 
         json.nozzleDesign = {
             divergenceAngle: 45,
             convergenceAngle: 0.9
         }
         expect(validateImportVersion3(json)).toBeFalsy()
-        assertAjvError('.nozzleDesign.convergenceAngle', 'should be >= 1')
+        assertAjvError('/nozzleDesign/convergenceAngle', 'must be >= 1')
 
         json.nozzleDesign = {
             divergenceAngle: 45,
             convergenceAngle: 91
         }
         expect(validateImportVersion3(json)).toBeFalsy()
-        assertAjvError('.nozzleDesign.convergenceAngle', 'should be <= 90')
+        assertAjvError('/nozzleDesign/convergenceAngle', 'must be <= 90')
     })
 })

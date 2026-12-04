@@ -2,14 +2,14 @@
     <v-dialog v-model="sheet" transition="dialog-bottom-transition" max-width="800">
         <v-card>
             <v-card-title
-                class="text-h5 bg-purple"
+                class="text-headline-small bg-purple"
                 primary-title
                 style="color: white"
             >
                 Propellants
             </v-card-title>
             <v-card-text>
-                <v-row justify="center" align="center">
+                <v-row class="justify-center align-center">
                     <v-col>
                         <v-col>
                             <v-alert type="error" v-model="showError" closable variant="outlined">
@@ -77,7 +77,7 @@
             max-width="400"
         >
             <v-card>
-                <v-card-title class="text-h5">
+                <v-card-title class="text-headline-small">
                     Delete "{{ propellantToDelete ? propellantToDelete.name : ''}}"
                 </v-card-title>
                 <v-card-text>If motors use this propellant, you will have to choose another one to use them. Do you really want to delete it?</v-card-text>
@@ -104,11 +104,12 @@
 <script>
 
 import { mapActions, mapGetters } from 'vuex'
-import PropellantEditor from '@/components/propellant/PropellantEditor'
-import { shortLabel } from '@/modules/utils'
+import PropellantEditor from '@/components/propellant/PropellantEditor.vue'
+import { shortLabel } from '@/modules/utils.mjs'
 
 export default {
     name: 'PropellantSelect',
+    emits: ['propellantDeleted'],
     components: { PropellantEditor },
     props: {
         units: Object

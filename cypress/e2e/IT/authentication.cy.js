@@ -1,4 +1,4 @@
-import { generateId } from '../../support/commands'
+import { generateId } from '../../support/commands.js'
 
 const TOKEN_STORAGE_KEY = 'accessToken-1'
 
@@ -11,14 +11,16 @@ describe('Authentication', function() {
         cy.visit('/motorDesign')
         cy.url().should('include', '/signin')
 
-        cy.get('#signinEmail')
-            .clear()
-        cy.get('#signinEmail')
-            .type(Cypress.env('user'))
-        cy.get('#signinPassword')
-            .clear()
-        cy.get('#signinPassword')
-            .type(Cypress.env('password'))
+        cy.env(['user', 'password']).then(({ user, password }) => {
+            cy.get('#signinEmail')
+                .clear()
+            cy.get('#signinEmail')
+                .type(user)
+            cy.get('#signinPassword')
+                .clear()
+            cy.get('#signinPassword')
+                .type(password, { log: false })
+        })
 
         cy.get('form').contains('Sign in').click()
 
@@ -74,8 +76,10 @@ describe('Authentication', function() {
             .type('token-test@meteor.fr')
         cy.get('#signinPassword')
             .clear()
-        cy.get('#signinPassword')
-            .type(Cypress.env('passwordUserTestToken'))
+        cy.env(['passwordUserTestToken']).then(({ passwordUserTestToken }) => {
+            cy.get('#signinPassword')
+                .type(passwordUserTestToken, { log: false })
+        })
 
         cy.get('form').contains('Sign in').click()
 

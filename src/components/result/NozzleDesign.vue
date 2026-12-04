@@ -6,7 +6,7 @@
 
         <v-dialog persistent ref="errorModal" width="470px" v-model="showNozzleDesignDialog">
             <v-card>
-                <v-card-title class="text-h5 bg-grey-lighten-2" primary-title>
+                <v-card-title class="text-headline-small bg-grey-lighten-2" primary-title>
                         Nozzle design tool
                 </v-card-title>
                 <v-card-text>
@@ -61,8 +61,8 @@
 </template>
 
 <script>
-import { rangeRule } from '../../modules/formValidationRules'
-import { computeNozzleLength } from '../../modules/computationUtils'
+import { rangeRule } from '../../modules/formValidationRules.mjs'
+import { computeNozzleLength } from '../../modules/computationUtils.mjs'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -98,7 +98,6 @@ export default {
                 })
         },
         close() {
-            console.warn(this.formOK, this.alert)
             if (!this.formOK) {
                 this.alert=true
             }

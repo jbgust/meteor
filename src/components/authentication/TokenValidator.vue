@@ -1,81 +1,83 @@
 <template>
     <v-container fluid align="center">
-        <v-col xs="10" sm="6" lg="3">
-            <v-col>
-                <v-alert
-                    v-if="showMessage"
-                    border="start"
-                    border-color="top"
-                    :type="messageType"
-                    variant="tonal"
-                >
-                    <p>{{ message }}</p>
-                    <v-btn
-                        v-if="messageType === 'success'"
-                        color="green"
-                        @click="$router.push({ name: 'Signin' })"
+        <v-row class="justify-center">
+            <v-col sm="6" lg="3">
+                <div class="pa-3">
+                    <v-alert
+                        v-if="showMessage"
+                        border="start"
+                        border-color="top"
+                        :type="messageType"
+                        variant="tonal"
                     >
-                        Sign in
-                    </v-btn>
-                </v-alert>
-            </v-col>
-            <v-btn
-                v-if="resentToken"
-                color="primary"
-                @click="resentActivationLink"
-            >
-                Click here to get a new link
-            </v-btn>
-
-            <v-col grow v-if="isResetPassword && !isActivationCompte()">
-                <v-card v-if="!successChange">
-                    <v-card-text>
-                        <v-form
-                            ref="form"
-                            v-model="valid"
+                        <p>{{ message }}</p>
+                        <v-btn
+                            v-if="messageType === 'success'"
+                            color="green"
+                            @click="$router.push({ name: 'Signin' })"
                         >
-                            <v-text-field
-                                id="newPassword"
-                                v-model="password"
-                                label="Password"
-                                :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-                                :type="showPassword ? 'text' : 'password'"
-                                :rules="passwordRules"
-                                @click:append-inner="showPassword = !showPassword"
-                                required
-                            ></v-text-field>
-                            <v-text-field
-                                id="newPasswordConfirm"
-                                v-model="passwordConfirm"
-                                label="Confirm password"
-                                :append-inner-icon="showPassword2 ? 'mdi-eye' : 'mdi-eye-off'"
-                                :type="showPassword2 ? 'text' : 'password'"
-                                :rules="confirmPasswordRule"
-                                @click:append-inner="showPassword2 = !showPassword2"
-                                required
-                            ></v-text-field>
-                            <v-btn
-                                width="100%"
-                                :disabled="!valid"
-                                color="success"
-                                @click="resetPassword"
-                                :loading="loading"
-                            >
-                                Change password
-                            </v-btn>
-                        </v-form>
-                    </v-card-text>
-                </v-card>
-            </v-col>
+                            Sign in
+                        </v-btn>
+                    </v-alert>
+                </div>
+                <v-btn
+                    v-if="resentToken"
+                    color="primary"
+                    @click="resentActivationLink"
+                >
+                    Click here to get a new link
+                </v-btn>
 
-        </v-col>
+                <div class="pa-3" v-if="isResetPassword && !isActivationCompte()">
+                    <v-card v-if="!successChange">
+                        <v-card-text>
+                            <v-form
+                                ref="form"
+                                v-model="valid"
+                            >
+                                <v-text-field
+                                    id="newPassword"
+                                    v-model="password"
+                                    label="Password"
+                                    :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    :rules="passwordRules"
+                                    @click:append-inner="showPassword = !showPassword"
+                                    required
+                                ></v-text-field>
+                                <v-text-field
+                                    id="newPasswordConfirm"
+                                    v-model="passwordConfirm"
+                                    label="Confirm password"
+                                    :append-inner-icon="showPassword2 ? 'mdi-eye' : 'mdi-eye-off'"
+                                    :type="showPassword2 ? 'text' : 'password'"
+                                    :rules="confirmPasswordRule"
+                                    @click:append-inner="showPassword2 = !showPassword2"
+                                    required
+                                ></v-text-field>
+                                <v-btn
+                                    width="100%"
+                                    :disabled="!valid"
+                                    color="success"
+                                    @click="resetPassword"
+                                    :loading="loading"
+                                >
+                                    Change password
+                                </v-btn>
+                            </v-form>
+                        </v-card-text>
+                    </v-card>
+                </div>
+
+            </v-col>
+        </v-row>
     </v-container>
 
 </template>
 
 <script>
 import Axios from 'axios'
-import { passwordRule, requiredRule } from '../../modules/formValidationRules'
+import { passwordRule, requiredRule } from '../../modules/formValidationRules.mjs'
 import { mapActions } from 'vuex'
 
 export default {

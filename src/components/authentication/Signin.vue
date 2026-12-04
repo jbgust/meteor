@@ -1,6 +1,7 @@
 <template>
     <v-container fluid align="center">
-            <v-col grow xs="10" sm="6" lg="3">
+        <v-row class="justify-center">
+            <v-col sm="6" lg="3">
                 <v-card>
                     <v-card-title>
                         <v-icon size="80" color="purple">mdi-rocket-launch</v-icon>
@@ -60,16 +61,17 @@
                     </v-card-actions>
                 </v-card>
             </v-col>
+        </v-row>
     </v-container>
 </template>
 
 <script>
 import Axios from 'axios'
-import { emailRule, passwordRule } from '../../modules/formValidationRules'
+import { emailRule, passwordRule } from '../../modules/formValidationRules.mjs'
 import { mapActions } from 'vuex'
 
 export default {
-    name: 'Signin',
+    name: 'SignIn',
     data: () => ({
         valid: true,
         email: null,

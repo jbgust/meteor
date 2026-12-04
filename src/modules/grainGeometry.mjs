@@ -1,9 +1,16 @@
 import { C_SLOT, END_BURNER, EXPOSED, FINOCYL, HOLLOW, INHIBITED, MOON_BURNER, ROD_TUBE, STAR } from './grainsConstants.mjs'
 
-// Builds a 2D description of a grain cross-section, in the same unit as the form values.
-// Layers are painted in order: 'grain' is propellant, 'port' is empty space (drawn on top of grain).
-// A layer with burns=true is a burning surface: a port grows and a grain drawn on top (the rod) shrinks
-// as the web burns. outerBurns=true means the outer surface of the grain burns inward.
+// 2D model of a grain, in the unit of the form values.
+//
+// Cross-section: a propellant disk of radius `outerRadius`, minus `ports` (empty space: core, fins, slot...),
+// plus `islands` (propellant inside a port, such as the rod of a rod and tube grain).
+// Burning follows a uniform regression: every burning surface recedes by the burnt web distance.
+//   - a burning port grows (offset outward),
+//   - a burning island shrinks,
+//   - when `outerBurns`, the disk shrinks from its outer surface.
+//
+// Side view (end burner only): a segment of `length`, burning from its aft (nozzle side) face,
+// with an optional hole drilled from that face.
 
 function toNumber(value) {
     if (value === null || value === undefined || value === '') {
@@ -14,20 +21,23 @@ function toNumber(value) {
 }
 
 function optional(value) {
-    const number = toNumber(value)
-    return number === null ? 0 : number
+    return toNumber(value) ?? 0
 }
 
 function allDefined(...values) {
     return values.every(value => value !== null)
 }
 
-function circle(fill, r, cx = 0, cy = 0, burns = fill === 'port') {
-    return { fill, circle: { cx, cy, r }, burns }
+function isPositiveInteger(value) {
+    return Number.isInteger(value) && value >= 1
 }
 
-function polygon(fill, points, burns = fill === 'port') {
-    return { fill, points, burns }
+function circlePort(r, { cx = 0, cy = 0, burns = true } = {}) {
+    return { circle: { cx, cy, r }, burns }
+}
+
+function polygonPort(points) {
+    return { points, burns: true }
 }
 
 function rotate([x, y], angle) {
@@ -40,13 +50,11 @@ function rotate([x, y], angle) {
 const TOP = -Math.PI / 2
 
 function starPoints(count, tipRadius, valleyRadius) {
-    const points = []
-    for (let i = 0; i < count * 2; i++) {
+    return Array.from({ length: count * 2 }, (_, i) => {
         const radius = i % 2 === 0 ? tipRadius : valleyRadius
         const angle = TOP + i * Math.PI / count
-        points.push([radius * Math.cos(angle), radius * Math.sin(angle)])
-    }
-    return points
+        return [radius * Math.cos(angle), radius * Math.sin(angle)]
+    })
 }
 
 function finPoints(index, count, finRadius, finWidth) {
@@ -60,13 +68,11 @@ function hollow(config) {
     const outer = toNumber(config.outerDiameter)
     const core = toNumber(config.coreDiameter)
     if (!allDefined(outer, core)) return null
-    const warnings = core >= outer ? ['Core diameter must be smaller than outer diameter'] : []
-    const coreBurns = config.coreSurface !== INHIBITED
     return {
         outerRadius: outer / 2,
-        layers: [circle('grain', outer / 2), circle('port', core / 2, 0, 0, coreBurns)],
         outerBurns: config.outerSurface === EXPOSED,
-        warnings
+        ports: [circlePort(core / 2, { burns: config.coreSurface !== INHIBITED })],
+        warnings: core >= outer ? ['Core diameter must be smaller than outer diameter'] : []
     }
 }
 
@@ -76,13 +82,13 @@ function finocyl(config) {
     const finWidth = toNumber(config.finWidth)
     const finDiameter = toNumber(config.finDiameter)
     const finCount = toNumber(config.finCount)
-    if (!allDefined(outer, inner, finWidth, finDiameter, finCount) || !Number.isInteger(finCount) || finCount < 1) return null
-    const layers = [circle('grain', outer / 2), circle('port', inner / 2)]
-    for (let i = 0; i < finCount; i++) {
-        layers.push(polygon('port', finPoints(i, finCount, finDiameter / 2, finWidth)))
+    if (!allDefined(outer, inner, finWidth, finDiameter) || !isPositiveInteger(finCount)) return null
+    const fins = Array.from({ length: finCount }, (_, i) => polygonPort(finPoints(i, finCount, finDiameter / 2, finWidth)))
+    return {
+        outerRadius: outer / 2,
+        ports: [circlePort(inner / 2), ...fins],
+        warnings: finDiameter >= outer ? ['Fin diameter must be smaller than outer diameter'] : []
     }
-    const warnings = finDiameter >= outer ? ['Fin diameter must be smaller than outer diameter'] : []
-    return { outerRadius: outer / 2, layers, warnings }
 }
 
 function star(config) {
@@ -90,12 +96,11 @@ function star(config) {
     const inner = toNumber(config.innerDiameter)
     const point = toNumber(config.pointDiameter)
     const count = toNumber(config.pointCount)
-    if (!allDefined(outer, inner, point, count) || !Number.isInteger(count) || count < 1) return null
-    const warnings = point >= outer ? ['Star diameter must be smaller than outer diameter'] : []
+    if (!allDefined(outer, inner, point) || !isPositiveInteger(count)) return null
     return {
         outerRadius: outer / 2,
-        layers: [circle('grain', outer / 2), polygon('port', starPoints(count, point / 2, inner / 2))],
-        warnings
+        ports: [polygonPort(starPoints(count, point / 2, inner / 2))],
+        warnings: point >= outer ? ['Star diameter must be smaller than outer diameter'] : []
     }
 }
 
@@ -103,18 +108,17 @@ function endBurner(config) {
     const outer = toNumber(config.outerDiameter)
     if (outer === null) return null
     const hole = optional(config.holeDiameter)
-    const layers = [circle('grain', outer / 2)]
-    if (hole > 0) {
-        // An end burner burns along its axis: the burn is shown in the side cut, not in the cross-section.
-        layers.push(circle('port', hole / 2, 0, 0, false))
-    }
     const length = toNumber(config.segmentLength)
     const holeDepth = optional(config.holeDepth)
-    // Longitudinal cut, nozzle on the right: the hole is drilled from the burning (aft) face.
-    const sideView = length === null ? null : { length, radius: outer / 2, holeRadius: hole / 2, holeDepth: Math.min(holeDepth, length) }
     const warnings = hole >= outer ? ['Hole diameter must be smaller than outer diameter'] : []
     if (length !== null && holeDepth > length) warnings.push('Hole depth is longer than the segment')
-    return { outerRadius: outer / 2, layers, sideView, warnings }
+    return {
+        outerRadius: outer / 2,
+        // It burns along its axis: the burn shows in the side view, the cross-section stays as is.
+        ports: hole > 0 ? [circlePort(hole / 2, { burns: false })] : [],
+        sideView: length === null ? null : { length, radius: outer / 2, holeRadius: hole / 2, holeDepth: Math.min(holeDepth, length) },
+        warnings
+    }
 }
 
 function moonBurner(config) {
@@ -122,8 +126,11 @@ function moonBurner(config) {
     const core = toNumber(config.coreDiameter)
     if (!allDefined(outer, core)) return null
     const offset = optional(config.coreOffset)
-    const warnings = core / 2 + offset >= outer / 2 ? ['Core (diameter + offset) goes past the outer diameter'] : []
-    return { outerRadius: outer / 2, layers: [circle('grain', outer / 2), circle('port', core / 2, 0, -offset)], warnings }
+    return {
+        outerRadius: outer / 2,
+        ports: [circlePort(core / 2, { cy: -offset })],
+        warnings: core / 2 + offset >= outer / 2 ? ['Core (diameter + offset) goes past the outer diameter'] : []
+    }
 }
 
 function cSlot(config) {
@@ -134,19 +141,18 @@ function cSlot(config) {
     const core = optional(config.coreDiameter)
     const offset = optional(config.slotOffset)
     const radius = outer / 2
-    const layers = [circle('grain', radius)]
-    if (core > 0) {
-        layers.push(circle('port', core / 2))
-    }
-    // Slot runs from the outer surface inward (to the right), its axis shifted up by the offset.
-    // It is drawn past the outer edge; the drawing is clipped to the grain outline.
+    // The slot runs from the outer surface inward (to the right), its axis shifted up by the offset.
+    // It is drawn past the outer edge: the drawing is clipped to the disk.
     const top = -offset - width / 2
     const bottom = -offset + width / 2
     const start = radius - depth
     const end = radius * 1.5
-    layers.push(polygon('port', [[start, top], [end, top], [end, bottom], [start, bottom]]))
-    const warnings = depth > outer ? ['Slot depth is larger than outer diameter'] : []
-    return { outerRadius: radius, layers, warnings }
+    const slot = polygonPort([[start, top], [end, top], [end, bottom], [start, bottom]])
+    return {
+        outerRadius: radius,
+        ports: core > 0 ? [circlePort(core / 2), slot] : [slot],
+        warnings: depth > outer ? ['Slot depth is larger than outer diameter'] : []
+    }
 }
 
 function rodTube(config) {
@@ -159,7 +165,8 @@ function rodTube(config) {
     if (rod >= tubeInner) warnings.push('Rod diameter must be smaller than tube inner diameter')
     return {
         outerRadius: tubeOuter / 2,
-        layers: [circle('grain', tubeOuter / 2), circle('port', tubeInner / 2), circle('grain', rod / 2, 0, 0, true)],
+        ports: [circlePort(tubeInner / 2)],
+        islands: [{ cx: 0, cy: 0, r: rod / 2 }],
         warnings
     }
 }
@@ -181,21 +188,59 @@ export function buildGrainSection(grainType, grainConfig, chamberDiameter) {
     if (!section || section.outerRadius <= 0) return null
     const chamber = toNumber(chamberDiameter)
     const chamberRadius = chamber > 0 ? chamber / 2 : null
+    const warnings = [...section.warnings]
     if (chamberRadius !== null && section.outerRadius > chamberRadius) {
-        section.warnings.push('Grain is larger than the combustion chamber')
+        warnings.push('Grain is larger than the combustion chamber')
     }
     return {
-        sideView: null,
         outerBurns: false,
+        islands: [],
+        sideView: null,
         ...section,
+        warnings,
         chamberRadius,
-        viewRadius: Math.max(section.outerRadius, chamberRadius || 0)
+        viewRadius: Math.max(section.outerRadius, chamberRadius ?? 0)
     }
 }
 
 export function pointsToPath(points) {
     return points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ') + ' Z'
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Shapes after `burnt` web distance, ready to draw in SVG.
+// A port polygon is offset by drawing it with a stroke of width 2 x burnt and round joins:
+// fill + stroke covers exactly the polygon grown by `burnt`.
+
+export function burnCrossSection(section, burnt) {
+    return {
+        grainRadius: section.outerBurns ? Math.max(section.outerRadius - burnt, 0) : section.outerRadius,
+        ports: section.ports.map(port => {
+            const grow = port.burns ? burnt : 0
+            return port.circle
+                ? { circle: { ...port.circle, r: port.circle.r + grow } }
+                : { path: pointsToPath(port.points), strokeWidth: grow * 2 }
+        }),
+        islands: section.islands.map(island => ({ ...island, r: Math.max(island.r - burnt, 0) }))
+    }
+}
+
+export function burnSideView(sideView, burnt) {
+    const { length, radius, holeRadius, holeDepth } = sideView
+    const hasHole = holeRadius > 0 && holeDepth > 0
+    return {
+        grainLength: Math.max(length - burnt, 0),
+        hole: hasHole
+            ? { x: length - holeDepth, y: -holeRadius, width: holeDepth, height: holeRadius * 2, strokeWidth: burnt * 2 }
+            : null,
+        radius
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Web thickness: how far the burning surfaces must recede for the grain to be fully consumed.
+// It is the largest distance from any propellant point to its nearest burning surface, estimated on a
+// sample grid (accuracy about 1% of the grain size; fins, star and slot have no simple closed form).
 
 function pointInPolygon([x, y], points) {
     let inside = false
@@ -217,70 +262,59 @@ function distanceToSegment([px, py], [ax, ay], [bx, by]) {
     return Math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 }
 
-function layerContains(layer, point) {
-    if (layer.circle) {
-        return Math.hypot(point[0] - layer.circle.cx, point[1] - layer.circle.cy) <= layer.circle.r
+// Distance from a point to a port region (0 inside it).
+function distanceToPort(port, point) {
+    if (port.circle) {
+        const { cx, cy, r } = port.circle
+        return Math.max(Math.hypot(point[0] - cx, point[1] - cy) - r, 0)
     }
-    return pointInPolygon(point, layer.points)
+    if (pointInPolygon(point, port.points)) return 0
+    const { points } = port
+    let distance = Infinity
+    for (let i = 0; i < points.length; i++) {
+        distance = Math.min(distance, distanceToSegment(point, points[i], points[(i + 1) % points.length]))
+    }
+    return distance
 }
 
-// Distance from a point outside a port to that port (0 inside it).
-function distanceToRegion(layer, point) {
-    if (layerContains(layer, point)) return 0
-    if (layer.circle) {
-        return Math.hypot(point[0] - layer.circle.cx, point[1] - layer.circle.cy) - layer.circle.r
-    }
-    const { points } = layer
-    return Math.min(...points.map((a, i) => distanceToSegment(point, a, points[(i + 1) % points.length])))
-}
-
-function crossSectionWeb(section, samples) {
-    const { outerRadius, layers, outerBurns } = section
-    const step = (outerRadius * 2) / samples
-    const burningPorts = layers.filter(layer => layer.fill === 'port' && layer.burns)
-    let web = 0
-    for (let x = -outerRadius; x <= outerRadius; x += step) {
-        for (let y = -outerRadius; y <= outerRadius; y += step) {
-            const point = [x, y]
-            const radius = Math.hypot(x, y)
-            if (radius > outerRadius) continue
-            let topIndex = -1
-            layers.forEach((layer, index) => { if (layerContains(layer, point)) topIndex = index })
-            if (topIndex < 0 || layers[topIndex].fill !== 'grain') continue
-            let distance = Infinity
-            if (topIndex > 0) {
-                // grain drawn on top of a port (the rod): only its own surface reaches it
-                const { circle: rod } = layers[topIndex]
-                if (layers[topIndex].burns) distance = rod.r - Math.hypot(x - rod.cx, y - rod.cy)
-            } else {
-                burningPorts.forEach(port => { distance = Math.min(distance, distanceToRegion(port, point)) })
-                if (outerBurns) distance = Math.min(distance, outerRadius - radius)
-            }
-            if (Number.isFinite(distance)) web = Math.max(web, distance)
+function gridMax(xMin, xMax, yMin, yMax, step, distanceAt) {
+    let max = 0
+    for (let x = xMin; x <= xMax; x += step) {
+        for (let y = yMin; y <= yMax; y += step) {
+            const distance = distanceAt(x, y)
+            if (distance !== null && Number.isFinite(distance)) max = Math.max(max, distance)
         }
     }
-    return web
+    return max
 }
 
-function sideViewWeb(sideView, samples) {
-    const { length, radius, holeRadius, holeDepth } = sideView
+function crossSectionWeb({ outerRadius, outerBurns, ports, islands }, samples) {
+    const burningPorts = ports.filter(port => port.burns)
+    const R = outerRadius
+    return gridMax(-R, R, -R, R, (2 * R) / samples, (x, y) => {
+        const radius = Math.hypot(x, y)
+        if (radius > R) return null
+        const island = islands.find(({ cx, cy, r }) => Math.hypot(x - cx, y - cy) <= r)
+        if (island) return island.r - Math.hypot(x - island.cx, y - island.cy)
+        const point = [x, y]
+        if (ports.some(port => distanceToPort(port, point) === 0)) return null
+        let distance = outerBurns ? R - radius : Infinity
+        for (const port of burningPorts) distance = Math.min(distance, distanceToPort(port, point))
+        return distance
+    })
+}
+
+function sideViewWeb({ length, radius, holeRadius, holeDepth }, samples) {
     const hole = holeRadius > 0 && holeDepth > 0
-        ? { points: [[length - holeDepth, -holeRadius], [length, -holeRadius], [length, holeRadius], [length - holeDepth, holeRadius]] }
+        ? polygonPort([[length - holeDepth, -holeRadius], [length, -holeRadius], [length, holeRadius], [length - holeDepth, holeRadius]])
         : null
     const step = Math.max(length, radius * 2) / samples
-    let web = 0
-    for (let x = 0; x <= length; x += step) {
-        for (let y = -radius; y <= radius; y += step) {
-            let distance = length - x // aft (nozzle side) face
-            if (hole) distance = Math.min(distance, distanceToRegion(hole, [x, y]))
-            web = Math.max(web, distance)
-        }
-    }
-    return web
+    return gridMax(0, length, -radius, radius, step, (x, y) => {
+        const toAftFace = length - x
+        return hole ? Math.min(toAftFace, distanceToPort(hole, [x, y])) : toAftFace
+    })
 }
 
-// Web thickness: how far the burning surfaces must recede for the grain to be fully consumed.
-// Estimated on a sample grid (accuracy about 1% of the grain size).
 export function computeWebThickness(section, samples = 100) {
     if (!section) return 0
     const crossSection = crossSectionWeb(section, samples)

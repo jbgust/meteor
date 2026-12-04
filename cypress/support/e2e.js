@@ -14,15 +14,16 @@
 // ***********************************************************
 
 // Import commands.js using ES2015 syntax:
-import './commands'
-import './mockCommands'
-// Alternatively you can use CommonJS syntax:
-// require('./commands')
+import './commands.js'
+import './mockCommands.js'
 
 const TOKEN_STORAGE_KEY = 'accessToken-1'
 
+// JWT of the test user, fetched once per spec
+let jwtToken = null
+
 beforeEach(function() {
-    localStorage.setItem(TOKEN_STORAGE_KEY, Cypress.env('jwtToken'))
+    localStorage.setItem(TOKEN_STORAGE_KEY, jwtToken)
 
     // Do not show registration info
     localStorage.setItem('authenticationInfoRead', '1')
@@ -30,13 +31,10 @@ beforeEach(function() {
 })
 
 before(() => {
-    cy.request('POST', Cypress.env('urlAuth'),
-        {
-            username: Cypress.env('user'),
-            password: Cypress.env('password')
-        })
-        .then((response) => {
-            Cypress.env('jwtToken', response.body.accessToken)
-            Cypress.env('hasJjwtToken', true)
-        })
+    cy.env(['user', 'password']).then(({ user, password }) => {
+        cy.request('POST', Cypress.expose('urlAuth'), { username: user, password })
+            .then((response) => {
+                jwtToken = response.body.accessToken
+            })
+    })
 })

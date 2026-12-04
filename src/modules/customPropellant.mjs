@@ -1,5 +1,5 @@
-import { greaterThanValidator, greaterThanValidatorNotRequired } from '../modules/formValidationRules'
-import { NATIVE_PROPELLANTS } from '@/modules/grainsConstants'
+import { greaterThanValidator, greaterThanValidatorNotRequired } from '../modules/formValidationRules.mjs'
+import { NATIVE_PROPELLANTS } from '@/modules/grainsConstants.mjs'
 
 export function isCustomPropellant(propellantId) {
     return propellantId && !NATIVE_PROPELLANTS.map(propellant => propellant.value).includes(propellantId)

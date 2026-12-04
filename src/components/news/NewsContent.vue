@@ -1,5 +1,5 @@
 <template>
-    <v-row justify="center" align="center">
+    <v-row class="justify-center align-center">
         <v-col class="hidden-md-and-down"></v-col>
         <v-col>
             <div v-for="item in newsToDisplay" v-bind:key="item.id">
@@ -10,7 +10,7 @@
     </v-row>
 </template>
 <script>
-import { news } from '../../modules/news'
+import { news } from '../../modules/news.mjs'
 export default {
     name: 'news-content',
     props: {

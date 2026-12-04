@@ -52,7 +52,7 @@ export function generateId(maxInt = 1000) {
 }
 
 export function buildUrlIntercep(url) {
-    return Cypress.env('prefixProxy') + url
+    return Cypress.expose('prefixProxy') + url
 }
 
 function applyCommonCheck(formValues, units) {
@@ -107,13 +107,13 @@ Cypress.Commands.add('fillForm', (formValues, units, submit = true) => {
 
     cy.get('.v-select--single')
         .as('coreSurfaces').eq(2).click()
-    cy.get('.v-overlay__content > .v-list').contains(formValues.coreSurface).click()
+    cy.get('.v-overlay__content .v-list').contains(formValues.coreSurface).click()
 
     cy.get('@coreSurfaces').eq(3).click()
-    cy.get('.v-overlay__content > .v-list').contains(formValues.outerSurface).click()
+    cy.get('.v-overlay__content .v-list').contains(formValues.outerSurface).click()
 
     cy.get('@coreSurfaces').eq(4).click()
-    cy.get('.v-overlay__content > .v-list').contains(formValues.endsSurface).click()
+    cy.get('.v-overlay__content .v-list').contains(formValues.endsSurface).click()
 
     cy.get('input#throatDiameter')
         .type(formValues.throatDiameter)
@@ -169,13 +169,13 @@ Cypress.Commands.add('fillFinocylForm', (formValues, units, submit = true) => {
     cy.contains(formValues.propellantId).click()
 
     cy.get('@coreSurfaces').eq(1).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains('Finocyl').click()
 
     cy.get('.v-select--single')
         .as('coreSurfaces')
         .eq(2).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains(formValues.endsSurface).click()
 
     cy.get('input#throatDiameter')
@@ -247,13 +247,13 @@ Cypress.Commands.add('fillStarForm', (formValues, units, submit = true) => {
     cy.contains(formValues.propellantId).click()
 
     cy.get('@coreSurfaces').eq(1).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains('Star').click()
 
     cy.get('.v-select--single')
         .as('coreSurfaces')
         .eq(2).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains(formValues.endsSurface).click()
 
     cy.get('input#throatDiameter')
@@ -319,13 +319,13 @@ Cypress.Commands.add('fillMoonBurnerForm', (formValues, units, submit = true) =>
     cy.contains(formValues.propellantId).click()
 
     cy.get('@coreSurfaces').eq(1).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains('Moon burner').click()
 
     cy.get('.v-select--single')
         .as('coreSurfaces')
         .eq(2).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains(formValues.endsSurface).click()
 
     cy.get('input#throatDiameter')
@@ -388,13 +388,13 @@ Cypress.Commands.add('fillCSlotForm', (formValues, units, submit = true) => {
     cy.contains(formValues.propellantId).click()
 
     cy.get('@coreSurfaces').eq(1).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains('C slot').click()
 
     cy.get('.v-select--single')
         .as('coreSurfaces')
         .eq(2).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains(formValues.endsSurface).click()
 
     cy.get('input#throatDiameter')
@@ -469,13 +469,13 @@ Cypress.Commands.add('fillRodTubeForm', (formValues, units, submit = true) => {
     cy.contains(formValues.propellantId).click()
 
     cy.get('@coreSurfaces').eq(1).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains('Rod and tube').click()
 
     cy.get('.v-select--single')
         .as('coreSurfaces')
         .eq(2).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains(formValues.endsSurface).click()
 
     cy.get('input#throatDiameter')
@@ -557,7 +557,7 @@ Cypress.Commands.add('fillEndBurnerForm', (formValues, units, submit = true) => 
     cy.contains(formValues.propellantId).click()
 
     cy.get('@coreSurfaces').eq(1).click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains('End burner').click()
 
     cy.get('input#throatDiameter')
@@ -659,7 +659,7 @@ Cypress.Commands.add("addPropellant", (propellant, unit, closeForm = true) => {
     cy.get('.v-select--single')
         .eq(3)
         .click()
-    cy.get('.v-overlay__content > .v-list')
+    cy.get('.v-overlay__content .v-list')
         .contains(getUnitLabel(unit)).click()
 
     cy.get('input#propellantName')

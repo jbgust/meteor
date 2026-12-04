@@ -1,5 +1,4 @@
-import { EXPOSED, HOLLOW, INHIBITED, KNDX } from './grainsConstants'
-import { IMPERIAL_UNITS, SI_UNITS } from '@/modules/computationUtils.mjs'
+import { EXPOSED, HOLLOW, INHIBITED, KNDX } from './grainsConstants.mjs'
 
 export const defaultAdvanceConfig = {
     densityRatio: 0.95,

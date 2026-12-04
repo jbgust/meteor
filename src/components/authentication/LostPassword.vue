@@ -1,55 +1,57 @@
 <template>
     <v-container fluid align="center">
-        <v-col grow xs="10" sm="6" lg="3">
-            <v-card>
-                <v-card-title>
-                    <v-icon size="80" color="purple">mdi-rocket-launch</v-icon>
-                    <h2>
-                        Reset your password
-                    </h2>
-                </v-card-title>
-                <v-card-text>
-                    <v-alert
-                        v-if="showMessage"
-                        border="start"
-                        border-color="top"
-                        variant="outlined"
-                        :type="messageType"
-                        class="mb-5"
-                    >
-                        {{ message }}
-                    </v-alert>
-                    <v-form
-                        ref="form"
-                        v-model="valid"
-                    >
-                        <v-text-field
-                            id="emailResetPassword"
-                            v-model="email"
-                            label="E-mail"
-                            :rules="emailRules"
-                            required
-                        ></v-text-field>
-                        <v-btn
-                            width="100%"
-                            :disabled="!valid"
-                            color="success"
-                            @click="resetPassword"
-                            :loading="loading"
+        <v-row class="justify-center">
+            <v-col sm="6" lg="3">
+                <v-card>
+                    <v-card-title>
+                        <v-icon size="80" color="purple">mdi-rocket-launch</v-icon>
+                        <h2>
+                            Reset your password
+                        </h2>
+                    </v-card-title>
+                    <v-card-text>
+                        <v-alert
+                            v-if="showMessage"
+                            border="start"
+                            border-color="top"
+                            variant="outlined"
+                            :type="messageType"
+                            class="mb-5"
                         >
-                            Reset
-                        </v-btn>
-                    </v-form>
-                </v-card-text>
-            </v-card>
-        </v-col>
+                            {{ message }}
+                        </v-alert>
+                        <v-form
+                            ref="form"
+                            v-model="valid"
+                        >
+                            <v-text-field
+                                id="emailResetPassword"
+                                v-model="email"
+                                label="E-mail"
+                                :rules="emailRules"
+                                required
+                            ></v-text-field>
+                            <v-btn
+                                width="100%"
+                                :disabled="!valid"
+                                color="success"
+                                @click="resetPassword"
+                                :loading="loading"
+                            >
+                                Reset
+                            </v-btn>
+                        </v-form>
+                    </v-card-text>
+                </v-card>
+            </v-col>
+        </v-row>
     </v-container>
 
 </template>
 
 <script>
 import Axios from 'axios'
-import { emailRule } from '../../modules/formValidationRules'
+import { emailRule } from '../../modules/formValidationRules.mjs'
 
 export default {
     name: 'LostPassword',

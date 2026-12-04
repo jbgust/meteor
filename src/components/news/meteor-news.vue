@@ -1,6 +1,6 @@
 <template>
     <v-bottom-sheet v-model="sheet" v-if="hasNews">
-        <template v-slot:activator="{ props }">
+        <template v-slot:activator>
             <v-badge
                 color="red"
                 class="mr-5 ml-5 align-self-center"
@@ -36,8 +36,8 @@
 </template>
 
 <script>
-import { getNewNewsIds, markNewsAsRead, news } from '../../modules/news'
-import NewsContent from './NewsContent'
+import { getNewNewsIds, markNewsAsRead, news } from '../../modules/news.mjs'
+import NewsContent from './NewsContent.vue'
 
 export default {
     name: 'meteor-news',

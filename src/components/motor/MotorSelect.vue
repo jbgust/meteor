@@ -2,14 +2,14 @@
     <v-dialog v-model="sheet" transition="dialog-bottom-transition" max-width="800">
         <v-card>
             <v-card-title
-                class="text-h5 bg-purple"
+                class="text-headline-small bg-purple"
                 primary-title
                 style="color: white"
             >
                 Rocket motors
             </v-card-title>
             <v-card-text>
-                <v-row justify="center" align="center">
+                <v-row class="justify-center align-center">
                             <v-alert type="error" v-model="showError" closable variant="outlined">
                                 {{ errorMessage }}
                             </v-alert>
@@ -58,7 +58,7 @@
             max-width="400"
         >
             <v-card>
-                <v-card-title class="text-h5">
+                <v-card-title class="text-headline-small">
                     Delete "{{ motorToDelete ? motorToDelete.name : ''}}"
                 </v-card-title>
                 <v-card-text>Are you sure ?</v-card-text>
@@ -86,11 +86,12 @@
 <script>
 
 import { mapActions, mapGetters } from 'vuex'
-import { shortLabel } from '@/modules/utils'
-import { isCustomPropellant } from '@/modules/customPropellant'
+import { shortLabel } from '@/modules/utils.mjs'
+import { isCustomPropellant } from '@/modules/customPropellant.mjs'
 
 export default {
     name: 'MotorSelect',
+    emits: ['loadMotor'],
     data() {
         return {
             headers: [

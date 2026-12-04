@@ -1,14 +1,14 @@
 <template>
-    <v-layout row justify-center>
+    <v-layout>
         <v-dialog scrollable v-model="dialog" persistent max-width="350px">
             <v-card>
                 <v-card-title
-                    class="text-h5 bg-grey-lighten-2"
+                    class="text-headline-small bg-grey-lighten-2"
                     primary-title>
                     Burn data editor
                 </v-card-title>
                 <v-card-text>
-                    <v-layout row wrap>
+                    <v-layout>
                         <v-col>
                                 <v-form ref="burnRateEditorForm" class="mr-5 ml-5">
                                     <v-text-field id="startPressureInput" label="From pressure (included):" v-model="burnData.fromPressureIncluded" :suffix="units.pressureUnit" :rules="numberRule"/>
@@ -31,11 +31,12 @@
 </template>
 
 <script>
-import { numberRule } from '../../modules/formValidationRules'
+import { numberRule } from '../../modules/formValidationRules.mjs'
 import { nextTick } from 'vue'
 import { object } from '@amcharts/amcharts4/core'
 export default {
     name: 'BurnDataEditor',
+    emits: ['created'],
     data() {
         return {
             dialog: false,

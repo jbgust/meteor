@@ -26,7 +26,7 @@
 
                 <v-card>
                     <v-card-title
-                        class="text-h5 bg-grey-lighten-2"
+                        class="text-headline-small bg-grey-lighten-2"
                         primary-title>
                         Computation failed
                     </v-card-title>
@@ -62,7 +62,7 @@
         </v-form>
         <v-overlay :model-value="loading" class="align-center justify-center">
             <v-row>
-                <v-col align-self="center" align="center">
+                <v-col class="align-self-center text-center">
                     <v-progress-circular class="align-center" indeterminate size="64" color="purple" width="6"></v-progress-circular>
                     <div class="text-center mt-30"><h3 class="text-white">Computation in progress ...</h3></div>
                 </v-col>
@@ -74,15 +74,16 @@
 <script>
 
 import Axios from 'axios'
-import AdvancedConfiguration from './motor/AdvancedConfiguration'
-import MotorConfiguration from './motor/MotorConfiguration'
-import GrainPreview from './motor/GrainPreview'
-import { defaultAdvanceConfig } from '../modules/dataDemo'
-import { C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE, STAR } from '../modules/grainsConstants'
+import AdvancedConfiguration from './motor/AdvancedConfiguration.vue'
+import MotorConfiguration from './motor/MotorConfiguration.vue'
+import GrainPreview from './motor/GrainPreview.vue'
+import { defaultAdvanceConfig } from '../modules/dataDemo.mjs'
+import { C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE, STAR } from '../modules/grainsConstants.mjs'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {
     name: 'solid-rocket-motor',
+    emits: ['showDocumentation', 'computation-success', 'reset'],
     components: { MotorConfiguration, AdvancedConfiguration, GrainPreview },
     data() {
         return {
@@ -171,7 +172,7 @@ export default {
                 this.loading = true
                 Axios.post(checkGrainAndGetURL.url, request)
                     .then((response) => {
-                        if (!!this.currentComputation()) {
+                        if (this.currentComputation()) {
                             this.setPreviousComputation(this.currentComputation())
                         }
                         this.setCurrentComputation(response.data)

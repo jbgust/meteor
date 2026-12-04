@@ -1,4 +1,4 @@
-import { buildUrlIntercep, generateId } from './commands'
+import { buildUrlIntercep, generateId } from './commands.js'
 
 Cypress.Commands.add('mockMotorList', (motors) => {
     const motorResponses = motors.map(motor => {

@@ -2,11 +2,11 @@
         <v-btn id="btnShowRASPExport" class="pr-4" @click="show" color="primary" variant="tonal" density="compact">
             <v-icon start>mdi-file-export-outline</v-icon>
             RASP export
-            <v-layout row justify-center>
+            <v-layout>
                 <v-dialog scrollable v-model="dialog" persistent max-width="600px">
                     <v-card>
                         <v-card-title
-                            class="text-h5 bg-grey-lighten-2"
+                            class="text-headline-small bg-grey-lighten-2"
                             primary-title>
                             RASP export
                         </v-card-title>
@@ -40,8 +40,8 @@
 <script>
 
 import Axios from 'axios'
-import { greaterThanRule, regexValidator, requiredValidator } from '../../modules/formValidationRules'
-import HelpDialog from '../motor/HelpDialog'
+import { greaterThanRule, regexValidator, requiredValidator } from '../../modules/formValidationRules.mjs'
+import HelpDialog from '../motor/HelpDialog.vue'
 import { mapGetters } from 'vuex'
 import { SI_UNITS } from '@/modules/computationUtils.mjs'
 const delayHintMessage = 'This is the list of available delays, separated by dashes. If the motor has an ejection charge but no delay use "0" and if it has no ejection charge at all use "P" (plugged).'

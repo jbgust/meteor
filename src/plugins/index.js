@@ -5,9 +5,9 @@
  */
 
 // Plugins
-import vuetify from './vuetify'
-import router from '../router'
-import store from '@/store'
+import vuetify from './vuetify.js'
+import router from '../router/index.js'
+import store from '@/store/index.js'
 
 export function registerPlugins(app) {
     app

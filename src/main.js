@@ -1,5 +1,5 @@
 // Plugins
-import { registerPlugins } from '@/plugins'
+import { registerPlugins } from '@/plugins/index.js'
 
 // Components
 import App from './App.vue'

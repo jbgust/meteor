@@ -10,7 +10,7 @@ import {
     KNSB_COARSE,
     KNSB_FINE,
     KNSU, MOON_BURNER, ROD_TUBE, STAR
-} from './grainsConstants'
+} from './grainsConstants.mjs'
 
 export const LAST_VERSION = 3
 
@@ -37,33 +37,23 @@ export function validateImportVersion2(loadedConfig) {
 }
 
 function validateGrainConfig(loadedConfig) {
-    let valide = false
-    if (loadedConfig.grainType === HOLLOW) {
-        valide = ajvValidator.validate(hollowGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else if (loadedConfig.grainType === FINOCYL) {
-        valide = ajvValidator.validate(finocylGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else if (loadedConfig.grainType === STAR) {
-        valide = ajvValidator.validate(starGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else if (loadedConfig.grainType === END_BURNER) {
-        valide = ajvValidator.validate(endBurnerGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else if (loadedConfig.grainType === MOON_BURNER) {
-        valide = ajvValidator.validate(moonBurnerGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else if (loadedConfig.grainType === C_SLOT) {
-        valide = ajvValidator.validate(cSlotGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else if (loadedConfig.grainType === ROD_TUBE) {
-        valide = ajvValidator.validate(rodTubeGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)
-    } else {
-        valide = false
+    const schemas = {
+        [HOLLOW]: hollowGrainConfigVersion2ValidatorSchema,
+        [FINOCYL]: finocylGrainConfigVersion2ValidatorSchema,
+        [STAR]: starGrainConfigVersion2ValidatorSchema,
+        [END_BURNER]: endBurnerGrainConfigVersion2ValidatorSchema,
+        [MOON_BURNER]: moonBurnerGrainConfigVersion2ValidatorSchema,
+        [C_SLOT]: cSlotGrainConfigVersion2ValidatorSchema,
+        [ROD_TUBE]: rodTubeGrainConfigVersion2ValidatorSchema
     }
-    return valide
+    const schema = schemas[loadedConfig.grainType]
+    return schema ? ajvValidator.validate(schema, loadedConfig.grainConfig) : false
 }
 
 export function validateImportVersion3(loadedConfig) {
     let valide = false
     if (ajvValidator.validate(importVersion3ValidatorSchema, loadedConfig)) {
         valide = validateGrainConfig(loadedConfig)
-    } else {
-        console.warn('V3 validation failed')
     }
     if (!valide) {
         console.error('import V3 fail', ajvValidator.errors)

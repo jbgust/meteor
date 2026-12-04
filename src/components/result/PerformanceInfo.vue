@@ -1,6 +1,6 @@
 <template>
     <div v-if="!!performance && !redraw">
-        <v-row d-flex wrap>
+        <div class="performance-fields">
             <v-text-field :hide-details="!compareWithPrevious" variant="outlined" class="resultElement" readonly id="motor-class" :suffix="performance.classPercentage+'%'"
                           label="Class" v-model="performance.motorDescription" :messages="getPreviousValue('motorDescription')" density="compact">
                 <template v-slot:prepend-inner v-if="!!compareMotors" >
@@ -55,8 +55,8 @@
                     <v-icon :color="compareMotors.grainMass.cssColor">{{ compareMotors.grainMass.icon }}</v-icon>
                 </template>
             </v-text-field>
-        </v-row>
-        <v-col >
+        </div>
+        <div class="performance-notes">
             <p class="label-nozzle" v-bind:style="{color: this.portThroatWarningColor}" v-if="showPortThroatAreaWarning">
                 {{`Your port-to-throat ratio is ${currentComputation.performanceResult.portToThroatArea}, it can be a problem` }}
                 <v-tooltip location="bottom">
@@ -80,7 +80,7 @@
                 </v-tooltip>
             </p>
             <p class="label-nozzle" style="color: #2196f3;" v-if="currentComputation.performanceResult.optimalDesign">Optimally designed nozzle with an expansion ratio of {{currentComputation.performanceResult.optimalNozzleExpansionRatio}}</p>
-        </v-col>
+        </div>
     </div>
 
 </template>
@@ -138,6 +138,16 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+    /* same geometry as a Vuetify 3 row: the fields are not columns */
+    .performance-fields {
+        display: flex;
+        flex-wrap: wrap;
+        margin: -12px;
+    }
+    /* Vuetify 3 column padding (v4 columns have none and rely on the row gap) */
+    .performance-notes {
+        padding: 12px;
+    }
     .resultElement {
         width: 160px;
         margin: 0 10px;

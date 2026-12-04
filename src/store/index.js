@@ -1,15 +1,15 @@
-import Vuex from 'vuex'
-import authentication from './modules/authentication'
-import customPropellants from '@/store/modules/customPropellants'
-import motors from '@/store/modules/motors'
-import computation from '@/store/modules/computation'
+import { createStore } from 'vuex'
+import authentication from './modules/authentication.js'
+import customPropellants from '@/store/modules/customPropellants.js'
+import motors from '@/store/modules/motors.js'
+import computation from '@/store/modules/computation.js'
 
-export default new Vuex.Store({
+export default createStore({
     modules: {
         authentication,
         customPropellants,
         motors,
         computation
     },
-    strict: process.env.NODE_ENV !== 'production'
+    strict: import.meta.env.DEV
 })
