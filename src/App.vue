@@ -1,6 +1,7 @@
 <template>
     <v-app id="inspire">
         <v-app-bar color="navy" flat height="64" class="meteor-appbar">
+            <christmas-decor v-if="isChristmasSeason"/>
             <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer">
             </v-app-bar-nav-icon>
             <router-link to="/home" class="brand" aria-label="Meteor home">
@@ -113,11 +114,12 @@
 
 <script>
 import MeteorNews from './components/news/meteor-news.vue'
+import ChristmasDecor from './components/ChristmasDecor.vue'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
 export default {
     name: 'app',
-    components: { MeteorNews },
+    components: { MeteorNews, ChristmasDecor },
     created() {
         Axios.defaults.baseURL = import.meta.env.VITE_METEOR_BACKEND_BASE_URL
         this.loadToken()
@@ -159,7 +161,12 @@ export default {
         ...mapActions('authentication', ['loadToken', 'clearToken'])
     },
     computed: {
-        ...mapGetters('authentication', ['isLogged'])
+        ...mapGetters('authentication', ['isLogged']),
+        // Christmas decoration of the app bar, from December 1st to Epiphany (January 6th)
+        isChristmasSeason() {
+            const today = new Date()
+            return today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
+        }
     },
     watch: {
         group() {
@@ -176,6 +183,11 @@ export default {
     }
     .meteor-appbar :deep(.v-toolbar__content) {
         padding: 0 12px;
+    }
+    /* bar content above the Christmas decoration */
+    .meteor-appbar :deep(.v-toolbar__content) > :not(.xmas) {
+        position: relative;
+        z-index: 1;
     }
     .brand {
         display: inline-flex;
