@@ -8,7 +8,7 @@
                 :units="units" ref="motorConfiguration"/>
             <advanced-configuration ref="advanceSettings" v-model="extraConfig" @reset="resetConfig" :units="units"/>
 
-            <grain-preview :model-value="formValue"/>
+            <grain-preview :model-value="formValue" :units="units"/>
 
             <div class="text-center" v-if="!disabledButtons" id="runComputationToolbar">
                 <v-btn class="mr-4" @click="reset" variant="tonal">

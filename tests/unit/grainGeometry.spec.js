@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildGrainSection, pointsToPath } from '../../src/modules/grainGeometry.mjs'
-import { C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE, STAR } from '../../src/modules/grainsConstants.mjs'
+import { buildGrainSection, computeWebThickness, pointsToPath } from '../../src/modules/grainGeometry.mjs'
+import { C_SLOT, END_BURNER, EXPOSED, FINOCYL, HOLLOW, INHIBITED, MOON_BURNER, ROD_TUBE, STAR } from '../../src/modules/grainsConstants.mjs'
 
 describe('buildGrainSection', () => {
     it('returns null for an unknown grain type or missing config', () => {
@@ -20,8 +20,8 @@ describe('buildGrainSection', () => {
         expect(section.chamberRadius).toBe(37.5)
         expect(section.viewRadius).toBe(37.5)
         expect(section.layers).toEqual([
-            { fill: 'grain', circle: { cx: 0, cy: 0, r: 34.5 } },
-            { fill: 'port', circle: { cx: 0, cy: 0, r: 10 } }
+            { fill: 'grain', circle: { cx: 0, cy: 0, r: 34.5 }, burns: false },
+            { fill: 'port', circle: { cx: 0, cy: 0, r: 10 }, burns: true }
         ])
         expect(section.warnings).toEqual([])
     })
@@ -73,5 +73,46 @@ describe('buildGrainSection', () => {
 describe('pointsToPath', () => {
     it('builds a closed SVG path', () => {
         expect(pointsToPath([[0, 0], [1, 0], [1, 1]])).toBe('M0 0 L1 0 L1 1 Z')
+    })
+})
+
+describe('computeWebThickness', () => {
+    const web = (type, config) => computeWebThickness(buildGrainSection(type, config), 200)
+
+    it('is 0 without a section', () => {
+        expect(computeWebThickness(null)).toBe(0)
+    })
+
+    it('burns a hollow grain from the core only by default', () => {
+        expect(web(HOLLOW, { outerDiameter: 69, coreDiameter: 20 })).toBeCloseTo(24.5, 0)
+    })
+
+    it('burns a hollow grain from both sides when the outer surface is exposed', () => {
+        expect(web(HOLLOW, { outerDiameter: 69, coreDiameter: 20, outerSurface: EXPOSED })).toBeCloseTo(12.25, 0)
+    })
+
+    it('does not burn an inhibited core', () => {
+        expect(web(HOLLOW, { outerDiameter: 69, coreDiameter: 20, coreSurface: INHIBITED })).toBe(0)
+        expect(web(HOLLOW, { outerDiameter: 69, coreDiameter: 20, coreSurface: INHIBITED, outerSurface: EXPOSED })).toBeCloseTo(24.5, 0)
+    })
+
+    it('takes the thickest part between rod and tube', () => {
+        expect(web(ROD_TUBE, { rodDiameter: 10, tubeOuterDiameter: 60, tubeInnerDiameter: 30 })).toBeCloseTo(15, 0)
+        expect(web(ROD_TUBE, { rodDiameter: 40, tubeOuterDiameter: 60, tubeInnerDiameter: 50 })).toBeCloseTo(20, 0)
+    })
+
+    it('burns a moon burner up to the far wall', () => {
+        expect(web(MOON_BURNER, { outerDiameter: 60, coreDiameter: 10, coreOffset: 20 })).toBeCloseTo(45, 0)
+    })
+
+    it('burns an end burner along its length', () => {
+        expect(web(END_BURNER, { outerDiameter: 60, segmentLength: 100 })).toBeCloseTo(100, 0)
+    })
+
+    it('is thinner for a finocyl than for the same core without fins', () => {
+        const withoutFins = web(HOLLOW, { outerDiameter: 30, coreDiameter: 10 })
+        const finocyl = web(FINOCYL, { outerDiameter: 30, innerDiameter: 10, finWidth: 2, finDiameter: 20, finCount: 5 })
+        expect(finocyl).toBeGreaterThan(5)
+        expect(finocyl).toBeLessThan(withoutFins)
     })
 })
