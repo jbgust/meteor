@@ -4,7 +4,7 @@ jobs:
     working_directory: ~/rocketMotorDesign
     resource_class: large
     docker:
-      - image: maven:3.8.4-openjdk-17
+      - image: cimg/openjdk:21.0
     steps:
       - run: |
             java -version
@@ -27,7 +27,7 @@ jobs:
   package:
     working_directory: ~/rocketMotorDesign
     docker:
-      - image: maven:3.8.4-openjdk-17
+      - image: cimg/openjdk:21.0
     steps:
       - checkout
       - attach_workspace:
