@@ -1,9 +1,8 @@
 <template>
-    <!-- Christmas decoration of the app bar: falling snow, a twinkling garland, Santa, two elves and,
-         from time to time, the reindeer pulling the sleigh across the bar (purely decorative) -->
+    <!-- Christmas decoration of the app bar: falling snow, Santa, two elves and, from time to time, the reindeer pulling the sleigh across the bar (purely decorative) -->
     <div class="xmas" aria-hidden="true">
         <span v-for="flake in flakes" :key="`flake-${flake.id}`" class="xmas-flake" :style="flake.style"></span>
-        <!-- Santa peeking over the garland from time to time, at a random free spot -->
+        <!-- Santa peeking from the bottom of the bar from time to time, at a random free spot -->
         <svg class="xmas-santa" viewBox="0 0 64 64" ref="santa" :style="santaStyle" @animationiteration="onSantaLoop">
             <path d="M14 30 C16 14 30 6 44 10 C50 12 54 18 54 24 L48 22 C46 26 46 28 46 30 Z" fill="#E53935"/>
             <circle cx="54" cy="25" r="5" fill="#FFFFFF"/>
@@ -86,17 +85,10 @@
                 </g>
             </svg>
         </div>
-        <div class="xmas-garland">
-            <span v-for="bulb in bulbs" :key="`bulb-${bulb.id}`" class="xmas-bulb" :style="bulb.style"></span>
-        </div>
     </div>
 </template>
 
 <script>
-const BULB_SPACING = 32
-const BULB_COUNT = 90
-const BULB_COLORS = ['#FF4D4D', '#FFC94D', '#4DDB7A', '#4DB8FF', '#FF7AD9']
-
 // deterministic pseudo random values: same decoration on every render
 function seeded(index, salt) {
     const x = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453
@@ -146,15 +138,6 @@ export default {
                     opacity: (0.35 + seeded(i, 3) * 0.55).toFixed(2),
                     animationDuration: `${(4 + seeded(i, 4) * 6).toFixed(2)}s, ${(2 + seeded(i, 5) * 2).toFixed(2)}s`,
                     animationDelay: `-${(seeded(i, 6) * 10).toFixed(2)}s, -${(seeded(i, 7) * 4).toFixed(2)}s`
-                }
-            })),
-            bulbs: Array.from({ length: BULB_COUNT }, (_, i) => ({
-                id: i,
-                style: {
-                    left: `${i * BULB_SPACING + BULB_SPACING / 2 - 3}px`,
-                    '--bulb-color': BULB_COLORS[i % BULB_COLORS.length],
-                    animationDelay: `-${(seeded(i, 8) * 2.4).toFixed(2)}s`,
-                    animationDuration: `${(1.6 + seeded(i, 9) * 1.6).toFixed(2)}s`
                 }
             }))
         }
@@ -459,45 +442,8 @@ export default {
     100% { opacity: 0; }
 }
 
-/* garland: a sagging wire with one bulb at the bottom of each loop */
-.xmas-garland {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 14px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14'%3E%3Cpath d='M0 1 Q16 9 32 1' fill='none' stroke='%23364A2E' stroke-width='1.5'/%3E%3C/svg%3E");
-    background-repeat: repeat-x;
-    background-size: 32px 14px;
-}
-.xmas-bulb {
-    position: absolute;
-    top: 5px;
-    width: 6px;
-    height: 9px;
-    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-    background: var(--bulb-color);
-    box-shadow: 0 0 6px 1px var(--bulb-color);
-    animation: xmas-twinkle 2s ease-in-out infinite alternate;
-}
-.xmas-bulb::before {
-    content: '';
-    position: absolute;
-    top: -2px;
-    left: 1px;
-    width: 4px;
-    height: 3px;
-    border-radius: 1px;
-    background: #8A8F98;
-}
-@keyframes xmas-twinkle {
-    0% { opacity: .35; box-shadow: 0 0 2px 0 var(--bulb-color); }
-    100% { opacity: 1; box-shadow: 0 0 9px 2px var(--bulb-color); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .xmas-flake,
-    .xmas-bulb,
     .xmas-santa__eyes {
         animation: none;
     }

@@ -46,6 +46,7 @@
             <locale-switcher/>
             <meteor-news/>
         </v-app-bar>
+        <christmas-garland v-if="isChristmasSeason"/>
 
         <v-navigation-drawer v-model="drawer" temporary width="290" class="meteor-drawer">
             <div class="drawer-header">
@@ -117,12 +118,13 @@
 <script>
 import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
+import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
 export default {
     name: 'app',
-    components: { MeteorNews, ChristmasDecor, LocaleSwitcher },
+    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
     created() {
         Axios.defaults.baseURL = import.meta.env.VITE_METEOR_BACKEND_BASE_URL
         this.loadToken()
