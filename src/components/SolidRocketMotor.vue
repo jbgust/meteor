@@ -8,6 +8,8 @@
                 :units="units" ref="motorConfiguration"/>
             <advanced-configuration ref="advanceSettings" v-model="extraConfig" @reset="resetConfig" :units="units"/>
 
+            <grain-preview :model-value="formValue"/>
+
             <div class="text-center" v-if="!disabledButtons" id="runComputationToolbar">
                 <v-btn class="mr-4" @click="reset" variant="tonal">
                     Reset
@@ -74,13 +76,14 @@
 import Axios from 'axios'
 import AdvancedConfiguration from './motor/AdvancedConfiguration'
 import MotorConfiguration from './motor/MotorConfiguration'
+import GrainPreview from './motor/GrainPreview'
 import { defaultAdvanceConfig } from '../modules/dataDemo'
 import { C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE, STAR } from '../modules/grainsConstants'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {
     name: 'solid-rocket-motor',
-    components: { MotorConfiguration, AdvancedConfiguration },
+    components: { MotorConfiguration, AdvancedConfiguration, GrainPreview },
     data() {
         return {
             formValue: { },
