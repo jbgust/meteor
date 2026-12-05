@@ -45,11 +45,11 @@ jobs:
       - checkout
       - run:
           name: Start CI
-          command: ssh open-sky.fr "~/env-ci.sh start"
+          command: ssh ssh.open-sky.fr "~/env-ci.sh start"
       - run:
           name: Run cypress tests
           command: |
-            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci.meteor.open-sky.fr,defaultCommandTimeout=8000
+            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci-meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci-meteor.open-sky.fr,defaultCommandTimeout=8000
       - store_artifacts:
           path: ~/meteor/cypress/videos
       - store_artifacts:
@@ -58,7 +58,7 @@ jobs:
           path: ~/meteor/cypress/downloads
       - run:
           name: Stop CI
-          command: ssh open-sky.fr "~/env-ci.sh stop"
+          command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
           when: always
   package-ci:
     working_directory: ~/meteor
@@ -126,7 +126,7 @@ jobs:
           # Must be absolute path or relative path from working_directory
           at: ~/meteor
       - run: |
-          ssh-keyscan -H open-sky.fr >> ~/.ssh/known_hosts
+          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
       - run:
           name: Deploy to <<parameters.front-folder>>
           command: |
