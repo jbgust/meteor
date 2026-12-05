@@ -58,7 +58,7 @@ jobs:
           at: ~/rocketMotorDesign
       # SSH-KEYSCAN permet d'autoriser la clé du server distant (open-sky)
       - run: |
-          ssh-keyscan -H open-sky.fr >> ~/.ssh/known_hosts
+          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
       - run:
           name: Playbook time
           command: |

@@ -1,1 +1,1 @@
-open-sky.fr ansible_user=circleci
+open-sky.fr ansible_host=ssh.open-sky.fr ansible_user=circleci
