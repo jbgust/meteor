@@ -38,6 +38,21 @@
                 <v-btn color="accent" :text="$t('learn.youtube')" href="https://www.youtube.com/@richardnakka7434" target="_blank"></v-btn>
             </v-card-actions>
         </v-card>
+
+        <v-card class="learn-card">
+            <v-img :src="zephyrImage" height="315" cover position="center 35%" />
+
+            <v-card-title class="pt-4">
+                {{ $t('learn.openSkyTitle') }}
+            </v-card-title>
+
+            <v-card-text>
+                <div style="text-align: justify" v-html="$t('learn.openSkyText')"></div>
+            </v-card-text>
+            <v-card-actions class="mt-auto">
+                <v-btn color="accent" :text="$t('learn.explore')" href="https://astro-modelisme.open-sky.fr/" target="_blank"></v-btn>
+            </v-card-actions>
+        </v-card>
         </div>
     </div>
 </template>
@@ -45,12 +60,14 @@
 <script>
 
 import nakka from '@/assets/nakka.png'
+import zephyr from '@/assets/zephyr-vol15-ascension.jpg'
 
 export default {
     name: 'learn-rocketry',
     data() {
         return {
             nakkaImage: nakka,
+            zephyrImage: zephyr,
         }
     }
 }

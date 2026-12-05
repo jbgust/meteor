@@ -106,7 +106,9 @@ export default {
         rocketeerTitle: 'The Rocketeer',
         rocketeerText: '🚀 Benvenuto su The Rocketeer! 🚀<br/>Sono Chuck, un hobbista appassionato e razzomodellista Tripoli di livello 2 che ama progettare, costruire e lanciare razzi. Su questo canale troverai progetti fai-da-te, tra cui modelli originali come la mia ultima creazione, l\'Avenger, tutorial, esperimenti e lanci emozionanti.',
         nakkaTitle: 'Richard Nakka\'s Experimental Rocketry',
-        nakkaText: 'Questo sito è dedicato all\'appassionante attività della missilistica sperimentale amatoriale!<br/>Il mio obiettivo con questo sito è condividere esperienze, idee e dettagli tecnici della missilistica sperimentale amatoriale con chiunque nel mondo abbia lo stesso interesse. È anche il mio sogno contribuire a ispirare una nuova generazione di ingegneri e scienziati che un giorno ci porteranno su Marte e oltre...'
+        nakkaText: 'Questo sito è dedicato all\'appassionante attività della missilistica sperimentale amatoriale!<br/>Il mio obiettivo con questo sito è condividere esperienze, idee e dettagli tecnici della missilistica sperimentale amatoriale con chiunque nel mondo abbia lo stesso interesse. È anche il mio sogno contribuire a ispirare una nuova generazione di ingegneri e scienziati che un giorno ci porteranno su Marte e oltre...',
+        openSkyTitle: 'Astromodélisme — Open-Sky',
+        openSkyText: 'Razzi, motori ed elettronica di volo fatti in casa (2016 – 2024).<br/>Due programmi di razzi (Zephyr, Horizon), tre generazioni di motori a propellente solido (ChoKno, METEOR, HPRM) testati al banco di spinta, elettronica di volo autocostruita, piani FreeCAD, simulazioni OpenRocket e un registro di 40 voli. Il sito è in francese.'
     },
     tool: {
         newMotor: 'Nuovo motore',

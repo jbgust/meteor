@@ -108,7 +108,9 @@ export default {
         rocketeerTitle: 'The Rocketeer',
         rocketeerText: '🚀 Welcome to The Rocketeer! 🚀<br/>I\'m Chuck, a passionate hobbyist and Tripoli Level 2 rocketeer with a love for designing, building, and launching model rockets. On this channel, you\'ll find a mix of DIY rocket projects, including custom designs like my latest creation, the Avenger, tutorials, experiments, and thrilling launch footage.',
         nakkaTitle: 'Richard Nakka\'s Experimental Rocketry',
-        nakkaText: 'This web site is devoted to the exciting activity of Amateur Experimental Rocketry !<br/>My goal in producing this web site is to share experiences, ideas and technical details of Amateur Experimental Rocketry with others around the world who have a similar interest. It is also my dream to help inspire a future generation of rocket engineers and scientists who will some day take us to Mars and beyond...'
+        nakkaText: 'This web site is devoted to the exciting activity of Amateur Experimental Rocketry !<br/>My goal in producing this web site is to share experiences, ideas and technical details of Amateur Experimental Rocketry with others around the world who have a similar interest. It is also my dream to help inspire a future generation of rocket engineers and scientists who will some day take us to Mars and beyond...',
+        openSkyTitle: 'Astromodélisme — Open-Sky',
+        openSkyText: 'Homemade rockets, motors and flight electronics (2016 – 2024).<br/>Two rocket programmes (Zephyr, Horizon), three generations of hand-made solid-propellant motors (ChoKno, METEOR, HPRM) tested on a thrust bench, a home-built flight electronics chain, FreeCAD plans, OpenRocket simulations and a log of 40 recorded flights. The site is in French.'
     },
     tool: {
         newMotor: 'New motor',

@@ -106,7 +106,9 @@ export default {
         rocketeerTitle: 'The Rocketeer',
         rocketeerText: '🚀 ¡Bienvenido a The Rocketeer! 🚀<br/>Soy Chuck, un aficionado apasionado y coheterista Tripoli de nivel 2 al que le encanta diseñar, construir y lanzar cohetes. En este canal encontrarás proyectos de cohetes caseros, incluidos diseños propios como mi última creación, el Avenger, tutoriales, experimentos y emocionantes vídeos de lanzamientos.',
         nakkaTitle: 'Richard Nakka\'s Experimental Rocketry',
-        nakkaText: '¡Este sitio está dedicado a la apasionante actividad de la cohetería experimental amateur!<br/>Mi objetivo con este sitio es compartir experiencias, ideas y detalles técnicos de la cohetería experimental amateur con personas de todo el mundo que tienen el mismo interés. También sueño con ayudar a inspirar a una futura generación de ingenieros y científicos que algún día nos llevarán a Marte y más allá...'
+        nakkaText: '¡Este sitio está dedicado a la apasionante actividad de la cohetería experimental amateur!<br/>Mi objetivo con este sitio es compartir experiencias, ideas y detalles técnicos de la cohetería experimental amateur con personas de todo el mundo que tienen el mismo interés. También sueño con ayudar a inspirar a una futura generación de ingenieros y científicos que algún día nos llevarán a Marte y más allá...',
+        openSkyTitle: 'Astromodélisme — Open-Sky',
+        openSkyText: 'Cohetes, motores y electrónica de vuelo caseros (2016 – 2024).<br/>Dos programas de cohetes (Zephyr, Horizon), tres generaciones de motores de propelente sólido (ChoKno, METEOR, HPRM) probados en banco de empuje, electrónica de vuelo de fabricación propia, planos FreeCAD, simulaciones OpenRocket y un registro de 40 vuelos. El sitio está en francés.'
     },
     tool: {
         newMotor: 'Nuevo motor',

@@ -106,7 +106,9 @@ export default {
         rocketeerTitle: 'The Rocketeer',
         rocketeerText: '🚀 Bienvenue sur The Rocketeer ! 🚀<br/>Je suis Chuck, un amateur passionné, certifié Tripoli niveau 2, qui adore concevoir, construire et lancer des fusées. Sur cette chaîne, vous trouverez des projets de fusées à faire soi-même, dont des modèles originaux comme ma dernière création, l\'Avenger, des tutoriels, des expériences et des vidéos de lancement spectaculaires.',
         nakkaTitle: 'Richard Nakka\'s Experimental Rocketry',
-        nakkaText: 'Ce site est consacré à la passionnante activité de la fuséologie expérimentale amateur !<br/>Mon objectif avec ce site est de partager expériences, idées et détails techniques de la fuséologie expérimentale amateur avec tous ceux qui, partout dans le monde, partagent cet intérêt. Je rêve aussi d\'inspirer une future génération d\'ingénieurs et de scientifiques qui nous emmèneront un jour sur Mars et au-delà...'
+        nakkaText: 'Ce site est consacré à la passionnante activité de la fuséologie expérimentale amateur !<br/>Mon objectif avec ce site est de partager expériences, idées et détails techniques de la fuséologie expérimentale amateur avec tous ceux qui, partout dans le monde, partagent cet intérêt. Je rêve aussi d\'inspirer une future génération d\'ingénieurs et de scientifiques qui nous emmèneront un jour sur Mars et au-delà...',
+        openSkyTitle: 'Astromodélisme — Open-Sky',
+        openSkyText: 'Fusées, moteurs et électronique de vol faits maison (2016 – 2024).<br/>Deux programmes de fusées (Zephyr, Horizon), trois générations de moteurs à propergol solide (ChoKno, METEOR, HPRM) testés au banc de poussée, une électronique de vol conçue maison, des plans FreeCAD, des simulations OpenRocket et un carnet de 40 vols enregistrés.'
     },
     tool: {
         newMotor: 'Nouveau moteur',
