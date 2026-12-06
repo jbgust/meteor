@@ -4,7 +4,9 @@ services:
     stdin_open: true
     tty: true
     volumes:
-      - ../:/workspace
+      - ../:/workspace/frontend
+      - ../../rocket-motor-design:/workspace/backend
+      - ../../jsrm:/workspace/jsrm
       - claude-config:/home/node/.claude
 volumes:
   claude-config:
