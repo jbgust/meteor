@@ -1,5 +1,6 @@
 package com.rocketmotordesign.controler;
 
+import com.rocketmotordesign.controler.request.StarGrainComputationRequest;
 import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Sets;
 import com.rocketmotordesign.controler.request.BurnRatePressureData;
@@ -146,7 +147,11 @@ public class ComputationControllerIT extends LegacySRMPropellant {
     @Test
     void shouldRunStarGrainComputation() throws Exception {
         // GIVEN
-        String request = jsonObjectMapper.writeValueAsString(getDefaultStarGrainRequest());
+        StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequest();
+        // the star grain number of calculation lines was limited to 200 by config (computation.star.limit.size),
+        // the expected results have been computed with 200 lines
+        starGrainRequest.getExtraConfig().setNumberOfCalculationLine(200);
+        String request = jsonObjectMapper.writeValueAsString(starGrainRequest);
 
         // WHEN
         ResultActions resultActions = mvc.perform(post("/compute/star")
@@ -170,7 +175,11 @@ public class ComputationControllerIT extends LegacySRMPropellant {
     @Test
     void shouldRunStarGrainComputationInImperial() throws Exception {
         // GIVEN
-        String request = jsonObjectMapper.writeValueAsString(getDefaultStarGrainRequestImperial());
+        StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequestImperial();
+        // the star grain number of calculation lines was limited to 200 by config (computation.star.limit.size),
+        // the expected results have been computed with 200 lines
+        starGrainRequest.getExtraConfig().setNumberOfCalculationLine(200);
+        String request = jsonObjectMapper.writeValueAsString(starGrainRequest);
 
         // WHEN
         ResultActions resultActions = mvc.perform(post("/compute/star")

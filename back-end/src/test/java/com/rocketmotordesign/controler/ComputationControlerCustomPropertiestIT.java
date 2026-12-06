@@ -64,8 +64,9 @@ public class ComputationControlerCustomPropertiestIT extends LegacySRMPropellant
     }
 
     @Test
-    void shouldRunStarGrainComputation() throws Exception {
-        // GIVEN
+    void shouldRunStarGrainComputationEvenIfOldStarEnableFlagIsFalse() throws Exception {
+        // GIVEN : computation.star.enable=false (see @TestPropertySource), this flag has been removed
+        // and must not disable the star grain anymore (it may still be set in old configurations)
         String request = new ObjectMapper().writeValueAsString(getDefaultStarGrainRequest());
 
         // WHEN
@@ -75,9 +76,9 @@ public class ComputationControlerCustomPropertiestIT extends LegacySRMPropellant
 
         //THEN
         resultActions
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", is("Star grain is no more available")))
-                .andExpect(jsonPath("$.detail", is("Due to performance problem star grain are temporarily not available.")));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.performanceResult").exists())
+                .andExpect(jsonPath("$.motorParameters").isNotEmpty());
     }
 
 

@@ -1,8 +1,6 @@
 package com.rocketmotordesign.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,20 +28,20 @@ class ConfigRestricterServiceTest {
     }
 
     @Test
-    void doitLimiterLeNombreDeResultatPourStar() throws UnauthorizedValueException {
+    void neDoitPlusLimiterLeNombreDeResultatPourStar() throws UnauthorizedValueException {
         StarGrainComputationRequest request = TestHelper.getDefaultStarGrainRequest();
-        request.setPointCount(3);
         configRestricterService.applyRestriction(request);
 
-        assertThat(request.getExtraConfig().getNumberOfCalculationLine()).isEqualTo(3);
+        assertThat(request.getExtraConfig().getNumberOfCalculationLine()).isNull();
     }
 
     @Test
-    void doitLimiterLeNombreBranchePourStar() {
+    void neDoitPlusLimiterLeNombreBranchePourStar() throws UnauthorizedValueException {
         StarGrainComputationRequest request = TestHelper.getDefaultStarGrainRequest();
+        request.setPointCount(12);
 
-        assertThatThrownBy(() -> configRestricterService.applyRestriction(request))
-                .isInstanceOf(UnauthorizedValueException.class)
-                .hasMessage("Due to performance issue on METEOR, you can't use more than 4 branches on star grain.");
+        configRestricterService.applyRestriction(request);
+
+        assertThat(request.getPointCount()).isEqualTo(12);
     }
 }
