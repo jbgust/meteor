@@ -237,6 +237,9 @@ export default {
         readDocumentation: 'Lire la documentation',
         inProgress: 'Calcul en cours ...',
         unknownError: 'Le calcul a échoué pour une raison inconnue',
+        serverBusyTitle: 'Serveur occupé',
+        serverBusy: 'METEOR est très sollicité : beaucoup de moteurs sont en cours de calcul.',
+        serverBusyDetail: 'Les grains étoile, finocyl, C-slot, moon burner et end burner sont calculés les uns après les autres pour protéger le serveur, et la file d\'attente est pleine. Votre moteur n\'est pas en cause : réessayez dans quelques instants.',
         dimensionsError: 'La « longueur de la chambre de combustion » doit être >= « longueur d\'un segment » multipliée par le « nombre de segments ». Sinon votre bloc ne rentrera pas dans votre moteur. Augmentez la longueur de la chambre et/ou diminuez la longueur ou le nombre de segments.'
     },
     advanced: {

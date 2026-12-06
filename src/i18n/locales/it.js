@@ -237,6 +237,9 @@ export default {
         readDocumentation: 'Leggi la documentazione',
         inProgress: 'Calcolo in corso ...',
         unknownError: 'Calcolo non riuscito per un errore sconosciuto',
+        serverBusyTitle: 'Server occupato',
+        serverBusy: 'METEOR è molto occupato: molti motori sono in fase di calcolo.',
+        serverBusyDetail: 'I grani a stella, finocyl, C-slot, moon burner e end burner vengono calcolati uno dopo l\'altro per proteggere il server, e la coda di attesa è piena. Il tuo motore non è il problema: riprova tra qualche istante.',
         dimensionsError: 'La "lunghezza della camera di combustione" deve essere >= "lunghezza del segmento" per il "numero di segmenti". Altrimenti il grano non entrerà nel motore. Aumenta la lunghezza della camera e/o riduci la lunghezza o il numero dei segmenti.'
     },
     advanced: {

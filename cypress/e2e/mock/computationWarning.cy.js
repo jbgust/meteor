@@ -102,4 +102,16 @@ describe('Display computationWarning', function() {
             .contains('Your port-to-throat ratio is 1.50, it can be a problem')
             .should('have.css', 'color', 'rgb(255, 165, 0)')
     })
+
+    it('Display a clear message when the server is busy', function() {
+        cy.intercept('POST', buildUrlIntercep('/compute'), {
+            statusCode: 503,
+            body: { message: 'METEOR is busy, too many computations are running.', detail: 'Please try again in a few moments.' }
+        })
+        cy.contains('Submit').click()
+        cy.contains('Server busy')
+        cy.get('#serverBusyMessage')
+            .should('contain', 'METEOR is busy: many motors are being computed right now.')
+            .and('contain', 'please try again in a few moments')
+    })
 })

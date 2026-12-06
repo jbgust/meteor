@@ -237,6 +237,9 @@ export default {
         readDocumentation: 'Leer la documentación',
         inProgress: 'Cálculo en curso ...',
         unknownError: 'El cálculo ha fallado por un error desconocido',
+        serverBusyTitle: 'Servidor ocupado',
+        serverBusy: 'METEOR está muy ocupado: se están calculando muchos motores.',
+        serverBusyDetail: 'Los granos estrella, finocyl, C-slot, moon burner y end burner se calculan uno tras otro para proteger el servidor, y la cola de espera está llena. Tu motor no es el problema: inténtalo de nuevo en unos instantes.',
         dimensionsError: 'La "longitud de la cámara de combustión" debe ser >= "longitud del segmento" por el "número de segmentos". Si no, el grano no cabrá en el motor. Aumenta la longitud de la cámara y/o reduce la longitud o el número de segmentos.'
     },
     advanced: {

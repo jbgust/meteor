@@ -239,6 +239,9 @@ export default {
         readDocumentation: 'Read documentation',
         inProgress: 'Computation in progress ...',
         unknownError: 'Computation failed due to unknown error',
+        serverBusyTitle: 'Server busy',
+        serverBusy: 'METEOR is busy: many motors are being computed right now.',
+        serverBusyDetail: 'Star, finocyl, C-slot, moon burner and end burner grains are computed one after the other to protect the server, and the waiting queue is full. Your motor is fine: please try again in a few moments.',
         dimensionsError: 'The \'combustion chamber length\' should be >= \'grain segment length\' times \'number of segment\'. Otherwise your grain configuration will not fit into your motor. Increase your combustion chamber length and/or decrease : grain segment length, number of segment.'
     },
     advanced: {
