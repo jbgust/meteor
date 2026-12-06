@@ -16,6 +16,14 @@ describe('Navigation check', function() {
         cy.get('#throatDiameter').parent().contains('mm')
     })
 
+    it('Should open rocket design from menu', function() {
+        cy.visit('/')
+        cy.get('i#btnRocket').click()
+
+        cy.url().should('include', '/rocketDesign')
+        cy.get('#noMotorAlert').should('be.visible')
+    })
+
     it('Should open meteor from demo page', function() {
         cy.visit('/demo')
         cy.contains('Try it !').click()

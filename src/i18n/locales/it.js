@@ -30,7 +30,8 @@ export default {
         motorDesign: 'Progettazione motore',
         demo: 'Demo',
         learn: 'Impara la missilistica',
-        subtitle: 'Progettazione di motori a razzo a propellente solido'
+        subtitle: 'Progettazione di motori a razzo a propellente solido',
+        rocketDesign: 'Progettazione razzo'
     },
     footer: {
         tagline: 'Meteor · progettazione gratuita di motori a razzo a propellente solido, basata su {jsrm}',
@@ -399,6 +400,107 @@ export default {
         newLinkButton: 'Clicca qui per ricevere un nuovo link',
         changePassword: 'Cambia la password',
         passwordMismatch: 'Le password non corrispondono'
+    },
+    rocket: {
+        title: 'Progettazione razzo',
+        noMotor: 'Esegui prima un calcolo in Progettazione motore: la sua curva di spinta e la massa di propellente servono alla simulazione di volo.',
+        goToMotorDesign: 'Progetta un motore',
+        motorFrom: 'Motore: {name} (ultimo calcolo)',
+        propellantMass: 'Massa di propellente (dal calcolo)',
+        compute: 'Calcola',
+        reset: 'Reimposta',
+        addMass: 'Aggiungi una massa',
+        removeMass: 'Rimuovi la massa',
+        profile: 'Profilo del razzo',
+        stability: 'Stabilità',
+        flight: 'Volo',
+        trajectory: 'Traiettoria',
+        disclaimer: 'Volo verticale senza vento, stabilità con le equazioni di Barrowman. I risultati sono stime: verifica il tuo razzo con uno strumento dedicato prima del volo.',
+        sections: {
+            noseCone: 'Ogiva',
+            bodyTube: 'Tubo',
+            fins: 'Alette',
+            motor: 'Motore',
+            flight: 'Volo e recupero',
+            masses: 'Altre masse'
+        },
+        shapes: {
+            OGIVE: 'Ogiva tangente',
+            CONICAL: 'Conica',
+            PARABOLIC: 'Parabolica'
+        },
+        fields: {
+            shape: 'Forma',
+            length: 'Lunghezza',
+            diameter: 'Diametro',
+            massInGram: 'Massa',
+            count: 'Numero di alette',
+            rootChord: 'Corda alla radice',
+            tipChord: 'Corda all\'estremità',
+            span: 'Apertura',
+            sweepLength: 'Freccia',
+            distanceFromAftEnd: 'Distanza dalla coda',
+            dryMassInGram: 'Massa a vuoto del motore',
+            railLengthInMeter: 'Lunghezza della rampa',
+            launchAltitudeInMeter: 'Altitudine del sito di lancio',
+            dragCoefficient: 'Coefficiente di resistenza (Cd)',
+            parachuteDiameter: 'Diametro del paracadute',
+            parachuteDragCoefficient: 'Cd del paracadute',
+            ejectionDelayInSecond: 'Ritardo di espulsione',
+            name: 'Nome',
+            position: 'Posizione'
+        },
+        hints: {
+            sweepLength: 'Distanza tra i bordi d\'attacco della radice e dell\'estremità',
+            finsMass: 'Massa di tutte le alette',
+            dryMass: 'Involucro, ugello e chiusure',
+            dragCoefficient: 'Di solito tra 0,4 e 0,6',
+            parachuteDiameter: 'Vuoto se non c\'è paracadute',
+            ejectionDelay: 'Ritardo dopo lo spegnimento, vuoto per aprire all\'apogeo',
+            position: 'Posizione del centro della massa dalla punta'
+        },
+        results: {
+            stabilityMargin: 'Margine di stabilità al decollo',
+            burnoutStabilityMargin: 'Margine di stabilità allo spegnimento',
+            status: 'Stato',
+            cp: 'Centro di pressione (CP)',
+            liftoffCg: 'Baricentro al decollo',
+            burnoutCg: 'Baricentro allo spegnimento',
+            totalLength: 'Lunghezza totale',
+            liftoffMass: 'Massa al decollo',
+            burnoutMass: 'Massa allo spegnimento',
+            apogee: 'Apogeo',
+            timeToApogee: 'Tempo all\'apogeo',
+            maxVelocity: 'Velocità massima',
+            maxAcceleration: 'Accelerazione massima',
+            railExitVelocity: 'Velocità di uscita dalla rampa',
+            burnoutAltitude: 'Altitudine allo spegnimento',
+            optimalEjectionDelay: 'Ritardo di espulsione ottimale',
+            deploymentAltitude: 'Altitudine di apertura',
+            groundHitVelocity: 'Velocità di atterraggio',
+            flightTime: 'Durata del volo'
+        },
+        status: {
+            UNSTABLE: 'Instabile',
+            STABLE: 'Stabile',
+            OVERSTABLE: 'Troppo stabile'
+        },
+        warnings: {
+            UNSTABLE: 'Il razzo è instabile: il margine di stabilità deve essere di almeno 1 calibro. Usa alette più grandi o aggiungi massa nell\'ogiva.',
+            OVERSTABLE: 'Il razzo è troppo stabile (margine oltre 3 calibri): si orienterà controvento.',
+            NO_LIFTOFF: 'La spinta del motore è troppo bassa per far decollare il razzo.',
+            LOW_RAIL_EXIT_VELOCITY: 'La velocità di uscita dalla rampa è inferiore a 15 m/s: usa una rampa più lunga o un motore più potente.',
+            NO_PARACHUTE: 'Nessun paracadute: il razzo cade liberamente.',
+            DEPLOYMENT_AFTER_LANDING: 'Il ritardo di espulsione è troppo lungo: il razzo atterra prima dell\'apertura del paracadute.',
+            HIGH_DEPLOYMENT_VELOCITY: 'Il paracadute si apre oltre 20 m/s: imposta il ritardo di espulsione sul valore ottimale.',
+            HIGH_LANDING_VELOCITY: 'La velocità di atterraggio supera 7 m/s: usa un paracadute più grande.',
+            TRANSONIC: 'Il razzo supera Mach 0,8: l\'aumento della resistenza vicino a Mach 1 non è simulato, i risultati sono meno precisi.'
+        },
+        chart: {
+            time: 'Tempo (s)',
+            altitude: 'Altitudine',
+            velocity: 'Velocità'
+        }
     },
     validation: {
         required: 'Campo obbligatorio',

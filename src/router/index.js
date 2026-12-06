@@ -7,6 +7,7 @@ import TokenValidator from '@/components/authentication/TokenValidator.vue'
 import Home from '@/components/Home.vue'
 // loaded on demand: it pulls amCharts, the largest dependency
 const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
+const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue')
 import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
 import { isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
@@ -78,6 +79,11 @@ const routes = [
         props: {
             demo: false
         }
+    },
+    {
+        path: '/rocketDesign',
+        name: 'Rocket design',
+        component: RocketDesignTool
     },
     { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]

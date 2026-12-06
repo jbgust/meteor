@@ -30,7 +30,8 @@ export default {
         motorDesign: 'Conception moteur',
         demo: 'Démo',
         learn: 'Apprendre la fuséologie',
-        subtitle: 'Conception de moteurs-fusées à propergol solide'
+        subtitle: 'Conception de moteurs-fusées à propergol solide',
+        rocketDesign: 'Conception fusée'
     },
     footer: {
         tagline: 'Meteor · conception gratuite de moteurs-fusées à propergol solide, propulsé par {jsrm}',
@@ -399,6 +400,107 @@ export default {
         newLinkButton: 'Cliquez ici pour recevoir un nouveau lien',
         changePassword: 'Changer le mot de passe',
         passwordMismatch: 'Les mots de passe ne correspondent pas'
+    },
+    rocket: {
+        title: 'Conception de fusée',
+        noMotor: 'Lancez d\'abord un calcul dans Conception moteur : sa courbe de poussée et sa masse de propergol servent à la simulation de vol.',
+        goToMotorDesign: 'Concevoir un moteur',
+        motorFrom: 'Moteur : {name} (dernier calcul)',
+        propellantMass: 'Masse de propergol (issue du calcul)',
+        compute: 'Calculer',
+        reset: 'Réinitialiser',
+        addMass: 'Ajouter une masse',
+        removeMass: 'Supprimer la masse',
+        profile: 'Profil de la fusée',
+        stability: 'Stabilité',
+        flight: 'Vol',
+        trajectory: 'Trajectoire',
+        disclaimer: 'Vol vertical sans vent, stabilité selon les équations de Barrowman. Les résultats sont des estimations : vérifiez votre fusée avec un outil dédié avant de voler.',
+        sections: {
+            noseCone: 'Ogive',
+            bodyTube: 'Tube',
+            fins: 'Ailerons',
+            motor: 'Moteur',
+            flight: 'Vol et récupération',
+            masses: 'Autres masses'
+        },
+        shapes: {
+            OGIVE: 'Ogive tangente',
+            CONICAL: 'Conique',
+            PARABOLIC: 'Parabolique'
+        },
+        fields: {
+            shape: 'Forme',
+            length: 'Longueur',
+            diameter: 'Diamètre',
+            massInGram: 'Masse',
+            count: 'Nombre d\'ailerons',
+            rootChord: 'Emplanture',
+            tipChord: 'Saumon',
+            span: 'Envergure',
+            sweepLength: 'Flèche',
+            distanceFromAftEnd: 'Distance au culot',
+            dryMassInGram: 'Masse à vide du moteur',
+            railLengthInMeter: 'Longueur de la rampe',
+            launchAltitudeInMeter: 'Altitude du site de lancement',
+            dragCoefficient: 'Coefficient de traînée (Cd)',
+            parachuteDiameter: 'Diamètre du parachute',
+            parachuteDragCoefficient: 'Cd du parachute',
+            ejectionDelayInSecond: 'Retard d\'éjection',
+            name: 'Nom',
+            position: 'Position'
+        },
+        hints: {
+            sweepLength: 'Distance entre les bords d\'attaque de l\'emplanture et du saumon',
+            finsMass: 'Masse de tous les ailerons',
+            dryMass: 'Corps, tuyère et bouchons',
+            dragCoefficient: 'Généralement entre 0,4 et 0,6',
+            parachuteDiameter: 'Vide si pas de parachute',
+            ejectionDelay: 'Délai après la fin de combustion, vide pour ouvrir à l\'apogée',
+            position: 'Position du centre de la masse depuis la pointe'
+        },
+        results: {
+            stabilityMargin: 'Marge statique au décollage',
+            burnoutStabilityMargin: 'Marge statique en fin de combustion',
+            status: 'État',
+            cp: 'Centre de poussée aérodynamique (CPA)',
+            liftoffCg: 'Centre de gravité au décollage',
+            burnoutCg: 'Centre de gravité en fin de combustion',
+            totalLength: 'Longueur totale',
+            liftoffMass: 'Masse au décollage',
+            burnoutMass: 'Masse en fin de combustion',
+            apogee: 'Apogée',
+            timeToApogee: 'Temps jusqu\'à l\'apogée',
+            maxVelocity: 'Vitesse max',
+            maxAcceleration: 'Accélération max',
+            railExitVelocity: 'Vitesse en sortie de rampe',
+            burnoutAltitude: 'Altitude en fin de combustion',
+            optimalEjectionDelay: 'Retard d\'éjection optimal',
+            deploymentAltitude: 'Altitude d\'ouverture',
+            groundHitVelocity: 'Vitesse à l\'atterrissage',
+            flightTime: 'Durée du vol'
+        },
+        status: {
+            UNSTABLE: 'Instable',
+            STABLE: 'Stable',
+            OVERSTABLE: 'Trop stable'
+        },
+        warnings: {
+            UNSTABLE: 'La fusée est instable : la marge statique doit être d\'au moins 1 calibre. Agrandissez les ailerons ou ajoutez de la masse dans l\'ogive.',
+            OVERSTABLE: 'La fusée est trop stable (marge supérieure à 3 calibres) : elle va se coucher dans le vent.',
+            NO_LIFTOFF: 'La poussée du moteur est trop faible pour faire décoller la fusée.',
+            LOW_RAIL_EXIT_VELOCITY: 'La vitesse en sortie de rampe est inférieure à 15 m/s : utilisez une rampe plus longue ou un moteur plus puissant.',
+            NO_PARACHUTE: 'Pas de parachute : la fusée tombe en chute libre.',
+            DEPLOYMENT_AFTER_LANDING: 'Le retard d\'éjection est trop long : la fusée atterrit avant l\'ouverture du parachute.',
+            HIGH_DEPLOYMENT_VELOCITY: 'Le parachute s\'ouvre à plus de 20 m/s : réglez le retard d\'éjection sur la valeur optimale.',
+            HIGH_LANDING_VELOCITY: 'La vitesse à l\'atterrissage dépasse 7 m/s : utilisez un parachute plus grand.',
+            TRANSONIC: 'La fusée dépasse Mach 0,8 : la hausse de traînée près de Mach 1 n\'est pas simulée, les résultats sont moins précis.'
+        },
+        chart: {
+            time: 'Temps (s)',
+            altitude: 'Altitude',
+            velocity: 'Vitesse'
+        }
     },
     validation: {
         required: 'Champ obligatoire',

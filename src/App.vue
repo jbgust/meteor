@@ -14,6 +14,10 @@
                     <v-icon start id="btnMeteor">mdi-rocket-launch</v-icon>
                     <span class="nav-label">{{ $t('nav.motorDesign') }}</span>
                 </v-btn>
+                <v-btn variant="text" :to="'/rocketDesign'" :title="$t('nav.rocketDesign')">
+                    <v-icon start id="btnRocket">mdi-rocket-outline</v-icon>
+                    <span class="nav-label">{{ $t('nav.rocketDesign') }}</span>
+                </v-btn>
                 <v-btn variant="text" :to="'/learn'" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <v-icon start id="btnLearn">mdi-school-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.learn') }}</span>
@@ -59,6 +63,7 @@
             <v-list nav density="comfortable" color="primary">
                 <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" :title="$t('nav.home')"/>
                 <v-list-item :to="'/motorDesign'" prepend-icon="mdi-rocket-launch" :title="$t('nav.motorDesign')"/>
+                <v-list-item :to="'/rocketDesign'" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')"/>
                 <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')"/>
                 <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <template v-slot:append v-if="highlightNewsFct1">

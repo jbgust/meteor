@@ -30,7 +30,8 @@ export default {
         motorDesign: 'Diseño de motor',
         demo: 'Demo',
         learn: 'Aprender cohetería',
-        subtitle: 'Diseño de motores cohete de propelente sólido'
+        subtitle: 'Diseño de motores cohete de propelente sólido',
+        rocketDesign: 'Diseño de cohete'
     },
     footer: {
         tagline: 'Meteor · diseño gratuito de motores cohete de propelente sólido, impulsado por {jsrm}',
@@ -399,6 +400,107 @@ export default {
         newLinkButton: 'Haz clic aquí para recibir un nuevo enlace',
         changePassword: 'Cambiar la contraseña',
         passwordMismatch: 'Las contraseñas no coinciden'
+    },
+    rocket: {
+        title: 'Diseño de cohete',
+        noMotor: 'Primero ejecuta un cálculo en Diseño de motor: su curva de empuje y su masa de propelente se usan para la simulación de vuelo.',
+        goToMotorDesign: 'Diseñar un motor',
+        motorFrom: 'Motor: {name} (último cálculo)',
+        propellantMass: 'Masa de propelente (del cálculo)',
+        compute: 'Calcular',
+        reset: 'Restablecer',
+        addMass: 'Añadir una masa',
+        removeMass: 'Eliminar la masa',
+        profile: 'Perfil del cohete',
+        stability: 'Estabilidad',
+        flight: 'Vuelo',
+        trajectory: 'Trayectoria',
+        disclaimer: 'Vuelo vertical sin viento, estabilidad con las ecuaciones de Barrowman. Los resultados son estimaciones: comprueba tu cohete con una herramienta dedicada antes de volar.',
+        sections: {
+            noseCone: 'Cono de nariz',
+            bodyTube: 'Tubo',
+            fins: 'Aletas',
+            motor: 'Motor',
+            flight: 'Vuelo y recuperación',
+            masses: 'Otras masas'
+        },
+        shapes: {
+            OGIVE: 'Ojiva tangente',
+            CONICAL: 'Cónica',
+            PARABOLIC: 'Parabólica'
+        },
+        fields: {
+            shape: 'Forma',
+            length: 'Longitud',
+            diameter: 'Diámetro',
+            massInGram: 'Masa',
+            count: 'Número de aletas',
+            rootChord: 'Cuerda de raíz',
+            tipChord: 'Cuerda de punta',
+            span: 'Envergadura',
+            sweepLength: 'Flecha',
+            distanceFromAftEnd: 'Distancia a la cola',
+            dryMassInGram: 'Masa en vacío del motor',
+            railLengthInMeter: 'Longitud del riel',
+            launchAltitudeInMeter: 'Altitud del sitio de lanzamiento',
+            dragCoefficient: 'Coeficiente de arrastre (Cd)',
+            parachuteDiameter: 'Diámetro del paracaídas',
+            parachuteDragCoefficient: 'Cd del paracaídas',
+            ejectionDelayInSecond: 'Retardo de eyección',
+            name: 'Nombre',
+            position: 'Posición'
+        },
+        hints: {
+            sweepLength: 'Distancia entre los bordes de ataque de la raíz y de la punta',
+            finsMass: 'Masa de todas las aletas',
+            dryMass: 'Carcasa, tobera y cierres',
+            dragCoefficient: 'Normalmente entre 0,4 y 0,6',
+            parachuteDiameter: 'Vacío si no hay paracaídas',
+            ejectionDelay: 'Retardo tras el fin de combustión, vacío para abrir en el apogeo',
+            position: 'Posición del centro de la masa desde la punta'
+        },
+        results: {
+            stabilityMargin: 'Margen de estabilidad al despegue',
+            burnoutStabilityMargin: 'Margen de estabilidad al fin de combustión',
+            status: 'Estado',
+            cp: 'Centro de presión (CP)',
+            liftoffCg: 'Centro de gravedad al despegue',
+            burnoutCg: 'Centro de gravedad al fin de combustión',
+            totalLength: 'Longitud total',
+            liftoffMass: 'Masa al despegue',
+            burnoutMass: 'Masa al fin de combustión',
+            apogee: 'Apogeo',
+            timeToApogee: 'Tiempo hasta el apogeo',
+            maxVelocity: 'Velocidad máxima',
+            maxAcceleration: 'Aceleración máxima',
+            railExitVelocity: 'Velocidad de salida del riel',
+            burnoutAltitude: 'Altitud al fin de combustión',
+            optimalEjectionDelay: 'Retardo de eyección óptimo',
+            deploymentAltitude: 'Altitud de apertura',
+            groundHitVelocity: 'Velocidad de aterrizaje',
+            flightTime: 'Duración del vuelo'
+        },
+        status: {
+            UNSTABLE: 'Inestable',
+            STABLE: 'Estable',
+            OVERSTABLE: 'Demasiado estable'
+        },
+        warnings: {
+            UNSTABLE: 'El cohete es inestable: el margen de estabilidad debe ser de al menos 1 calibre. Usa aletas más grandes o añade masa en la nariz.',
+            OVERSTABLE: 'El cohete es demasiado estable (margen superior a 3 calibres): se orientará contra el viento.',
+            NO_LIFTOFF: 'El empuje del motor es demasiado bajo para que el cohete despegue.',
+            LOW_RAIL_EXIT_VELOCITY: 'La velocidad de salida del riel es inferior a 15 m/s: usa un riel más largo o un motor más potente.',
+            NO_PARACHUTE: 'Sin paracaídas: el cohete cae libremente.',
+            DEPLOYMENT_AFTER_LANDING: 'El retardo de eyección es demasiado largo: el cohete aterriza antes de abrir el paracaídas.',
+            HIGH_DEPLOYMENT_VELOCITY: 'El paracaídas se abre a más de 20 m/s: ajusta el retardo de eyección al valor óptimo.',
+            HIGH_LANDING_VELOCITY: 'La velocidad de aterrizaje supera 7 m/s: usa un paracaídas más grande.',
+            TRANSONIC: 'El cohete supera Mach 0,8: el aumento del arrastre cerca de Mach 1 no se simula, los resultados son menos precisos.'
+        },
+        chart: {
+            time: 'Tiempo (s)',
+            altitude: 'Altitud',
+            velocity: 'Velocidad'
+        }
     },
     validation: {
         required: 'Campo obligatorio',

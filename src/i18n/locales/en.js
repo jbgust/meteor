@@ -32,7 +32,8 @@ export default {
         motorDesign: 'Motor design',
         demo: 'Demo',
         learn: 'Learn rocketry',
-        subtitle: 'Solid rocket motor design'
+        subtitle: 'Solid rocket motor design',
+        rocketDesign: 'Rocket design'
     },
     footer: {
         tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',
@@ -401,6 +402,107 @@ export default {
         newLinkButton: 'Click here to get a new link',
         changePassword: 'Change password',
         passwordMismatch: 'Password don\'t match'
+    },
+    rocket: {
+        title: 'Rocket design',
+        noMotor: 'Run a motor computation in Motor design first: its thrust curve and propellant mass are used for the flight simulation.',
+        goToMotorDesign: 'Design a motor',
+        motorFrom: 'Motor: {name} (last computation)',
+        propellantMass: 'Propellant mass (from the computation)',
+        compute: 'Compute',
+        reset: 'Reset',
+        addMass: 'Add a mass',
+        removeMass: 'Remove the mass',
+        profile: 'Rocket profile',
+        stability: 'Stability',
+        flight: 'Flight',
+        trajectory: 'Trajectory',
+        disclaimer: 'Vertical flight without wind, stability with the Barrowman equations. Results are estimates: check your rocket with a dedicated tool before flying.',
+        sections: {
+            noseCone: 'Nose cone',
+            bodyTube: 'Body tube',
+            fins: 'Fins',
+            motor: 'Motor',
+            flight: 'Flight and recovery',
+            masses: 'Other masses'
+        },
+        shapes: {
+            OGIVE: 'Tangent ogive',
+            CONICAL: 'Conical',
+            PARABOLIC: 'Parabolic'
+        },
+        fields: {
+            shape: 'Shape',
+            length: 'Length',
+            diameter: 'Diameter',
+            massInGram: 'Mass',
+            count: 'Number of fins',
+            rootChord: 'Root chord',
+            tipChord: 'Tip chord',
+            span: 'Span',
+            sweepLength: 'Sweep length',
+            distanceFromAftEnd: 'Distance from aft end',
+            dryMassInGram: 'Dry mass (empty motor)',
+            railLengthInMeter: 'Launch rail length',
+            launchAltitudeInMeter: 'Launch site altitude',
+            dragCoefficient: 'Drag coefficient (Cd)',
+            parachuteDiameter: 'Parachute diameter',
+            parachuteDragCoefficient: 'Parachute Cd',
+            ejectionDelayInSecond: 'Ejection delay',
+            name: 'Name',
+            position: 'Position'
+        },
+        hints: {
+            sweepLength: 'Distance between the leading edges of the root and of the tip',
+            finsMass: 'Mass of all the fins',
+            dryMass: 'Casing, nozzle and closures',
+            dragCoefficient: 'Usually between 0.4 and 0.6',
+            parachuteDiameter: 'Empty for no parachute',
+            ejectionDelay: 'Delay after burnout, empty to deploy at apogee',
+            position: 'Position of the center of the mass from the nose tip'
+        },
+        results: {
+            stabilityMargin: 'Stability margin at liftoff',
+            burnoutStabilityMargin: 'Stability margin at burnout',
+            status: 'Status',
+            cp: 'Center of pressure (CP)',
+            liftoffCg: 'Center of gravity at liftoff',
+            burnoutCg: 'Center of gravity at burnout',
+            totalLength: 'Total length',
+            liftoffMass: 'Liftoff mass',
+            burnoutMass: 'Burnout mass',
+            apogee: 'Apogee',
+            timeToApogee: 'Time to apogee',
+            maxVelocity: 'Max velocity',
+            maxAcceleration: 'Max acceleration',
+            railExitVelocity: 'Rail exit velocity',
+            burnoutAltitude: 'Burnout altitude',
+            optimalEjectionDelay: 'Optimal ejection delay',
+            deploymentAltitude: 'Deployment altitude',
+            groundHitVelocity: 'Landing velocity',
+            flightTime: 'Flight time'
+        },
+        status: {
+            UNSTABLE: 'Unstable',
+            STABLE: 'Stable',
+            OVERSTABLE: 'Overstable'
+        },
+        warnings: {
+            UNSTABLE: 'The rocket is unstable: the stability margin should be at least 1 caliber. Use bigger fins or add mass in the nose.',
+            OVERSTABLE: 'The rocket is overstable (margin above 3 calibers): it will weathercock into the wind.',
+            NO_LIFTOFF: 'The thrust of the motor is too low to lift off the rocket.',
+            LOW_RAIL_EXIT_VELOCITY: 'The rail exit velocity is below 15 m/s: use a longer rail or a more powerful motor.',
+            NO_PARACHUTE: 'No parachute: the rocket falls freely.',
+            DEPLOYMENT_AFTER_LANDING: 'The ejection delay is too long: the rocket lands before the parachute deployment.',
+            HIGH_DEPLOYMENT_VELOCITY: 'The parachute is deployed above 20 m/s: adjust the ejection delay to the optimal one.',
+            HIGH_LANDING_VELOCITY: 'The landing velocity is above 7 m/s: use a bigger parachute.',
+            TRANSONIC: 'The rocket goes faster than Mach 0.8: the drag rise near Mach 1 is not simulated, results are less accurate.'
+        },
+        chart: {
+            time: 'Time (s)',
+            altitude: 'Altitude',
+            velocity: 'Velocity'
+        }
     },
     validation: {
         required: 'Field is required',
