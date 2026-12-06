@@ -261,10 +261,32 @@ export default {
             this.loadResult()
         } else {
             this.unitSelected = getSelectedUnitOrSI()
+            this.openMotorFromUrl()
         }
     },
     methods: {
-        ...mapMutations('computation', ['setCurrentComputation', 'switchResults']),
+        ...mapMutations('computation', ['setCurrentComputation', 'switchResults', 'setCurrentMotorId']),
+        // link from another screen (rocket design): /motorDesign?motorId=<id>
+        openMotorFromUrl() {
+            const motorId = this.$route?.query?.motorId
+            if (!motorId) return
+            this.$router.replace({ query: {} })
+            Axios.get('/motors')
+                .then(response => {
+                    const motor = (response.data?._embedded?.motors || []).find(item => item.id === motorId)
+                    if (motor) {
+                        this.$refs.motorSelect.loadMotor(motor)
+                    } else {
+                        this.errorMessage = this.$t('tool.motorNotFound')
+                        this.displayImportError = true
+                    }
+                })
+                .catch(error => {
+                    console.error(error)
+                    this.errorMessage = this.$t('motors.loadFailed')
+                    this.displayImportError = true
+                })
+        },
         ...mapGetters('computation', ['compareWithPrevious', 'previousMotors', 'previousComputation', 'getPreviousMotorComputation', 'previousMotors']),
         ...mapMutations('computation', ['setCompareWithPrevious', 'toggleUseAsRef']),
         exportRASP() {
@@ -411,6 +433,12 @@ export default {
         }
     },
     watch: {
+        // the rocket design screen links its motor to the saved motor
+        motorId(value) {
+            if (!this.demo) {
+                this.setCurrentMotorId(value)
+            }
+        },
         demo(newValue) {
             // if leave demo
             if (newValue !== undefined && !newValue) {

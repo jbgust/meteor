@@ -1,155 +1,379 @@
 <template>
-    <v-layout full-height class="design-tool">
+    <v-layout full-height class="design-tool rocket-tool">
         <v-container fluid>
-            <v-alert v-if="!motor" id="noMotorAlert" type="info" variant="tonal" class="mb-4">
-                {{ $t('rocket.noMotor') }}
-                <template v-slot:append>
-                    <v-btn id="btnGoToMotorDesign" :to="'/motorDesign'" color="primary" variant="flat" size="small">
+            <!-- No rocket yet: open a saved rocket or design a motor first -->
+            <v-card v-if="!form" id="rocketEmptyState" class="empty-state mx-auto">
+                <v-icon size="56" color="primary">mdi-rocket-outline</v-icon>
+                <h2 class="result-title mt-3">{{ $t('rocket.emptyTitle') }}</h2>
+                <p class="text-medium-emphasis mt-2" id="noMotorAlert">{{ $t('rocket.emptyText') }}</p>
+                <div class="d-flex flex-wrap justify-center ga-3 mt-5">
+                    <v-btn id="btnOpenRocketEmpty" color="primary" variant="tonal" prepend-icon="mdi-folder-open-outline" @click="$refs.rocketSelect.show()">
+                        {{ $t('rocket.openRocket') }}
+                    </v-btn>
+                    <v-btn id="btnGoToMotorDesign" :to="'/motorDesign'" color="accent" variant="flat" prepend-icon="mdi-rocket-launch">
                         {{ $t('rocket.goToMotorDesign') }}
                     </v-btn>
-                </template>
-            </v-alert>
+                </div>
+            </v-card>
 
-            <v-row class="align-start" v-else>
-                <v-col xl="3" lg="4" md="5" cols="12">
-                    <v-card>
-                        <v-card-title class="text-subtitle-1">
-                            <v-icon start color="primary">mdi-rocket-outline</v-icon>
-                            {{ $t('rocket.title') }}
-                        </v-card-title>
-                        <v-card-subtitle id="rocketMotorInfo">
-                            {{ $t('rocket.motorFrom', { name: motor.description || '-' }) }}
-                        </v-card-subtitle>
-                        <v-form ref="rocketForm" @submit.prevent="compute">
-                            <v-expansion-panels v-model="openedPanels" multiple variant="accordion" class="mt-2">
-                                <v-expansion-panel v-for="section in sections" :key="section.key" :value="section.key">
-                                    <v-expansion-panel-title>{{ $t(`rocket.sections.${section.key}`) }}</v-expansion-panel-title>
-                                    <v-expansion-panel-text>
-                                        <v-select v-if="section.key === 'noseCone'" id="noseConeShape" v-model="form.noseCone.shape"
-                                                  :items="shapes" :label="$t('rocket.fields.shape')" density="compact" variant="outlined"/>
-                                        <v-text-field v-for="field in section.fields" :key="field.key"
-                                                      :id="`${section.key}-${field.key}`"
-                                                      v-model="form[section.key][field.key]"
-                                                      :label="$t(`rocket.fields.${field.key}`)" :suffix="field.unit"
-                                                      :rules="field.rules" :hint="field.hint ? $t(`rocket.hints.${field.hint}`) : undefined"
-                                                      density="compact" variant="outlined"/>
-                                        <template v-if="section.key === 'motor'">
-                                            <p class="text-caption">
-                                                {{ $t('rocket.propellantMass') }} : <b id="propellantMass">{{ motor.propellantMassInGram }} g</b>
-                                            </p>
-                                        </template>
-                                    </v-expansion-panel-text>
-                                </v-expansion-panel>
-                                <v-expansion-panel value="masses">
-                                    <v-expansion-panel-title>{{ $t('rocket.sections.masses') }}</v-expansion-panel-title>
-                                    <v-expansion-panel-text>
-                                        <v-row v-for="(mass, index) in form.masses" :key="index" dense class="align-center">
-                                            <v-col cols="4">
-                                                <v-text-field :id="`mass-name-${index}`" v-model="mass.name" :label="$t('rocket.fields.name')" density="compact" variant="outlined" hide-details/>
-                                            </v-col>
-                                            <v-col cols="3">
-                                                <v-text-field :id="`mass-mass-${index}`" v-model="mass.massInGram" :label="$t('rocket.fields.massInGram')" suffix="g"
-                                                              :rules="positiveRules" density="compact" variant="outlined" hide-details="auto"/>
-                                            </v-col>
-                                            <v-col cols="4">
-                                                <v-text-field :id="`mass-position-${index}`" v-model="mass.position" :label="$t('rocket.fields.position')" suffix="mm"
-                                                              :rules="positiveRules" density="compact" variant="outlined" hide-details="auto"/>
-                                            </v-col>
-                                            <v-col cols="1">
-                                                <v-btn icon="mdi-delete-outline" size="small" variant="text" @click="form.masses.splice(index, 1)" :aria-label="$t('rocket.removeMass')"/>
-                                            </v-col>
-                                        </v-row>
-                                        <p class="text-caption">{{ $t('rocket.hints.position') }}</p>
-                                        <v-btn id="btnAddMass" prepend-icon="mdi-plus" size="small" variant="text" color="primary"
-                                               @click="form.masses.push({ name: '', massInGram: 0, position: 0 })">
-                                            {{ $t('rocket.addMass') }}
-                                        </v-btn>
-                                    </v-expansion-panel-text>
-                                </v-expansion-panel>
-                            </v-expansion-panels>
-                            <v-card-actions>
-                                <v-btn id="btnResetRocket" variant="text" @click="reset">{{ $t('rocket.reset') }}</v-btn>
-                                <v-spacer/>
-                                <v-btn id="btnComputeRocket" type="submit" color="primary" variant="flat" :loading="loading">
-                                    {{ $t('rocket.compute') }}
-                                </v-btn>
-                            </v-card-actions>
-                        </v-form>
-                    </v-card>
-                </v-col>
+            <template v-else>
+                <!-- Toolbar, rocket profile and key results -->
+                <v-card class="mb-4 overview-card">
+                    <v-progress-linear :active="loading" indeterminate color="primary" absolute location="top"/>
+                    <div class="form-toolbar">
+                        <div class="form-toolbar__group">
+                            <v-tooltip location="bottom" :text="$t('rocket.newRocket')">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnNewRocket" v-bind="props" icon="mdi-file-plus-outline" size="small" density="comfortable" variant="text" color="primary" @click="newRocket"/>
+                                </template>
+                            </v-tooltip>
+                            <v-tooltip location="bottom" :text="$t('rocket.openRocket')">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnOpenRocket" v-bind="props" icon="mdi-folder-open-outline" size="small" density="comfortable" variant="text" color="primary" @click="$refs.rocketSelect.show()"/>
+                                </template>
+                            </v-tooltip>
+                            <v-tooltip location="bottom" :text="$t('common.save')">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnSaveRocket" v-bind="props" icon="mdi-content-save-outline" size="small" density="comfortable" variant="text" color="primary" :loading="saving" @click="save"/>
+                                </template>
+                            </v-tooltip>
+                            <v-tooltip location="bottom" :text="$t('rocket.saveAs')">
+                                <template v-slot:activator="{ props }">
+                                    <v-btn id="btnSaveRocketAs" v-bind="props" icon="mdi-content-save-plus-outline" size="small" density="comfortable" variant="text" color="primary" @click="openSaveDialog(true)"/>
+                                </template>
+                            </v-tooltip>
+                        </div>
+                        <div class="rocket-name" id="rocketName">
+                            {{ rocketName || $t('rocket.untitled') }}
+                            <v-chip v-if="dirty" size="x-small" variant="tonal" color="warning" class="ml-1">{{ $t('rocket.unsaved') }}</v-chip>
+                        </div>
+                        <v-spacer/>
+                        <v-chip id="rocketMotorInfo" size="small" variant="tonal" color="accent" prepend-icon="mdi-fire" @click="selectPart('motor')">
+                            {{ form.motor.name || $t('rocket.noMotorName') }}
+                        </v-chip>
+                    </div>
 
-                <v-col xl="9" lg="8" md="7" cols="12">
-                    <v-alert v-if="errorMessage" id="rocketError" type="error" variant="tonal" closable class="mb-4" @click:close="errorMessage = null">
-                        {{ errorMessage }}
-                        <div v-if="errorDetail">{{ errorDetail }}</div>
-                    </v-alert>
+                    <div class="profile-area">
+                        <svg v-if="profile" id="rocketProfile" class="rocket-profile" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet">
+                            <path :d="svgPath(profile.nose)" class="rocket-part" :class="{ active: activePart === 'noseCone' }" @click="selectPart('noseCone')"><title>{{ $t('rocket.sections.noseCone') }}</title></path>
+                            <rect v-bind="profile.body" class="rocket-part" :class="{ active: activePart === 'bodyTube' }" @click="selectPart('bodyTube')"><title>{{ $t('rocket.sections.bodyTube') }}</title></rect>
+                            <rect v-if="profile.motor" v-bind="profile.motor" class="rocket-motor" :class="{ active: activePart === 'motor' }" @click="selectPart('motor')"><title>{{ $t('rocket.sections.motor') }}</title></rect>
+                            <path v-for="(fin, index) in profile.fins" :key="index" :d="svgPath(fin)" class="rocket-part" :class="{ active: activePart === 'fins' }" @click="selectPart('fins')"><title>{{ $t('rocket.sections.fins') }}</title></path>
+                            <line :x1="-margin" y1="0" :x2="profile.totalLength + margin" y2="0" class="rocket-axis"/>
+                            <!-- other masses: marker on the axis, label above the rocket -->
+                            <g v-for="marker in massLayout.markers" :key="`mass-${marker.index}`" :id="`massMarker-${marker.index}`"
+                               class="mass-marker" :class="{ active: activePart === null && activeMass === marker.index }" @click="selectMass(marker.index)">
+                                <title>{{ marker.text }}</title>
+                                <line :x1="marker.x" :y1="-markerSize" :x2="marker.labelX" :y2="massLabelY(marker.level) + markerSize * 0.6" class="mass-marker__leader"/>
+                                <path :d="massDiamond(marker.x)" class="mass-marker__diamond"/>
+                                <text :x="marker.labelX" :y="massLabelY(marker.level)" :font-size="massFontSize" class="mass-marker__label">{{ marker.text }}</text>
+                            </g>
+                            <g v-if="result" id="cgMarker">
+                                <circle :cx="result.stability.liftoffCg" cy="0" :r="markerSize" class="marker-cg"/>
+                                <path :d="cgCross(result.stability.liftoffCg)" class="marker-cg-cross"/>
+                            </g>
+                            <g v-if="result" id="cpMarker">
+                                <circle :cx="result.stability.cp" cy="0" :r="markerSize" class="marker-cp"/>
+                                <circle :cx="result.stability.cp" cy="0" :r="markerSize / 3" class="marker-cp-dot"/>
+                            </g>
+                            <!-- total length -->
+                            <g class="dimension">
+                                <line x1="0" :y1="dimensionY" :x2="profile.totalLength" :y2="dimensionY"/>
+                                <line x1="0" :y1="dimensionY - markerSize" x2="0" :y2="dimensionY + markerSize"/>
+                                <line :x1="profile.totalLength" :y1="dimensionY - markerSize" :x2="profile.totalLength" :y2="dimensionY + markerSize"/>
+                                <text :x="profile.totalLength / 2" :y="dimensionY - markerSize / 2" :font-size="markerSize * 1.8">{{ round(profile.totalLength, 0) }} mm</text>
+                            </g>
+                        </svg>
+                        <div class="profile-legend">
+                            <span><i class="legend-dot legend-cg"></i>{{ $t('rocket.legend.cg') }}</span>
+                            <span><i class="legend-dot legend-cp"></i>{{ $t('rocket.legend.cp') }}</span>
+                            <span><i class="legend-dot legend-motor"></i>{{ $t('rocket.legend.motor') }}</span>
+                            <span v-if="massLayout.markers.length"><i class="legend-dot legend-mass"></i>{{ $t('rocket.legend.masses') }}</span>
+                            <span class="text-medium-emphasis">{{ $t('rocket.legend.hint') }}</span>
+                        </div>
+                    </div>
 
-                    <v-card class="mb-4">
-                        <v-card-title class="text-subtitle-1">{{ $t('rocket.profile') }}</v-card-title>
-                        <v-card-text>
-                            <svg v-if="profile" id="rocketProfile" class="rocket-profile" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet">
-                                <path :d="svgPath(profile.nose)" class="rocket-part"/>
-                                <rect v-bind="profile.body" class="rocket-part"/>
-                                <rect v-if="profile.motor" v-bind="profile.motor" class="rocket-motor"/>
-                                <path v-for="(fin, index) in profile.fins" :key="index" :d="svgPath(fin)" class="rocket-part"/>
-                                <line :x1="-margin" y1="0" :x2="profile.totalLength + margin" y2="0" class="rocket-axis"/>
-                                <g v-if="result" id="cgMarker">
-                                    <circle :cx="result.stability.liftoffCg" cy="0" :r="markerSize" class="marker-cg"/>
-                                    <text :x="result.stability.liftoffCg" :y="-profile.maxHalfHeight - markerSize" class="marker-label" :font-size="markerSize * 2">CG</text>
-                                </g>
-                                <g v-if="result" id="cpMarker">
-                                    <circle :cx="result.stability.cp" cy="0" :r="markerSize" class="marker-cp"/>
-                                    <text :x="result.stability.cp" :y="profile.maxHalfHeight + markerSize * 3" class="marker-label" :font-size="markerSize * 2">CP</text>
-                                </g>
-                            </svg>
-                        </v-card-text>
-                    </v-card>
+                    <div class="kpi-grid" :class="{ stale }" id="rocketKpis">
+                        <div class="kpi" :class="`kpi--${stabilityColor}`">
+                            <div class="kpi__label">{{ $t('rocket.results.stabilityMargin') }}</div>
+                            <div class="kpi__value" id="result-stabilityMargin">{{ result ? `${round(result.stability.stabilityMargin)} cal` : '-' }}</div>
+                            <div class="kpi__hint" id="result-status">{{ result ? $t(`rocket.status.${result.stability.status}`) : '' }}</div>
+                        </div>
+                        <div class="kpi kpi--live">
+                            <div class="kpi__label">{{ $t('rocket.results.liftoffMass') }}</div>
+                            <div class="kpi__value" id="result-liftoffMass">{{ round(masses.liftoff, 0) }} g</div>
+                            <div class="kpi__hint">{{ $t('rocket.mass.withoutMotor') }} {{ round(masses.structure, 0) }} g</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi__label">{{ $t('rocket.results.apogee') }}</div>
+                            <div class="kpi__value" id="result-apogee">{{ flight ? `${round(flight.apogee, 0)} m` : '-' }}</div>
+                            <div class="kpi__hint">{{ flight ? `${round(flight.timeToApogee, 1)} s` : '' }}</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="kpi__label">{{ $t('rocket.results.maxVelocity') }}</div>
+                            <div class="kpi__value" id="result-maxVelocity">{{ flight ? `${round(flight.maxVelocity, 1)} m/s` : '-' }}</div>
+                            <div class="kpi__hint">{{ flight ? `Mach ${round(flight.maxMach)}` : '' }}</div>
+                        </div>
+                        <div class="kpi" :class="{ 'kpi--warning': hasWarning('LOW_RAIL_EXIT_VELOCITY') }">
+                            <div class="kpi__label">{{ $t('rocket.results.railExitVelocity') }}</div>
+                            <div class="kpi__value" id="result-railExitVelocity">{{ flight ? `${round(flight.railExitVelocity, 1)} m/s` : '-' }}</div>
+                            <div class="kpi__hint">&ge; 15 m/s</div>
+                        </div>
+                        <div class="kpi" :class="{ 'kpi--warning': hasWarning('HIGH_LANDING_VELOCITY') }">
+                            <div class="kpi__label">{{ $t('rocket.results.groundHitVelocity') }}</div>
+                            <div class="kpi__value" id="result-groundHitVelocity">{{ flight ? `${round(flight.groundHitVelocity, 1)} m/s` : '-' }}</div>
+                            <div class="kpi__hint">&le; 7 m/s</div>
+                        </div>
+                    </div>
 
-                    <template v-if="result">
-                        <div id="rocketWarnings" v-if="result.warnings.length">
-                            <v-alert v-for="warning in result.warnings" :key="warning" :type="warningType(warning)" variant="tonal" density="compact" class="mb-2">
+                    <div class="px-5 pb-4" v-if="errorMessage || (result && result.warnings.length) || !hasMotor(form)">
+                        <v-alert v-if="!hasMotor(form)" type="info" density="compact" class="mb-2" id="rocketNoMotor">
+                            {{ $t('rocket.motorMissing') }}
+                        </v-alert>
+                        <v-alert v-if="errorMessage" id="rocketError" type="error" density="compact" class="mb-2">
+                            {{ errorMessage }}<span v-if="errorDetail"> : {{ errorDetail }}</span>
+                        </v-alert>
+                        <div id="rocketWarnings" v-if="result && result.warnings.length">
+                            <v-alert v-for="warning in result.warnings" :key="warning" :type="warningType(warning)" density="compact" class="mb-2">
                                 {{ $t(`rocket.warnings.${warning}`) }}
                             </v-alert>
                         </div>
+                    </div>
+                </v-card>
 
-                        <v-row>
-                            <v-col md="6" cols="12">
-                                <v-card id="stabilityResult" class="h-100">
-                                    <v-card-title class="text-subtitle-1">{{ $t('rocket.stability') }}</v-card-title>
-                                    <v-table density="compact">
-                                        <tbody>
-                                            <tr v-for="row in stabilityRows" :key="row.key">
-                                                <td>{{ $t(`rocket.results.${row.key}`) }}</td>
-                                                <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </v-table>
-                                </v-card>
-                            </v-col>
-                            <v-col md="6" cols="12">
-                                <v-card id="flightResult" class="h-100">
-                                    <v-card-title class="text-subtitle-1">{{ $t('rocket.flight') }}</v-card-title>
-                                    <v-table density="compact" v-if="result.flight">
-                                        <tbody>
-                                            <tr v-for="row in flightRows" :key="row.key">
-                                                <td>{{ $t(`rocket.results.${row.key}`) }}</td>
-                                                <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </v-table>
-                                    <v-card-text v-else>{{ $t('rocket.warnings.NO_LIFTOFF') }}</v-card-text>
-                                </v-card>
-                            </v-col>
-                        </v-row>
+                <v-row>
+                    <!-- Configuration -->
+                    <v-col lg="5" md="6" cols="12">
+                        <v-card>
+                            <v-tabs v-model="tab" color="primary" grow density="comfortable">
+                                <v-tab value="structure" id="tabStructure" prepend-icon="mdi-rocket-outline">{{ $t('rocket.tabs.structure') }}</v-tab>
+                                <v-tab value="motor" id="tabMotor" prepend-icon="mdi-fire">{{ $t('rocket.tabs.motor') }}</v-tab>
+                                <v-tab value="flight" id="tabFlight" prepend-icon="mdi-parachute-outline">{{ $t('rocket.tabs.flight') }}</v-tab>
+                            </v-tabs>
+                            <v-divider/>
+                            <v-form ref="rocketForm" @submit.prevent="compute" class="pa-4">
+                                <v-window v-model="tab">
+                                    <v-window-item value="structure" eager>
+                                        <template v-for="section in structureSections" :key="section.key">
+                                            <div class="form-section" :class="{ 'form-section--active': activePart === section.key }">{{ $t(`rocket.sections.${section.key}`) }}</div>
+                                            <v-row class="field-grid">
+                                                <v-col v-if="section.key === 'noseCone'" cols="12">
+                                                    <v-select id="noseConeShape" v-model="form.noseCone.shape" :items="shapes" :label="$t('rocket.fields.shape')"
+                                                              density="compact" variant="outlined" hide-details @focus="activePart = 'noseCone'"/>
+                                                </v-col>
+                                                <v-col v-for="field in section.fields" :key="field.key" cols="12" sm="6">
+                                                    <v-text-field :id="`${section.key}-${field.key}`" v-model="form[section.key][field.key]"
+                                                                  :label="$t(`rocket.fields.${field.key}`)" :suffix="field.unit" :rules="field.rules"
+                                                                  :hint="field.hint ? $t(`rocket.hints.${field.hint}`) : undefined"
+                                                                  density="compact" variant="outlined" hide-details="auto" @focus="activePart = section.key"/>
+                                                </v-col>
+                                            </v-row>
+                                        </template>
 
-                        <v-card class="mt-4" v-if="result.flight">
-                            <v-card-title class="text-subtitle-1">{{ $t('rocket.trajectory') }}</v-card-title>
-                            <rocket-flight-chart :trajectory="result.flight.trajectory"/>
+                                        <div class="form-section">{{ $t('rocket.sections.masses') }}</div>
+                                        <p class="text-caption text-medium-emphasis mb-3">{{ $t('rocket.hints.position') }}</p>
+                                        <v-row v-for="(mass, index) in form.masses" :key="index" class="field-grid align-center mass-row">
+                                            <v-col cols="12" sm="5">
+                                                <v-text-field :id="`mass-name-${index}`" v-model="mass.name" :label="$t('rocket.fields.name')" density="compact" variant="outlined" hide-details @focus="focusMass(index)"/>
+                                            </v-col>
+                                            <v-col cols="5" sm="3">
+                                                <v-text-field :id="`mass-mass-${index}`" v-model="mass.massInGram" :label="$t('rocket.fields.massInGram')" suffix="g"
+                                                              :rules="rules.positiveOrZero" density="compact" variant="outlined" hide-details="auto" @focus="focusMass(index)"/>
+                                            </v-col>
+                                            <v-col cols="5" sm="3">
+                                                <v-text-field :id="`mass-position-${index}`" v-model="mass.position" :label="$t('rocket.fields.position')" suffix="mm"
+                                                              :rules="rules.positiveOrZero" density="compact" variant="outlined" hide-details="auto" @focus="focusMass(index)"/>
+                                            </v-col>
+                                            <v-col cols="2" sm="1" class="text-center">
+                                                <v-btn icon="mdi-close" size="x-small" variant="text" @click="form.masses.splice(index, 1)" :aria-label="$t('rocket.removeMass')"/>
+                                            </v-col>
+                                        </v-row>
+                                        <v-btn id="btnAddMass" prepend-icon="mdi-plus" size="small" variant="tonal" color="primary" class="mt-3"
+                                               @click="form.masses.push({ name: '', massInGram: 0, position: 0 })">
+                                            {{ $t('rocket.addMass') }}
+                                        </v-btn>
+                                    </v-window-item>
+
+                                    <v-window-item value="motor" eager>
+                                        <div class="motor-card" id="motorCard">
+                                            <div class="d-flex align-center ga-2">
+                                                <v-icon color="accent">mdi-fire</v-icon>
+                                                <router-link v-if="form.motor.motorId" id="motorName" :to="motorDesignLink" class="motor-link" :title="$t('rocket.editMotor')">
+                                                    {{ form.motor.name || $t('rocket.noMotorName') }}<v-icon size="x-small" class="ml-1">mdi-pencil</v-icon>
+                                                </router-link>
+                                                <strong v-else id="motorName">{{ form.motor.name || $t('rocket.noMotorName') }}</strong>
+                                            </div>
+                                            <div class="motor-figures" v-if="motorFigures">
+                                                <div><span>{{ $t('rocket.motor.totalImpulse') }}</span><b>{{ round(motorFigures.totalImpulse, 1) }} N.s</b></div>
+                                                <div><span>{{ $t('rocket.motor.averageThrust') }}</span><b>{{ round(motorFigures.averageThrust, 1) }} N</b></div>
+                                                <div><span>{{ $t('rocket.motor.burnTime') }}</span><b>{{ round(motorFigures.burnTime, 2) }} s</b></div>
+                                                <div><span>{{ $t('rocket.propellantMass') }}</span><b id="propellantMass">{{ form.motor.propellantMassInGram }} g</b></div>
+                                            </div>
+                                            <p v-else class="text-caption mt-2">{{ $t('rocket.motorMissing') }}</p>
+                                            <div class="d-flex flex-wrap ga-2 mt-3">
+                                                <v-btn v-if="computedMotor" id="btnUseLastMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-swap-horizontal" @click="useComputedMotor">
+                                                    {{ $t('rocket.useLastMotor', { name: computedMotor.description || '-' }) }}
+                                                </v-btn>
+                                                <v-btn v-if="form.motor.motorId" id="btnEditMotor" size="small" variant="tonal" color="primary" :to="motorDesignLink" prepend-icon="mdi-pencil">
+                                                    {{ $t('rocket.editMotor') }}
+                                                </v-btn>
+                                                <v-btn v-else id="btnGoToMotorDesignFromCard" size="small" variant="text" color="primary" to="/motorDesign" prepend-icon="mdi-rocket-launch">
+                                                    {{ $t('rocket.goToMotorDesign') }}
+                                                </v-btn>
+                                            </div>
+                                        </div>
+                                        <div class="form-section">{{ $t('rocket.sections.motorMount') }}</div>
+                                        <v-row class="field-grid">
+                                            <v-col v-for="field in motorFields" :key="field.key" cols="12" sm="6">
+                                                <v-text-field :id="`motor-${field.key}`" v-model="form.motor[field.key]" :label="$t(`rocket.fields.${field.key}`)"
+                                                              :suffix="field.unit" :rules="field.rules" :hint="field.hint ? $t(`rocket.hints.${field.hint}`) : undefined"
+                                                              density="compact" variant="outlined" hide-details="auto" @focus="activePart = 'motor'"/>
+                                            </v-col>
+                                        </v-row>
+                                    </v-window-item>
+
+                                    <v-window-item value="flight" eager>
+                                        <template v-for="section in flightSections" :key="section.key">
+                                            <div class="form-section">{{ $t(`rocket.sections.${section.key}`) }}</div>
+                                            <div v-if="section.key === 'recovery'" class="deployment-event">
+                                                <div class="text-caption text-medium-emphasis mb-2">{{ $t('rocket.fields.deploymentEvent') }}</div>
+                                                <v-btn-toggle id="flight-deploymentEvent" v-model="form.flight.deploymentEvent" mandatory divided
+                                                              density="comfortable" variant="outlined" color="primary">
+                                                    <v-btn id="deploymentBurnout" :value="DEPLOYMENT_BURNOUT" prepend-icon="mdi-fire">{{ $t('rocket.deployment.BURNOUT') }}</v-btn>
+                                                    <v-btn id="deploymentApogee" :value="DEPLOYMENT_APOGEE" prepend-icon="mdi-chip">{{ $t('rocket.deployment.APOGEE') }}</v-btn>
+                                                </v-btn-toggle>
+                                            </div>
+                                            <v-row class="field-grid">
+                                                <v-col v-for="field in section.fields" :key="field.key" cols="12" sm="6">
+                                                    <v-text-field :id="`flight-${field.key}`" v-model="form.flight[field.key]" :label="$t(`rocket.fields.${field.key}`)"
+                                                                  :suffix="field.unit" :rules="field.rules" :hint="fieldHint(field)"
+                                                                  persistent-hint density="compact" variant="outlined" hide-details="auto" @focus="activePart = null"/>
+                                                </v-col>
+                                            </v-row>
+                                        </template>
+                                    </v-window-item>
+                                </v-window>
+                            </v-form>
                         </v-card>
-                        <p class="text-caption mt-2">{{ $t('rocket.disclaimer') }}</p>
-                    </template>
-                </v-col>
-            </v-row>
+                    </v-col>
+
+                    <!-- Detailed results -->
+                    <v-col lg="7" md="6" cols="12">
+                        <v-card id="massResult" class="mb-4">
+                            <div class="result-header">
+                                <div>
+                                    <div class="meteor-eyebrow">{{ $t('rocket.mass.eyebrow') }}</div>
+                                    <h2 class="result-title">{{ $t('rocket.mass.title') }}</h2>
+                                </div>
+                            </div>
+                            <v-card-text>
+                                <div class="mass-bar" aria-hidden="true">
+                                    <div v-for="part in masses.parts" :key="part.key" :class="`mass-bar__part mass--${part.key}`" :style="{ width: `${part.percent}%` }"></div>
+                                </div>
+                                <v-table density="compact" class="mt-3">
+                                    <tbody>
+                                        <tr v-for="part in masses.parts" :key="part.key">
+                                            <td><i :class="`mass-dot mass--${part.key}`"></i>{{ $t(`rocket.mass.${part.key}`) }}</td>
+                                            <td :id="`mass-${part.key}`" class="text-right">{{ round(part.mass, 0) }} g</td>
+                                            <td class="text-right text-medium-emphasis mass-percent">{{ round(part.percent, 0) }} %</td>
+                                        </tr>
+                                        <tr class="mass-total">
+                                            <td>{{ $t('rocket.mass.withoutMotor') }}</td>
+                                            <td id="mass-structure" class="text-right">{{ round(masses.structure, 0) }} g</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="mass-total">
+                                            <td>{{ $t('rocket.results.burnoutMass') }}</td>
+                                            <td id="mass-burnout" class="text-right">{{ round(masses.burnout, 0) }} g</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="mass-total mass-total--main">
+                                            <td>{{ $t('rocket.results.liftoffMass') }}</td>
+                                            <td id="mass-liftoff" class="text-right">{{ round(masses.liftoff, 0) }} g</td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </v-table>
+                            </v-card-text>
+                        </v-card>
+                        <div :class="{ stale }">
+                        <v-card v-if="result" id="stabilityResult" class="mb-4">
+                            <div class="result-header">
+                                <div>
+                                    <div class="meteor-eyebrow">{{ $t('tool.results') }}</div>
+                                    <h2 class="result-title">{{ $t('rocket.stability') }}</h2>
+                                </div>
+                            </div>
+                            <v-card-text>
+                                <div class="stability-gauge" :aria-label="$t('rocket.results.stabilityMargin')">
+                                    <div class="gauge-zone gauge-unstable"></div>
+                                    <div class="gauge-zone gauge-stable"></div>
+                                    <div class="gauge-zone gauge-overstable"></div>
+                                    <div class="gauge-marker" :class="gaugeLabelClass(result.stability.stabilityMargin)" :style="{ left: `${gauge(result.stability.stabilityMargin)}%` }">
+                                        <span>{{ $t('rocket.legend.liftoff') }} {{ round(result.stability.stabilityMargin, 1) }}</span>
+                                    </div>
+                                    <div class="gauge-marker gauge-marker--burnout" :class="gaugeLabelClass(result.stability.burnoutStabilityMargin)" :style="{ left: `${gauge(result.stability.burnoutStabilityMargin)}%` }">
+                                        <span>{{ $t('rocket.legend.burnout') }} {{ round(result.stability.burnoutStabilityMargin, 1) }}</span>
+                                    </div>
+                                </div>
+                                <div class="gauge-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 cal</span></div>
+                                <v-table density="compact" class="mt-4">
+                                    <tbody>
+                                        <tr v-for="row in stabilityRows" :key="row.key">
+                                            <td>{{ $t(`rocket.results.${row.key}`) }}</td>
+                                            <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
+                                        </tr>
+                                    </tbody>
+                                </v-table>
+                            </v-card-text>
+                        </v-card>
+
+                        <v-card v-if="flight" id="flightResult" class="mb-4">
+                            <div class="result-header">
+                                <div>
+                                    <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
+                                    <h2 class="result-title">{{ $t('rocket.flight') }}</h2>
+                                </div>
+                            </div>
+                            <v-card-text>
+                                <v-table density="compact">
+                                    <tbody>
+                                        <tr v-for="row in flightRows" :key="row.key">
+                                            <td>{{ $t(`rocket.results.${row.key}`) }}</td>
+                                            <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
+                                        </tr>
+                                    </tbody>
+                                </v-table>
+                            </v-card-text>
+                            <rocket-flight-chart :trajectory="flight.trajectory"/>
+                        </v-card>
+                        <p class="text-caption text-medium-emphasis">{{ $t('rocket.disclaimer') }}</p>
+                        </div>
+                    </v-col>
+                </v-row>
+            </template>
+
+            <!-- Save as -->
+            <v-dialog v-model="saveDialog" max-width="500">
+                <v-card>
+                    <v-card-title class="dialog-title">{{ $t('rocket.saveAs') }}</v-card-title>
+                    <v-card-text>
+                        <v-form ref="saveForm" @submit.prevent="confirmSave">
+                            <v-text-field id="rocketNameInput" v-model="saveName" :label="$t('common.name')" :rules="nameRules" variant="outlined" density="compact" autofocus/>
+                            <v-textarea id="rocketDescriptionInput" v-model="saveDescription" :label="$t('common.description')" :rules="descriptionRules"
+                                        variant="outlined" density="compact" rows="2" auto-grow/>
+                        </v-form>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer/>
+                        <v-btn @click="saveDialog = false">{{ $t('common.cancel') }}</v-btn>
+                        <v-btn id="btnConfirmSaveRocket" color="primary" variant="flat" :loading="saving" @click="confirmSave">{{ $t('common.save') }}</v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+
+            <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000" location="bottom right">{{ snackbarText }}</v-snackbar>
+            <rocket-select ref="rocketSelect" @open="openRocket" @deleted="rocketDeleted"/>
         </v-container>
     </v-layout>
 </template>
@@ -158,39 +382,68 @@
 import Axios from 'axios'
 import { mapGetters } from 'vuex'
 import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
-import { greaterOrEqualsThanRule, greaterThanRule, integerGreaterThanRule, rangeRule } from '@/modules/formValidationRules.mjs'
+import RocketSelect from '@/components/rocket/RocketSelect.vue'
+import { greaterOrEqualsThanRule, greaterThanRule, rangeRule, stringMaxLengthRule, stringRequiredMaxLengthRule } from '@/modules/formValidationRules.mjs'
 import {
+    applyMotor,
     buildRocketRequest,
+    buildSavedRocket,
     defaultRocket,
+    formFromSavedRocket,
+    hasMotor,
+    massBreakdown,
+    massMarkers,
+    DEPLOYMENT_BURNOUT,
+    DEPLOYMENT_APOGEE,
     motorFromComputation,
+    motorSummary,
     NOSE_CONE_SHAPES,
     pointsToSvgPath,
     rocketProfile,
-    round
+    round,
+    stabilityGaugePercent
 } from '@/modules/rocketDesign.mjs'
 
-// the form is kept between two visits of the page, as long as the motor doesn't change
+// the rocket being designed is kept between two visits of the page
 const STORAGE_KEY = 'meteor-rocket-design'
+// delay between the last change and the automatic computation
+const COMPUTE_DELAY = 600
 
 const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
 
 export default {
     name: 'RocketDesignTool',
-    components: { RocketFlightChart },
+    components: { RocketFlightChart, RocketSelect },
     data() {
         const positive = greaterThanRule(0)
         const positiveOrZero = greaterOrEqualsThanRule(0)
         const optional = [value => value === null || value === '' || (!isNaN(value) && Number(value) >= 0) || this.$t('validation.greaterOrEqual', { min: 0 })]
         return {
             form: null,
+            rocketId: null,
+            rocketName: null,
+            rocketDescription: null,
+            dirty: false,
             result: null,
+            stale: false,
             loading: false,
+            saving: false,
             errorMessage: null,
             errorDetail: null,
-            openedPanels: ['noseCone', 'bodyTube', 'fins'],
-            positiveRules: positiveOrZero,
+            tab: 'structure',
+            activePart: null,
+            activeMass: null,
+            saveDialog: false,
+            saveName: '',
+            saveDescription: '',
+            snackbar: false,
+            snackbarText: '',
+            snackbarColor: 'success',
             margin: 10,
-            sections: [
+            rules: { positive, positiveOrZero },
+            nameRules: stringRequiredMaxLengthRule(256),
+            descriptionRules: stringMaxLengthRule(1000),
+            structureSections: [
                 { key: 'noseCone', fields: [
                     { key: 'length', unit: 'mm', rules: positive },
                     { key: 'massInGram', unit: 'g', rules: positiveOrZero }] },
@@ -199,36 +452,56 @@ export default {
                     { key: 'diameter', unit: 'mm', rules: positive },
                     { key: 'massInGram', unit: 'g', rules: positiveOrZero }] },
                 { key: 'fins', fields: [
-                    { key: 'count', unit: '', rules: [...integerGreaterThanRule(2), ...rangeRule(3, 8)] },
+                    { key: 'count', unit: '', rules: rangeRule(3, 8) },
+                    { key: 'massInGram', unit: 'g', rules: positiveOrZero, hint: 'finsMass' },
                     { key: 'rootChord', unit: 'mm', rules: positive },
                     { key: 'tipChord', unit: 'mm', rules: positiveOrZero },
                     { key: 'span', unit: 'mm', rules: positive },
                     { key: 'sweepLength', unit: 'mm', rules: positiveOrZero, hint: 'sweepLength' },
-                    { key: 'distanceFromAftEnd', unit: 'mm', rules: positiveOrZero },
-                    { key: 'massInGram', unit: 'g', rules: positiveOrZero, hint: 'finsMass' }] },
-                { key: 'motor', fields: [
-                    { key: 'length', unit: 'mm', rules: positive },
-                    { key: 'diameter', unit: 'mm', rules: positive },
-                    { key: 'dryMassInGram', unit: 'g', rules: positiveOrZero, hint: 'dryMass' }] },
-                { key: 'flight', fields: [
+                    { key: 'distanceFromAftEnd', unit: 'mm', rules: positiveOrZero }] }
+            ],
+            motorFields: [
+                { key: 'length', unit: 'mm', rules: positive },
+                { key: 'diameter', unit: 'mm', rules: positive },
+                { key: 'dryMassInGram', unit: 'g', rules: positiveOrZero, hint: 'dryMass' }
+            ],
+            flightSections: [
+                { key: 'launch', fields: [
                     { key: 'railLengthInMeter', unit: 'm', rules: positiveOrZero },
                     { key: 'launchAltitudeInMeter', unit: 'm', rules: rangeRule(0, 5000) },
-                    { key: 'dragCoefficient', unit: '', rules: rangeRule(0.1, 2), hint: 'dragCoefficient' },
+                    { key: 'dragCoefficient', unit: '', rules: rangeRule(0.1, 2), hint: 'dragCoefficient' }] },
+                { key: 'recovery', fields: [
                     { key: 'parachuteDiameter', unit: 'mm', rules: optional, hint: 'parachuteDiameter' },
                     { key: 'parachuteDragCoefficient', unit: '', rules: rangeRule(0.1, 3) },
                     { key: 'ejectionDelayInSecond', unit: 's', rules: optional, hint: 'ejectionDelay' }] }
-            ]
+            ],
+            DEPLOYMENT_BURNOUT,
+            DEPLOYMENT_APOGEE
         }
     },
     created() {
-        if (this.motor) {
-            this.form = this.restoreForm() || defaultRocket(this.motor)
+        if (!this.restoreDraft() && this.computedMotor) {
+            this.form = defaultRocket(this.computedMotor)
         }
     },
+    mounted() {
+        if (this.form) this.scheduleCompute()
+    },
+    beforeUnmount() {
+        clearTimeout(this.computeTimer)
+    },
     computed: {
-        ...mapGetters('computation', ['currentComputation', 'previousMotors']),
-        motor() {
-            return motorFromComputation(this.currentComputation, this.previousMotors[0])
+        ...mapGetters('computation', ['currentComputation', 'previousMotors', 'currentMotorId']),
+        computedMotor() {
+            return motorFromComputation(this.currentComputation, this.previousMotors[0], this.currentMotorId)
+        },
+        // the motor design screen opens the saved motor of the rocket
+        motorDesignLink() {
+            const motorId = this.form?.motor?.motorId
+            return motorId ? { path: '/motorDesign', query: { motorId } } : '/motorDesign'
+        },
+        flight() {
+            return this.result?.flight || null
         },
         shapes() {
             return NOSE_CONE_SHAPES.map(shape => ({ value: shape, title: this.$t(`rocket.shapes.${shape}`) }))
@@ -236,74 +509,185 @@ export default {
         profile() {
             return this.form ? rocketProfile(this.form) : null
         },
+        masses() {
+            return massBreakdown(this.form)
+        },
+        motorFigures() {
+            return motorSummary(this.form?.motor?.thrustCurve)
+        },
         markerSize() {
-            return this.profile ? Math.max(this.profile.totalLength / 120, 2) : 2
+            return this.profile ? Math.max(this.profile.totalLength / 110, 2) : 2
+        },
+        massFontSize() {
+            return this.markerSize * 1.8
+        },
+        massLayout() {
+            return this.profile ? massMarkers(this.form.masses, this.profile.totalLength, this.massFontSize) : { markers: [], levelCount: 0 }
+        },
+        dimensionY() {
+            return this.profile.maxHalfHeight + this.markerSize * 3
         },
         viewBox() {
             const p = this.profile
-            const halfHeight = p.maxHalfHeight + this.markerSize * 4
-            return `${-this.margin} ${-halfHeight} ${p.totalLength + 2 * this.margin} ${2 * halfHeight}`
+            const labels = this.massLayout.levelCount
+            const top = labels ? -this.massLabelY(labels - 1) + this.massFontSize + this.markerSize : p.maxHalfHeight + this.markerSize * 2
+            const bottom = this.dimensionY + this.markerSize * 2
+            return `${-this.margin} ${-top} ${p.totalLength + 2 * this.margin} ${top + bottom}`
+        },
+        stabilityColor() {
+            const status = this.result?.stability.status
+            return status === 'STABLE' ? 'success' : status === 'UNSTABLE' ? 'error' : status ? 'warning' : 'neutral'
         },
         stabilityRows() {
             const s = this.result.stability
             return [
-                { key: 'stabilityMargin', value: `${round(s.stabilityMargin)} cal` },
                 { key: 'burnoutStabilityMargin', value: `${round(s.burnoutStabilityMargin)} cal` },
-                { key: 'status', value: this.$t(`rocket.status.${s.status}`) },
                 { key: 'cp', value: `${round(s.cp, 1)} mm` },
                 { key: 'liftoffCg', value: `${round(s.liftoffCg, 1)} mm` },
-                { key: 'burnoutCg', value: `${round(s.burnoutCg, 1)} mm` },
-                { key: 'totalLength', value: `${round(s.totalLength, 0)} mm` },
-                { key: 'liftoffMass', value: `${round(s.liftoffMassInGram, 0)} g` },
-                { key: 'burnoutMass', value: `${round(s.burnoutMassInGram, 0)} g` }
+                { key: 'burnoutCg', value: `${round(s.burnoutCg, 1)} mm` }
             ]
         },
         flightRows() {
-            const f = this.result.flight
-            const rows = [
-                { key: 'apogee', value: `${round(f.apogee, 0)} m` },
-                { key: 'timeToApogee', value: `${round(f.timeToApogee, 1)} s` },
-                { key: 'maxVelocity', value: `${round(f.maxVelocity, 1)} m/s (Mach ${round(f.maxMach)})` },
+            const f = this.flight
+            return [
                 { key: 'maxAcceleration', value: `${round(f.maxAcceleration, 0)} m/s² (${round(f.maxAcceleration / 9.80665, 1)} G)` },
-                { key: 'railExitVelocity', value: `${round(f.railExitVelocity, 1)} m/s` },
                 { key: 'burnoutAltitude', value: `${round(f.burnoutAltitude, 0)} m` },
                 { key: 'optimalEjectionDelay', value: `${round(f.optimalEjectionDelay, 1)} s` },
                 { key: 'deploymentAltitude', value: f.deploymentAltitude == null ? '-' : `${round(f.deploymentAltitude, 0)} m` },
-                { key: 'groundHitVelocity', value: `${round(f.groundHitVelocity, 1)} m/s` },
                 { key: 'flightTime', value: `${round(f.flightTime, 0)} s` }
             ]
-            return rows
+        }
+    },
+    watch: {
+        form: {
+            deep: true,
+            handler() {
+                this.dirty = true
+                this.saveDraft()
+                this.scheduleCompute()
+            }
         }
     },
     methods: {
+        round,
+        hasMotor,
         svgPath(points) {
             return pointsToSvgPath(points)
+        },
+        gauge(margin) {
+            return stabilityGaugePercent(margin)
+        },
+        // near an end of the gauge, the label goes inside the gauge instead of being centered on the marker
+        gaugeLabelClass(margin) {
+            const percent = stabilityGaugePercent(margin)
+            return { 'gauge-marker--start': percent < 15, 'gauge-marker--end': percent > 85 }
+        },
+        cgCross(x) {
+            const r = this.markerSize
+            return `M${x - r},0 L${x + r},0 M${x},${-r} L${x},${r}`
+        },
+        hasWarning(warning) {
+            return !!this.result?.warnings.includes(warning)
         },
         warningType(warning) {
             return WARNING_ERRORS.includes(warning) ? 'error' : 'warning'
         },
-        reset() {
-            this.form = defaultRocket(this.motor)
-            this.result = null
-            localStorage.removeItem(STORAGE_KEY)
+        // baseline of the mass labels, level 0 is the closest to the rocket
+        massLabelY(level) {
+            return -(this.profile.maxHalfHeight + this.markerSize * 3 + level * this.massFontSize * 1.6)
         },
-        restoreForm() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-                return saved && saved.motorDescription === this.motor.description ? saved.form : null
-            } catch {
-                return null
+        massDiamond(x) {
+            const size = this.markerSize * 0.9
+            return `M${x},${-size} L${x + size},0 L${x},${size} L${x - size},0 Z`
+        },
+        focusMass(index) {
+            this.activePart = null
+            this.activeMass = index
+        },
+        selectMass(index) {
+            this.focusMass(index)
+            this.tab = 'structure'
+            this.$nextTick(() => document.getElementById(`mass-name-${index}`)?.focus())
+        },
+        fieldHint(field) {
+            if (!field.hint) return undefined
+            const after = field.hint === 'ejectionDelay' && this.form.flight.deploymentEvent === DEPLOYMENT_APOGEE
+            return this.$t(`rocket.hints.${after ? 'ejectionDelayApogee' : field.hint}`)
+        },
+        selectPart(part) {
+            this.activePart = part
+            this.tab = part === 'motor' ? 'motor' : 'structure'
+        },
+        notify(text, color = 'success') {
+            this.snackbarText = text
+            this.snackbarColor = color
+            this.snackbar = true
+        },
+        // a new rocket, the form watcher must not flag it as modified
+        loadForm(form, { id = null, name = null, description = null } = {}) {
+            this.form = form
+            this.rocketId = id
+            this.rocketName = name
+            this.rocketDescription = description
+            this.result = null
+            this.errorMessage = null
+            this.$nextTick(() => {
+                this.dirty = false
+                this.saveDraft()
+            })
+        },
+        newRocket() {
+            this.loadForm(defaultRocket(this.computedMotor))
+        },
+        openRocket(saved) {
+            this.loadForm(formFromSavedRocket(saved.rocket), saved)
+            this.tab = 'structure'
+        },
+        rocketDeleted(rocket) {
+            if (rocket.id === this.rocketId) {
+                this.rocketId = null
+                this.dirty = true
+                this.saveDraft()
             }
         },
+        useComputedMotor() {
+            applyMotor(this.form, this.computedMotor)
+        },
+        saveDraft() {
+            if (!this.form) return
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                form: this.form, id: this.rocketId, name: this.rocketName, description: this.rocketDescription, dirty: this.dirty
+            }))
+        },
+        restoreDraft() {
+            try {
+                const draft = JSON.parse(localStorage.getItem(STORAGE_KEY))
+                if (!draft?.form) return false
+                this.loadForm(formFromSavedRocket(draft.form), draft)
+                this.$nextTick(() => {
+                    this.dirty = !!draft.dirty
+                })
+                return true
+            } catch {
+                return false
+            }
+        },
+        scheduleCompute() {
+            this.stale = !!this.result
+            clearTimeout(this.computeTimer)
+            this.computeTimer = setTimeout(() => this.compute(), COMPUTE_DELAY)
+        },
         async compute() {
+            if (!this.form || !hasMotor(this.form)) return
             const { valid } = await this.$refs.rocketForm.validate()
             if (!valid) return
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ motorDescription: this.motor.description, form: this.form }))
             this.loading = true
-            this.errorMessage = null
             try {
-                const response = await Axios.post('/rocket/compute', buildRocketRequest(this.form, this.motor))
+                const response = await Axios.post('/rocket/compute', buildRocketRequest(this.form))
                 this.result = response.data
+                this.errorMessage = null
+                this.errorDetail = null
+                this.stale = false
             } catch (error) {
                 console.error(error)
                 if (!(error.response && error.response.status === 401)) {
@@ -313,41 +697,369 @@ export default {
             } finally {
                 this.loading = false
             }
+        },
+        save() {
+            if (this.rocketId) {
+                this.persist(this.rocketName, this.rocketDescription, this.rocketId)
+            } else {
+                this.openSaveDialog(false)
+            }
+        },
+        openSaveDialog(copy) {
+            this.saveName = this.rocketName && copy ? `${this.rocketName} (2)` : (this.rocketName || '')
+            this.saveDescription = this.rocketDescription || ''
+            this.saveDialog = true
+        },
+        async confirmSave() {
+            const { valid } = await this.$refs.saveForm.validate()
+            if (valid) {
+                await this.persist(this.saveName, this.saveDescription, null)
+            }
+        },
+        async persist(name, description, id) {
+            this.saving = true
+            const request = { name, description, rocket: buildSavedRocket(this.form) }
+            try {
+                const response = id ? await Axios.put(`/rockets/${id}`, request) : await Axios.post('/rockets', request)
+                this.rocketId = response.data.id
+                this.rocketName = response.data.name
+                this.rocketDescription = response.data.description
+                this.dirty = false
+                this.saveDraft()
+                this.saveDialog = false
+                this.notify(this.$t('rocket.saved'))
+            } catch (error) {
+                console.error(error)
+                this.notify(error.response?.data?.detail || this.$t('rocket.saveFailed'), 'error')
+            } finally {
+                this.saving = false
+            }
         }
     }
 }
 </script>
 
 <style scoped>
+/* same page, toolbar and card headers as the motor design screen (styles scoped in MotorDesignTool.vue) */
+.design-tool {
+    background: rgb(var(--v-theme-background));
+}
+.form-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--meteor-border);
+}
+.form-toolbar__group {
+    display: flex;
+    gap: 2px;
+}
+.result-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 8px;
+}
+.result-title {
+    font-size: 1.3rem;
+    line-height: 1.2;
+    color: #0F172A;
+}
+.empty-state {
+    max-width: 560px;
+    margin-top: 48px;
+    padding: 40px 32px;
+    text-align: center;
+}
+.overview-card {
+    position: relative;
+}
+.rocket-name {
+    font-weight: 600;
+    margin-left: 8px;
+}
+.profile-area {
+    padding: 12px 20px 4px;
+}
 .rocket-profile {
+    display: block;
     width: 100%;
-    max-height: 260px;
+    max-height: 240px;
 }
 .rocket-part {
-    fill: rgb(var(--v-theme-primary), 0.15);
+    fill: rgba(54, 81, 212, 0.12);
     stroke: rgb(var(--v-theme-primary));
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
+    cursor: pointer;
+    transition: fill .2s;
+}
+.rocket-part:hover,
+.rocket-part.active {
+    fill: rgba(242, 107, 29, 0.25);
+    stroke: rgb(var(--v-theme-accent));
 }
 .rocket-motor {
-    fill: rgba(255, 140, 0, 0.3);
-    stroke: darkorange;
+    fill: rgba(242, 107, 29, 0.18);
+    stroke: rgb(var(--v-theme-accent));
     stroke-dasharray: 4 2;
     vector-effect: non-scaling-stroke;
+    cursor: pointer;
+}
+.rocket-motor.active,
+.rocket-motor:hover {
+    fill: rgba(242, 107, 29, 0.4);
 }
 .rocket-axis {
-    stroke: grey;
+    stroke: #94A3B8;
     stroke-dasharray: 6 4;
     vector-effect: non-scaling-stroke;
 }
 .marker-cg {
-    fill: #1565c0;
+    fill: #fff;
+    stroke: #1D4ED8;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+.marker-cg-cross {
+    stroke: #1D4ED8;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
 }
 .marker-cp {
-    fill: #c62828;
+    fill: #fff;
+    stroke: #DC2626;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
 }
-.marker-label {
-    text-anchor: middle;
+.marker-cp-dot {
+    fill: #DC2626;
+}
+.motor-link {
     font-weight: 600;
+    color: rgb(var(--v-theme-primary));
+    text-decoration: none;
+}
+.motor-link:hover {
+    text-decoration: underline;
+}
+.deployment-event {
+    margin: 4px 0 8px;
+}
+.mass-marker {
+    cursor: pointer;
+}
+.mass-marker__diamond {
+    fill: #64748B;
+    stroke: #fff;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+.mass-marker__leader {
+    stroke: #94A3B8;
+    stroke-dasharray: 3 2;
+    vector-effect: non-scaling-stroke;
+}
+.mass-marker__label {
+    fill: #334155;
+    text-anchor: middle;
+}
+.mass-marker:hover .mass-marker__diamond,
+.mass-marker.active .mass-marker__diamond {
+    fill: rgb(var(--v-theme-accent));
+}
+.mass-marker:hover .mass-marker__label,
+.mass-marker.active .mass-marker__label {
+    fill: rgb(var(--v-theme-accent));
+    font-weight: 600;
+}
+.mass-marker:hover .mass-marker__leader,
+.mass-marker.active .mass-marker__leader {
+    stroke: rgb(var(--v-theme-accent));
+}
+.dimension line {
+    stroke: #64748B;
+    vector-effect: non-scaling-stroke;
+}
+.dimension text {
+    fill: #475569;
+    text-anchor: middle;
+}
+.profile-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: .8rem;
+    padding: 4px 0;
+}
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+.legend-cg { border: 2px solid #1D4ED8; }
+.legend-mass {
+    background: #64748B;
+    border-radius: 1px;
+    transform: rotate(45deg) scale(.8);
+}
+.legend-cp { border: 2px solid #DC2626; background: radial-gradient(#DC2626 30%, #fff 35%); }
+.legend-motor { background: rgba(242, 107, 29, 0.5); border-radius: 2px; }
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    padding: 8px 20px 16px;
+    transition: opacity .2s;
+}
+.kpi {
+    border: 1px solid var(--meteor-border, #E2E8F0);
+    border-radius: 10px;
+    padding: 10px 14px;
+    border-left: 4px solid #CBD5E1;
+}
+.kpi--success { border-left-color: rgb(var(--v-theme-success)); }
+.kpi--error { border-left-color: rgb(var(--v-theme-error)); }
+.kpi--warning { border-left-color: rgb(var(--v-theme-warning)); }
+.kpi__label {
+    font-size: .75rem;
+    color: #64748B;
+}
+.kpi__value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.kpi__hint {
+    font-size: .75rem;
+    color: #64748B;
+    min-height: 1em;
+}
+.mass-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #F1F5F9;
+}
+.mass-bar__part {
+    height: 100%;
+}
+.mass-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+.mass--noseCone { background: #3651D4; }
+.mass--bodyTube { background: #7C8FE6; }
+.mass--fins { background: #0EA5E9; }
+.mass--masses { background: #94A3B8; }
+.mass--motorDry { background: #F59E0B; }
+.mass--propellant { background: #F26B1D; }
+.mass-percent {
+    width: 64px;
+}
+.mass-total td {
+    font-weight: 600;
+}
+.mass-total--main td {
+    font-size: 1rem;
+    color: rgb(var(--v-theme-primary));
+}
+.stale {
+    opacity: .55;
+}
+.form-section--active {
+    color: rgb(var(--v-theme-accent));
+}
+.field-grid > .v-col {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.mass-row + .mass-row {
+    border-top: 1px dashed var(--meteor-border);
+}
+.motor-card {
+    margin-bottom: 4px;
+    border: 1px solid var(--meteor-border, #E2E8F0);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: rgba(242, 107, 29, 0.05);
+}
+.motor-figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: .85rem;
+}
+.motor-figures div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+.motor-figures span {
+    color: #64748B;
+}
+.stability-gauge {
+    position: relative;
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    overflow: visible;
+    margin: 44px 4px 0;
+}
+.gauge-zone { height: 100%; }
+.gauge-unstable { width: 25%; background: rgba(229, 72, 77, .7); border-radius: 6px 0 0 6px; }
+.gauge-stable { width: 50%; background: rgba(22, 163, 74, .7); }
+.gauge-overstable { width: 25%; background: rgba(245, 158, 11, .7); border-radius: 0 6px 6px 0; }
+.gauge-marker {
+    position: absolute;
+    top: -6px;
+    width: 3px;
+    height: 24px;
+    background: #0F172A;
+    transform: translateX(-50%);
+}
+.gauge-marker span {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: .75rem;
+    font-weight: 600;
+}
+.gauge-marker--start span {
+    left: 0;
+    transform: none;
+}
+.gauge-marker--end span {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+.gauge-marker--burnout {
+    background: #64748B;
+}
+.gauge-marker--burnout span {
+    bottom: auto;
+    top: 26px;
+    color: #64748B;
+}
+.gauge-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: .7rem;
+    color: #94A3B8;
+    margin: 36px 4px 0;
 }
 </style>

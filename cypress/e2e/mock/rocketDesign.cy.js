@@ -111,42 +111,64 @@ function buildRocketResult(warnings = []) {
     }
 }
 
+function buildSavedRocket(id, name) {
+    return {
+        id,
+        name,
+        description: 'Saved for the test',
+        rocket: {
+            noseCone: { shape: 'CONICAL', length: 200, massInGram: 80 },
+            bodyTube: { length: 700, diameter: 54, massInGram: 150 },
+            fins: { count: 4, rootChord: 120, tipChord: 60, span: 70, sweepLength: 60, distanceFromAftEnd: 0, massInGram: 60 },
+            masses: [],
+            motor: {
+                name: 'Saved motor', length: 250, diameter: 40, dryMassInGram: 250, propellantMassInGram: 150,
+                thrustCurve: [{ timeInSecond: 0, thrustInNewton: 0 }, { timeInSecond: 0.5, thrustInNewton: 200 }, { timeInSecond: 1, thrustInNewton: 0 }]
+            },
+            flight: { railLengthInMeter: 1.5, launchAltitudeInMeter: 0, dragCoefficient: 0.5, parachuteDiameter: 700, parachuteDragCoefficient: 0.75, ejectionDelayInSecond: null }
+        }
+    }
+}
+
 describe('Rocket design', function() {
-    it('Asks to compute a motor first', function() {
+    it('Asks to open a rocket or to compute a motor first', function() {
+        localStorage.removeItem('meteor-rocket-design')
         cy.visit('/rocketDesign')
 
-        cy.get('#noMotorAlert').contains('Run a motor computation in Motor design first')
+        cy.get('#rocketEmptyState').contains('Open a saved rocket, or compute a motor in Motor design first')
         cy.get('#btnGoToMotorDesign').click()
         cy.url().should('include', '/motorDesign')
     })
 
-    it('Computes the rocket with the last motor', function() {
+    it('Computes automatically the rocket with the last motor', function() {
+        localStorage.removeItem('meteor-rocket-design')
         cy.visit('/motorDesign')
         cy.mockMotorList([buildMotorConfig('Mock rocket motor')])
         cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult())
         cy.runSavedMotor('Mock rocket motor')
         cy.contains('H150')
 
+        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
         // the store keeps the computation: navigate with the menu, no page reload
         cy.get('i#btnRocket').click()
         cy.url().should('include', '/rocketDesign')
 
         // rocket proposed around the motor: chamber 30 mm + walls, chamber length + nozzle
         cy.get('#rocketMotorInfo').contains('H150')
-        cy.get('#propellantMass').contains('150 g')
         cy.get('#rocketProfile').should('be.visible')
         cy.get('#bodyTube-diameter').should('have.value', '40')
 
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
-        cy.get('#btnComputeRocket').click()
-
+        // no button: computed as soon as the page is opened
         cy.wait('@rocketCompute').its('request.body').then(body => {
             expect(body.motor.propellantMassInGram).to.equal(150)
             expect(body.motor.diameter).to.equal(34)
             expect(body.motor.length).to.equal(200)
             expect(body.motor.thrustCurve).to.have.length(4)
+            expect(body.motor).not.to.have.property('name')
             expect(body.bodyTube.diameter).to.equal(40)
-            expect(body.flight.ejectionDelayInSecond).to.equal(null)
+            expect(body.flight.ejectionDelayInSecond).to.equal(3)
+            expect(body.flight.railLengthInMeter).to.equal(2)
+            expect(body.flight.deploymentEvent).to.equal('BURNOUT')
         })
 
         cy.get('#result-stabilityMargin').contains('1.95 cal')
@@ -157,12 +179,18 @@ describe('Rocket design', function() {
         cy.get('#cpMarker').should('exist')
         cy.get('#rocket-flight-chart').should('be.visible')
         cy.get('#rocketWarnings').should('not.exist')
+
+        cy.get('#tabMotor').click()
+        cy.get('#propellantMass').contains('150 g')
     })
 
-    it('Displays the warnings', function() {
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult(['UNSTABLE', 'HIGH_LANDING_VELOCITY']))
-        cy.get('#btnComputeRocket').click()
+    it('Computes again and displays the warnings after a change', function() {
+        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult(['UNSTABLE', 'HIGH_LANDING_VELOCITY'])).as('rocketCompute')
+        cy.get('#tabStructure').click()
+        cy.get('#fins-span').clear()
+        cy.get('#fins-span').type('20')
 
+        cy.wait('@rocketCompute').its('request.body.fins.span').should('equal', 20)
         cy.get('#rocketWarnings').contains('The rocket is unstable')
         cy.get('#rocketWarnings').contains('The landing velocity is above 7 m/s')
     })
@@ -175,8 +203,39 @@ describe('Rocket design', function() {
                 detail: 'Fin count should be between 3 and 8'
             }
         })
-        cy.get('#btnComputeRocket').click()
+        cy.get('#fins-span').type('5')
 
         cy.get('#rocketError').contains('Fin count should be between 3 and 8')
+    })
+
+    it('Saves the rocket', function() {
+        cy.intercept('POST', buildUrlIntercep('/rockets'), req => {
+            req.reply(201, { id: 'b1f8a52c-0000-4d7a-9f3b-2a6c8e4d1f70', name: req.body.name, description: req.body.description, rocket: req.body.rocket })
+        }).as('saveRocket')
+        cy.get('#rocketName').contains('not saved')
+        cy.get('#btnSaveRocket').click()
+        cy.get('#rocketNameInput').type('My first rocket')
+        cy.get('#btnConfirmSaveRocket').click()
+
+        cy.wait('@saveRocket').its('request.body').then(body => {
+            expect(body.name).to.equal('My first rocket')
+            expect(body.rocket.motor.name).to.equal('H150')
+            expect(body.rocket.motor.thrustCurve).to.have.length(4)
+        })
+        cy.contains('Rocket saved')
+        cy.get('#rocketName').contains('My first rocket')
+        cy.get('#rocketName').should('not.contain', 'not saved')
+    })
+
+    it('Opens a saved rocket', function() {
+        cy.intercept('GET', buildUrlIntercep('/rockets'), [buildSavedRocket('1', 'Saved rocket')])
+        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+        cy.get('#btnOpenRocket').click()
+        cy.get('#rocketList').contains('Saved rocket').click()
+
+        cy.get('#rocketName').contains('Saved rocket')
+        cy.get('#rocketMotorInfo').contains('Saved motor')
+        cy.get('#bodyTube-diameter').should('have.value', '54')
+        cy.wait('@rocketCompute').its('request.body.fins.count').should('equal', 4)
     })
 })

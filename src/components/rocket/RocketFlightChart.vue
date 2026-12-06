@@ -33,6 +33,10 @@ export default {
                 chart.language.locale = CHART_LOCALES[this.$i18n.locale]
             }
             chart.numberFormatter.numberFormat = '#.#'
+            // keeps the axis titles and labels away from the borders of the card
+            chart.paddingLeft = 16
+            chart.paddingRight = 16
+            chart.paddingBottom = 12
             chart.exporting.menu = new am4core.ExportMenu()
             chart.exporting.filePrefix = 'METEOR-flight'
             chart.colors.step = 2
@@ -79,5 +83,7 @@ export default {
 .rocket-flight-chart {
     width: 100%;
     height: 400px;
+    padding: 0 8px 8px;
+    box-sizing: border-box;
 }
 </style>

@@ -5,7 +5,9 @@ const state = () => ({
     currentComputation: null,
     compareWithPrevious: false,
     useAsRef: false,
-    previousMotors: []
+    previousMotors: [],
+    // id of the saved motor (/motors) of the current computation, null when it isn't saved
+    currentMotorId: null
 })
 
 // getters
@@ -27,6 +29,9 @@ const getters = {
     },
     useAsRef: (state) => {
         return state.useAsRef
+    },
+    currentMotorId: (state) => {
+        return state.currentMotorId
     }
 }
 
@@ -48,6 +53,9 @@ const mutations = {
     saveCurrentMotor(state, motorConfiguration) {
         const assign = cloneMotor(motorConfiguration)
         state.previousMotors = [assign, state.previousMotors[0]]
+    },
+    setCurrentMotorId(state, motorId) {
+        state.currentMotorId = motorId || null
     },
     setPreviousComputation(state, previousComputation) {
         if (!state.useAsRef) {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+    applyMotor,
     buildRocketRequest,
+    buildSavedRocket,
+    formFromSavedRocket,
+    hasMotor,
+    massBreakdown,
+    massMarkers,
+    motorSummary,
+    stabilityGaugePercent,
     CONICAL,
     defaultRocket,
     motorFromComputation,
@@ -33,6 +41,11 @@ describe('motorFromComputation', () => {
         const motor = motorFromComputation(computation, { chamberInnerDiameter: '25', chamberLength: '150', measureUnit: 'SI' })
         expect(motor).toMatchObject({ description: 'H150', propellantMassInGram: 220, diameter: 29, length: 175 })
         expect(motor.thrustCurve).toHaveLength(4)
+    })
+
+    it('keeps the id of the saved motor', () => {
+        expect(motorFromComputation(computation, { chamberInnerDiameter: '25', chamberLength: '150' }, 'motor-1').motorId).toBe('motor-1')
+        expect(motorFromComputation(computation, { chamberInnerDiameter: '25', chamberLength: '150' }).motorId).toBeNull()
     })
 
     it('converts an imperial computation', () => {
@@ -76,21 +89,177 @@ describe('defaultRocket', () => {
 })
 
 describe('buildRocketRequest', () => {
+    const motor = { description: 'H150', propellantMassInGram: 220, diameter: 29, length: 175, thrustCurve: [{ timeInSecond: 0, thrustInNewton: 1 }, { timeInSecond: 1, thrustInNewton: 0 }] }
+
     it('converts the form values to numbers', () => {
-        const form = defaultRocket({ diameter: 29, length: 175 })
+        const form = defaultRocket(motor)
         form.bodyTube.length = '600'
         form.masses[0].massInGram = '45.5'
         form.flight.parachuteDiameter = ''
         form.flight.ejectionDelayInSecond = '6'
-        const request = buildRocketRequest(form, { propellantMassInGram: 220, thrustCurve: [{ timeInSecond: 0, thrustInNewton: 1 }] })
+        const request = buildRocketRequest(form)
 
         expect(request.bodyTube.length).toBe(600)
         expect(request.noseCone.shape).toBe(OGIVE)
-        expect(request.masses[0]).toMatchObject({ name: 'Recovery', massInGram: 45.5 })
+        expect(request.masses[0]).toEqual({ name: 'Recovery', massInGram: 45.5, position: 144 })
         expect(request.flight.parachuteDiameter).toBeNull()
         expect(request.flight.ejectionDelayInSecond).toBe(6)
+        expect(request.flight.deploymentEvent).toBe('BURNOUT')
         expect(request.motor.propellantMassInGram).toBe(220)
-        expect(request.motor.thrustCurve).toHaveLength(1)
+        expect(request.motor.thrustCurve).toHaveLength(2)
+    })
+
+    it('uses a 2 m rail and a 3 s motor delay by default', () => {
+        expect(defaultRocket(motor).flight).toMatchObject({ railLengthInMeter: 2, ejectionDelayInSecond: 3, deploymentEvent: 'BURNOUT' })
+    })
+
+    it('sends the deployment after apogee', () => {
+        const form = defaultRocket(motor)
+        form.flight.deploymentEvent = 'APOGEE'
+        expect(buildRocketRequest(form).flight.deploymentEvent).toBe('APOGEE')
+    })
+
+    it('deploys from burnout for the rockets saved without deployment event', () => {
+        const form = formFromSavedRocket({ flight: { railLengthInMeter: 1, ejectionDelayInSecond: 5 } })
+        expect(form.flight).toMatchObject({ railLengthInMeter: 1, ejectionDelayInSecond: 5, deploymentEvent: 'BURNOUT' })
+    })
+
+    it('keeps the saved motor to edit it from the rocket', () => {
+        const form = defaultRocket({ ...motor, motorId: 'motor-1' })
+        expect(form.motor.motorId).toBe('motor-1')
+        expect(buildSavedRocket(form).motor.motorId).toBe('motor-1')
+        expect(buildRocketRequest(form).motor).not.toHaveProperty('motorId')
+        applyMotor(form, { ...motor, description: 'F54' })
+        expect(form.motor.motorId).toBeNull()
+    })
+
+    it('sends only the fields of the computation', () => {
+        const request = buildRocketRequest(defaultRocket(motor))
+        expect(request.motor).not.toHaveProperty('name')
+        expect(Object.keys(request.noseCone)).toEqual(['shape', 'length', 'massInGram'])
+    })
+
+    it('keeps the motor name in the saved rocket', () => {
+        expect(buildSavedRocket(defaultRocket(motor)).motor.name).toBe('H150')
+    })
+})
+
+describe('saved rocket', () => {
+    it('restores the form of a saved rocket', () => {
+        const saved = buildSavedRocket(defaultRocket({ description: 'H150', diameter: 29, length: 175, propellantMassInGram: 220, thrustCurve: [] }))
+        const form = formFromSavedRocket(saved)
+        expect(form.motor.name).toBe('H150')
+        expect(form.bodyTube).toEqual(saved.bodyTube)
+        expect(form.masses).toEqual(saved.masses)
+    })
+
+    it('completes an incomplete saved rocket', () => {
+        const form = formFromSavedRocket({ noseCone: { length: 200 } })
+        expect(form.noseCone).toMatchObject({ shape: OGIVE, length: 200 })
+        expect(form.fins.count).toBe(3)
+        expect(form.masses).toEqual([])
+        expect(hasMotor(form)).toBe(false)
+    })
+})
+
+describe('applyMotor', () => {
+    it('replaces the motor and keeps the dry mass', () => {
+        const form = defaultRocket(null)
+        form.motor.dryMassInGram = 123
+        applyMotor(form, { description: 'G80', length: 120, diameter: 29, propellantMassInGram: 60, thrustCurve: [{ timeInSecond: 0, thrustInNewton: 0 }, { timeInSecond: 1, thrustInNewton: 1 }] })
+        expect(form.motor).toMatchObject({ name: 'G80', length: 120, diameter: 29, dryMassInGram: 123, propellantMassInGram: 60 })
+        expect(hasMotor(form)).toBe(true)
+    })
+})
+
+describe('motorSummary', () => {
+    it('integrates the thrust curve', () => {
+        const summary = motorSummary([
+            { timeInSecond: 0, thrustInNewton: 0 },
+            { timeInSecond: 0.5, thrustInNewton: 100 },
+            { timeInSecond: 1.5, thrustInNewton: 100 },
+            { timeInSecond: 2, thrustInNewton: 0 }
+        ])
+        expect(summary).toEqual({ burnTime: 2, totalImpulse: 150, averageThrust: 75, maxThrust: 100 })
+    })
+
+    it('returns null without thrust curve', () => {
+        expect(motorSummary([])).toBeNull()
+        expect(motorSummary(undefined)).toBeNull()
+    })
+})
+
+describe('massBreakdown', () => {
+    const form = {
+        noseCone: { massInGram: '50' },
+        bodyTube: { massInGram: 100 },
+        fins: { massInGram: 30 },
+        masses: [{ massInGram: 15 }, { massInGram: '25' }],
+        motor: { dryMassInGram: 80, propellantMassInGram: 100 }
+    }
+
+    it('sums the masses of the parts', () => {
+        const breakdown = massBreakdown(form)
+        expect(breakdown.structure).toBe(220)
+        expect(breakdown.burnout).toBe(300)
+        expect(breakdown.liftoff).toBe(400)
+        expect(breakdown.parts.map(part => part.mass)).toEqual([50, 100, 30, 40, 80, 100])
+        expect(breakdown.parts[1].percent).toBe(25)
+    })
+
+    it('counts invalid values as 0 while the form is edited', () => {
+        const breakdown = massBreakdown({ ...form, noseCone: { massInGram: '' }, fins: { massInGram: 'abc' }, masses: [{ massInGram: -5 }] })
+        expect(breakdown.structure).toBe(100)
+        expect(massBreakdown(null).liftoff).toBe(0)
+        expect(massBreakdown(null).parts[0].percent).toBe(0)
+    })
+})
+
+describe('massMarkers', () => {
+    it('places the labels of distant masses on the same level', () => {
+        const { markers, levelCount } = massMarkers([
+            { name: 'SEP', massInGram: '92', position: 720 },
+            { name: 'Parachute', massInGram: 86, position: 265 }
+        ], 910, 10)
+        expect(levelCount).toBe(1)
+        expect(markers.map(marker => marker.text)).toEqual(['Parachute · 86 g', 'SEP · 92 g'])
+        expect(markers.map(marker => marker.index)).toEqual([1, 0])
+        expect(markers.every(marker => marker.level === 0)).toBe(true)
+    })
+
+    it('spreads the labels of close masses on several levels', () => {
+        const { markers, levelCount } = massMarkers([
+            { name: 'Parachute', massInGram: 86, position: 265 },
+            { name: 'Support parachute', massInGram: 26.6, position: 362.5 },
+            { name: 'SEP', massInGram: 92, position: 720 }
+        ], 910, 10)
+        expect(levelCount).toBe(2)
+        expect(markers.map(marker => marker.level)).toEqual([0, 1, 0])
+    })
+
+    it('keeps the labels above the rocket', () => {
+        const { markers } = massMarkers([{ name: 'Nose weight', massInGram: 20, position: 5 }], 500, 10)
+        expect(markers[0].x).toBe(5)
+        expect(markers[0].labelX).toBeCloseTo('Nose weight · 20 g'.length * 10 * 0.6 / 2, 9)
+    })
+
+    it('ignores the masses without valid position and labels the masses without name', () => {
+        const { markers } = massMarkers([
+            { name: '', massInGram: 10, position: 100 },
+            { name: 'Outside', massInGram: 10, position: 600 },
+            { name: 'Empty', massInGram: 10, position: '' }
+        ], 500, 10)
+        expect(markers).toHaveLength(1)
+        expect(markers[0].text).toBe('10 g')
+        expect(massMarkers(undefined, 500, 10)).toEqual({ markers: [], levelCount: 0 })
+    })
+})
+
+describe('stabilityGaugePercent', () => {
+    it('places the margin on a 0 to 4 calibers gauge', () => {
+        expect(stabilityGaugePercent(2)).toBe(50)
+        expect(stabilityGaugePercent(-1)).toBe(0)
+        expect(stabilityGaugePercent(13)).toBe(100)
     })
 })
 
