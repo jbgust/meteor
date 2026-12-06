@@ -29,3 +29,8 @@ services:
       - MYSQL_ROOT_PASSWORD=pass
       - MYSQL_DATABASE=meteor_dev
       - TZ=Europe/Paris
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ppass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

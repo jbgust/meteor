@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "docker: mysql",
+      "detail": "Démarre uniquement MySQL (localhost:3308) en arrière-plan",
+      "type": "shell",
+      "command": "env UID=$(id -u) GID=$(id -g) docker compose up -d --wait mysql",
+      "options": { "cwd": "${workspaceFolder}/docker" },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: up (tout)",
+      "detail": "MySQL + Prometheus (:9090) + Grafana (:5000)",
+      "type": "shell",
+      "command": "env UID=$(id -u) GID=$(id -g) docker compose up -d",
+      "options": { "cwd": "${workspaceFolder}/docker" },
+      "problemMatcher": []
+    },
+    {
+      "label": "docker: down",
+      "type": "shell",
+      "command": "env UID=$(id -u) GID=$(id -g) docker compose down",
+      "options": { "cwd": "${workspaceFolder}/docker" },
+      "problemMatcher": []
+    },
+    {
+      "label": "maven: verify (tests)",
+      "type": "shell",
+      "command": "./mvnw verify",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "maven: package (sans tests)",
+      "type": "shell",
+      "command": "./mvnw package -DskipTests",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

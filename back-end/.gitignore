@@ -26,3 +26,7 @@
 
 /docker/grafana
 /docker/prometheus-data
+
+### Secrets locaux ###
+.env
+/openrocket/
