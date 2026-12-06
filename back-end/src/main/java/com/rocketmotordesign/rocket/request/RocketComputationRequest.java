@@ -53,9 +53,21 @@ public record RocketComputationRequest(
      * @param dragCoefficient drag coefficient of the rocket
      * @param parachuteDiameter parachute diameter in millimeters, null or 0 when there is no parachute
      * @param parachuteDragCoefficient parachute drag coefficient
-     * @param ejectionDelayInSecond delay between burnout and parachute deployment, null to use the optimal delay
+     * @param ejectionDelayInSecond delay between the deployment event and parachute deployment, null to deploy at apogee
+     * @param deploymentEvent event from which the ejection delay is counted, burnout when null
      */
     public record Flight(double railLengthInMeter, double launchAltitudeInMeter, double dragCoefficient,
-                         Double parachuteDiameter, double parachuteDragCoefficient, Double ejectionDelayInSecond) {
+                         Double parachuteDiameter, double parachuteDragCoefficient, Double ejectionDelayInSecond,
+                         DeploymentEvent deploymentEvent) {
+
+        public Flight(double railLengthInMeter, double launchAltitudeInMeter, double dragCoefficient,
+                      Double parachuteDiameter, double parachuteDragCoefficient, Double ejectionDelayInSecond) {
+            this(railLengthInMeter, launchAltitudeInMeter, dragCoefficient, parachuteDiameter, parachuteDragCoefficient,
+                    ejectionDelayInSecond, DeploymentEvent.BURNOUT);
+        }
+
+        public DeploymentEvent deploymentEvent() {
+            return deploymentEvent != null ? deploymentEvent : DeploymentEvent.BURNOUT;
+        }
     }
 }

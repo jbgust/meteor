@@ -1,5 +1,6 @@
 package com.rocketmotordesign.rocket.service;
 
+import com.rocketmotordesign.rocket.request.DeploymentEvent;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.ThrustPoint;
 import com.rocketmotordesign.rocket.response.FlightPoint;
 import com.rocketmotordesign.rocket.response.FlightResult;
@@ -88,6 +89,32 @@ class FlightSimulatorTest {
         assertThat(result.deploymentAltitude()).isCloseTo(deploymentPoint.altitude(), within(1d));
         // still climbing at deployment
         assertThat(result.deploymentVelocity()).isGreaterThan(5);
+    }
+
+    @Test
+    void shouldDeployParachuteAfterTheDelayCountedFromApogee() {
+        Motor motor = new Motor(constantThrust(50, 1), 0);
+
+        FlightResult result = flightSimulator.simulate(motor, 1, 0.002, 0.5, 1, 0, 0.2, 3d, DeploymentEvent.APOGEE);
+
+        assertThat(result.ejectionDelay()).isCloseTo(result.timeToApogee() + 3 - result.burnoutTime(), within(0.02));
+        FlightPoint deploymentPoint = result.trajectory().stream()
+                .filter(point -> point.time() >= result.timeToApogee() + 3)
+                .findFirst().orElseThrow();
+        assertThat(result.deploymentAltitude()).isCloseTo(deploymentPoint.altitude(), within(1d));
+        // falling for 3 s at deployment
+        assertThat(result.deploymentAltitude()).isLessThan(result.apogee());
+        assertThat(result.deploymentVelocity()).isGreaterThan(15);
+    }
+
+    @Test
+    void shouldDeployParachuteAtApogeeWithoutDelay() {
+        Motor motor = new Motor(constantThrust(50, 1), 0);
+
+        FlightResult result = flightSimulator.simulate(motor, 1, 0.002, 0.5, 1, 0, 0.2, 0d, DeploymentEvent.APOGEE);
+
+        assertThat(result.ejectionDelay()).isCloseTo(result.optimalEjectionDelay(), within(0.02));
+        assertThat(result.deploymentVelocity()).isLessThan(1);
     }
 
     @Test

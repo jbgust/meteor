@@ -65,7 +65,8 @@ public class RocketService {
                 flight.railLengthInMeter(),
                 flight.launchAltitudeInMeter(),
                 parachuteDragArea,
-                flight.ejectionDelayInSecond());
+                flight.ejectionDelayInSecond(),
+                flight.deploymentEvent());
 
         if (flightResult == null) {
             warnings.add(RocketWarning.NO_LIFTOFF);
@@ -127,8 +128,9 @@ public class RocketService {
         checkLength(motor.diameter(), "Motor diameter");
         checkMass(motor.dryMassInGram(), "Motor dry mass");
         checkMass(motor.propellantMassInGram(), "Propellant mass");
-        if (motor.diameter() >= bodyTube.diameter()) {
-            throw new InvalidRocketDesignException("Motor diameter should be lower than body tube diameter");
+        // equal diameters: minimum diameter rocket, the motor casing is the body tube
+        if (motor.diameter() > bodyTube.diameter()) {
+            throw new InvalidRocketDesignException("Motor diameter should not be greater than body tube diameter");
         }
         if (motor.length() > bodyTube.length()) {
             throw new InvalidRocketDesignException("Motor length should be lower than body tube length");

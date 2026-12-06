@@ -1,11 +1,13 @@
 package com.rocketmotordesign.rocket.service;
 
+import com.rocketmotordesign.rocket.request.DeploymentEvent;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.FinSet;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.Flight;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.MassComponent;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.RocketMotor;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.ThrustPoint;
+import com.rocketmotordesign.rocket.response.FlightResult;
 import com.rocketmotordesign.rocket.response.RocketComputationResponse;
 import com.rocketmotordesign.rocket.response.RocketWarning;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,7 @@ import java.util.List;
 import static com.rocketmotordesign.rocket.RocketTestHelper.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 class RocketServiceTest {
 
@@ -95,6 +98,16 @@ class RocketServiceTest {
     }
 
     @Test
+    void shouldDeployParachuteAfterApogeeWithElectronicDeployment() {
+        RocketComputationRequest rocket = withFlight(getDefaultRocket(), new Flight(1.5, 0, 0.5, 600d, 0.75, 3d, DeploymentEvent.APOGEE));
+
+        FlightResult flight = rocketService.compute(rocket).flight();
+
+        assertThat(flight.ejectionDelay()).isCloseTo(flight.optimalEjectionDelay() + 3, within(0.05));
+        assertThat(flight.deploymentAltitude()).isLessThan(flight.apogee());
+    }
+
+    @Test
     void shouldWarnWhenParachuteIsDeployedAfterLanding() {
         RocketComputationRequest rocket = withFlight(getDefaultRocket(), new Flight(1.5, 0, 0.5, 600d, 0.75, 60d));
 
@@ -132,11 +145,19 @@ class RocketServiceTest {
 
     @Test
     void shouldRejectMotorWiderThanBodyTube() {
-        RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 54, 250, 300, getDefaultRocket().motor().thrustCurve()));
+        RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 60, 250, 300, getDefaultRocket().motor().thrustCurve()));
 
         assertThatThrownBy(() -> rocketService.compute(rocket))
                 .isInstanceOf(InvalidRocketDesignException.class)
-                .hasMessage("Motor diameter should be lower than body tube diameter");
+                .hasMessage("Motor diameter should not be greater than body tube diameter");
+    }
+
+    @Test
+    void shouldAcceptMinimumDiameterRocket() {
+        // the motor casing is the body tube
+        RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 54, 250, 150, getDefaultRocket().motor().thrustCurve()));
+
+        assertThat(rocketService.compute(rocket).flight()).isNotNull();
     }
 
     @Test

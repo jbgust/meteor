@@ -123,6 +123,9 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/compute/rodtube", configuration);
         source.registerCorsConfiguration("/compute/star", configuration);
         source.registerCorsConfiguration("/export/rasp", configuration);
+        source.registerCorsConfiguration("/rocket/compute", configuration);
+        source.registerCorsConfiguration("/rockets", configuration);
+        source.registerCorsConfiguration("/rockets/*", configuration);
 
         source.registerCorsConfiguration("/propellants", configuration);
         source.registerCorsConfiguration("/propellants/*", configuration);
