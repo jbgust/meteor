@@ -12,7 +12,6 @@ import com.rocketmotordesign.security.models.User;
 import com.rocketmotordesign.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,15 +35,12 @@ public class ComputationController {
     private final MeasureUnitService measureUnitService;
     private final ResultService resultService;
 
-    private boolean enableStarGrain;
-
     public ComputationController(JSRMService jsrmService,
                                 MeasureUnitService measureUnitService,
-                                ResultService resultService, @Value("${computation.star.enable:false}") boolean enableStarGrain) {
+                                ResultService resultService) {
         this.jsrmService = jsrmService;
         this.measureUnitService = measureUnitService;
         this.resultService = resultService;
-        this.enableStarGrain = enableStarGrain;
     }
 
     @PostMapping("finocyl")
@@ -54,14 +50,7 @@ public class ComputationController {
 
     @PostMapping("star")
     public ResponseEntity computeStar(@RequestBody StarGrainComputationRequest request) {
-        if(enableStarGrain) {
-            return computeRequest(request, false);
-        } else {
-            return ResponseEntity.badRequest().body(
-                    new ErrorMessage("Star grain is no more available",
-                            "Due to performance problem star grain are temporarily not available."));
-        }
-
+        return computeRequest(request, true);
     }
 
     @PostMapping("moonburner")

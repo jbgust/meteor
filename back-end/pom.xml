@@ -18,7 +18,7 @@
 
 	<properties>
 		<java.version>25</java.version>
-		<jsrm.version>3.3</jsrm.version>
+		<jsrm.version>3.4-SNAPSHOT</jsrm.version>
 	</properties>
 
 	<dependencies>

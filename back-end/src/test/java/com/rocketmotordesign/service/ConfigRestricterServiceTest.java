@@ -18,7 +18,7 @@ class ConfigRestricterServiceTest {
 
     @BeforeEach
     void setUp() {
-        configRestricterService = new ConfigRestricterService(2, 3, 4);
+        configRestricterService = new ConfigRestricterService(2);
     }
 
     @Test
