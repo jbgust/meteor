@@ -25,3 +25,6 @@ junit.xml
 /cypress/screenshots
 /cypress/videos
 /cypress/downloads/*
+
+# Claude Code (worktrees, etc.)
+.claude/
