@@ -26,5 +26,6 @@ junit.xml
 /cypress/videos
 /cypress/downloads/*
 
-# Claude Code (worktrees, etc.)
-.claude/
+# Claude Code (worktrees, etc.), sauf les skills du projet
+.claude/*
+!.claude/skills/
