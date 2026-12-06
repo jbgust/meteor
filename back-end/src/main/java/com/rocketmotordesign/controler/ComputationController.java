@@ -10,6 +10,7 @@ import com.rocketmotordesign.controler.response.ComputationResponse;
 import com.rocketmotordesign.controler.response.ErrorMessage;
 import com.rocketmotordesign.security.models.User;
 import com.rocketmotordesign.service.*;
+import org.springframework.http.HttpStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -34,33 +35,36 @@ public class ComputationController {
     private final JSRMService jsrmService;
     private final MeasureUnitService measureUnitService;
     private final ResultService resultService;
+    private final ComputationQueue computationQueue;
 
     public ComputationController(JSRMService jsrmService,
                                 MeasureUnitService measureUnitService,
-                                ResultService resultService) {
+                                ResultService resultService,
+                                ComputationQueue computationQueue) {
         this.jsrmService = jsrmService;
         this.measureUnitService = measureUnitService;
         this.resultService = resultService;
+        this.computationQueue = computationQueue;
     }
 
     @PostMapping("finocyl")
     public ResponseEntity computeFinocyl(@RequestBody FinocylComputationRequest request) {
-        return computeRequest(request, true);
+        return computeHeavyRequest(request);
     }
 
     @PostMapping("star")
     public ResponseEntity computeStar(@RequestBody StarGrainComputationRequest request) {
-        return computeRequest(request, true);
+        return computeHeavyRequest(request);
     }
 
     @PostMapping("moonburner")
     public ResponseEntity computeMoonBurner(@RequestBody MoonBurnerGrainComputationRequest request) {
-        return computeRequest(request, true);
+        return computeHeavyRequest(request);
     }
 
     @PostMapping("cslot")
     public ResponseEntity computeCSlot(@RequestBody CSlotGrainComputationRequest request) {
-        return computeRequest(request, true);
+        return computeHeavyRequest(request);
     }
 
     @PostMapping("rodtube")
@@ -70,12 +74,26 @@ public class ComputationController {
 
     @PostMapping("endburner")
     public ResponseEntity computeEndBurner(@RequestBody EndBurnerGrainComputationRequest request) {
-        return computeRequest(request, true);
+        return computeHeavyRequest(request);
     }
 
     @PostMapping
     public ResponseEntity computeHollowCylinderGrain(@RequestBody HollowComputationRequest request) {
         return computeRequest(request, true);
+    }
+
+    /**
+     * Shape grains are slow and use a lot of memory: they wait for their turn in the computation queue.
+     */
+    private ResponseEntity computeHeavyRequest(BasicComputationRequest request) {
+        try {
+            return computationQueue.run(() -> computeRequest(request, true));
+        } catch (ServerBusyException e) {
+            LOGGER.warn("METEOR[BUSY|{}] {}", request.getGrainType(), e.getMessage());
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(
+                    new ErrorMessage("METEOR is busy, too many computations are running.",
+                            "Please try again in a few moments."));
+        }
     }
 
     private ResponseEntity computeRequest(BasicComputationRequest request, boolean enableSafeKn) {

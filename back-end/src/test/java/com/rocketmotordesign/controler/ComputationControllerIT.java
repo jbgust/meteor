@@ -173,6 +173,40 @@ public class ComputationControllerIT extends LegacySRMPropellant {
     }
 
     @Test
+    void shouldRejectStarGrainWithTooManyBranches() throws Exception {
+        // GIVEN
+        StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequest();
+        starGrainRequest.setPointCount(13);
+
+        // WHEN
+        ResultActions resultActions = mvc.perform(post("/compute/star")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonObjectMapper.writeValueAsString(starGrainRequest)));
+
+        //THEN
+        resultActions
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", is("A star grain can't have more than 12 branches.")));
+    }
+
+    @Test
+    void shouldRejectTooManyCalculationLines() throws Exception {
+        // GIVEN
+        HollowComputationRequest request = getDefaultRequest();
+        request.getExtraConfig().setNumberOfCalculationLine(100000);
+
+        // WHEN
+        ResultActions resultActions = mvc.perform(post("/compute")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonObjectMapper.writeValueAsString(request)));
+
+        //THEN
+        resultActions
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", is("The number of calculation lines should be between 1 and 1000.")));
+    }
+
+    @Test
     void shouldRunStarGrainComputationInImperial() throws Exception {
         // GIVEN
         StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequestImperial();
