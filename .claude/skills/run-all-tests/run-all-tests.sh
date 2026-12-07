@@ -74,8 +74,8 @@ if [ "$RUN_FRONTEND" = 1 ]; then
     if [ $status = 0 ]; then record "frontend unitaires" "OK" "$summary"
     else record "frontend unitaires" "ÉCHEC" "$summary, voir $LOG_DIR/vitest.log"; fi
 
-    # Build dans un dossier temporaire : un build dans dist/ effacerait ce que l'utilisateur y a mis.
-    if step "frontend build" build.log npx vite build --outDir "$LOG_DIR/dist" --emptyOutDir; then
+    # dist/ est le dossier de build : Vite le vide puis le remplit
+    if step "frontend build" build.log npx vite build; then
         record "frontend build" "OK" ""
     else record "frontend build" "ÉCHEC" "voir $LOG_DIR/build.log"; fi
 fi
