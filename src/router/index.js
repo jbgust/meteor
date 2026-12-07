@@ -9,7 +9,7 @@ import Home from '@/components/Home.vue'
 const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
 const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue')
 import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
-import { isTokenValid } from '@/modules/utils.mjs'
+import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
 
 const routes = [
@@ -83,7 +83,10 @@ const routes = [
     {
         path: '/rocketDesign',
         name: 'Rocket design',
-        component: RocketDesignTool
+        component: RocketDesignTool,
+        meta: {
+            betaTester: true
+        }
     },
     { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]
@@ -94,8 +97,9 @@ const router = createRouter({
 })
 
 router.beforeEach(to => {
-    const isLogged = isTokenValid(localStorage.getItem(TOKEN_STORAGE_KEY))
-    if (!to.meta.publicAccess && !isLogged) return { name: 'Signin' }
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (!to.meta.publicAccess && !isTokenValid(token)) return { name: 'Signin' }
+    if (to.meta.betaTester && !isBetaTester(token)) return { path: '/home' }
 })
 
 // After a deployment, a tab opened on the previous version asks for chunks that no longer exist:

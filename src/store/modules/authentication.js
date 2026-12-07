@@ -1,6 +1,6 @@
 // initial state
 import Axios from 'axios'
-import { isTokenValid } from '@/modules/utils.mjs'
+import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 
 
 export const TOKEN_STORAGE_KEY = 'accessToken-1'
@@ -13,6 +13,9 @@ const state = () => ({
 const getters = {
     isLogged: (state) => {
         return isTokenValid(state.accessToken)
+    },
+    isBetaTester: (state) => {
+        return isBetaTester(state.accessToken)
     }
 }
 

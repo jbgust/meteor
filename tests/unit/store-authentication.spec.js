@@ -3,6 +3,7 @@ import storeAuthConfig from '../../src/store/modules/authentication.js'
 import Axios from 'axios'
 const TOKEN_STORAGE_KEY = 'accessToken-1'
 import { createStore } from 'vuex'
+import { buildJwt, validClaims } from './helpers/jwt.js'
 
 describe('Test authentication store', () => {
     test('should mutate token', () => {
@@ -65,6 +66,17 @@ describe('Test authentication store', () => {
         expect(store.state.accessToken).toBeNull()
         expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull()
         expect(Axios.defaults.headers.common['Authorization']).toBeUndefined()
+    })
+
+    test('should identify beta tester', () => {
+        const store = createStoreVuex()
+        expect(store.getters.isBetaTester).toBe(false)
+
+        store.commit('setToken', buildJwt(validClaims({ betaTester: true })))
+        expect(store.getters.isBetaTester).toBe(true)
+
+        store.commit('setToken', buildJwt(validClaims()))
+        expect(store.getters.isBetaTester).toBe(false)
     })
 
     function createStoreVuex() {
