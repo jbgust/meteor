@@ -76,9 +76,6 @@ workflows:
           requires:
             - build-and-test
           filters:
-            branches:
-              only:
-                - master
             tags:
               only: /^v.*/
       - deploy:
@@ -86,6 +83,26 @@ workflows:
           requires:
             - package
           filters:
+            branches:
+              only: master
+            tags:
+              ignore: /.*/
+      - hold-deploy-ci:
+          type: approval
+          requires:
+            - package
+          filters:
+            branches:
+              ignore: master
+            tags:
+              ignore: /.*/
+      - deploy:
+          name: deploy-ci-manual
+          requires:
+            - hold-deploy-ci
+          filters:
+            branches:
+              ignore: master
             tags:
               ignore: /.*/
       - hold-deploy-prod:
