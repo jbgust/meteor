@@ -146,7 +146,7 @@ describe('Rocket design', function() {
         cy.mockMotorList([buildMotorConfig('Mock rocket motor')])
         cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult())
         cy.runSavedMotor('Mock rocket motor')
-        cy.contains('H150')
+        cy.get('input#motor-class').should('have.value', 'H150')
 
         cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
         // the store keeps the computation: navigate with the menu, no page reload
