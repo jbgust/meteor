@@ -1,6 +1,7 @@
 package com.rocketmotordesign.rocket.controller;
 
 import com.rocketmotordesign.controler.response.ErrorMessage;
+import com.rocketmotordesign.security.BetaTesterOnly;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest;
 import com.rocketmotordesign.rocket.service.InvalidRocketDesignException;
 import com.rocketmotordesign.rocket.service.RocketService;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@BetaTesterOnly
 @RequestMapping("rocket")
 public class RocketController {
 

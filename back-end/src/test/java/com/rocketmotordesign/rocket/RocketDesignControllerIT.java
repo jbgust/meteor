@@ -143,6 +143,18 @@ class RocketDesignControllerIT {
         mvc.perform(get("/rockets")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @WithUserDetails(value = "another-user@meteor.fr", userDetailsServiceBeanName = "userDetailsServiceImpl")
+    void shouldBeReservedToBetaTesters() throws Exception {
+        mvc.perform(get("/rockets")).andExpect(status().isForbidden());
+        save("Rocket A", "first").andExpect(status().isForbidden());
+        mvc.perform(put("/rockets/" + UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/rockets/" + UUID.randomUUID())).andExpect(status().isForbidden());
+    }
+
     private ResultActions save(String name, String description) throws Exception {
         Map<String, Object> request = new java.util.HashMap<>();
         request.put("name", name);

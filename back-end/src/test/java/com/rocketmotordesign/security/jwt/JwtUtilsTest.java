@@ -29,6 +29,7 @@ class JwtUtilsTest {
         Authentication authentication = mock(Authentication.class);
         User user = mock(User.class);
         given(user.isActiveDonator(any(), any())).willReturn(true);
+        given(user.isBetaTester()).willReturn(true);
         given(authentication.getPrincipal()).willReturn(user);
 
 
@@ -36,7 +37,19 @@ class JwtUtilsTest {
         assertThat(jwtUtils.validateJwtToken(generateJwtToken)).isTrue();
         Claims claims = (Claims)Jwts.parser().setSigningKey(JWT_SECRET).parse(generateJwtToken).getBody();
         assertThat(claims.get("donator")).isEqualTo(true);
+        assertThat(claims.get("betaTester")).isEqualTo(true);
         verify(user, times(1)).isActiveDonator(eq(Duration.ofDays(1L)), any());
+    }
+
+    @Test
+    void doitIndiquerQueLUtilisateurNEstPasBetaTesteur(){
+        Authentication authentication = mock(Authentication.class);
+        given(authentication.getPrincipal()).willReturn(new User("email", "password"));
+
+        String generateJwtToken = jwtUtils.generateJwtToken(authentication);
+
+        Claims claims = (Claims)Jwts.parser().setSigningKey(JWT_SECRET).parse(generateJwtToken).getBody();
+        assertThat(claims.get("betaTester")).isEqualTo(false);
     }
 
     @Test

@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser("spring")
+@WithMockUser(value = "spring", roles = "BETA_TESTER")
 public class RocketControllerIT {
 
     @Autowired
@@ -110,6 +110,13 @@ public class RocketControllerIT {
     void shouldRequireAuthentication() throws Exception {
         compute(getDefaultRocket())
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser("spring")
+    void shouldBeReservedToBetaTesters() throws Exception {
+        compute(getDefaultRocket())
+                .andExpect(status().isForbidden());
     }
 
     @Test

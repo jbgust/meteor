@@ -97,4 +97,21 @@ class UserTest {
                 now.plusDays(8)))
                 .isFalse();
     }
+
+    @Test
+    void shouldIdentifyBetaTester() {
+        User user = new User("user1", "pwd");
+        user.getRoles().add(new Role(ERole.ROLE_USER));
+        user.getRoles().add(new Role(ERole.ROLE_BETA_TESTER));
+
+        assertThat(user.isBetaTester()).isTrue();
+    }
+
+    @Test
+    void shouldNotIdentifyUserWithoutBetaTesterRoleAsBetaTester() {
+        User user = new User("user1", "pwd");
+        user.getRoles().add(new Role(ERole.ROLE_USER));
+
+        assertThat(user.isBetaTester()).isFalse();
+    }
 }

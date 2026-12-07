@@ -1,6 +1,7 @@
 package com.rocketmotordesign.rocket.controller;
 
 import com.rocketmotordesign.controler.response.ErrorMessage;
+import com.rocketmotordesign.security.BetaTesterOnly;
 import com.rocketmotordesign.rocket.request.SaveRocketRequest;
 import com.rocketmotordesign.rocket.response.SavedRocket;
 import com.rocketmotordesign.rocket.service.InvalidRocketDesignException;
@@ -18,6 +19,7 @@ import java.util.UUID;
  * Rockets saved by the connected user.
  */
 @RestController
+@BetaTesterOnly
 @RequestMapping("rockets")
 public class RocketDesignController {
 
