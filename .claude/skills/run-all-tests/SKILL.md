@@ -1,6 +1,6 @@
 ---
 name: run-all-tests
-description: Lance tous les tests de METEOR — backend (tests unitaires surefire + IT failsafe via ./mvnw verify), frontend (lint ESLint, tests unitaires Vitest, build Vite) et tests e2e Cypress (cypress/e2e/IT et cypress/e2e/mock) — puis donne un bilan. À utiliser quand l'utilisateur demande de lancer tous les tests, la suite complète, de vérifier que rien n'est cassé avant un commit ou une release, ou après une montée de version (jsrm, Spring, Vue...).
+description: Lance tous les tests de METEOR — backend (tests unitaires surefire + IT failsafe via ./mvnw verify), frontend (lint ESLint, tests unitaires Vitest, build Vite) et tests e2e Cypress (cypress/e2e/IT et cypress/e2e/mock) — puis donne un bilan. À utiliser quand l'utilisateur demande de lancer tous les tests, la suite complète, de vérifier que rien n'est cassé avant un commit ou une release, ou après une montée de version (Spring, Vue...).
 ---
 
 # Lancer tous les tests de METEOR
