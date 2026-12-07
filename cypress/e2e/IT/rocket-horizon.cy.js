@@ -102,13 +102,20 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
         cy.get('#tabMotor').click()
         setFields('motor', horizon.motor)
 
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute')).as('rocketCompute')
+        // computed again after each change: the last computation must have every Horizon value
+        let lastCompute = null
+        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), req => {
+            req.continue(res => {
+                lastCompute = { body: req.body, statusCode: res.statusCode }
+            })
+        })
         cy.get('#tabFlight').click()
         cy.get('#deploymentBurnout').click()
         setFields('flight', horizon.flight)
 
-        cy.wait('@rocketCompute')
-        cy.get('@rocketCompute.last').its('request.body').then(body => {
+        cy.wrap(null).should(() => {
+            expect(lastCompute, 'rocket computation').not.to.equal(null)
+            const body = lastCompute.body
             expect(body.noseCone).to.deep.equal({ shape: 'OGIVE', ...horizon.noseCone })
             expect(body.bodyTube).to.deep.equal(horizon.bodyTube)
             expect(body.fins).to.deep.equal(horizon.fins)
@@ -116,8 +123,8 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
             expect(body.motor).to.include(horizon.motor)
             expect(body.motor.thrustCurve).to.have.length.greaterThan(2)
             expect(body.flight).to.deep.equal({ ...horizon.flight, deploymentEvent: 'BURNOUT' })
+            expect(lastCompute.statusCode).to.equal(200)
         })
-        cy.get('@rocketCompute.last').its('response.statusCode').should('equal', 200)
 
         cy.get('#rocketError').should('not.exist')
         cy.get('#result-status').contains('Stable')
