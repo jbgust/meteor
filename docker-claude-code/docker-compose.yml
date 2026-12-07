@@ -3,6 +3,10 @@ services:
     build: { context: ., args: { UID: "1000" } }
     stdin_open: true
     tty: true
+    # CIRCLECI_TOKEN and other secrets, ignored by git (.env.local in .gitignore)
+    env_file:
+      - path: .env.local
+        required: false
     volumes:
       - ../:/workspace/frontend
       - ../../rocket-motor-design:/workspace/backend
