@@ -48,6 +48,14 @@ export const news = [
                 'Meteor ya está disponible en inglés, francés, italiano y español.'
             ])
         }
+    }, {
+        id: 21,
+        html: {
+            en: newsHtml('December 2026', ['The star grain is available again.']),
+            fr: newsHtml('Décembre 2026', ['Le bloc étoile est à nouveau disponible.']),
+            it: newsHtml('Dicembre 2026', ['Il grano a stella è di nuovo disponibile.']),
+            es: newsHtml('Diciembre 2026', ['El grano estrella vuelve a estar disponible.'])
+        }
     }
 ]
 

@@ -79,7 +79,6 @@ export default {
         roadmap: 'Hoja de ruta',
         nextFeatures: 'Próximas funciones',
         roadmapItems: {
-            star: 'Nuevo método de cálculo del grano estrella (se agradecen contribuciones, no dudes en contactarnos)',
             erosive: 'Asistente de diseño para la combustión erosiva',
             compare: 'Comparación de varias configuraciones de motor en un mismo gráfico',
             optimization: 'Optimización automática de la configuración (ej.: encontrar el mejor diámetro del canal)'
@@ -175,8 +174,7 @@ export default {
             HOLLOW: 'Cilindro hueco',
             MOON_BURNER: 'Moon burner (canal excéntrico)',
             ROD_TUBE: 'Rod and tube (varilla y tubo)',
-            STAR: 'Estrella',
-            starUnavailable: 'Estrella (no disponible)'
+            STAR: 'Estrella'
         },
         surfaces: {
             exposed: 'Expuesta',

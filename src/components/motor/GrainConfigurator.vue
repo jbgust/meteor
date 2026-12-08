@@ -156,10 +156,9 @@ export default {
             ]
         },
         grainTypes() {
-            return [C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE]
+            return [C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE, STAR]
                 .map(value => ({ value, text: this.$t(`grain.types.${value}`) }))
                 .sort((a, b) => a.text.localeCompare(b.text, this.$i18n.locale))
-                .concat({ value: STAR, text: this.$t('grain.types.starUnavailable'), disabled: !localStorage.getItem('starEnabled') })
         }
     },
     methods: {

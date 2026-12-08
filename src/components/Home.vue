@@ -81,10 +81,6 @@
                     <div class="meteor-eyebrow">{{ $t('home.roadmap') }}</div>
                     <h2 class="mb-6">{{ $t('home.nextFeatures') }}</h2>
                     <ul class="roadmap">
-                        <li class="roadmap-highlight">
-                            <v-icon size="20">mdi-star-four-points-outline</v-icon>
-                            <span>{{ $t('home.roadmapItems.star') }}</span>
-                        </li>
                         <li><v-icon size="20">mdi-weather-windy</v-icon><span>{{ $t('home.roadmapItems.erosive') }}</span></li>
                         <li><v-icon size="20">mdi-chart-multiple</v-icon><span>{{ $t('home.roadmapItems.compare') }}</span></li>
                         <li><v-icon size="20">mdi-auto-fix</v-icon><span>{{ $t('home.roadmapItems.optimization') }}</span></li>
@@ -472,13 +468,6 @@ export default {
     .roadmap li .v-icon {
         color: rgb(var(--v-theme-primary));
         margin-top: 1px;
-    }
-    .roadmap-highlight {
-        background: rgba(242, 107, 29, .08) !important;
-        border: 1px solid rgba(242, 107, 29, .25);
-    }
-    .roadmap-highlight .v-icon {
-        color: var(--meteor-accent) !important;
     }
 
     /* About */

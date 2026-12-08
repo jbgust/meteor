@@ -79,7 +79,6 @@ export default {
         roadmap: 'Feuille de route',
         nextFeatures: 'Prochaines fonctionnalités',
         roadmapItems: {
-            star: 'Nouvelle méthode de calcul du bloc étoile (contribution bienvenue, n\'hésitez pas à nous contacter)',
             erosive: 'Aide à la conception pour la combustion érosive',
             compare: 'Comparaison de plusieurs configurations de moteur sur un même graphique',
             optimization: 'Optimisation automatique de la configuration (ex : trouver le meilleur diamètre de canal)'
@@ -175,8 +174,7 @@ export default {
             HOLLOW: 'Cylindre creux',
             MOON_BURNER: 'Moon burner (canal excentré)',
             ROD_TUBE: 'Rod and tube (tige et tube)',
-            STAR: 'Étoile',
-            starUnavailable: 'Étoile (non disponible)'
+            STAR: 'Étoile'
         },
         surfaces: {
             exposed: 'Exposée',

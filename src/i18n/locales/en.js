@@ -81,7 +81,6 @@ export default {
         roadmap: 'Roadmap',
         nextFeatures: 'Next features',
         roadmapItems: {
-            star: 'New way to compute star grain, (contribution needed, feel free to contact us)',
             erosive: 'Erosive burning design helper',
             compare: 'Comparison of multiple motor configurations on one same graph',
             optimization: 'Automatic optimization of the configuration (ex: finding best grain core diameter)'
@@ -177,8 +176,7 @@ export default {
             HOLLOW: 'Hollow cylinder',
             MOON_BURNER: 'Moon burner',
             ROD_TUBE: 'Rod and tube',
-            STAR: 'Star',
-            starUnavailable: 'Star (not available)'
+            STAR: 'Star'
         },
         surfaces: {
             exposed: 'Exposed',

@@ -79,7 +79,6 @@ export default {
         roadmap: 'Roadmap',
         nextFeatures: 'Prossime funzionalità',
         roadmapItems: {
-            star: 'Nuovo metodo di calcolo del grano a stella (contributi benvenuti, non esitare a contattarci)',
             erosive: 'Assistente alla progettazione per la combustione erosiva',
             compare: 'Confronto di più configurazioni di motore sullo stesso grafico',
             optimization: 'Ottimizzazione automatica della configurazione (es: trovare il miglior diametro del canale)'
@@ -175,8 +174,7 @@ export default {
             HOLLOW: 'Cilindro cavo',
             MOON_BURNER: 'Moon burner (canale eccentrico)',
             ROD_TUBE: 'Rod and tube (barra e tubo)',
-            STAR: 'Stella',
-            starUnavailable: 'Stella (non disponibile)'
+            STAR: 'Stella'
         },
         surfaces: {
             exposed: 'Esposta',
