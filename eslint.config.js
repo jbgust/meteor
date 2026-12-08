@@ -6,7 +6,7 @@ import globals from 'globals'
 
 export default [
     {
-        ignores: ['dist/', 'cypress/screenshots/', 'cypress/videos/', 'cypress/downloads/', 'docker-claude-code/cypress.config.js']
+        ignores: ['dist/', 'cypress/screenshots/', 'cypress/videos/', 'cypress/downloads/']
     },
     js.configs.recommended,
     ...pluginVue.configs['flat/essential'],
