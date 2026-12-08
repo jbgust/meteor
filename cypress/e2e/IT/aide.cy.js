@@ -9,6 +9,10 @@ describe('Help page', function() {
     it('Should display help content', function() {
         cy.get('button#btnHelp').click()
         cy.contains('Meteor Manual')
+        cy.get('#helpToc').contains('Getting started')
+        cy.get('#helpToc').contains('Advanced settings')
+        cy.get('#helpToc').contains('Star').click()
+        cy.get('#star').should('be.visible')
     })
 
     it('Should close help', function() {

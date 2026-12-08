@@ -48,6 +48,11 @@
                             <v-chip v-if="dirty" size="x-small" variant="tonal" color="warning" class="ml-1">{{ $t('rocket.unsaved') }}</v-chip>
                         </div>
                         <v-spacer/>
+                        <v-tooltip location="bottom" :text="$t('tool.documentation')">
+                            <template v-slot:activator="{ props }">
+                                <v-btn id="btnRocketHelp" v-bind="props" icon="mdi-book-open-variant" size="small" density="comfortable" variant="tonal" color="primary" @click="$refs.helpDialog.show()"/>
+                            </template>
+                        </v-tooltip>
                         <v-chip id="rocketMotorInfo" size="small" variant="tonal" color="accent" prepend-icon="mdi-fire" @click="selectPart('motor')">
                             {{ form.motor.name || $t('rocket.noMotorName') }}
                         </v-chip>
@@ -379,6 +384,7 @@
 
             <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000" location="bottom right">{{ snackbarText }}</v-snackbar>
             <rocket-select ref="rocketSelect" @open="openRocket" @deleted="rocketDeleted"/>
+            <rocket-help-dialog ref="helpDialog"/>
         </v-container>
     </v-layout>
 </template>
@@ -388,6 +394,7 @@ import Axios from 'axios'
 import { mapGetters } from 'vuex'
 import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
+import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
 import { greaterOrEqualsThanRule, greaterThanRule, rangeRule, stringMaxLengthRule, stringRequiredMaxLengthRule } from '@/modules/formValidationRules.mjs'
 import { demoRocket, demoRocketName, demoRocketResult } from '@/modules/dataRocketDemo.mjs'
 import {
@@ -419,7 +426,7 @@ const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
 
 export default {
     name: 'RocketDesignTool',
-    components: { RocketFlightChart, RocketSelect },
+    components: { RocketFlightChart, RocketSelect, RocketHelpDialog },
     props: {
         // demo: Horizon and its result, read only and without the backend
         demo: {

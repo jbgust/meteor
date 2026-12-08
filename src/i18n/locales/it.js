@@ -374,25 +374,174 @@ export default {
         exportChart: 'Esporta il grafico'
     },
     help: {
+        eyebrow: 'Documentazione',
+        close: 'Chiudi',
         title: 'Manuale di Meteor',
-        contents: 'Indice',
+        contents: 'Sommario',
         sections: {
-            hollow: 'Parametri del grano a cilindro cavo',
-            rasp: 'Esportazione RASP e OpenRocket',
-            finocyl: 'Parametri del grano finocyl',
-            star: 'Parametri del grano a stella',
-            moonburner: 'Parametri del grano moon burner',
-            rodTube: 'Parametri del grano rod and tube',
-            cSlot: 'Parametri del grano C slot',
-            endburner: 'Parametri del grano end burner'
+            start: 'Per iniziare',
+            propellant: 'Propellenti',
+            grains: 'Configurazioni del grano',
+            results: 'Risultati',
+            nozzle: 'Ugello',
+            advanced: 'Impostazioni avanzate',
+            save: 'Salvare, aprire e unità',
+            rasp: 'Esportazione RASP e OpenRocket'
         },
-        outerSurface: 'Superficie esterna',
-        endSurface: 'Superficie delle estremità',
-        coreSurface: 'Superficie del canale',
-        surfaces: 'Quando una superficie è "Esposta", è esposta alla combustione. Se è "Inibita", non brucia.',
-        raspIntro: 'Con l\'esportazione RASP puoi usare il motore progettato in altre applicazioni come <a href="http://openrocket.info/" target="_blank">OpenRocket</a>. OpenRocket è un simulatore di razzi gratuito e completo che permette di progettare e simulare i tuoi razzi prima di costruirli e farli volare.',
-        raspImport: 'Come importare un file RASP in OpenRocket:',
-        raspFormat: 'Per maggiori informazioni sul formato RASP:'
+        start: {
+            intro: 'Meteor calcola le prestazioni di un motore a razzo a propellente solido a partire dal propellente, dal grano e dalla gola dell\'ugello, con il modello del file Excel SRM di Richard Nakka (libreria JSRM).',
+            steps: {
+                propellant: 'Scegli un <b>propellente</b>: uno fornito o il tuo propellente personalizzato.',
+                chamber: 'Inserisci il diametro e la lunghezza della <b>camera di combustione</b> (dal fondo alla gola) e il <b>diametro della gola</b> dell\'ugello.',
+                grain: 'Scegli la <b>configurazione del grano</b> e le sue dimensioni: l\'anteprima disegna il grano mentre scrivi.',
+                compute: 'Clicca su <b>Calcola</b> per calcolare il motore.',
+                results: 'Leggi i <b>risultati</b>: classe del motore, curva di spinta, pressione, avvisi e dimensioni dell\'ugello.',
+                save: '<b>Salva</b> il motore nel tuo account, confrontalo con il precedente o esportalo in formato RASP.'
+            },
+            rocket: 'Una volta calcolato il motore, la schermata Progettazione razzo usa la sua curva di spinta e la sua massa di propellente per verificare la stabilità del razzo e simularne il volo.'
+        },
+        propellant: {
+            builtIn: 'Propellenti forniti, con i dati di velocità di combustione di Richard Nakka:',
+            customTitle: 'Propellenti personalizzati',
+            custom: 'Con Gestisci i propellenti, crea il tuo propellente: densità, rapporto dei calori specifici, massa molare (prova 45 se non la conosci), temperatura di camera o C*, coefficiente di velocità di combustione ed esponente di pressione. Sono salvati nel tuo account.',
+            burnRate: 'Quando la legge di velocità di combustione cambia con la pressione, usa la velocità di combustione complessa: un coefficiente e un esponente di pressione per ogni intervallo di pressione. Gli intervalli non devono sovrapporsi e devono coprire tutte le pressioni raggiunte nella camera, altrimenti il calcolo fallisce. Il coefficiente di velocità di combustione non è lo stesso in unità SI e imperiali.'
+        },
+        grains: {
+            intro: 'Il grano è composto da uno o più segmenti della stessa forma, posti nella camera di combustione. La loro lunghezza totale non deve superare la lunghezza della camera.',
+            motorAlt: 'Motore: camera di combustione, segmenti del grano e ugello',
+            preview: 'L\'anteprima disegna la sezione del grano mentre compili il modulo, e la sua animazione mostra come brucia il grano.',
+            surfacesTitle: 'Superfici di combustione',
+            surfaces: 'Una superficie «Esposta» brucia. Una superficie «Inibita» (coperta da un inibitore o incollata alla camera) non brucia.',
+            outerSurface: 'Superficie esterna',
+            endSurface: 'Superfici delle estremità',
+            coreSurface: 'Superficie del canale'
+        },
+        grainTexts: {
+            hollow: 'Cilindro con un canale centrale (grano BATES quando le estremità sono esposte): il grano più semplice da colare, con una spinta abbastanza neutra.',
+            finocyl: 'Canale circondato da alette (fessure): le alette aumentano la superficie di combustione all\'accensione e danno una forte spinta iniziale.',
+            star: 'Canale a forma di stella: diametri esterno e interno, diametro della stella (punte dei bracci) e numero di bracci. La superficie di combustione resta quasi costante.',
+            moonburner: 'Cilindro cavo con il canale spostato rispetto all\'asse: una spinta lunga e decrescente, spesso usata per i motori di crociera.',
+            rodTube: 'Un tubo e una barra posta al suo centro bruciano contemporaneamente: la superficie di combustione resta quasi costante.',
+            cSlot: 'Grano con una fessura longitudinale, con o senza canale centrale: la fessura aumenta la superficie di combustione iniziale.',
+            endburner: 'Il grano brucia dalla sua estremità posteriore, come una sigaretta: una spinta bassa per molto tempo. Si può forare l\'estremità per aumentare la spinta iniziale.'
+        },
+        results: {
+            intro: 'Dopo il calcolo, Meteor mostra le prestazioni del motore:',
+            items: {
+                class: 'Lettera della classe di impulso totale seguita dalla spinta media in newton, per esempio H190.',
+                totalImpulse: 'Integrale della spinta durante il tempo di combustione.',
+                specificImpulse: 'Impulso totale diviso per il peso del propellente: il rendimento del propellente e dell\'ugello.',
+                thrust: 'Spinta più alta della curva.',
+                pressure: 'Pressione massima nella camera: verifica che il tubo e le chiusure la sopportino con un margine di sicurezza.',
+                exitSpeed: 'Velocità dei gas all\'uscita dell\'ugello, in Mach.',
+                grainMass: 'Massa di propellente all\'accensione.'
+            },
+            charts: 'Il grafico mostra la spinta, la pressione di camera, il KN, la portata massica e la massa del grano in funzione del tempo. Puoi esportare il grafico.',
+            compare: 'Ogni calcolo è confrontato con il precedente: i valori precedenti sono mostrati accanto ai nuovi e sul grafico. Usa un motore come riferimento per confrontare con esso tutti i calcoli successivi.',
+            warningsTitle: 'Avvisi',
+            portThroatTitle: 'Rapporto canale/gola.'
+        },
+        nozzle: {
+            optimal: 'Per impostazione predefinita, Meteor calcola il rapporto di espansione ottimale dell\'ugello per la pressione ambiente, e il diametro di uscita dell\'ugello. Puoi inserire il tuo rapporto di espansione nelle impostazioni avanzate.',
+            tool: 'Lo strumento Progettazione ugello fornisce le lunghezze del convergente e del divergente a partire dai loro angoli.'
+        },
+        advanced: {
+            intro: 'Le impostazioni avanzate regolano il modello di calcolo. Mantieni i valori predefiniti se non li conosci.',
+            setting: 'Parametro',
+            defaultValue: 'Predefinito',
+            description: 'Descrizione',
+            items: {
+                densityRatio: 'Rapporto tra la densità reale del grano e la densità ideale del propellente (bolle d\'aria, qualità della colata).',
+                combustionEfficiency: 'Parte dell\'energia teorica realmente liberata dalla combustione.',
+                nozzleEfficiency: 'Perdite dell\'ugello: divergenza, attriti, flusso bifase.',
+                nozzleErosion: 'Aumento del diametro della gola durante la combustione.',
+                ambientPressure: 'Pressione attorno all\'uscita dell\'ugello: 0,101 MPa al livello del mare.',
+                erosiveThreshold: 'Rapporto delle aree canale/gola al di sotto del quale viene calcolata la combustione erosiva.',
+                erosiveVelocity: 'Intensità della combustione erosiva, 0 per ignorarla.',
+                optimalNozzle: 'Calcola il rapporto di espansione ottimale. Deseleziona per inserire il tuo rapporto di espansione.'
+            }
+        },
+        save: {
+            account: 'Registrati per salvare i tuoi motori e i tuoi propellenti personalizzati nel tuo account e aprirli da qualsiasi computer.',
+            actions: 'La barra degli strumenti crea un nuovo motore, duplica, apre e salva il motore corrente. Ripristina la configurazione precedente riporta il motore del calcolo precedente.',
+            units: 'Scegli le unità METRICO o IMPERIALE sopra il modulo. Cambiare unità <b>non converte i valori</b> già inseriti: controllali, anche nelle impostazioni avanzate e nei propellenti personalizzati.'
+        },
+        rasp: {
+            intro: 'L\'esportazione RASP salva la curva di spinta del motore in un file .eng, usato da altre applicazioni come <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulatore di razzi gratuito.',
+            fields: 'Inserisci il diametro, la lunghezza e il peso totale del motore (tubo e propellente) e i ritardi disponibili: trattini tra i ritardi, 0 per una carica di espulsione senza ritardo, P per un motore senza carica.',
+            import: 'In OpenRocket, aggiungi la cartella del file .eng alle curve di spinta personalizzate nelle preferenze: il motore appare allora nell\'elenco dei motori.',
+            format: 'Maggiori informazioni sul formato RASP:'
+        }
+    },
+    rocketHelp: {
+        title: 'Manuale della progettazione razzo',
+        sections: {
+            start: 'Per iniziare',
+            conventions: 'Convenzioni',
+            structure: 'Struttura',
+            motor: 'Motore',
+            flight: 'Volo',
+            results: 'Risultati',
+            model: 'Modello e limiti'
+        },
+        start: {
+            intro: 'La progettazione razzo costruisce un razzo monostadio attorno al motore calcolato in Progettazione motore, ne verifica la stabilità e ne simula il volo.',
+            steps: {
+                motor: 'Calcola un <b>motore</b> in Progettazione motore, oppure apri un razzo salvato.',
+                structure: 'Descrivi la <b>struttura</b>: ogiva, tubo e alette, con la loro massa.',
+                masses: 'Aggiungi le <b>altre masse</b> (paracadute, elettronica, carico utile) nella loro posizione.',
+                flight: 'Imposta il <b>volo</b>: rampa di lancio, coefficiente di resistenza, paracadute e la sua apertura.',
+                results: 'I <b>risultati</b> sono calcolati automaticamente dopo ogni modifica: stabilità, apogeo, velocità e avvisi.',
+                save: '<b>Salva</b> il razzo nel tuo account per riaprirlo più tardi.'
+            }
+        },
+        conventions: {
+            units: 'Le lunghezze sono in millimetri e le masse in grammi, tranne la lunghezza della rampa e l\'altitudine del sito, in metri.',
+            positions: 'Le posizioni sono misurate dalla punta dell\'ogiva. Le masse sono poste nel loro centro di gravità.',
+            motor: 'La parte posteriore del motore è a filo con la parte posteriore del tubo.',
+            diameter: 'Il diametro esterno del tubo è il diametro di riferimento del razzo: il margine di stabilità è espresso in calibri di questo diametro. Il diametro del motore può essere uguale (razzo a diametro minimo).'
+        },
+        structure: {
+            noseCone: 'Ogiva tangente, conica o parabolica, con la sua lunghezza e massa. Il suo centro di gravità è calcolato come quello di un guscio sottile.',
+            bodyTube: 'Lunghezza, diametro esterno e massa del tubo. Il suo centro di gravità è a metà del tubo. Se il razzo ha più tubi, inserisci la loro lunghezza totale con massa nulla, e aggiungi la massa di ogni tubo come altra massa nel proprio centro di gravità.',
+            fins: 'Alette trapezoidali, da 3 a 8. La massa è quella dell\'insieme delle alette.',
+            noseSide: 'ogiva',
+            masses: 'Paracadute, elettronica, giunti, carico utile: inserisci ogni massa nella posizione del suo centro di gravità. Sono disegnate sul razzo e spostano il suo centro di gravità.'
+        },
+        motor: {
+            curve: 'La curva di spinta e la massa di propellente vengono da Progettazione motore: usa il motore dell\'ultimo calcolo o modifica il motore salvato del razzo.',
+            dimensions: 'Inserisci la lunghezza, il diametro e la massa a vuoto del motore (tubo, ugello, chiusure): Progettazione motore non li calcola.'
+        },
+        flight: {
+            railLengthInMeter: 'Lunghezza della rampa o dell\'asta di lancio: il razzo è guidato finché non la lascia.',
+            launchAltitudeInMeter: 'Altitudine del sito di lancio, per la densità dell\'aria (atmosfera standard ISA).',
+            dragCoefficient: 'Coefficiente di resistenza del razzo, costante durante il volo. Di solito da 0,4 a 0,6: OpenRocket lo fornisce per il tuo razzo.',
+            parachuteDiameter: 'Vuoto se non c\'è paracadute.',
+            parachuteDragCoefficient: 'Circa 0,8 per un paracadute rotondo.',
+            ejectionDelayInSecond: 'Ritardo prima dell\'apertura del paracadute. Vuoto: apertura all\'apogeo.',
+            burnout: 'ritardo pirotecnico del motore, il ritardo parte dalla fine della combustione.',
+            apogee: 'altimetro, il ritardo parte dall\'apogeo.'
+        },
+        results: {
+            stabilityMargin: 'Distanza tra il centro di gravità e il centro di pressione, in calibri. Tra 1 e 3 calibri il razzo è stabile, sotto 1 è instabile, sopra 3 è sovrastabile e si orienta controvento. Viene fornito anche il margine a fine combustione.',
+            cp: 'Centro di pressione, calcolato con le equazioni di Barrowman (ogiva e alette).',
+            liftoffCg: 'Centro di gravità con il motore pieno. Avanza durante la combustione.',
+            apogee: 'Altitudine più alta sopra il sito di lancio, e il tempo per raggiungerla.',
+            maxVelocity: 'Velocità e numero di Mach più alti. Oltre Mach 0,8 i risultati sono meno precisi.',
+            railExitVelocity: 'Velocità all\'uscita dalla rampa: almeno 15 m/s per un volo stabile.',
+            optimalEjectionDelay: 'Ritardo tra la fine della combustione e l\'apogeo: il miglior ritardo del motore. Il paracadute dovrebbe aprirsi sotto i 20 m/s.',
+            groundHitVelocity: 'Velocità di discesa sotto paracadute: al massimo 7 m/s.',
+            warnings: 'Gli avvisi spiegano cosa cambiare quando un valore esce da questi limiti.'
+        },
+        model: {
+            stability: 'Stabilità: equazioni di Barrowman per l\'ogiva e le alette (il tubo non genera portanza), con angolo di attacco nullo.',
+            flight: 'Volo: simulazione verticale a un grado di libertà, integrazione Runge-Kutta 4, atmosfera standard ISA, massa di propellente consumata in proporzione all\'impulso.',
+            drag: 'Resistenza: il coefficiente di resistenza inserito, costante per tutto il volo.',
+            limits: 'Non simulati: vento, angolo di attacco, assetto del razzo, aumento di resistenza vicino a Mach 1. Verifica il razzo con uno strumento dedicato prima di volare.',
+            qualificationTitle: 'Confronto con OpenRocket',
+            qualification: 'Gli algoritmi sono verificati rispetto a una simulazione OpenRocket del razzo Horizon con il motore METEOR V3 F54 (il razzo della demo): i risultati differiscono di pochi punti percentuali.',
+            descent: 'Prima dell\'apertura, OpenRocket simula il razzo che ricade con un angolo di attacco, che lo frena: la velocità all\'apertura calcolata da Meteor è un po\' più alta (20,6 m/s contro 19,3 m/s).'
+        }
     },
     auth: {
         email: 'E-mail',

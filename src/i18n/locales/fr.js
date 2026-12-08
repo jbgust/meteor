@@ -374,25 +374,174 @@ export default {
         exportChart: 'Exporter le graphique'
     },
     help: {
+        eyebrow: 'Documentation',
+        close: 'Fermer',
         title: 'Manuel de Meteor',
         contents: 'Sommaire',
         sections: {
-            hollow: 'Paramètres du bloc cylindre creux',
-            rasp: 'Export RASP et OpenRocket',
-            finocyl: 'Paramètres du bloc finocyl',
-            star: 'Paramètres du bloc étoile',
-            moonburner: 'Paramètres du bloc moon burner',
-            rodTube: 'Paramètres du bloc rod and tube',
-            cSlot: 'Paramètres du bloc C slot',
-            endburner: 'Paramètres du bloc end burner'
+            start: 'Prise en main',
+            propellant: 'Propergols',
+            grains: 'Configurations de bloc',
+            results: 'Résultats',
+            nozzle: 'Tuyère',
+            advanced: 'Configuration avancée',
+            save: 'Enregistrer, ouvrir et unités',
+            rasp: 'Export RASP et OpenRocket'
         },
-        outerSurface: 'Surface extérieure',
-        endSurface: 'Surface des extrémités',
-        coreSurface: 'Surface du canal',
-        surfaces: 'Quand une surface est « Exposée », elle est exposée à la combustion. Si elle est « Inhibée », elle ne brûle pas.',
-        raspIntro: 'Avec l\'export RASP, vous pouvez utiliser le moteur conçu dans d\'autres applications comme <a href="http://openrocket.info/" target="_blank">OpenRocket</a>. OpenRocket est un simulateur de fusées gratuit et complet qui permet de concevoir et simuler vos fusées avant de les construire et de les faire voler.',
-        raspImport: 'Pour savoir comment importer un fichier RASP dans OpenRocket :',
-        raspFormat: 'Pour plus d\'informations sur le format RASP :'
+        start: {
+            intro: 'Meteor calcule les performances d\'un moteur-fusée à propergol solide à partir de son propergol, de son bloc et du col de sa tuyère, avec le modèle du fichier Excel SRM de Richard Nakka (bibliothèque JSRM).',
+            steps: {
+                propellant: 'Choisissez un <b>propergol</b> : un propergol fourni ou votre propre propergol personnalisé.',
+                chamber: 'Saisissez le diamètre et la longueur de la <b>chambre de combustion</b> (du fond jusqu\'au col) et le <b>diamètre du col</b> de la tuyère.',
+                grain: 'Choisissez la <b>configuration du bloc</b> et ses dimensions : l\'aperçu dessine le bloc pendant la saisie.',
+                compute: 'Cliquez sur <b>Calculer</b> pour calculer le moteur.',
+                results: 'Lisez les <b>résultats</b> : classe du moteur, courbe de poussée, pression, alertes et dimensions de la tuyère.',
+                save: '<b>Enregistrez</b> votre moteur dans votre compte, comparez-le au précédent ou exportez-le au format RASP.'
+            },
+            rocket: 'Une fois votre moteur calculé, l\'écran Conception fusée utilise sa courbe de poussée et sa masse de propergol pour vérifier la stabilité de votre fusée et simuler son vol.'
+        },
+        propellant: {
+            builtIn: 'Propergols fournis, avec les données de vitesse de combustion de Richard Nakka :',
+            customTitle: 'Propergols personnalisés',
+            custom: 'Avec Gérer les propergols, créez votre propre propergol : masse volumique, rapport des chaleurs spécifiques, masse molaire (essayez 45 si vous ne la connaissez pas), température de chambre ou C*, coefficient de vitesse de combustion et exposant de pression. Ils sont enregistrés dans votre compte.',
+            burnRate: 'Quand la loi de vitesse de combustion change avec la pression, utilisez la vitesse de combustion complexe : un coefficient et un exposant de pression par intervalle de pression. Les intervalles ne doivent pas se chevaucher et doivent couvrir toutes les pressions atteintes dans la chambre, sinon le calcul échoue. Le coefficient de vitesse de combustion n\'est pas le même en unités SI et impériales.'
+        },
+        grains: {
+            intro: 'Le bloc est composé d\'un ou plusieurs segments de même forme, placés dans la chambre de combustion. Leur longueur totale ne doit pas dépasser la longueur de la chambre.',
+            motorAlt: 'Moteur : chambre de combustion, segments du bloc et tuyère',
+            preview: 'L\'aperçu dessine la section du bloc pendant que vous remplissez le formulaire, et son animation montre comment le bloc brûle.',
+            surfacesTitle: 'Surfaces de combustion',
+            surfaces: 'Une surface « Exposée » brûle. Une surface « Inhibée » (recouverte d\'un inhibiteur ou collée à la chambre) ne brûle pas.',
+            outerSurface: 'Surface extérieure',
+            endSurface: 'Surfaces des extrémités',
+            coreSurface: 'Surface du canal'
+        },
+        grainTexts: {
+            hollow: 'Cylindre percé d\'un canal central (bloc BATES quand les extrémités sont exposées) : le bloc le plus simple à couler, avec une poussée assez neutre.',
+            finocyl: 'Canal entouré d\'ailettes (fentes) : les ailettes augmentent la surface de combustion à l\'allumage et donnent une forte poussée initiale.',
+            star: 'Canal en forme d\'étoile : diamètres extérieur et intérieur, diamètre de l\'étoile (pointes des branches) et nombre de branches. La surface de combustion reste presque constante.',
+            moonburner: 'Cylindre creux dont le canal est décalé par rapport à l\'axe : une poussée longue et décroissante, souvent utilisée pour les moteurs de croisière.',
+            rodTube: 'Un tube et une tige placée en son centre brûlent en même temps : la surface de combustion reste presque constante.',
+            cSlot: 'Bloc avec une fente longitudinale, avec ou sans canal central : la fente augmente la surface de combustion initiale.',
+            endburner: 'Le bloc brûle par son extrémité arrière, comme une cigarette : une faible poussée pendant longtemps. Un trou peut être percé dans l\'extrémité pour augmenter la poussée initiale.'
+        },
+        results: {
+            intro: 'Après le calcul, Meteor affiche les performances du moteur :',
+            items: {
+                class: 'Lettre de la classe d\'impulsion totale suivie de la poussée moyenne en newtons, par exemple H190.',
+                totalImpulse: 'Intégrale de la poussée pendant la durée de combustion.',
+                specificImpulse: 'Impulsion totale divisée par le poids de propergol : le rendement du propergol et de la tuyère.',
+                thrust: 'Poussée la plus élevée de la courbe.',
+                pressure: 'Pression maximale dans la chambre : vérifiez que votre tube et vos bouchons la supportent avec une marge de sécurité.',
+                exitSpeed: 'Vitesse des gaz en sortie de tuyère, en Mach.',
+                grainMass: 'Masse de propergol à l\'allumage.'
+            },
+            charts: 'Le graphique montre la poussée, la pression de chambre, le KN, le débit massique et la masse du bloc en fonction du temps. Vous pouvez exporter le graphique.',
+            compare: 'Chaque calcul est comparé au précédent : les anciennes valeurs sont affichées à côté des nouvelles et sur le graphique. Utilisez un moteur comme référence pour lui comparer tous les calculs suivants.',
+            warningsTitle: 'Alertes',
+            portThroatTitle: 'Rapport canal/col.'
+        },
+        nozzle: {
+            optimal: 'Par défaut, Meteor calcule le rapport de détente optimal de la tuyère pour la pression ambiante, et le diamètre de sortie de la tuyère. Vous pouvez saisir votre propre rapport de détente dans la configuration avancée.',
+            tool: 'L\'outil Conception de la tuyère donne les longueurs du convergent et du divergent à partir de leurs angles.'
+        },
+        advanced: {
+            intro: 'La configuration avancée ajuste le modèle de calcul. Gardez les valeurs par défaut si vous ne les connaissez pas.',
+            setting: 'Paramètre',
+            defaultValue: 'Défaut',
+            description: 'Description',
+            items: {
+                densityRatio: 'Rapport entre la masse volumique réelle de votre bloc et la masse volumique idéale du propergol (bulles d\'air, qualité de coulée).',
+                combustionEfficiency: 'Part de l\'énergie théorique réellement libérée par la combustion.',
+                nozzleEfficiency: 'Pertes de la tuyère : divergence, frottements, écoulement diphasique.',
+                nozzleErosion: 'Augmentation du diamètre du col pendant la combustion.',
+                ambientPressure: 'Pression autour de la sortie de tuyère : 0,101 MPa au niveau de la mer.',
+                erosiveThreshold: 'Rapport des surfaces canal/col en dessous duquel la combustion érosive est calculée.',
+                erosiveVelocity: 'Intensité de la combustion érosive, 0 pour l\'ignorer.',
+                optimalNozzle: 'Calcule le rapport de détente optimal. Décochez pour saisir votre propre rapport de détente.'
+            }
+        },
+        save: {
+            account: 'Inscrivez-vous pour enregistrer vos moteurs et vos propergols personnalisés dans votre compte et les ouvrir depuis n\'importe quel ordinateur.',
+            actions: 'La barre d\'outils crée un nouveau moteur, duplique, ouvre et enregistre le moteur en cours. Restaurer la configuration précédente ramène le moteur de votre calcul précédent.',
+            units: 'Choisissez les unités MÉTRIQUE ou IMPÉRIAL au-dessus du formulaire. Changer d\'unité <b>ne convertit pas les valeurs</b> déjà saisies : vérifiez-les, y compris dans la configuration avancée et vos propergols personnalisés.'
+        },
+        rasp: {
+            intro: 'L\'export RASP enregistre la courbe de poussée de votre moteur dans un fichier .eng, utilisé par d\'autres applications comme <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulateur de fusées gratuit.',
+            fields: 'Saisissez le diamètre, la longueur et la masse totale du moteur (tube et propergol) et les retards disponibles : des tirets entre les retards, 0 pour une charge d\'éjection sans retard, P pour un moteur sans charge.',
+            import: 'Dans OpenRocket, ajoutez le dossier de votre fichier .eng aux courbes de poussée personnalisées, dans les préférences : votre moteur apparaît alors dans la liste des moteurs.',
+            format: 'Plus d\'informations sur le format RASP :'
+        }
+    },
+    rocketHelp: {
+        title: 'Manuel de la conception fusée',
+        sections: {
+            start: 'Prise en main',
+            conventions: 'Conventions',
+            structure: 'Structure',
+            motor: 'Moteur',
+            flight: 'Vol',
+            results: 'Résultats',
+            model: 'Modèle et limites'
+        },
+        start: {
+            intro: 'La conception fusée construit une fusée mono-étage autour du moteur calculé dans Conception moteur, vérifie sa stabilité et simule son vol.',
+            steps: {
+                motor: 'Calculez un <b>moteur</b> dans Conception moteur, ou ouvrez une fusée enregistrée.',
+                structure: 'Décrivez la <b>structure</b> : ogive, tube et ailerons, avec leur masse.',
+                masses: 'Ajoutez les <b>autres masses</b> (parachute, électronique, charge utile) à leur position.',
+                flight: 'Réglez le <b>vol</b> : rampe de lancement, coefficient de traînée, parachute et son déploiement.',
+                results: 'Les <b>résultats</b> sont calculés automatiquement après chaque modification : stabilité, apogée, vitesses et alertes.',
+                save: '<b>Enregistrez</b> la fusée dans votre compte pour la rouvrir plus tard.'
+            }
+        },
+        conventions: {
+            units: 'Les longueurs sont en millimètres et les masses en grammes, sauf la longueur de rampe et l\'altitude du site, en mètres.',
+            positions: 'Les positions sont mesurées depuis la pointe de l\'ogive. Les masses sont placées à leur centre de gravité.',
+            motor: 'L\'arrière du moteur affleure l\'arrière du tube.',
+            diameter: 'Le diamètre extérieur du tube est le diamètre de référence de la fusée : la marge de stabilité est donnée en calibres de ce diamètre. Le diamètre du moteur peut lui être égal (fusée de diamètre minimal).'
+        },
+        structure: {
+            noseCone: 'Ogive tangente, conique ou parabolique, avec sa longueur et sa masse. Son centre de gravité est calculé comme celui d\'une coque mince.',
+            bodyTube: 'Longueur, diamètre extérieur et masse du tube. Son centre de gravité est au milieu du tube. Si votre fusée a plusieurs tubes, saisissez leur longueur totale avec une masse nulle, et ajoutez la masse de chaque tube comme autre masse à son propre centre de gravité.',
+            fins: 'Ailerons trapézoïdaux, de 3 à 8. La masse est celle de l\'ensemble des ailerons.',
+            noseSide: 'ogive',
+            masses: 'Parachute, électronique, bagues, charge utile : saisissez chaque masse à la position de son centre de gravité. Elles sont dessinées sur la fusée et déplacent son centre de gravité.'
+        },
+        motor: {
+            curve: 'La courbe de poussée et la masse de propergol viennent de Conception moteur : utilisez le moteur de votre dernier calcul ou modifiez le moteur enregistré de la fusée.',
+            dimensions: 'Saisissez la longueur, le diamètre et la masse à vide du moteur (tube, tuyère, bouchons) : Conception moteur ne les calcule pas.'
+        },
+        flight: {
+            railLengthInMeter: 'Longueur de la rampe ou de la tige de lancement : la fusée est guidée jusqu\'à ce qu\'elle la quitte.',
+            launchAltitudeInMeter: 'Altitude du site de lancement, pour la masse volumique de l\'air (atmosphère standard ISA).',
+            dragCoefficient: 'Coefficient de traînée de la fusée, constant pendant le vol. Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée.',
+            parachuteDiameter: 'Vide s\'il n\'y a pas de parachute.',
+            parachuteDragCoefficient: 'Environ 0,8 pour un parachute rond.',
+            ejectionDelayInSecond: 'Délai avant le déploiement du parachute. Vide : déploiement à l\'apogée.',
+            burnout: 'retard pyrotechnique du moteur, le délai part de la fin de combustion.',
+            apogee: 'altimètre, le délai part de l\'apogée.'
+        },
+        results: {
+            stabilityMargin: 'Distance entre le centre de gravité et le centre de poussée, en calibres. Entre 1 et 3 calibres la fusée est stable, en dessous de 1 elle est instable, au-dessus de 3 elle est surstable et se met face au vent. La marge en fin de combustion est aussi donnée.',
+            cp: 'Centre de poussée aérodynamique, calculé avec les équations de Barrowman (ogive et ailerons).',
+            liftoffCg: 'Centre de gravité avec le moteur plein. Il avance pendant la combustion.',
+            apogee: 'Altitude la plus haute au-dessus du site de lancement, et le temps pour l\'atteindre.',
+            maxVelocity: 'Vitesse et nombre de Mach les plus élevés. Au-delà de Mach 0,8 les résultats sont moins précis.',
+            railExitVelocity: 'Vitesse en sortie de rampe : au moins 15 m/s pour un vol stable.',
+            optimalEjectionDelay: 'Délai entre la fin de combustion et l\'apogée : le meilleur retard moteur. Le parachute doit s\'ouvrir sous 20 m/s.',
+            groundHitVelocity: 'Vitesse de descente sous parachute : 7 m/s au maximum.',
+            warnings: 'Les alertes expliquent quoi modifier quand une valeur sort de ces limites.'
+        },
+        model: {
+            stability: 'Stabilité : équations de Barrowman pour l\'ogive et les ailerons (le tube ne crée pas de portance), à incidence nulle.',
+            flight: 'Vol : simulation verticale à un degré de liberté, intégration Runge-Kutta 4, atmosphère standard ISA, masse de propergol consommée proportionnellement à l\'impulsion.',
+            drag: 'Traînée : le coefficient de traînée saisi, constant pendant tout le vol.',
+            limits: 'Non simulés : vent, incidence, orientation de la fusée, hausse de traînée près de Mach 1. Vérifiez votre fusée avec un outil dédié avant de voler.',
+            qualificationTitle: 'Comparaison avec OpenRocket',
+            qualification: 'Les algorithmes sont vérifiés par rapport à une simulation OpenRocket de la fusée Horizon avec le moteur METEOR V3 F54 (la fusée de la démo) : les résultats sont à quelques pour cent près.',
+            descent: 'Avant le déploiement, OpenRocket simule la fusée qui retombe avec une incidence, ce qui la freine : la vitesse au déploiement calculée par Meteor est un peu plus élevée (20,6 m/s contre 19,3 m/s).'
+        }
     },
     auth: {
         email: 'E-mail',
