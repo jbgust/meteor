@@ -1,4 +1,4 @@
-import { generateId } from '../../support/commands.js'
+import { generateId, CUSTOM_KNSU } from '../../support/commands.js'
 
 const expectedResults = {
     motorClasss: 'G9',
@@ -13,6 +13,7 @@ const expectedResults = {
 
 describe('Run end burner in SI units', function() {
     it('Should submit form', function() {
+        cy.createCustomKnsu()
         cy.visit('/motorDesign')
 
         cy.setMotorSimAdvancedConfig()
@@ -21,7 +22,7 @@ describe('Run end burner in SI units', function() {
             throatDiameter: 6,
             chamberInnerDiameter: 40,
             chamberLength: 75,
-            propellantId: 'KNSU',
+            propellantId: CUSTOM_KNSU,
             segmentLength: 70,
             outerDiameter: 30,
             holeDiameter: 10,

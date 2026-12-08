@@ -1,18 +1,21 @@
-import { generateId } from '../../support/commands.js'
+import { generateId, CUSTOM_KNSU } from '../../support/commands.js'
 
+// calibrated with the custom KNSU propellant (CUSTOM_KNSU), not the native KNSU, with the current star grain
+// computation (no more limit of calculation lines)
 const expectedResults = {
     motorClasss: 'H195',
-    thrustTime: '1.02',
-    maxThrust: '277.70',
-    totalImpulse: '200.26',
-    isp: '123.39',
-    maxPressure: '26.20',
-    averagePressure: '20.22',
+    thrustTime: '1.03',
+    maxThrust: '277.09',
+    totalImpulse: '199.96',
+    isp: '123.20',
+    maxPressure: '26.15',
+    averagePressure: '19.90',
     nozzleExitSpeed: '2.96'
 }
 
-describe.skip('Run Star in SI units', function() {
+describe('Run Star in SI units', function() {
     it('Should submit form', function() {
+        cy.createCustomKnsu()
         cy.visit('/motorDesign')
 
         cy.setMotorSimAdvancedConfig()
@@ -21,7 +24,7 @@ describe.skip('Run Star in SI units', function() {
             throatDiameter: 10,
             chamberInnerDiameter: 40,
             chamberLength: 150,
-            propellantId: 'KNSU',
+            propellantId: CUSTOM_KNSU,
             segmentLength: 70,
             numberOfSegment: 2,
             outerDiameter: 30,

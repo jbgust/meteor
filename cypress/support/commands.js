@@ -51,6 +51,32 @@ export function generateId(maxInt = 1000) {
     return Number(Math.random() * maxInt).toFixed(0)
 }
 
+// User propellant with the KNSU parameters of the "custom propellant" spec: several specs have been calibrated
+// with it. Each of them creates it (once per database) instead of relying on the order of the specs.
+export const CUSTOM_KNSU = 'custom KNSU (reference)'
+
+Cypress.Commands.add('createCustomKnsu', () => {
+    const propellant = {
+        burnRateCoefficient: '8.26',
+        pressureExponent: '0.319',
+        k: '1.133',
+        density: '1.889',
+        molarMass: '41.98',
+        k2ph: '1.044',
+        chamberTemperature: '1720',
+        cstar: null,
+        burnRateDataSet: null
+    }
+    cy.request({
+        method: 'POST',
+        url: Cypress.expose('urlAuth').replace(/\/auth\/signin$/, '/propellants'),
+        headers: { Authorization: `Bearer ${localStorage.getItem('accessToken-1')}` },
+        body: { name: CUSTOM_KNSU, description: null, unit: 'SI', json: JSON.stringify(propellant) },
+        // 409: already created by another spec
+        failOnStatusCode: false
+    }).its('status').should('be.oneOf', [201, 409])
+})
+
 export function buildUrlIntercep(url) {
     return Cypress.expose('prefixProxy') + url
 }
@@ -76,6 +102,10 @@ Cypress.Commands.add('saveMotor', () => {
 Cypress.Commands.add('runSavedMotor', (motorName) => {
     cy.get('#btnOpenMotor').click()
 
+    // the list is paged and the other specs save motors too: show all of them
+    cy.get('.v-data-table-footer__items-per-page .v-select').click()
+    cy.get('.v-overlay__content .v-list-item-title').contains(/^\s*All\s*$/).click()
+
     cy.contains(motorName)
         .parent()
         .find('button')
@@ -93,6 +123,16 @@ Cypress.Commands.add('saveAndRunCheck', (motorName, expectedResults) => {
     cy.checkPerformanceResults(expectedResults, 'METRIC')
 })
 
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// Select a propellant in the open propellant list: the whole label (a user's propellant) or the code in brackets
+// of a native propellant ('KNSU' for 'Sucrose (KNSU)'). A partial match would pick a user's propellant such as
+// 'custom KNSU - 12', created by another spec, and change the computation results.
+Cypress.Commands.add('selectPropellant', propellant => {
+    const label = new RegExp(`^\\s*(${escapeRegExp(propellant)}|.*\\(${escapeRegExp(propellant)}\\))\\s*$`)
+    cy.get('.v-overlay__content .v-list-item-title').contains(label).click()
+})
+
 Cypress.Commands.add('fillForm', (formValues, units, submit = true) => {
     applyCommonCheck(formValues, units)
 
@@ -100,7 +140,7 @@ Cypress.Commands.add('fillForm', (formValues, units, submit = true) => {
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.contains('Hollow cylinder').click()
@@ -166,7 +206,7 @@ Cypress.Commands.add('fillFinocylForm', (formValues, units, submit = true) => {
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.get('.v-overlay__content .v-list')
@@ -244,7 +284,7 @@ Cypress.Commands.add('fillStarForm', (formValues, units, submit = true) => {
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.get('.v-overlay__content .v-list')
@@ -316,7 +356,7 @@ Cypress.Commands.add('fillMoonBurnerForm', (formValues, units, submit = true) =>
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.get('.v-overlay__content .v-list')
@@ -385,7 +425,7 @@ Cypress.Commands.add('fillCSlotForm', (formValues, units, submit = true) => {
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.get('.v-overlay__content .v-list')
@@ -466,7 +506,7 @@ Cypress.Commands.add('fillRodTubeForm', (formValues, units, submit = true) => {
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.get('.v-overlay__content .v-list')
@@ -554,7 +594,7 @@ Cypress.Commands.add('fillEndBurnerForm', (formValues, units, submit = true) => 
         .as('coreSurfaces').eq(0)
         .click()
 
-    cy.contains(formValues.propellantId).click()
+    cy.selectPropellant(formValues.propellantId)
 
     cy.get('@coreSurfaces').eq(1).click()
     cy.get('.v-overlay__content .v-list')

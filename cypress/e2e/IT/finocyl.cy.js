@@ -1,4 +1,4 @@
-import { generateId } from '../../support/commands.js'
+import { generateId, CUSTOM_KNSU } from '../../support/commands.js'
 
 const expectedResults = {
     motorClasss: 'H215',
@@ -13,6 +13,7 @@ const expectedResults = {
 
 describe('Run Finocyl in SI units', function() {
     it('Should submit form', function() {
+        cy.createCustomKnsu()
         cy.visit('/motorDesign')
 
         cy.setMotorSimAdvancedConfig()
@@ -21,7 +22,7 @@ describe('Run Finocyl in SI units', function() {
             throatDiameter: 10,
             chamberInnerDiameter: 40,
             chamberLength: 150,
-            propellantId: 'KNSU',
+            propellantId: CUSTOM_KNSU,
             segmentLength: 70,
             numberOfSegment: 2,
             outerDiameter: 30,
