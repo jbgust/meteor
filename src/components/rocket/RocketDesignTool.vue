@@ -270,7 +270,7 @@
                                 <div class="mass-bar" aria-hidden="true">
                                     <div v-for="part in masses.parts" :key="part.key" :class="`mass-bar__part mass--${part.key}`" :style="{ width: `${part.percent}%` }"></div>
                                 </div>
-                                <v-table density="compact" class="mt-3">
+                                <v-table density="compact" class="mt-3 mass-table">
                                     <tbody>
                                         <tr v-for="part in masses.parts" :key="part.key">
                                             <td><i :class="`mass-dot mass--${part.key}`"></i>{{ $t(`rocket.mass.${part.key}`) }}</td>
@@ -964,8 +964,12 @@ export default {
 .mass--masses { background: #94A3B8; }
 .mass--motorDry { background: #F59E0B; }
 .mass--propellant { background: #F26B1D; }
+/* values and percentages on one line ("12 %" must not wrap) */
+.mass-table td.text-right {
+    white-space: nowrap;
+}
 .mass-percent {
-    width: 64px;
+    width: 1%;
 }
 .mass-total td {
     font-weight: 600;
