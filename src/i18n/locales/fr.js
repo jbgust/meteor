@@ -19,6 +19,7 @@ export default {
         contact: 'Contact',
         areYouSure: 'Êtes-vous sûr ?',
         newBadge: 'nouveau',
+        comingSoon: 'Bientôt disponible',
         deleteTitle: 'Supprimer « {name} »'
     },
     language: {
@@ -75,6 +76,19 @@ export default {
             nozzle: { title: 'Tuyère optimale', text: 'Par défaut, Meteor calcule le meilleur rapport de détente de la tuyère' },
             advanced: { title: 'Configuration avancée', text: 'Ajustez le modèle de calcul grâce à une configuration avancée' },
             dimensioning: { title: 'Dimensionnement de la tuyère', text: 'Obtenez les longueurs du convergent et du divergent de votre tuyère.' }
+        },
+        rocket: {
+            eyebrow: 'Nouveau module',
+            title: 'Conception fusée',
+            text: 'Construisez la fusée autour de votre moteur : ogive, tube, ailerons et masses. Meteor vérifie sa stabilité et simule son vol avec la courbe de poussée du moteur que vous avez conçu.',
+            points: {
+                stability: 'Stabilité : centre de poussée (Barrowman), centre de gravité et marge statique au décollage et en fin de combustion',
+                flight: 'Simulation du vol : apogée, vitesse max, vitesse en sortie de rampe, ouverture du parachute et vitesse à l\'atterrissage',
+                motor: 'Utilise la courbe de poussée et la masse de propergol de votre moteur Meteor',
+                qualified: 'Résultats comparés à OpenRocket : apogée à moins de 1 %'
+            },
+            viewDemo: 'Voir la démo',
+            caption: 'Horizon · moteur Meteor V3 F54'
         },
         roadmap: 'Feuille de route',
         nextFeatures: 'Prochaines fonctionnalités',
@@ -404,6 +418,7 @@ export default {
         passwordMismatch: 'Les mots de passe ne correspondent pas'
     },
     rocket: {
+        demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
         emptyTitle: 'Concevez votre fusée',
         emptyText: 'Ouvrez une fusée enregistrée, ou calculez d\'abord un moteur dans Conception moteur : sa courbe de poussée et sa masse de propergol servent à la simulation de vol.',
         openRocket: 'Ouvrir une fusée',

@@ -81,6 +81,17 @@ const routes = [
         }
     },
     {
+        path: '/rocket-demo',
+        name: 'Demo : Rocket design',
+        component: RocketDesignTool,
+        props: {
+            demo: true
+        },
+        meta: {
+            publicAccess: true
+        }
+    },
+    {
         path: '/rocketDesign',
         name: 'Rocket design',
         component: RocketDesignTool,

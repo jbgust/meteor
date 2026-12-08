@@ -21,7 +21,7 @@
                 <v-card class="mb-4 overview-card">
                     <v-progress-linear :active="loading" indeterminate color="primary" absolute location="top"/>
                     <div class="form-toolbar">
-                        <div class="form-toolbar__group">
+                        <div class="form-toolbar__group" v-if="!demo">
                             <v-tooltip location="bottom" :text="$t('rocket.newRocket')">
                                 <template v-slot:activator="{ props }">
                                     <v-btn id="btnNewRocket" v-bind="props" icon="mdi-file-plus-outline" size="small" density="comfortable" variant="text" color="primary" @click="newRocket"/>
@@ -51,6 +51,11 @@
                         <v-chip id="rocketMotorInfo" size="small" variant="tonal" color="accent" prepend-icon="mdi-fire" @click="selectPart('motor')">
                             {{ form.motor.name || $t('rocket.noMotorName') }}
                         </v-chip>
+                    </div>
+                    <div v-if="demo" id="rocketDemoBanner" class="demo-banner">
+                        <v-icon size="18">mdi-play-circle-outline</v-icon>
+                        <span>{{ $t('rocket.demoBanner') }}</span>
+                        <v-chip size="small" variant="tonal" color="accent" prepend-icon="mdi-clock-outline">{{ $t('common.comingSoon') }}</v-chip>
                     </div>
 
                     <div class="profile-area">
@@ -89,7 +94,7 @@
                             <span><i class="legend-dot legend-cp"></i>{{ $t('rocket.legend.cp') }}</span>
                             <span><i class="legend-dot legend-motor"></i>{{ $t('rocket.legend.motor') }}</span>
                             <span v-if="massLayout.markers.length"><i class="legend-dot legend-mass"></i>{{ $t('rocket.legend.masses') }}</span>
-                            <span class="text-medium-emphasis">{{ $t('rocket.legend.hint') }}</span>
+                            <span v-if="!demo" class="text-medium-emphasis">{{ $t('rocket.legend.hint') }}</span>
                         </div>
                     </div>
 
@@ -151,7 +156,7 @@
                                 <v-tab value="flight" id="tabFlight" prepend-icon="mdi-parachute-outline">{{ $t('rocket.tabs.flight') }}</v-tab>
                             </v-tabs>
                             <v-divider/>
-                            <v-form ref="rocketForm" @submit.prevent="compute" class="pa-4">
+                            <v-form ref="rocketForm" :readonly="demo" @submit.prevent="compute" class="pa-4">
                                 <v-window v-model="tab">
                                     <v-window-item value="structure" eager>
                                         <template v-for="section in structureSections" :key="section.key">
@@ -185,10 +190,10 @@
                                                               :rules="rules.positiveOrZero" density="compact" variant="outlined" hide-details="auto" @focus="focusMass(index)"/>
                                             </v-col>
                                             <v-col cols="2" sm="1" class="text-center">
-                                                <v-btn icon="mdi-close" size="x-small" variant="text" @click="form.masses.splice(index, 1)" :aria-label="$t('rocket.removeMass')"/>
+                                                <v-btn v-if="!demo" icon="mdi-close" size="x-small" variant="text" @click="form.masses.splice(index, 1)" :aria-label="$t('rocket.removeMass')"/>
                                             </v-col>
                                         </v-row>
-                                        <v-btn id="btnAddMass" prepend-icon="mdi-plus" size="small" variant="tonal" color="primary" class="mt-3"
+                                        <v-btn v-if="!demo" id="btnAddMass" prepend-icon="mdi-plus" size="small" variant="tonal" color="primary" class="mt-3"
                                                @click="form.masses.push({ name: '', massInGram: 0, position: 0 })">
                                             {{ $t('rocket.addMass') }}
                                         </v-btn>
@@ -210,7 +215,7 @@
                                                 <div><span>{{ $t('rocket.propellantMass') }}</span><b id="propellantMass">{{ form.motor.propellantMassInGram }} g</b></div>
                                             </div>
                                             <p v-else class="text-caption mt-2">{{ $t('rocket.motorMissing') }}</p>
-                                            <div class="d-flex flex-wrap ga-2 mt-3">
+                                            <div v-if="!demo" class="d-flex flex-wrap ga-2 mt-3">
                                                 <v-btn v-if="computedMotor" id="btnUseLastMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-swap-horizontal" @click="useComputedMotor">
                                                     {{ $t('rocket.useLastMotor', { name: computedMotor.description || '-' }) }}
                                                 </v-btn>
@@ -237,7 +242,7 @@
                                             <div class="form-section">{{ $t(`rocket.sections.${section.key}`) }}</div>
                                             <div v-if="section.key === 'recovery'" class="deployment-event">
                                                 <div class="text-caption text-medium-emphasis mb-2">{{ $t('rocket.fields.deploymentEvent') }}</div>
-                                                <v-btn-toggle id="flight-deploymentEvent" v-model="form.flight.deploymentEvent" mandatory divided
+                                                <v-btn-toggle id="flight-deploymentEvent" v-model="form.flight.deploymentEvent" mandatory divided :disabled="demo"
                                                               density="comfortable" variant="outlined" color="primary">
                                                     <v-btn id="deploymentBurnout" :value="DEPLOYMENT_BURNOUT" prepend-icon="mdi-fire">{{ $t('rocket.deployment.BURNOUT') }}</v-btn>
                                                     <v-btn id="deploymentApogee" :value="DEPLOYMENT_APOGEE" prepend-icon="mdi-chip">{{ $t('rocket.deployment.APOGEE') }}</v-btn>
@@ -384,6 +389,7 @@ import { mapGetters } from 'vuex'
 import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import { greaterOrEqualsThanRule, greaterThanRule, rangeRule, stringMaxLengthRule, stringRequiredMaxLengthRule } from '@/modules/formValidationRules.mjs'
+import { demoRocket, demoRocketName, demoRocketResult } from '@/modules/dataRocketDemo.mjs'
 import {
     applyMotor,
     buildRocketRequest,
@@ -414,6 +420,13 @@ const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
 export default {
     name: 'RocketDesignTool',
     components: { RocketFlightChart, RocketSelect },
+    props: {
+        // demo: Horizon and its result, read only and without the backend
+        demo: {
+            type: Boolean,
+            default: false
+        }
+    },
     data() {
         const positive = greaterThanRule(0)
         const positiveOrZero = greaterOrEqualsThanRule(0)
@@ -480,12 +493,10 @@ export default {
         }
     },
     created() {
-        if (!this.restoreDraft() && this.computedMotor) {
-            this.form = defaultRocket(this.computedMotor)
-        }
+        this.init()
     },
     mounted() {
-        if (this.form) this.scheduleCompute()
+        if (this.form && !this.demo) this.scheduleCompute()
     },
     beforeUnmount() {
         clearTimeout(this.computeTimer)
@@ -559,9 +570,17 @@ export default {
         }
     },
     watch: {
+        // the demo and the design screen share the component instance
+        demo() {
+            clearTimeout(this.computeTimer)
+            this.form = null
+            this.init()
+            if (this.form && !this.demo) this.scheduleCompute()
+        },
         form: {
             deep: true,
             handler() {
+                if (this.demo) return
                 this.dirty = true
                 this.saveDraft()
                 this.scheduleCompute()
@@ -571,6 +590,25 @@ export default {
     methods: {
         round,
         hasMotor,
+        init() {
+            if (this.demo) {
+                this.loadDemo()
+            } else if (!this.restoreDraft() && this.computedMotor) {
+                this.form = defaultRocket(this.computedMotor)
+            }
+        },
+        loadDemo() {
+            this.form = formFromSavedRocket(demoRocket)
+            this.rocketId = null
+            this.rocketName = demoRocketName
+            this.rocketDescription = null
+            this.result = demoRocketResult
+            this.errorMessage = null
+            this.stale = false
+            this.$nextTick(() => {
+                this.dirty = false
+            })
+        },
         svgPath(points) {
             return pointsToSvgPath(points)
         },
@@ -654,7 +692,7 @@ export default {
             applyMotor(this.form, this.computedMotor)
         },
         saveDraft() {
-            if (!this.form) return
+            if (!this.form || this.demo) return
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
                 form: this.form, id: this.rocketId, name: this.rocketName, description: this.rocketDescription, dirty: this.dirty
             }))
@@ -678,7 +716,7 @@ export default {
             this.computeTimer = setTimeout(() => this.compute(), COMPUTE_DELAY)
         },
         async compute() {
-            if (!this.form || !hasMotor(this.form)) return
+            if (this.demo || !this.form || !hasMotor(this.form)) return
             const { valid } = await this.$refs.rocketForm.validate()
             if (!valid) return
             this.loading = true
@@ -750,6 +788,17 @@ export default {
     align-items: center;
     gap: 6px;
     padding: 10px 12px;
+    border-bottom: 1px solid var(--meteor-border);
+}
+.demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 16px;
+    font-size: .85rem;
+    color: rgba(15, 23, 42, .7);
+    background: rgba(242, 107, 29, .06);
     border-bottom: 1px solid var(--meteor-border);
 }
 .form-toolbar__group {

@@ -56,6 +56,32 @@
             </div>
         </section>
 
+        <section id="homeRocket" class="meteor-page pt-0 rocket-section">
+            <div class="rocket-card">
+                <div class="rocket-body">
+                    <div class="rocket-eyebrow">
+                        <span class="meteor-eyebrow">{{ $t('home.rocket.eyebrow') }}</span>
+                        <v-chip size="small" variant="tonal" color="accent" prepend-icon="mdi-clock-outline">{{ $t('common.comingSoon') }}</v-chip>
+                    </div>
+                    <h2>{{ $t('home.rocket.title') }}</h2>
+                    <p>{{ $t('home.rocket.text') }}</p>
+                    <ul class="rocket-points">
+                        <li v-for="point in rocketPoints" :key="point.key">
+                            <v-icon size="20">{{ point.icon }}</v-icon>
+                            <span>{{ $t(`home.rocket.points.${point.key}`) }}</span>
+                        </li>
+                    </ul>
+                    <v-btn id="btnRocketDemo" :to="'/rocket-demo'" color="primary" variant="flat" class="mt-5" prepend-icon="mdi-play">
+                        {{ $t('home.rocket.viewDemo') }}
+                    </v-btn>
+                </div>
+                <figure class="rocket-visual">
+                    <hero-rocket/>
+                    <figcaption>{{ $t('home.rocket.caption') }}</figcaption>
+                </figure>
+            </div>
+        </section>
+
         <section class="meteor-page pt-0">
             <div class="section-head">
                 <div class="meteor-eyebrow">{{ $t('home.why') }}</div>
@@ -114,12 +140,20 @@
 <script>
 import NewsContent from './news/NewsContent.vue'
 import HeroGrain from './HeroGrain.vue'
+import HeroRocket from './HeroRocket.vue'
 
 export default {
     name: 'HomePage',
-    components: { NewsContent, HeroGrain },
+    components: { NewsContent, HeroGrain, HeroRocket },
     data() {
         return {
+            // texts in the home.rocket.points messages
+            rocketPoints: [
+                { key: 'stability', icon: 'mdi-scale-balance' },
+                { key: 'flight', icon: 'mdi-chart-bell-curve' },
+                { key: 'motor', icon: 'mdi-fire' },
+                { key: 'qualified', icon: 'mdi-check-decagram-outline' }
+            ],
             // texts in the home.features messages
             features: [
                 { key: 'free', icon: 'mdi-currency-usd-off' },
@@ -363,6 +397,74 @@ export default {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+    }
+
+    /* Rocket design module */
+    .rocket-section {
+        padding-bottom: 32px !important;
+    }
+    .rocket-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px 40px;
+        align-items: center;
+        padding: 28px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid var(--meteor-border);
+        box-shadow: var(--meteor-shadow);
+    }
+    @media (min-width: 960px) {
+        .rocket-card {
+            grid-template-columns: 1fr 1.1fr;
+            padding: 36px;
+        }
+    }
+    .rocket-eyebrow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .rocket-body h2 {
+        margin: 6px 0 10px;
+    }
+    .rocket-body p {
+        color: rgba(15, 23, 42, .75);
+        line-height: 1.6;
+    }
+    .rocket-points {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        display: grid;
+        gap: 8px;
+    }
+    .rocket-points li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        line-height: 1.5;
+        color: rgba(15, 23, 42, .8);
+    }
+    .rocket-points .v-icon {
+        color: rgb(var(--v-theme-primary));
+        margin-top: 1px;
+    }
+    .rocket-visual {
+        margin: 0;
+        padding: 20px 16px 12px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(54, 81, 212, .06) 0%, rgba(14, 165, 233, .06) 100%);
+        border: 1px solid rgba(54, 81, 212, .12);
+    }
+    .rocket-visual figcaption {
+        margin-top: 8px;
+        text-align: center;
+        font-size: .75rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: rgba(15, 23, 42, .5);
     }
 
     /* Features */

@@ -19,6 +19,7 @@ export default {
         contact: 'Contatti',
         areYouSure: 'Sei sicuro?',
         newBadge: 'nuovo',
+        comingSoon: 'Presto disponibile',
         deleteTitle: 'Eliminare "{name}"'
     },
     language: {
@@ -75,6 +76,19 @@ export default {
             nozzle: { title: 'Ugello ottimale', text: 'Per impostazione predefinita Meteor calcola il miglior rapporto di espansione dell\'ugello' },
             advanced: { title: 'Configurazione avanzata', text: 'Regola il modello di calcolo con una configurazione avanzata' },
             dimensioning: { title: 'Dimensionamento dell\'ugello', text: 'Ottieni le lunghezze del convergente e del divergente del tuo ugello.' }
+        },
+        rocket: {
+            eyebrow: 'Nuovo modulo',
+            title: 'Progettazione del razzo',
+            text: 'Costruisci il razzo attorno al tuo motore: ogiva, tubo, alette e masse. Meteor verifica la sua stabilità e simula il volo con la curva di spinta del motore che hai progettato.',
+            points: {
+                stability: 'Stabilità: centro di pressione (Barrowman), centro di gravità e margine di stabilità al decollo e a fine combustione',
+                flight: 'Simulazione del volo: apogeo, velocità massima, velocità di uscita dalla rampa, apertura del paracadute e velocità di atterraggio',
+                motor: 'Usa la curva di spinta e la massa di propellente del tuo motore Meteor',
+                qualified: 'Risultati confrontati con OpenRocket: apogeo entro l\'1 %'
+            },
+            viewDemo: 'Vedi la demo',
+            caption: 'Horizon · motore Meteor V3 F54'
         },
         roadmap: 'Roadmap',
         nextFeatures: 'Prossime funzionalità',
@@ -404,6 +418,7 @@ export default {
         passwordMismatch: 'Le password non corrispondono'
     },
     rocket: {
+        demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',
         emptyTitle: 'Progetta il tuo razzo',
         emptyText: 'Apri un razzo salvato, o calcola prima un motore in Progettazione motore: la sua curva di spinta e la massa di propellente servono alla simulazione di volo.',
         openRocket: 'Apri un razzo',

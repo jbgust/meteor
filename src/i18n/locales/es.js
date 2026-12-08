@@ -19,6 +19,7 @@ export default {
         contact: 'Contacto',
         areYouSure: '¿Estás seguro?',
         newBadge: 'nuevo',
+        comingSoon: 'Próximamente',
         deleteTitle: '¿Eliminar "{name}"?'
     },
     language: {
@@ -75,6 +76,19 @@ export default {
             nozzle: { title: 'Tobera óptima', text: 'Por defecto, Meteor calcula la mejor relación de expansión de la tobera' },
             advanced: { title: 'Configuración avanzada', text: 'Ajusta el modelo de cálculo con una configuración avanzada' },
             dimensioning: { title: 'Dimensionado de la tobera', text: 'Obtén las longitudes del convergente y del divergente de tu tobera.' }
+        },
+        rocket: {
+            eyebrow: 'Nuevo módulo',
+            title: 'Diseño de cohetes',
+            text: 'Construye el cohete alrededor de tu motor: ojiva, tubo, aletas y masas. Meteor comprueba su estabilidad y simula su vuelo con la curva de empuje del motor que has diseñado.',
+            points: {
+                stability: 'Estabilidad: centro de presión (Barrowman), centro de gravedad y margen de estabilidad al despegue y al final de la combustión',
+                flight: 'Simulación del vuelo: apogeo, velocidad máxima, velocidad de salida de la rampa, apertura del paracaídas y velocidad de aterrizaje',
+                motor: 'Usa la curva de empuje y la masa de propelente de tu motor Meteor',
+                qualified: 'Resultados comparados con OpenRocket: apogeo con menos del 1 % de diferencia'
+            },
+            viewDemo: 'Ver la demo',
+            caption: 'Horizon · motor Meteor V3 F54'
         },
         roadmap: 'Hoja de ruta',
         nextFeatures: 'Próximas funciones',
@@ -404,6 +418,7 @@ export default {
         passwordMismatch: 'Las contraseñas no coinciden'
     },
     rocket: {
+        demoBanner: 'Cohete de demostración, solo lectura: el diseño de cohetes estará disponible próximamente.',
         emptyTitle: 'Diseña tu cohete',
         emptyText: 'Abre un cohete guardado, o calcula primero un motor en Diseño de motor: su curva de empuje y su masa de propelente se usan para la simulación de vuelo.',
         openRocket: 'Abrir un cohete',

@@ -21,6 +21,7 @@ export default {
         contact: 'Contact',
         areYouSure: 'Are you sure ?',
         newBadge: 'new',
+        comingSoon: 'Coming soon',
         deleteTitle: 'Delete "{name}"'
     },
     language: {
@@ -77,6 +78,19 @@ export default {
             nozzle: { title: 'Optimal nozzle design', text: 'By default Meteor computes the best nozzle expansion ratio' },
             advanced: { title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' },
             dimensioning: { title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' }
+        },
+        rocket: {
+            eyebrow: 'New module',
+            title: 'Rocket design',
+            text: 'Build the rocket around your motor: nose cone, body tube, fins and masses. Meteor checks its stability and simulates its flight with the thrust curve of the motor you designed.',
+            points: {
+                stability: 'Stability: center of pressure (Barrowman), center of gravity and stability margin at liftoff and burnout',
+                flight: 'Flight simulation: apogee, max velocity, rail exit velocity, parachute deployment and landing velocity',
+                motor: 'Uses the thrust curve and the propellant mass of your Meteor motor',
+                qualified: 'Results checked against OpenRocket: apogee within 1 %'
+            },
+            viewDemo: 'View demo',
+            caption: 'Horizon · Meteor V3 F54 motor'
         },
         roadmap: 'Roadmap',
         nextFeatures: 'Next features',
@@ -406,6 +420,7 @@ export default {
         passwordMismatch: 'Password don\'t match'
     },
     rocket: {
+        demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
         emptyTitle: 'Design your rocket',
         emptyText: 'Open a saved rocket, or compute a motor in Motor design first: its thrust curve and propellant mass are used for the flight simulation.',
         openRocket: 'Open a rocket',
