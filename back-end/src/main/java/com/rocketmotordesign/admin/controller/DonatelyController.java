@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.springframework.http.ResponseEntity.ok;
 
@@ -25,7 +26,8 @@ public class DonatelyController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("donations");
     private final DonatelyService donatelyService;
-    private static Map<LocalDate, DonationResponse> cachedResponses = new HashMap<>();
+    // shared by concurrent requests
+    private static final Map<LocalDate, DonationResponse> cachedResponses = new ConcurrentHashMap<>();
 
 
     public DonatelyController(DonatelyService donatelyService) {

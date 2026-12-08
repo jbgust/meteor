@@ -1,0 +1,18 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "files.exclude": {
+    "**/target": true
+  },
+  "sqltools.connections": [
+    {
+      "name": "METEOR dev (docker)",
+      "driver": "MySQL",
+      "server": "localhost",
+      "port": 3308,
+      "database": "meteor_dev",
+      "username": "root",
+      "password": "pass"
+    }
+  ]
+}

@@ -218,6 +218,10 @@ public class User implements UserDetails {
 		return Objects.equals(id, user.id);
 	}
 
+	public boolean isBetaTester() {
+		return roles.stream().anyMatch(role -> role.getName() == ERole.ROLE_BETA_TESTER);
+	}
+
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		return getRoles().stream()

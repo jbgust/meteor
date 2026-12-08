@@ -1,5 +1,6 @@
 package com.rocketmotordesign.controler;
 
+import com.rocketmotordesign.controler.request.StarGrainComputationRequest;
 import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Sets;
 import com.rocketmotordesign.controler.request.BurnRatePressureData;
@@ -146,7 +147,11 @@ public class ComputationControllerIT extends LegacySRMPropellant {
     @Test
     void shouldRunStarGrainComputation() throws Exception {
         // GIVEN
-        String request = jsonObjectMapper.writeValueAsString(getDefaultStarGrainRequest());
+        StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequest();
+        // the star grain number of calculation lines was limited to 200 by config (computation.star.limit.size),
+        // the expected results have been computed with 200 lines
+        starGrainRequest.getExtraConfig().setNumberOfCalculationLine(200);
+        String request = jsonObjectMapper.writeValueAsString(starGrainRequest);
 
         // WHEN
         ResultActions resultActions = mvc.perform(post("/compute/star")
@@ -168,9 +173,47 @@ public class ComputationControllerIT extends LegacySRMPropellant {
     }
 
     @Test
+    void shouldRejectStarGrainWithTooManyBranches() throws Exception {
+        // GIVEN
+        StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequest();
+        starGrainRequest.setPointCount(13);
+
+        // WHEN
+        ResultActions resultActions = mvc.perform(post("/compute/star")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonObjectMapper.writeValueAsString(starGrainRequest)));
+
+        //THEN
+        resultActions
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", is("A star grain can't have more than 12 branches.")));
+    }
+
+    @Test
+    void shouldRejectTooManyCalculationLines() throws Exception {
+        // GIVEN
+        HollowComputationRequest request = getDefaultRequest();
+        request.getExtraConfig().setNumberOfCalculationLine(100000);
+
+        // WHEN
+        ResultActions resultActions = mvc.perform(post("/compute")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonObjectMapper.writeValueAsString(request)));
+
+        //THEN
+        resultActions
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", is("The number of calculation lines should be between 1 and 1000.")));
+    }
+
+    @Test
     void shouldRunStarGrainComputationInImperial() throws Exception {
         // GIVEN
-        String request = jsonObjectMapper.writeValueAsString(getDefaultStarGrainRequestImperial());
+        StarGrainComputationRequest starGrainRequest = getDefaultStarGrainRequestImperial();
+        // the star grain number of calculation lines was limited to 200 by config (computation.star.limit.size),
+        // the expected results have been computed with 200 lines
+        starGrainRequest.getExtraConfig().setNumberOfCalculationLine(200);
+        String request = jsonObjectMapper.writeValueAsString(starGrainRequest);
 
         // WHEN
         ResultActions resultActions = mvc.perform(post("/compute/star")

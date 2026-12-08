@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+  
+    
+
+    {
+      "type": "java",
+      "name": "METEOR DEV",
+      "request": "launch",
+      "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
+      "projectName": "RocketMotorDesign",
+      "args": "--spring.profiles.active=dev",
+      "envFile": "${workspaceFolder}/.env",
+      "preLaunchTask": "docker: mysql",
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "METEOR DEV (sans démarrer Docker)",
+      "request": "launch",
+      "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
+      "projectName": "RocketMotorDesign",
+      "args": "--spring.profiles.active=dev",
+      "envFile": "${workspaceFolder}/.env",
+      "console": "internalConsole"
+    }
+  ]
+}
