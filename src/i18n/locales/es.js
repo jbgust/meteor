@@ -569,7 +569,8 @@ export default {
     rocket: {
         demoBanner: 'Cohete de demostración, solo lectura: el diseño de cohetes estará disponible próximamente.',
         emptyTitle: 'Diseña tu cohete',
-        emptyText: 'Abre un cohete guardado, o calcula primero un motor en Diseño de motor: su curva de empuje y su masa de propelente se usan para la simulación de vuelo.',
+        emptyText: 'Crea un cohete o abre un cohete guardado. Para simular el vuelo, calcula un motor en Diseño de motor: su curva de empuje y su masa de propelente se usan para la simulación.',
+        createRocket: 'Crear un cohete',
         openRocket: 'Abrir un cohete',
         newRocket: 'Nuevo cohete',
         saveAs: 'Guardar como',

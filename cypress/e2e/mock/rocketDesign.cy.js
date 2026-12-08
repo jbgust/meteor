@@ -135,9 +135,21 @@ describe('Rocket design', function() {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/rocketDesign')
 
-        cy.get('#rocketEmptyState').contains('Open a saved rocket, or compute a motor in Motor design first')
+        cy.get('#rocketEmptyState').contains('Create a rocket or open a saved one')
         cy.get('#btnGoToMotorDesign').click()
         cy.url().should('include', '/motorDesign')
+    })
+
+    it('Creates a rocket from the empty state', function() {
+        localStorage.removeItem('meteor-rocket-design')
+        cy.visit('/rocketDesign')
+
+        cy.get('#rocketEmptyState button').first().should('have.id', 'btnCreateRocketEmpty').and('contain', 'Create a rocket')
+        cy.get('#btnCreateRocketEmpty').click()
+
+        cy.get('#rocketEmptyState').should('not.exist')
+        cy.get('#rocketName').contains('New rocket')
+        cy.get('#rocketNoMotor').should('be.visible')
     })
 
     it('Computes automatically the rocket with the last motor', function() {

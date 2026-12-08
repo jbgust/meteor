@@ -569,7 +569,8 @@ export default {
     rocket: {
         demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
         emptyTitle: 'Concevez votre fusée',
-        emptyText: 'Ouvrez une fusée enregistrée, ou calculez d\'abord un moteur dans Conception moteur : sa courbe de poussée et sa masse de propergol servent à la simulation de vol.',
+        emptyText: 'Créez une fusée ou ouvrez une fusée enregistrée. Pour simuler le vol, calculez un moteur dans Conception moteur : sa courbe de poussée et sa masse de propergol servent à la simulation.',
+        createRocket: 'Créer une fusée',
         openRocket: 'Ouvrir une fusée',
         newRocket: 'Nouvelle fusée',
         saveAs: 'Enregistrer sous',

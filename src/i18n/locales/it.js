@@ -569,7 +569,8 @@ export default {
     rocket: {
         demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',
         emptyTitle: 'Progetta il tuo razzo',
-        emptyText: 'Apri un razzo salvato, o calcola prima un motore in Progettazione motore: la sua curva di spinta e la massa di propellente servono alla simulazione di volo.',
+        emptyText: 'Crea un razzo o apri un razzo salvato. Per simulare il volo, calcola un motore in Progettazione motore: la sua curva di spinta e la massa di propellente servono alla simulazione.',
+        createRocket: 'Crea un razzo',
         openRocket: 'Apri un razzo',
         newRocket: 'Nuovo razzo',
         saveAs: 'Salva con nome',

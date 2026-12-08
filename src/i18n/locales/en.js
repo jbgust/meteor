@@ -571,7 +571,8 @@ export default {
     rocket: {
         demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
         emptyTitle: 'Design your rocket',
-        emptyText: 'Open a saved rocket, or compute a motor in Motor design first: its thrust curve and propellant mass are used for the flight simulation.',
+        emptyText: 'Create a rocket or open a saved one. To simulate the flight, compute a motor in Motor design: its thrust curve and propellant mass are used for the simulation.',
+        createRocket: 'Create a rocket',
         openRocket: 'Open a rocket',
         newRocket: 'New rocket',
         saveAs: 'Save as',

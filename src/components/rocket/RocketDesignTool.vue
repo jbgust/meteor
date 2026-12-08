@@ -1,12 +1,15 @@
 <template>
     <v-layout full-height class="design-tool rocket-tool">
         <v-container fluid>
-            <!-- No rocket yet: open a saved rocket or design a motor first -->
+            <!-- No rocket yet: create one, open a saved rocket or design a motor first -->
             <v-card v-if="!form" id="rocketEmptyState" class="empty-state mx-auto">
                 <v-icon size="56" color="primary">mdi-rocket-outline</v-icon>
                 <h2 class="result-title mt-3">{{ $t('rocket.emptyTitle') }}</h2>
                 <p class="text-medium-emphasis mt-2" id="noMotorAlert">{{ $t('rocket.emptyText') }}</p>
                 <div class="d-flex flex-wrap justify-center ga-3 mt-5">
+                    <v-btn id="btnCreateRocketEmpty" color="primary" variant="flat" prepend-icon="mdi-file-plus-outline" @click="newRocket">
+                        {{ $t('rocket.createRocket') }}
+                    </v-btn>
                     <v-btn id="btnOpenRocketEmpty" color="primary" variant="tonal" prepend-icon="mdi-folder-open-outline" @click="$refs.rocketSelect.show()">
                         {{ $t('rocket.openRocket') }}
                     </v-btn>
