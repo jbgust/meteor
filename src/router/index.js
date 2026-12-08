@@ -114,11 +114,20 @@ router.beforeEach(to => {
 })
 
 // After a deployment, a tab opened on the previous version asks for chunks that no longer exist:
-// load the page again to get the new version.
+// load the page again to get the new version. Only once per path: if the chunk still fails to load after
+// the reload, reloading again would loop forever.
+const RELOAD_KEY_PREFIX = 'reload-after-deploy:'
+
 router.onError((error, to) => {
     if (/dynamically imported module|Importing a module script failed/.test(error.message)) {
-        window.location.assign(to.fullPath)
+        const key = RELOAD_KEY_PREFIX + to.fullPath
+        if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1')
+            window.location.assign(to.fullPath)
+        }
     }
 })
+
+router.afterEach(to => sessionStorage.removeItem(RELOAD_KEY_PREFIX + to.fullPath))
 
 export default router
