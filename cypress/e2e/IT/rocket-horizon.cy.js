@@ -35,7 +35,7 @@ const horizon = {
         { name: 'Support parachute', massInGram: 26.6, position: 362.5 },
         { name: 'SEP', massInGram: 92, position: 720 }
     ],
-    motor: { length: 109, diameter: 32, dryMassInGram: 70 },
+    motor: { length: 155, diameter: 32, dryMassInGram: 93 },
     flight: {
         railLengthInMeter: 2,
         launchAltitudeInMeter: 0,
