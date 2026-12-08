@@ -31,10 +31,14 @@
 
                 <v-card>
                     <v-card-title class="dialog-title">
-                        {{ $t('run.failed') }}
+                        {{ serverBusy ? $t('run.serverBusyTitle') : $t('run.failed') }}
                     </v-card-title>
 
                     <v-card-text class="mt-5">
+                        <v-alert v-if="serverBusy" id="serverBusyMessage" type="warning" variant="tonal" icon="mdi-timer-sand" :title="errorMessage">
+                            {{ errorDetail }}
+                        </v-alert>
+                        <template v-else>
                         <v-textarea readonly variant="outlined"
                                     v-show="errorDetail == null"
                                     v-model="errorMessage"/>
@@ -43,6 +47,7 @@
                                     :label="errorMessage"
                                     v-show="errorDetail !== null"
                                     v-model="errorDetail"/>
+                        </template>
                     </v-card-text>
 
                     <v-divider></v-divider>
@@ -95,6 +100,7 @@ export default {
             errorMessage: null,
             errorDetail: null,
             showError: false,
+            serverBusy: false,
             disabledButtons: false,
             loading: false
         }
@@ -186,7 +192,13 @@ export default {
                         console.error(error)
                         component.loading = false
 
-                        if (!(error.response && error.response.status === 401)) {
+                        component.serverBusy = !!(error.response && error.response.status === 503)
+                        if (component.serverBusy) {
+                            // heavy computations queue full: the user only has to try again
+                            component.errorMessage = component.$t('run.serverBusy')
+                            component.errorDetail = component.$t('run.serverBusyDetail')
+                            component.showError = true
+                        } else if (!(error.response && error.response.status === 401)) {
                             if (error.response && error.response.data) {
                                 component.errorMessage = error.response.data.message
                             } else {

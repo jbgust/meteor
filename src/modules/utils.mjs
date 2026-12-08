@@ -26,6 +26,11 @@ export function isTokenValid(accessToken) {
     return jsonToken && jsonToken.exp * 1000 > Date.now() ? jsonToken : false
 }
 
+// tokens issued before the beta tester role have no betaTester claim: they are not beta testers
+export function isBetaTester(accessToken) {
+    return isTokenValid(accessToken).betaTester === true
+}
+
 export function scrollToElement(elementId, options = { behavior: "smooth", block: "start", inline: "start" }) {
     const elementById = document.getElementById(elementId)
     if(elementById) {

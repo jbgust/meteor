@@ -21,6 +21,7 @@ export default {
         contact: 'Contact',
         areYouSure: 'Are you sure ?',
         newBadge: 'new',
+        comingSoon: 'Coming soon',
         deleteTitle: 'Delete "{name}"'
     },
     language: {
@@ -32,7 +33,8 @@ export default {
         motorDesign: 'Motor design',
         demo: 'Demo',
         learn: 'Learn rocketry',
-        subtitle: 'Solid rocket motor design'
+        subtitle: 'Solid rocket motor design',
+        rocketDesign: 'Rocket design'
     },
     footer: {
         tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',
@@ -77,10 +79,22 @@ export default {
             advanced: { title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' },
             dimensioning: { title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' }
         },
+        rocket: {
+            eyebrow: 'New module',
+            title: 'Rocket design',
+            text: 'Build the rocket around your motor: nose cone, body tube, fins and masses. Meteor checks its stability and simulates its flight with the thrust curve of the motor you designed.',
+            points: {
+                stability: 'Stability: center of pressure (Barrowman), center of gravity and stability margin at liftoff and burnout',
+                flight: 'Flight simulation: apogee, max velocity, rail exit velocity, parachute deployment and landing velocity',
+                motor: 'Uses the thrust curve and the propellant mass of your Meteor motor',
+                qualified: 'Results checked against OpenRocket: apogee within 1 %'
+            },
+            viewDemo: 'View demo',
+            caption: 'Horizon · Meteor V3 F54 motor'
+        },
         roadmap: 'Roadmap',
         nextFeatures: 'Next features',
         roadmapItems: {
-            star: 'New way to compute star grain, (contribution needed, feel free to contact us)',
             erosive: 'Erosive burning design helper',
             compare: 'Comparison of multiple motor configurations on one same graph',
             optimization: 'Automatic optimization of the configuration (ex: finding best grain core diameter)'
@@ -136,6 +150,7 @@ export default {
         simulation: 'Simulation',
         thrustCurve: 'Thrust curve',
         propellantDeleted: 'You have deleted the propellant for this motor, please choose a new one',
+        motorNotFound: 'This motor no longer exists',
         motorInvalid: 'Your motor "{name}" is invalid',
         motorSaved: 'Motor saved',
         saveFailed: 'Saving failed due to unkonw reason! Please contact the support.',
@@ -175,8 +190,7 @@ export default {
             HOLLOW: 'Hollow cylinder',
             MOON_BURNER: 'Moon burner',
             ROD_TUBE: 'Rod and tube',
-            STAR: 'Star',
-            starUnavailable: 'Star (not available)'
+            STAR: 'Star'
         },
         surfaces: {
             exposed: 'Exposed',
@@ -237,6 +251,9 @@ export default {
         readDocumentation: 'Read documentation',
         inProgress: 'Computation in progress ...',
         unknownError: 'Computation failed due to unknown error',
+        serverBusyTitle: 'Server busy',
+        serverBusy: 'METEOR is busy: many motors are being computed right now.',
+        serverBusyDetail: 'Star, finocyl, C-slot, moon burner and end burner grains are computed one after the other to protect the server, and the waiting queue is full. Your motor is fine: please try again in a few moments.',
         dimensionsError: 'The \'combustion chamber length\' should be >= \'grain segment length\' times \'number of segment\'. Otherwise your grain configuration will not fit into your motor. Increase your combustion chamber length and/or decrease : grain segment length, number of segment.'
     },
     advanced: {
@@ -359,25 +376,174 @@ export default {
         exportChart: 'Export chart'
     },
     help: {
+        eyebrow: 'Documentation',
+        close: 'Close',
         title: 'Meteor Manual',
-        contents: 'Help content',
+        contents: 'Contents',
         sections: {
-            hollow: 'Hollow cylinder grain settings',
-            rasp: 'RASP export and OpenRocket',
-            finocyl: 'Finocyl grain settings',
-            star: 'Star grain settings',
-            moonburner: 'Moon burner grain settings',
-            rodTube: 'Rod and tube grain settings',
-            cSlot: 'C slot grain settings',
-            endburner: 'End burner grain settings'
+            start: 'Getting started',
+            propellant: 'Propellants',
+            grains: 'Grain configurations',
+            results: 'Results',
+            nozzle: 'Nozzle',
+            advanced: 'Advanced settings',
+            save: 'Save, open and units',
+            rasp: 'RASP export and OpenRocket'
         },
-        outerSurface: 'Outer surface',
-        endSurface: 'End surface',
-        coreSurface: 'Core surface',
-        surfaces: 'When the surface is set to \'Exposed\' it\'s meam that the surface is exposed to the combustion. If set to \'Inhibited\' the surface will not burn.',
-        raspIntro: 'With RASP export, you can use the motor you design in other application like <a href="http://openrocket.info/" target="_blank">OpenRocket</a>. OpenRocket is a free, fully featured model rocket simulator that allows you to design and simulate your rockets before you build and flying them.',
-        raspImport: 'See here to find how import RASP file in OpenRocket :',
-        raspFormat: 'If you want more information about RASP format :'
+        start: {
+            intro: 'Meteor computes the performance of a solid rocket motor from its propellant, its grain and its nozzle throat, with the model of Richard Nakka\'s SRM Excel file (JSRM library).',
+            steps: {
+                propellant: 'Choose a <b>propellant</b>: a built-in one or your own custom propellant.',
+                chamber: 'Enter the <b>combustion chamber</b> diameter and length (from the bulkhead to the throat) and the <b>throat diameter</b> of the nozzle.',
+                grain: 'Choose the <b>grain configuration</b> and fill its dimensions: the preview draws the grain as you type.',
+                compute: 'Click <b>Submit</b> to compute the motor.',
+                results: 'Read the <b>results</b>: motor class, thrust curve, pressure, warnings and nozzle dimensions.',
+                save: '<b>Save</b> your motor in your account, compare it with the previous one or export it to RASP.'
+            },
+            rocket: 'Once your motor is computed, the Rocket design screen uses its thrust curve and propellant mass to check the stability of your rocket and simulate its flight.'
+        },
+        propellant: {
+            builtIn: 'Built-in propellants, with the burn rate data of Richard Nakka:',
+            customTitle: 'Custom propellants',
+            custom: 'With Manage propellant, create your own propellant: density, specific heat ratio, molar mass (try 45 if you don\'t know it), chamber temperature or C*, burn rate coefficient and pressure exponent. The values are saved in your account.',
+            burnRate: 'When the burn rate law changes with the pressure, use the complex burn rate: one burn rate coefficient and pressure exponent per pressure interval. The intervals must not overlap and must cover all the pressures reached in the chamber, otherwise the computation fails. The burn rate coefficient is not the same in SI and in Imperial units.'
+        },
+        grains: {
+            intro: 'The grain is made of one or more segments of the same shape, placed in the combustion chamber. Their total length must not exceed the chamber length.',
+            motorAlt: 'Motor: combustion chamber, grain segments and nozzle',
+            preview: 'The preview draws the cross-section of the grain as you fill the form, and its animation shows how the grain burns.',
+            surfacesTitle: 'Burning surfaces',
+            surfaces: 'When a surface is \'Exposed\', it burns. When it is \'Inhibited\' (covered with a liner or glued to the casing), it does not burn.',
+            outerSurface: 'Outer surface',
+            endSurface: 'End surfaces',
+            coreSurface: 'Core surface'
+        },
+        grainTexts: {
+            hollow: 'Cylinder with a central core (BATES grain when the ends are exposed): the simplest grain to cast, with a fairly neutral thrust.',
+            finocyl: 'Core with fins (slots) around it: the fins increase the burning surface at ignition and give a high initial thrust.',
+            star: 'Star shaped core: outer and inner diameters, star diameter (tips of the branches) and number of branches. It gives a nearly constant burning surface.',
+            moonburner: 'Hollow cylinder whose core is offset from the axis: a long, decreasing thrust, often used for sustainer motors.',
+            rodTube: 'A tube and a rod placed in its center burn at the same time: the burning surface stays nearly constant.',
+            cSlot: 'Grain with a longitudinal slot, with or without a central core: the slot increases the initial burning surface.',
+            endburner: 'The grain burns from its aft end, like a cigarette: low thrust during a long time. A hole can be drilled in the end to increase the initial thrust.'
+        },
+        results: {
+            intro: 'After the computation, Meteor shows the motor performance:',
+            items: {
+                class: 'Letter of the total impulse class followed by the average thrust in newtons, for example H190.',
+                totalImpulse: 'Integral of the thrust over the burn time.',
+                specificImpulse: 'Total impulse divided by the propellant weight: the efficiency of the propellant and the nozzle.',
+                thrust: 'Highest thrust of the curve.',
+                pressure: 'Highest chamber pressure: check that your casing and closures withstand it with a safety margin.',
+                exitSpeed: 'Speed of the gases at the nozzle exit, in Mach.',
+                grainMass: 'Mass of propellant at ignition.'
+            },
+            charts: 'The chart shows the thrust, the chamber pressure, the KN, the mass flow rate and the grain mass versus time. You can export the chart.',
+            compare: 'Each computation is compared with the previous one: the previous values are shown next to the new ones and on the chart. Use a motor as a reference to compare all the following computations with it.',
+            warningsTitle: 'Warnings',
+            portThroatTitle: 'Port-to-throat ratio.'
+        },
+        nozzle: {
+            optimal: 'By default, Meteor computes the optimal expansion ratio of the nozzle for the ambient pressure, and the nozzle exit diameter. You can set your own expansion ratio in the advanced settings.',
+            tool: 'The Nozzle design tool gives the convergence and divergence lengths of your nozzle from their angles.'
+        },
+        advanced: {
+            intro: 'The advanced settings adjust the computation model. Keep the default values if you don\'t know them.',
+            setting: 'Setting',
+            defaultValue: 'Default',
+            description: 'Description',
+            items: {
+                densityRatio: 'Ratio between the real density of your grain and the ideal density of the propellant (air bubbles, casting quality).',
+                combustionEfficiency: 'Part of the theoretical energy actually released by the combustion.',
+                nozzleEfficiency: 'Losses of the nozzle: divergence, friction, two-phase flow.',
+                nozzleErosion: 'Increase of the throat diameter during the burn.',
+                ambientPressure: 'Pressure around the nozzle exit: 0.101 MPa at sea level.',
+                erosiveThreshold: 'Port-to-throat area ratio below which erosive burning is computed.',
+                erosiveVelocity: 'Strength of the erosive burning, 0 to ignore it.',
+                optimalNozzle: 'Compute the optimal expansion ratio. Uncheck it to enter your own nozzle expansion ratio.'
+            }
+        },
+        save: {
+            account: 'Sign up to save your motors and your custom propellants in your account and open them from any computer.',
+            actions: 'The toolbar creates a new motor, duplicates, opens and saves the current one. Restore last motor configuration brings back the motor of your previous computation.',
+            units: 'Choose METRIC or IMPERIAL units above the form. Changing the unit <b>doesn\'t convert the values</b> already entered: check them, in the advanced settings and in your custom propellants too.'
+        },
+        rasp: {
+            intro: 'The RASP export saves the thrust curve of your motor in a .eng file, used by other applications like <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, a free model rocket simulator.',
+            fields: 'Enter the motor diameter, length and total weight (casing and propellant) and the available delays: dashes between the delays, 0 for an ejection charge without delay, P for a plugged motor.',
+            import: 'In OpenRocket, add the folder containing your .eng file to the user-defined thrust curves in the preferences: your motor is then available in the motor list.',
+            format: 'More information about the RASP format:'
+        }
+    },
+    rocketHelp: {
+        title: 'Rocket design manual',
+        sections: {
+            start: 'Getting started',
+            conventions: 'Conventions',
+            structure: 'Structure',
+            motor: 'Motor',
+            flight: 'Flight',
+            results: 'Results',
+            model: 'Model and limits'
+        },
+        start: {
+            intro: 'Rocket design builds a single stage rocket around the motor computed in Motor design, checks its stability and simulates its flight.',
+            steps: {
+                motor: 'Compute a <b>motor</b> in Motor design, or open a saved rocket.',
+                structure: 'Describe the <b>structure</b>: nose cone, body tube and fins, with their mass.',
+                masses: 'Add the <b>other masses</b> (parachute, electronics, payload) at their position.',
+                flight: 'Set the <b>flight</b>: launch rail, drag coefficient, parachute and its deployment.',
+                results: 'The <b>results</b> are computed automatically after each change: stability, apogee, velocities and warnings.',
+                save: '<b>Save</b> the rocket in your account to open it again later.'
+            }
+        },
+        conventions: {
+            units: 'Lengths are in millimeters and masses in grams, except the rail length and the site altitude, in meters.',
+            positions: 'Positions are measured from the nose tip. The masses are placed at their center of gravity.',
+            motor: 'The aft end of the motor is flush with the aft end of the body tube.',
+            diameter: 'The body tube outer diameter is the reference diameter of the rocket: the stability margin is given in calibers of this diameter. The motor diameter can be equal to it (minimum diameter rocket).'
+        },
+        structure: {
+            noseCone: 'Tangent ogive, conical or parabolic, with its length and mass. Its center of gravity is computed as a thin shell.',
+            bodyTube: 'Length, outer diameter and mass of the tube. Its center of gravity is at the middle of the tube. If your rocket has several tubes, enter their total length with a zero mass and add the mass of each tube as an other mass at its own center of gravity.',
+            fins: 'Trapezoidal fins, from 3 to 8. The mass is the mass of the whole fin set.',
+            noseSide: 'nose',
+            masses: 'Parachute, electronics, couplers, payload: enter each mass at the position of its center of gravity. They are drawn on the rocket and move its center of gravity.'
+        },
+        motor: {
+            curve: 'The thrust curve and the propellant mass come from Motor design: use the motor of your last computation or edit the saved motor of the rocket.',
+            dimensions: 'Enter the length, the diameter and the dry mass of the motor (casing, nozzle, closures): they are not computed by Motor design.'
+        },
+        flight: {
+            railLengthInMeter: 'Length of the launch rail or rod: the rocket is guided until it leaves it.',
+            launchAltitudeInMeter: 'Altitude of the launch site, for the air density (ISA standard atmosphere).',
+            dragCoefficient: 'Drag coefficient of the rocket, constant during the flight. Usually 0.4 to 0.6: OpenRocket gives it for your rocket.',
+            parachuteDiameter: 'Empty when there is no parachute.',
+            parachuteDragCoefficient: 'About 0.8 for a round parachute.',
+            ejectionDelayInSecond: 'Delay before the deployment of the parachute. Empty: deployment at apogee.',
+            burnout: 'pyrotechnic delay of the motor, the delay starts at burnout.',
+            apogee: 'altimeter, the delay starts at apogee.'
+        },
+        results: {
+            stabilityMargin: 'Distance between the center of gravity and the center of pressure, in calibers. Between 1 and 3 calibers the rocket is stable, below 1 it is unstable, above 3 it is overstable and weathercocks into the wind. The margin at burnout is given too.',
+            cp: 'Center of pressure, computed with the Barrowman equations (nose cone and fins).',
+            liftoffCg: 'Center of gravity with the full motor. It moves forward during the burn.',
+            apogee: 'Highest altitude above the launch site, and the time to reach it.',
+            maxVelocity: 'Highest velocity and Mach number. Above Mach 0.8 the results are less accurate.',
+            railExitVelocity: 'Velocity when the rocket leaves the rail: at least 15 m/s for a stable flight.',
+            optimalEjectionDelay: 'Delay between burnout and apogee: the best motor delay. The parachute should open below 20 m/s.',
+            groundHitVelocity: 'Descent velocity under parachute: 7 m/s at most.',
+            warnings: 'Warnings explain what to change when a value is out of these limits.'
+        },
+        model: {
+            stability: 'Stability: Barrowman equations for the nose cone and the fins (the body tube has no normal force), at zero angle of attack.',
+            flight: 'Flight: vertical simulation with one degree of freedom, Runge-Kutta 4 integration, ISA standard atmosphere, propellant mass consumed in proportion to the impulse.',
+            drag: 'Drag: the drag coefficient you enter, constant during the whole flight.',
+            limits: 'Not simulated: wind, angle of attack, rocket attitude, drag rise near Mach 1. Check your rocket with a dedicated tool before flying.',
+            qualificationTitle: 'Comparison with OpenRocket',
+            qualification: 'The algorithms are checked against an OpenRocket simulation of the Horizon rocket with the METEOR V3 F54 motor (the rocket of the demo): the results are within a few percent.',
+            descent: 'Before the deployment, OpenRocket simulates the rocket falling with an angle of attack, which slows it down: the deployment velocity computed by Meteor is a bit higher (20.6 m/s against 19.3 m/s).'
+        }
     },
     auth: {
         email: 'E-mail',
@@ -401,6 +567,156 @@ export default {
         newLinkButton: 'Click here to get a new link',
         changePassword: 'Change password',
         passwordMismatch: 'Password don\'t match'
+    },
+    rocket: {
+        demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
+        emptyTitle: 'Design your rocket',
+        emptyText: 'Open a saved rocket, or compute a motor in Motor design first: its thrust curve and propellant mass are used for the flight simulation.',
+        openRocket: 'Open a rocket',
+        newRocket: 'New rocket',
+        saveAs: 'Save as',
+        untitled: 'New rocket',
+        unsaved: 'not saved',
+        saved: 'Rocket saved',
+        saveFailed: 'Saving failed, please try again',
+        editMotor: 'Edit the motor',
+        goToMotorDesign: 'Design a motor',
+        noMotorName: 'Motor without name',
+        motorMissing: 'No thrust curve: use the motor of your last computation or design a motor.',
+        useLastMotor: 'Use the last computed motor ({name})',
+        propellantMass: 'Propellant',
+        addMass: 'Add a mass',
+        removeMass: 'Remove the mass',
+        stability: 'Stability',
+        flight: 'Flight',
+        disclaimer: 'Vertical flight without wind, stability with the Barrowman equations. Results are estimates: check your rocket with a dedicated tool before flying.',
+        tabs: {
+            structure: 'Structure',
+            motor: 'Motor',
+            flight: 'Flight'
+        },
+        sections: {
+            noseCone: 'Nose cone',
+            bodyTube: 'Body tube',
+            fins: 'Fins',
+            masses: 'Other masses',
+            motor: 'Motor',
+            motorMount: 'Motor dimensions',
+            launch: 'Launch',
+            recovery: 'Recovery'
+        },
+        legend: {
+            cg: 'Center of gravity',
+            cp: 'Center of pressure',
+            motor: 'Motor',
+            masses: 'Other masses',
+            hint: 'Click a part to edit it',
+            liftoff: 'Liftoff',
+            burnout: 'Burnout'
+        },
+        mass: {
+            eyebrow: 'Structure',
+            title: 'Masses',
+            noseCone: 'Nose cone',
+            bodyTube: 'Body tube',
+            fins: 'Fins',
+            masses: 'Other masses',
+            motorDry: 'Motor (dry)',
+            propellant: 'Propellant',
+            withoutMotor: 'Without motor'
+        },
+        motor: {
+            totalImpulse: 'Total impulse',
+            averageThrust: 'Average thrust',
+            burnTime: 'Burn time'
+        },
+        shapes: {
+            OGIVE: 'Tangent ogive',
+            CONICAL: 'Conical',
+            PARABOLIC: 'Parabolic'
+        },
+        fields: {
+            shape: 'Shape',
+            length: 'Length',
+            diameter: 'Diameter',
+            massInGram: 'Mass',
+            count: 'Number of fins',
+            rootChord: 'Root chord',
+            tipChord: 'Tip chord',
+            span: 'Span',
+            sweepLength: 'Sweep length',
+            distanceFromAftEnd: 'Distance from aft end',
+            dryMassInGram: 'Dry mass',
+            railLengthInMeter: 'Rail length',
+            launchAltitudeInMeter: 'Site altitude',
+            dragCoefficient: 'Drag coefficient',
+            parachuteDiameter: 'Parachute diameter',
+            parachuteDragCoefficient: 'Parachute Cd',
+            ejectionDelayInSecond: 'Ejection delay',
+            deploymentEvent: 'Parachute deployment',
+            name: 'Name',
+            position: 'Position'
+        },
+        deployment: {
+            BURNOUT: 'Motor delay',
+            APOGEE: 'Electronic (after apogee)'
+        },
+        hints: {
+            sweepLength: 'Between root and tip leading edges',
+            finsMass: 'All the fins',
+            dryMass: 'Casing, nozzle, closures',
+            dragCoefficient: 'Usually 0.4 to 0.6',
+            parachuteDiameter: 'Empty: no parachute',
+            ejectionDelay: 'After burnout, empty: at apogee',
+            ejectionDelayApogee: 'After apogee, empty: at apogee',
+            position: 'Position of the center of each mass, from the nose tip.'
+        },
+        results: {
+            stabilityMargin: 'Stability margin',
+            burnoutStabilityMargin: 'Margin at burnout',
+            cp: 'Center of pressure (from the tip)',
+            liftoffCg: 'Center of gravity at liftoff',
+            burnoutCg: 'Center of gravity at burnout',
+            liftoffMass: 'Liftoff mass',
+            burnoutMass: 'Burnout mass',
+            apogee: 'Apogee',
+            maxVelocity: 'Max velocity',
+            railExitVelocity: 'Rail exit velocity',
+            groundHitVelocity: 'Landing velocity',
+            maxAcceleration: 'Max acceleration',
+            burnoutAltitude: 'Burnout altitude',
+            optimalEjectionDelay: 'Optimal ejection delay',
+            deploymentAltitude: 'Deployment altitude',
+            flightTime: 'Flight time'
+        },
+        status: {
+            UNSTABLE: 'Unstable',
+            STABLE: 'Stable',
+            OVERSTABLE: 'Overstable'
+        },
+        warnings: {
+            UNSTABLE: 'The rocket is unstable: the stability margin should be at least 1 caliber. Use bigger fins or add mass in the nose.',
+            OVERSTABLE: 'The rocket is overstable (margin above 3 calibers): it will weathercock into the wind.',
+            NO_LIFTOFF: 'The thrust of the motor is too low to lift off the rocket.',
+            LOW_RAIL_EXIT_VELOCITY: 'The rail exit velocity is below 15 m/s: use a longer rail or a more powerful motor.',
+            NO_PARACHUTE: 'No parachute: the rocket falls freely.',
+            DEPLOYMENT_AFTER_LANDING: 'The ejection delay is too long: the rocket lands before the parachute deployment.',
+            HIGH_DEPLOYMENT_VELOCITY: 'The parachute is deployed above 20 m/s: adjust the ejection delay to the optimal one.',
+            HIGH_LANDING_VELOCITY: 'The landing velocity is above 7 m/s: use a bigger parachute.',
+            TRANSONIC: 'The rocket goes faster than Mach 0.8: the drag rise near Mach 1 is not simulated, results are less accurate.'
+        },
+        list: {
+            title: 'My rockets',
+            empty: 'No saved rocket',
+            open: 'Open',
+            loadFailed: 'Failed to retrieve the rocket list',
+            deleteFailed: 'Delete action failed'
+        },
+        chart: {
+            time: 'Time (s)',
+            altitude: 'Altitude',
+            velocity: 'Velocity'
+        }
     },
     validation: {
         required: 'Field is required',

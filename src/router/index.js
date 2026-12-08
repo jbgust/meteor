@@ -7,8 +7,9 @@ import TokenValidator from '@/components/authentication/TokenValidator.vue'
 import Home from '@/components/Home.vue'
 // loaded on demand: it pulls amCharts, the largest dependency
 const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
+const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue')
 import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
-import { isTokenValid } from '@/modules/utils.mjs'
+import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
 
 const routes = [
@@ -79,6 +80,25 @@ const routes = [
             demo: false
         }
     },
+    {
+        path: '/rocket-demo',
+        name: 'Demo : Rocket design',
+        component: RocketDesignTool,
+        props: {
+            demo: true
+        },
+        meta: {
+            publicAccess: true
+        }
+    },
+    {
+        path: '/rocketDesign',
+        name: 'Rocket design',
+        component: RocketDesignTool,
+        meta: {
+            betaTester: true
+        }
+    },
     { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]
 
@@ -88,16 +108,26 @@ const router = createRouter({
 })
 
 router.beforeEach(to => {
-    const isLogged = isTokenValid(localStorage.getItem(TOKEN_STORAGE_KEY))
-    if (!to.meta.publicAccess && !isLogged) return { name: 'Signin' }
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (!to.meta.publicAccess && !isTokenValid(token)) return { name: 'Signin' }
+    if (to.meta.betaTester && !isBetaTester(token)) return { path: '/home' }
 })
 
 // After a deployment, a tab opened on the previous version asks for chunks that no longer exist:
-// load the page again to get the new version.
+// load the page again to get the new version. Only once per path: if the chunk still fails to load after
+// the reload, reloading again would loop forever.
+const RELOAD_KEY_PREFIX = 'reload-after-deploy:'
+
 router.onError((error, to) => {
     if (/dynamically imported module|Importing a module script failed/.test(error.message)) {
-        window.location.assign(to.fullPath)
+        const key = RELOAD_KEY_PREFIX + to.fullPath
+        if (!sessionStorage.getItem(key)) {
+            sessionStorage.setItem(key, '1')
+            window.location.assign(to.fullPath)
+        }
     }
 })
+
+router.afterEach(to => sessionStorage.removeItem(RELOAD_KEY_PREFIX + to.fullPath))
 
 export default router

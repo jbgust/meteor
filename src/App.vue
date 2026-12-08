@@ -11,8 +11,12 @@
 
             <nav class="main-nav hidden-sm-and-down">
                 <v-btn variant="text" :to="'/motorDesign'" :title="$t('nav.motorDesign')">
-                    <v-icon start id="btnMeteor">mdi-rocket-launch</v-icon>
+                    <v-icon start id="btnMeteor" :icon="nozzleIcon"/>
                     <span class="nav-label">{{ $t('nav.motorDesign') }}</span>
+                </v-btn>
+                <v-btn variant="text" :to="'/rocketDesign'" :title="$t('nav.rocketDesign')" v-if="isBetaTester">
+                    <v-icon start id="btnRocket">mdi-rocket-outline</v-icon>
+                    <span class="nav-label">{{ $t('nav.rocketDesign') }}</span>
                 </v-btn>
                 <v-btn variant="text" :to="'/learn'" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <v-icon start id="btnLearn">mdi-school-outline</v-icon>
@@ -58,7 +62,8 @@
             </div>
             <v-list nav density="comfortable" color="primary">
                 <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" :title="$t('nav.home')"/>
-                <v-list-item :to="'/motorDesign'" prepend-icon="mdi-rocket-launch" :title="$t('nav.motorDesign')"/>
+                <v-list-item :to="'/motorDesign'" :prepend-icon="nozzleIcon" :title="$t('nav.motorDesign')"/>
+                <v-list-item :to="'/rocketDesign'" v-if="isBetaTester" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')"/>
                 <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')"/>
                 <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <template v-slot:append v-if="highlightNewsFct1">
@@ -122,6 +127,8 @@ import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
+// de Laval nozzle of a rocket motor: chamber, throat, divergent bell (no nozzle icon in Material Design Icons)
+const NOZZLE_ICON = 'svg:M7,1H17V8L13.5,11Q14,17 21,23H3Q10,17 10.5,11L7,8ZM9,3V6.5H15V3Z'
 export default {
     name: 'app',
     components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
@@ -145,6 +152,7 @@ export default {
         })
     },
     data: () => ({
+        nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
         lostConnectDialog: false,
@@ -166,7 +174,7 @@ export default {
         ...mapActions('authentication', ['loadToken', 'clearToken'])
     },
     computed: {
-        ...mapGetters('authentication', ['isLogged']),
+        ...mapGetters('authentication', ['isLogged', 'isBetaTester']),
         // Christmas decoration of the app bar, from December 1st to Epiphany (January 6th)
         isChristmasSeason() {
             const today = new Date()

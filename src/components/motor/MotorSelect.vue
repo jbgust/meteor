@@ -111,8 +111,11 @@ export default {
                 this.loadMotors(this.displayError)
             }
         },
-        customPropellants(newValue) {
-            this.customPropellantIds = newValue.map(propellant => propellant.id)
+        customPropellants: {
+            handler(newValue) {
+                this.customPropellantIds = (newValue || []).map(propellant => propellant.id)
+            },
+            immediate: true
         }
     },
     methods: {

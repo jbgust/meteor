@@ -19,6 +19,7 @@ export default {
         contact: 'Contacto',
         areYouSure: '¿Estás seguro?',
         newBadge: 'nuevo',
+        comingSoon: 'Próximamente',
         deleteTitle: '¿Eliminar "{name}"?'
     },
     language: {
@@ -30,7 +31,8 @@ export default {
         motorDesign: 'Diseño de motor',
         demo: 'Demo',
         learn: 'Aprender cohetería',
-        subtitle: 'Diseño de motores cohete de propelente sólido'
+        subtitle: 'Diseño de motores cohete de propelente sólido',
+        rocketDesign: 'Diseño de cohete'
     },
     footer: {
         tagline: 'Meteor · diseño gratuito de motores cohete de propelente sólido, impulsado por {jsrm}',
@@ -75,10 +77,22 @@ export default {
             advanced: { title: 'Configuración avanzada', text: 'Ajusta el modelo de cálculo con una configuración avanzada' },
             dimensioning: { title: 'Dimensionado de la tobera', text: 'Obtén las longitudes del convergente y del divergente de tu tobera.' }
         },
+        rocket: {
+            eyebrow: 'Nuevo módulo',
+            title: 'Diseño de cohetes',
+            text: 'Construye el cohete alrededor de tu motor: ojiva, tubo, aletas y masas. Meteor comprueba su estabilidad y simula su vuelo con la curva de empuje del motor que has diseñado.',
+            points: {
+                stability: 'Estabilidad: centro de presión (Barrowman), centro de gravedad y margen de estabilidad al despegue y al final de la combustión',
+                flight: 'Simulación del vuelo: apogeo, velocidad máxima, velocidad de salida de la rampa, apertura del paracaídas y velocidad de aterrizaje',
+                motor: 'Usa la curva de empuje y la masa de propelente de tu motor Meteor',
+                qualified: 'Resultados comparados con OpenRocket: apogeo con menos del 1 % de diferencia'
+            },
+            viewDemo: 'Ver la demo',
+            caption: 'Horizon · motor Meteor V3 F54'
+        },
         roadmap: 'Hoja de ruta',
         nextFeatures: 'Próximas funciones',
         roadmapItems: {
-            star: 'Nuevo método de cálculo del grano estrella (se agradecen contribuciones, no dudes en contactarnos)',
             erosive: 'Asistente de diseño para la combustión erosiva',
             compare: 'Comparación de varias configuraciones de motor en un mismo gráfico',
             optimization: 'Optimización automática de la configuración (ej.: encontrar el mejor diámetro del canal)'
@@ -134,6 +148,7 @@ export default {
         simulation: 'Simulación',
         thrustCurve: 'Curva de empuje',
         propellantDeleted: 'Has eliminado el propelente de este motor, elige uno nuevo',
+        motorNotFound: 'Este motor ya no existe',
         motorInvalid: 'Tu motor "{name}" no es válido',
         motorSaved: 'Motor guardado',
         saveFailed: '¡No se pudo guardar por un motivo desconocido! Contacta con el soporte.',
@@ -173,8 +188,7 @@ export default {
             HOLLOW: 'Cilindro hueco',
             MOON_BURNER: 'Moon burner (canal excéntrico)',
             ROD_TUBE: 'Rod and tube (varilla y tubo)',
-            STAR: 'Estrella',
-            starUnavailable: 'Estrella (no disponible)'
+            STAR: 'Estrella'
         },
         surfaces: {
             exposed: 'Expuesta',
@@ -235,6 +249,9 @@ export default {
         readDocumentation: 'Leer la documentación',
         inProgress: 'Cálculo en curso ...',
         unknownError: 'El cálculo ha fallado por un error desconocido',
+        serverBusyTitle: 'Servidor ocupado',
+        serverBusy: 'METEOR está muy ocupado: se están calculando muchos motores.',
+        serverBusyDetail: 'Los granos estrella, finocyl, C-slot, moon burner y end burner se calculan uno tras otro para proteger el servidor, y la cola de espera está llena. Tu motor no es el problema: inténtalo de nuevo en unos instantes.',
         dimensionsError: 'La "longitud de la cámara de combustión" debe ser >= "longitud del segmento" por el "número de segmentos". Si no, el grano no cabrá en el motor. Aumenta la longitud de la cámara y/o reduce la longitud o el número de segmentos.'
     },
     advanced: {
@@ -357,25 +374,174 @@ export default {
         exportChart: 'Exportar el gráfico'
     },
     help: {
+        eyebrow: 'Documentación',
+        close: 'Cerrar',
         title: 'Manual de Meteor',
-        contents: 'Índice',
+        contents: 'Contenido',
         sections: {
-            hollow: 'Parámetros del grano cilindro hueco',
-            rasp: 'Exportación RASP y OpenRocket',
-            finocyl: 'Parámetros del grano finocyl',
-            star: 'Parámetros del grano estrella',
-            moonburner: 'Parámetros del grano moon burner',
-            rodTube: 'Parámetros del grano rod and tube',
-            cSlot: 'Parámetros del grano C slot',
-            endburner: 'Parámetros del grano end burner'
+            start: 'Primeros pasos',
+            propellant: 'Propelentes',
+            grains: 'Configuraciones de grano',
+            results: 'Resultados',
+            nozzle: 'Tobera',
+            advanced: 'Configuración avanzada',
+            save: 'Guardar, abrir y unidades',
+            rasp: 'Exportación RASP y OpenRocket'
         },
-        outerSurface: 'Superficie exterior',
-        endSurface: 'Superficie de los extremos',
-        coreSurface: 'Superficie del canal',
-        surfaces: 'Cuando una superficie está "Expuesta", está expuesta a la combustión. Si está "Inhibida", no arde.',
-        raspIntro: 'Con la exportación RASP puedes usar el motor diseñado en otras aplicaciones como <a href="http://openrocket.info/" target="_blank">OpenRocket</a>. OpenRocket es un simulador de cohetes gratuito y completo que te permite diseñar y simular tus cohetes antes de construirlos y lanzarlos.',
-        raspImport: 'Cómo importar un archivo RASP en OpenRocket:',
-        raspFormat: 'Para más información sobre el formato RASP:'
+        start: {
+            intro: 'Meteor calcula el rendimiento de un motor cohete de propelente sólido a partir de su propelente, su grano y la garganta de su tobera, con el modelo del archivo Excel SRM de Richard Nakka (biblioteca JSRM).',
+            steps: {
+                propellant: 'Elige un <b>propelente</b>: uno incluido o tu propio propelente personalizado.',
+                chamber: 'Introduce el diámetro y la longitud de la <b>cámara de combustión</b> (desde el fondo hasta la garganta) y el <b>diámetro de la garganta</b> de la tobera.',
+                grain: 'Elige la <b>configuración del grano</b> y sus dimensiones: la vista previa dibuja el grano mientras escribes.',
+                compute: 'Haz clic en <b>Calcular</b> para calcular el motor.',
+                results: 'Lee los <b>resultados</b>: clase del motor, curva de empuje, presión, avisos y dimensiones de la tobera.',
+                save: '<b>Guarda</b> el motor en tu cuenta, compáralo con el anterior o expórtalo en formato RASP.'
+            },
+            rocket: 'Una vez calculado el motor, la pantalla Diseño de cohete usa su curva de empuje y su masa de propelente para comprobar la estabilidad del cohete y simular su vuelo.'
+        },
+        propellant: {
+            builtIn: 'Propelentes incluidos, con los datos de velocidad de combustión de Richard Nakka:',
+            customTitle: 'Propelentes personalizados',
+            custom: 'Con Gestionar propelentes, crea tu propio propelente: densidad, relación de calores específicos, masa molar (prueba 45 si no la conoces), temperatura de cámara o C*, coeficiente de velocidad de combustión y exponente de presión. Se guardan en tu cuenta.',
+            burnRate: 'Cuando la ley de velocidad de combustión cambia con la presión, usa la velocidad de combustión compleja: un coeficiente y un exponente de presión por intervalo de presión. Los intervalos no deben solaparse y deben cubrir todas las presiones alcanzadas en la cámara; si no, el cálculo falla. El coeficiente de velocidad de combustión no es el mismo en unidades SI e imperiales.'
+        },
+        grains: {
+            intro: 'El grano está formado por uno o varios segmentos de la misma forma, colocados en la cámara de combustión. Su longitud total no debe superar la longitud de la cámara.',
+            motorAlt: 'Motor: cámara de combustión, segmentos del grano y tobera',
+            preview: 'La vista previa dibuja la sección del grano mientras rellenas el formulario, y su animación muestra cómo se quema el grano.',
+            surfacesTitle: 'Superficies de combustión',
+            surfaces: 'Una superficie «Expuesta» se quema. Una superficie «Inhibida» (cubierta con un inhibidor o pegada a la cámara) no se quema.',
+            outerSurface: 'Superficie exterior',
+            endSurface: 'Superficies de los extremos',
+            coreSurface: 'Superficie del canal'
+        },
+        grainTexts: {
+            hollow: 'Cilindro con un canal central (grano BATES cuando los extremos están expuestos): el grano más sencillo de colar, con un empuje bastante neutro.',
+            finocyl: 'Canal rodeado de aletas (ranuras): las aletas aumentan la superficie de combustión en el encendido y dan un fuerte empuje inicial.',
+            star: 'Canal en forma de estrella: diámetros exterior e interior, diámetro de la estrella (puntas de los brazos) y número de brazos. La superficie de combustión se mantiene casi constante.',
+            moonburner: 'Cilindro hueco con el canal desplazado respecto al eje: un empuje largo y decreciente, usado a menudo en motores de crucero.',
+            rodTube: 'Un tubo y una varilla colocada en su centro se queman a la vez: la superficie de combustión se mantiene casi constante.',
+            cSlot: 'Grano con una ranura longitudinal, con o sin canal central: la ranura aumenta la superficie de combustión inicial.',
+            endburner: 'El grano se quema desde su extremo trasero, como un cigarrillo: un empuje bajo durante mucho tiempo. Se puede perforar un agujero en el extremo para aumentar el empuje inicial.'
+        },
+        results: {
+            intro: 'Después del cálculo, Meteor muestra el rendimiento del motor:',
+            items: {
+                class: 'Letra de la clase de impulso total seguida del empuje medio en newtons, por ejemplo H190.',
+                totalImpulse: 'Integral del empuje durante el tiempo de combustión.',
+                specificImpulse: 'Impulso total dividido por el peso del propelente: el rendimiento del propelente y de la tobera.',
+                thrust: 'Empuje más alto de la curva.',
+                pressure: 'Presión máxima en la cámara: comprueba que el tubo y los cierres la soportan con un margen de seguridad.',
+                exitSpeed: 'Velocidad de los gases a la salida de la tobera, en Mach.',
+                grainMass: 'Masa de propelente en el encendido.'
+            },
+            charts: 'El gráfico muestra el empuje, la presión de cámara, el KN, el caudal másico y la masa del grano en función del tiempo. Puedes exportar el gráfico.',
+            compare: 'Cada cálculo se compara con el anterior: los valores anteriores se muestran junto a los nuevos y en el gráfico. Usa un motor como referencia para comparar con él todos los cálculos siguientes.',
+            warningsTitle: 'Avisos',
+            portThroatTitle: 'Relación canal/garganta.'
+        },
+        nozzle: {
+            optimal: 'Por defecto, Meteor calcula la relación de expansión óptima de la tobera para la presión ambiente, y el diámetro de salida de la tobera. Puedes introducir tu propia relación de expansión en la configuración avanzada.',
+            tool: 'La herramienta Diseño de tobera da las longitudes del convergente y del divergente a partir de sus ángulos.'
+        },
+        advanced: {
+            intro: 'La configuración avanzada ajusta el modelo de cálculo. Mantén los valores por defecto si no los conoces.',
+            setting: 'Parámetro',
+            defaultValue: 'Por defecto',
+            description: 'Descripción',
+            items: {
+                densityRatio: 'Relación entre la densidad real del grano y la densidad ideal del propelente (burbujas de aire, calidad del colado).',
+                combustionEfficiency: 'Parte de la energía teórica realmente liberada por la combustión.',
+                nozzleEfficiency: 'Pérdidas de la tobera: divergencia, rozamiento, flujo bifásico.',
+                nozzleErosion: 'Aumento del diámetro de la garganta durante la combustión.',
+                ambientPressure: 'Presión alrededor de la salida de la tobera: 0,101 MPa al nivel del mar.',
+                erosiveThreshold: 'Relación de áreas canal/garganta por debajo de la cual se calcula la combustión erosiva.',
+                erosiveVelocity: 'Intensidad de la combustión erosiva, 0 para ignorarla.',
+                optimalNozzle: 'Calcula la relación de expansión óptima. Desmárcalo para introducir tu propia relación de expansión.'
+            }
+        },
+        save: {
+            account: 'Regístrate para guardar tus motores y tus propelentes personalizados en tu cuenta y abrirlos desde cualquier ordenador.',
+            actions: 'La barra de herramientas crea un motor nuevo, duplica, abre y guarda el motor actual. Restaurar la configuración anterior recupera el motor de tu cálculo anterior.',
+            units: 'Elige las unidades MÉTRICO o IMPERIAL encima del formulario. Cambiar de unidad <b>no convierte los valores</b> ya introducidos: compruébalos, también en la configuración avanzada y en tus propelentes personalizados.'
+        },
+        rasp: {
+            intro: 'La exportación RASP guarda la curva de empuje del motor en un archivo .eng, usado por otras aplicaciones como <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulador de cohetes gratuito.',
+            fields: 'Introduce el diámetro, la longitud y el peso total del motor (tubo y propelente) y los retardos disponibles: guiones entre los retardos, 0 para una carga de eyección sin retardo, P para un motor sin carga.',
+            import: 'En OpenRocket, añade la carpeta del archivo .eng a las curvas de empuje personalizadas en las preferencias: el motor aparece entonces en la lista de motores.',
+            format: 'Más información sobre el formato RASP:'
+        }
+    },
+    rocketHelp: {
+        title: 'Manual del diseño de cohetes',
+        sections: {
+            start: 'Primeros pasos',
+            conventions: 'Convenciones',
+            structure: 'Estructura',
+            motor: 'Motor',
+            flight: 'Vuelo',
+            results: 'Resultados',
+            model: 'Modelo y límites'
+        },
+        start: {
+            intro: 'El diseño de cohetes construye un cohete de una etapa alrededor del motor calculado en Diseño de motor, comprueba su estabilidad y simula su vuelo.',
+            steps: {
+                motor: 'Calcula un <b>motor</b> en Diseño de motor, o abre un cohete guardado.',
+                structure: 'Describe la <b>estructura</b>: ojiva, tubo y aletas, con su masa.',
+                masses: 'Añade las <b>otras masas</b> (paracaídas, electrónica, carga útil) en su posición.',
+                flight: 'Ajusta el <b>vuelo</b>: rampa de lanzamiento, coeficiente de arrastre, paracaídas y su apertura.',
+                results: 'Los <b>resultados</b> se calculan automáticamente tras cada cambio: estabilidad, apogeo, velocidades y avisos.',
+                save: '<b>Guarda</b> el cohete en tu cuenta para abrirlo más tarde.'
+            }
+        },
+        conventions: {
+            units: 'Las longitudes están en milímetros y las masas en gramos, excepto la longitud de la rampa y la altitud del sitio, en metros.',
+            positions: 'Las posiciones se miden desde la punta de la ojiva. Las masas se colocan en su centro de gravedad.',
+            motor: 'La parte trasera del motor está al ras de la parte trasera del tubo.',
+            diameter: 'El diámetro exterior del tubo es el diámetro de referencia del cohete: el margen de estabilidad se da en calibres de este diámetro. El diámetro del motor puede ser igual (cohete de diámetro mínimo).'
+        },
+        structure: {
+            noseCone: 'Ojiva tangente, cónica o parabólica, con su longitud y su masa. Su centro de gravedad se calcula como el de una cáscara delgada.',
+            bodyTube: 'Longitud, diámetro exterior y masa del tubo. Su centro de gravedad está en la mitad del tubo. Si el cohete tiene varios tubos, introduce su longitud total con masa nula, y añade la masa de cada tubo como otra masa en su propio centro de gravedad.',
+            fins: 'Aletas trapezoidales, de 3 a 8. La masa es la del conjunto de aletas.',
+            noseSide: 'ojiva',
+            masses: 'Paracaídas, electrónica, acoples, carga útil: introduce cada masa en la posición de su centro de gravedad. Se dibujan en el cohete y desplazan su centro de gravedad.'
+        },
+        motor: {
+            curve: 'La curva de empuje y la masa de propelente vienen de Diseño de motor: usa el motor de tu último cálculo o edita el motor guardado del cohete.',
+            dimensions: 'Introduce la longitud, el diámetro y la masa en vacío del motor (tubo, tobera, cierres): Diseño de motor no los calcula.'
+        },
+        flight: {
+            railLengthInMeter: 'Longitud de la rampa o varilla de lanzamiento: el cohete va guiado hasta que la abandona.',
+            launchAltitudeInMeter: 'Altitud del sitio de lanzamiento, para la densidad del aire (atmósfera estándar ISA).',
+            dragCoefficient: 'Coeficiente de arrastre del cohete, constante durante el vuelo. Normalmente de 0,4 a 0,6: OpenRocket lo da para tu cohete.',
+            parachuteDiameter: 'Vacío si no hay paracaídas.',
+            parachuteDragCoefficient: 'Alrededor de 0,8 para un paracaídas redondo.',
+            ejectionDelayInSecond: 'Retardo antes de la apertura del paracaídas. Vacío: apertura en el apogeo.',
+            burnout: 'retardo pirotécnico del motor, el retardo empieza al final de la combustión.',
+            apogee: 'altímetro, el retardo empieza en el apogeo.'
+        },
+        results: {
+            stabilityMargin: 'Distancia entre el centro de gravedad y el centro de presión, en calibres. Entre 1 y 3 calibres el cohete es estable, por debajo de 1 es inestable, por encima de 3 es sobreestable y se orienta contra el viento. También se da el margen al final de la combustión.',
+            cp: 'Centro de presión, calculado con las ecuaciones de Barrowman (ojiva y aletas).',
+            liftoffCg: 'Centro de gravedad con el motor lleno. Avanza durante la combustión.',
+            apogee: 'Altitud más alta sobre el sitio de lanzamiento, y el tiempo para alcanzarla.',
+            maxVelocity: 'Velocidad y número de Mach más altos. Por encima de Mach 0,8 los resultados son menos precisos.',
+            railExitVelocity: 'Velocidad al salir de la rampa: al menos 15 m/s para un vuelo estable.',
+            optimalEjectionDelay: 'Retardo entre el final de la combustión y el apogeo: el mejor retardo del motor. El paracaídas debería abrirse por debajo de 20 m/s.',
+            groundHitVelocity: 'Velocidad de descenso con paracaídas: 7 m/s como máximo.',
+            warnings: 'Los avisos explican qué cambiar cuando un valor sale de estos límites.'
+        },
+        model: {
+            stability: 'Estabilidad: ecuaciones de Barrowman para la ojiva y las aletas (el tubo no genera sustentación), con ángulo de ataque nulo.',
+            flight: 'Vuelo: simulación vertical con un grado de libertad, integración Runge-Kutta 4, atmósfera estándar ISA, masa de propelente consumida en proporción al impulso.',
+            drag: 'Arrastre: el coeficiente de arrastre introducido, constante durante todo el vuelo.',
+            limits: 'No se simulan: viento, ángulo de ataque, orientación del cohete, aumento del arrastre cerca de Mach 1. Comprueba tu cohete con una herramienta específica antes de volar.',
+            qualificationTitle: 'Comparación con OpenRocket',
+            qualification: 'Los algoritmos se comprueban frente a una simulación de OpenRocket del cohete Horizon con el motor METEOR V3 F54 (el cohete de la demo): los resultados difieren en pocos puntos porcentuales.',
+            descent: 'Antes de la apertura, OpenRocket simula el cohete cayendo con un ángulo de ataque, lo que lo frena: la velocidad en la apertura calculada por Meteor es algo mayor (20,6 m/s frente a 19,3 m/s).'
+        }
     },
     auth: {
         email: 'Correo electrónico',
@@ -399,6 +565,156 @@ export default {
         newLinkButton: 'Haz clic aquí para recibir un nuevo enlace',
         changePassword: 'Cambiar la contraseña',
         passwordMismatch: 'Las contraseñas no coinciden'
+    },
+    rocket: {
+        demoBanner: 'Cohete de demostración, solo lectura: el diseño de cohetes estará disponible próximamente.',
+        emptyTitle: 'Diseña tu cohete',
+        emptyText: 'Abre un cohete guardado, o calcula primero un motor en Diseño de motor: su curva de empuje y su masa de propelente se usan para la simulación de vuelo.',
+        openRocket: 'Abrir un cohete',
+        newRocket: 'Nuevo cohete',
+        saveAs: 'Guardar como',
+        untitled: 'Nuevo cohete',
+        unsaved: 'sin guardar',
+        saved: 'Cohete guardado',
+        saveFailed: 'No se pudo guardar, inténtalo de nuevo',
+        editMotor: 'Editar el motor',
+        goToMotorDesign: 'Diseñar un motor',
+        noMotorName: 'Motor sin nombre',
+        motorMissing: 'Sin curva de empuje: usa el motor de tu último cálculo o diseña un motor.',
+        useLastMotor: 'Usar el último motor calculado ({name})',
+        propellantMass: 'Propelente',
+        addMass: 'Añadir una masa',
+        removeMass: 'Eliminar la masa',
+        stability: 'Estabilidad',
+        flight: 'Vuelo',
+        disclaimer: 'Vuelo vertical sin viento, estabilidad con las ecuaciones de Barrowman. Los resultados son estimaciones: comprueba tu cohete con una herramienta dedicada antes de volar.',
+        tabs: {
+            structure: 'Estructura',
+            motor: 'Motor',
+            flight: 'Vuelo'
+        },
+        sections: {
+            noseCone: 'Cono de nariz',
+            bodyTube: 'Tubo',
+            fins: 'Aletas',
+            masses: 'Otras masas',
+            motor: 'Motor',
+            motorMount: 'Dimensiones del motor',
+            launch: 'Lanzamiento',
+            recovery: 'Recuperación'
+        },
+        legend: {
+            cg: 'Centro de gravedad',
+            cp: 'Centro de presión',
+            motor: 'Motor',
+            masses: 'Otras masas',
+            hint: 'Haz clic en una pieza para editarla',
+            liftoff: 'Despegue',
+            burnout: 'Fin de combustión'
+        },
+        mass: {
+            eyebrow: 'Estructura',
+            title: 'Masas',
+            noseCone: 'Cono de nariz',
+            bodyTube: 'Tubo',
+            fins: 'Aletas',
+            masses: 'Otras masas',
+            motorDry: 'Motor (vacío)',
+            propellant: 'Propelente',
+            withoutMotor: 'Sin motor'
+        },
+        motor: {
+            totalImpulse: 'Impulso total',
+            averageThrust: 'Empuje medio',
+            burnTime: 'Tiempo de combustión'
+        },
+        shapes: {
+            OGIVE: 'Ojiva tangente',
+            CONICAL: 'Cónica',
+            PARABOLIC: 'Parabólica'
+        },
+        fields: {
+            shape: 'Forma',
+            length: 'Longitud',
+            diameter: 'Diámetro',
+            massInGram: 'Masa',
+            count: 'Número de aletas',
+            rootChord: 'Cuerda de raíz',
+            tipChord: 'Cuerda de punta',
+            span: 'Envergadura',
+            sweepLength: 'Flecha',
+            distanceFromAftEnd: 'Distancia a la cola',
+            dryMassInGram: 'Masa en vacío',
+            railLengthInMeter: 'Longitud del riel',
+            launchAltitudeInMeter: 'Altitud del sitio',
+            dragCoefficient: 'Coeficiente de arrastre',
+            parachuteDiameter: 'Diámetro del paracaídas',
+            parachuteDragCoefficient: 'Cd del paracaídas',
+            ejectionDelayInSecond: 'Retardo de eyección',
+            deploymentEvent: 'Despliegue del paracaídas',
+            name: 'Nombre',
+            position: 'Posición'
+        },
+        deployment: {
+            BURNOUT: 'Retardo del motor',
+            APOGEE: 'Electrónico (tras el apogeo)'
+        },
+        hints: {
+            sweepLength: 'Entre los bordes de ataque de raíz y punta',
+            finsMass: 'Todas las aletas',
+            dryMass: 'Carcasa, tobera, cierres',
+            dragCoefficient: 'Normalmente 0,4 a 0,6',
+            parachuteDiameter: 'Vacío: sin paracaídas',
+            ejectionDelay: 'Tras la combustión, vacío: en el apogeo',
+            ejectionDelayApogee: 'Tras el apogeo, vacío: en el apogeo',
+            position: 'Posición del centro de cada masa, desde la punta.'
+        },
+        results: {
+            stabilityMargin: 'Margen de estabilidad',
+            burnoutStabilityMargin: 'Margen al fin de combustión',
+            cp: 'Centro de presión (desde la punta)',
+            liftoffCg: 'Centro de gravedad al despegue',
+            burnoutCg: 'Centro de gravedad al fin de combustión',
+            liftoffMass: 'Masa al despegue',
+            burnoutMass: 'Masa al fin de combustión',
+            apogee: 'Apogeo',
+            maxVelocity: 'Velocidad máxima',
+            railExitVelocity: 'Velocidad de salida del riel',
+            groundHitVelocity: 'Velocidad de aterrizaje',
+            maxAcceleration: 'Aceleración máxima',
+            burnoutAltitude: 'Altitud al fin de combustión',
+            optimalEjectionDelay: 'Retardo de eyección óptimo',
+            deploymentAltitude: 'Altitud de apertura',
+            flightTime: 'Duración del vuelo'
+        },
+        status: {
+            UNSTABLE: 'Inestable',
+            STABLE: 'Estable',
+            OVERSTABLE: 'Demasiado estable'
+        },
+        warnings: {
+            UNSTABLE: 'El cohete es inestable: el margen de estabilidad debe ser de al menos 1 calibre. Usa aletas más grandes o añade masa en la nariz.',
+            OVERSTABLE: 'El cohete es demasiado estable (margen superior a 3 calibres): se orientará contra el viento.',
+            NO_LIFTOFF: 'El empuje del motor es demasiado bajo para que el cohete despegue.',
+            LOW_RAIL_EXIT_VELOCITY: 'La velocidad de salida del riel es inferior a 15 m/s: usa un riel más largo o un motor más potente.',
+            NO_PARACHUTE: 'Sin paracaídas: el cohete cae libremente.',
+            DEPLOYMENT_AFTER_LANDING: 'El retardo de eyección es demasiado largo: el cohete aterriza antes de abrir el paracaídas.',
+            HIGH_DEPLOYMENT_VELOCITY: 'El paracaídas se abre a más de 20 m/s: ajusta el retardo de eyección al valor óptimo.',
+            HIGH_LANDING_VELOCITY: 'La velocidad de aterrizaje supera 7 m/s: usa un paracaídas más grande.',
+            TRANSONIC: 'El cohete supera Mach 0,8: el aumento del arrastre cerca de Mach 1 no se simula, los resultados son menos precisos.'
+        },
+        list: {
+            title: 'Mis cohetes',
+            empty: 'Ningún cohete guardado',
+            open: 'Abrir',
+            loadFailed: 'No se pudo obtener la lista de cohetes',
+            deleteFailed: 'No se pudo eliminar'
+        },
+        chart: {
+            time: 'Tiempo (s)',
+            altitude: 'Altitud',
+            velocity: 'Velocidad'
+        }
     },
     validation: {
         required: 'Campo obligatorio',
