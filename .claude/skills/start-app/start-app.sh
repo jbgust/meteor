@@ -45,12 +45,6 @@ esac
 if repond "http://localhost:$BACK_PORT/actuator/info"; then
     echo "backend : déjà lancé"
 else
-    if [ -z "${JASYPT_ENCRYPTOR_PASSWORD:-}" ] && [ -f "$BACKEND_DIR/.env" ]; then
-        set -a; . "$BACKEND_DIR/.env"; set +a
-    fi
-    if [ -z "${JASYPT_ENCRYPTOR_PASSWORD:-}" ]; then
-        echo "ERREUR : JASYPT_ENCRYPTOR_PASSWORD absent (environnement ou $BACKEND_DIR/.env)"; exit 1
-    fi
     if ! timeout 2 bash -c "echo > /dev/tcp/localhost/3308" 2>/dev/null; then
         echo "ERREUR : MySQL de dev injoignable sur localhost:3308"; exit 1
     fi

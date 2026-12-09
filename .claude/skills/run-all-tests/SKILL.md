@@ -27,23 +27,21 @@ doit être signalée à l'utilisateur.
 
 2. **Prérequis des e2e.** Tous les specs Cypress, y compris ceux de `mock/`, se connectent au backend
    (`POST <backend>/auth/signin` avec le compte de `frontend/cypress.env.json`). Il faut donc :
-   - le backend lancé en profil `dev` sur une base MySQL de dev contenant ce compte. S'il ne tourne pas et que
-     `JASYPT_ENCRYPTOR_PASSWORD` est défini dans l'environnement, le lancer en arrière-plan depuis `backend/` :
+   - le backend lancé en profil `dev` sur une base MySQL de dev contenant ce compte. S'il ne tourne pas, le lancer en
+     arrière-plan depuis `backend/` (le profil dev n'a aucun secret chiffré, pas besoin du mot de passe Jasypt) :
      `./mvnw -B -q spring-boot:run "-Dspring-boot.run.arguments=--spring.profiles.active=dev"`
      (ajouter `--spring.datasource.url=...` si la base n'est pas celle par défaut), et attendre qu'il réponde
      sur `http://localhost:8090`. Au premier démarrage sur une base vide, Flyway crée le schéma et
      `data-mysql.sql` insère le compte de test. Le backend doit tourner dans le même fuseau horaire que MySQL
      (`TZ=Europe/Paris`, réglé par le docker-compose du conteneur Claude) : les jetons de test sont datés avec
      `NOW()` côté base, et un décalage rend `expired-token` encore valide, ce qui fait échouer
-     `IT/authentication.cy.js` (« Should ask for new validation link »). Dans le conteneur Claude, `JASYPT_ENCRYPTOR_PASSWORD` vient du
-     `.env` du backend (chargé par le docker-compose) ; s'il manque, demander à l'utilisateur de le renseigner
-     ou accepter que les e2e soient sautés.
+     `IT/authentication.cy.js` (« Should ask for new validation link »).
    - Cypress capable de démarrer (binaire installé et un affichage ou Xvfb, tous deux fournis par le conteneur
      Claude). Sinon le script saute les e2e et le dit.
    - Le frontend sur `http://localhost:8080` : le script lance Vite lui-même s'il ne répond pas, branché sur
      `BACKEND_URL`, et l'arrête à la fin.
 
-   Ne jamais afficher le mot de passe de `cypress.env.json` ni `JASYPT_ENCRYPTOR_PASSWORD`.
+   Ne jamais afficher le mot de passe de `cypress.env.json`.
 
 3. **Lancer le script** en arrière-plan (la suite complète dure plusieurs minutes, le backend seul ~3 min) :
 
