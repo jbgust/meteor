@@ -127,8 +127,12 @@ import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
-// de Laval nozzle of a rocket motor: chamber, throat, divergent bell (no nozzle icon in Material Design Icons)
-const NOZZLE_ICON = 'svg:M7,1H17V8L13.5,11Q14,17 21,23H3Q10,17 10.5,11L7,8ZM9,3V6.5H15V3Z'
+// Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
+// conical de Laval nozzle (convergent, throat, divergent) and three Mach disks in the exhaust plume
+const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
+    + 'M15.3,12a1,3.2 0 1,0 2,0a1,3.2 0 1,0 -2,0Z'
+    + 'M18.55,12a0.85,2.4 0 1,0 1.7,0a0.85,2.4 0 1,0 -1.7,0Z'
+    + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
 export default {
     name: 'app',
     components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
