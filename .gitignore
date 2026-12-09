@@ -14,7 +14,10 @@ junit.xml
 
 # Editor directories and files
 .idea
-.vscode
+# VS Code : configurations de lancement et extensions recommandées partagées, le reste reste local
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
 *.suo
 *.ntvs*
 *.njsproj

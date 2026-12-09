@@ -1,0 +1,51 @@
+{
+  // Migré des run configurations IntelliJ (.idea/workspace.xml et .run/CI Cypress docker local.run.xml)
+  // runtimeVersion : Node pris dans nvm, comme la config IntelliJ "dev" qui pointait sur ~/.nvm/.../v22.
+  // Sans lui, le terminal prend la version nvm par défaut (Node 18) et Vite 8 plante sur styleText.
+  // Garder la même version majeure que .nvmrc.
+  "version": "0.2.0",
+  "configurations": [
+    
+    {
+      "name": "dev",
+      "type": "node",
+      "request": "launch",
+      "runtimeVersion": "22",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "test-unit",
+      "type": "node",
+      "request": "launch",
+      "runtimeVersion": "22",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "test-unit"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "cypress-run",
+      "type": "node",
+      "request": "launch",
+      "runtimeVersion": "22",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "cypress-run"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      // simule la CI : Vite en mode cypress sur :8081 + Cypress dans Docker contre le backend local (:8090)
+      "name": "CI Cypress docker local",
+      "type": "node",
+      "request": "launch",
+      "runtimeVersion": "22",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["./cypress-ci-local.sh"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}
