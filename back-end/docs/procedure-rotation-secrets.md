@@ -24,7 +24,8 @@ Outils (à la racine du backend, ignorés par git, **à lancer dans ton propre t
 
 | Script | Rôle |
 |---|---|
-| `./rotate-secrets.sh ci\|beta\|production` | génère le mot de passe Jasypt de l'environnement et ses secrets internes, demande ceux donnés par les services, rechiffre et vérifie. `production` crée `application-production.properties` à partir de `application-prod.properties` |
+| `./rotate-secrets.sh <profil>` | nouveau mot de passe Jasypt pour le profil ; pour chaque secret : Entrée = garder, `g` = générer, sinon nouvelle valeur ; rechiffre en AES-256, relit et vérifie. Testé par `src/test/shell/rotate-secrets-test.sh` |
+| `./update-secret.sh <profil> <clé>` | change **un** secret en gardant le mot de passe Jasypt du profil : rien à modifier dans le service (`g` = générer, sinon saisie confirmée). Testé par `src/test/shell/update-secret-test.sh` |
 | `./read-secrets.sh <profil>` | affiche en clair les secrets d'un profil (trousseau, vérification) |
 | `./check-jasypt-leak.sh` | vérifie si l'ancien mot de passe déchiffre encore quelque chose |
 
@@ -132,8 +133,8 @@ la prod après approbation. Vérifier que ci et la prod démarrent comme avant.
 
 ```bash
 cd backend
-./rotate-secrets.sh ci      # MySQL : laisser vide pour générer le mot de passe de meteor_ci_db
-./rotate-secrets.sh beta    # MySQL : donner le mot de passe de meteor_ci_db généré juste avant
+./rotate-secrets.sh ci      # MySQL : g pour générer le mot de passe de meteor_ci_db ; jwtSecret : g
+./rotate-secrets.sh beta    # MySQL : saisir le mot de passe de meteor_ci_db généré juste avant ; jwtSecret : g
 ```
 
 Chaque appel demande l'ancien mot de passe Jasypt (pour relire `donately.account.id`), puis les valeurs choisies au
@@ -196,7 +197,7 @@ Toute la mécanique de la phase C est ainsi validée.
      garde pas l'ancien en parallèle, il ne sera appliqué que pendant la bascule.
 2. Créer le profil `production` :
    ```bash
-   ./rotate-secrets.sh production    # MySQL : laisser vide pour générer le mot de passe de meteor_prod_db
+   ./rotate-secrets.sh production    # MySQL : g pour générer le mot de passe de meteor_prod_db ; jwtSecret : g
    git diff; git status              # nouveau fichier application-production.properties, application-prod intact
    ./read-secrets.sh production
    git commit -m "Add the production profile with rotated secrets" src/main/resources
@@ -245,9 +246,8 @@ de corriger. C'est pourquoi les changements à la source sont faits en dernier, 
 ### C.3 Fermer l'ancien
 
 1. Donately : **révoquer l'ancienne clé**. Stripe : l'ancienne expire seule (ou la faire expirer tout de suite).
-2. Si ci et beta ont reçu le mot de passe mail actuel en phase B : `./rotate-secrets.sh` ne s'applique plus (ils sont
-   déjà en AES), changer leur `spring.mail.password` avec le nouveau mot de passe OVH via `jasypt:encrypt-value`, ou
-   leur créer la boîte dédiée.
+2. Si ci et beta ont reçu le mot de passe mail actuel en phase B : `./rotate-secrets.sh ci` puis `beta`, avec Entrée
+   partout sauf `spring.mail.password` (nouveau mot de passe OVH), ou leur créer la boîte dédiée.
 3. Une fois la prod stable quelques jours, supprimer `application-prod.properties` et ramener
    `<springProfile name="prod | production">` à `production` dans `logback-spring.xml` (et le test qui le vérifie).
    Le profil `prod` n'existe alors plus : impossible de redémarrer par erreur avec les anciens secrets.
@@ -282,3 +282,24 @@ de corriger. C'est pourquoi les changements à la source sont faits en dernier, 
      `jasypt.encryptor.password=` ou un secret en clair.
 
 Facultatif : purger l'historique avec `git filter-repo`. Inutile une fois tout changé, et cela oblige à re-cloner.
+
+---
+
+## Rotation ordinaire, après la migration
+
+Pour changer les secrets d'un environnement plus tard (départ d'un collaborateur, doute sur une fuite, rotation
+périodique), sans recommencer toute la procédure :
+
+1. `./rotate-secrets.sh <profil>` : mot de passe Jasypt actuel du profil, puis pour chaque secret Entrée (garder),
+   `g` (générer) ou la nouvelle valeur. Il affiche le nouveau mot de passe Jasypt (et l'`ALTER USER` si le mot de passe
+   MySQL change) : les ranger dans le trousseau.
+2. `./read-secrets.sh <profil>` avec le nouveau mot de passe : tout doit se lire ; `git diff` : uniquement des `ENC(...)`.
+3. Sur le serveur : `ALTER USER` si besoin, `JASYPT_ENCRYPTOR_PASSWORD` du service, **`systemctl daemon-reload`**.
+4. Commit, push, déploiement ; vérifier le démarrage comme en B.4 ou C.2.
+
+Changer seulement le mot de passe Jasypt, c'est répondre Entrée à tous les secrets.
+
+Pour changer **un seul** secret (par exemple le mot de passe mail après un changement dans OVH) sans toucher au
+mot de passe Jasypt : `./update-secret.sh <profil> <clé>`, puis commit et déploiement. Pas de `daemon-reload` : le
+service garde son mot de passe Jasypt. Les scripts partagent leurs fonctions Jasypt dans `jasypt-common.sh`.
+

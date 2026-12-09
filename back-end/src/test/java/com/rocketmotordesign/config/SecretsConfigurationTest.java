@@ -10,15 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Each deployed environment has its own Jasypt password: its secrets live in its own profile file, encrypted with
@@ -70,19 +67,9 @@ class SecretsConfigurationTest {
     }
 
     @Test
-    void shouldLogTheProductionProfileLikeTheLegacyProdProfile() throws IOException {
-        assertThat(springProfileNames()).contains("prod | production");
-    }
-
-    @Test
-    void shouldConfigureTheProductionProfileLikeTheLegacyProdProfileExceptForSecrets() throws IOException {
-        assumeTrue(Files.exists(RESOURCES.resolve("application-production.properties")),
-                "the production profile is created by rotate-secrets.sh production");
-
-        assertThat(withoutSecrets(load("application-production.properties")))
-                .isEqualTo(withoutSecrets(load("application-prod.properties")));
-        assertThat(load("application-production.properties").stringPropertyNames())
-                .containsExactlyInAnyOrderElementsOf(withoutJasyptSettings(load("application-prod.properties")));
+    void shouldNotKeepTheLegacyProdProfileWithItsLeakedSecrets() throws IOException {
+        assertThat(RESOURCES.resolve("application-prod.properties")).doesNotExist();
+        assertThat(loggedProfiles()).doesNotContain("prod");
     }
 
     static Stream<String> deployedProfiles() throws IOException {
@@ -103,19 +90,6 @@ class SecretsConfigurationTest {
             properties.load(reader);
         }
         return properties;
-    }
-
-    private static Map<String, String> withoutSecrets(Properties properties) {
-        return properties.stringPropertyNames().stream()
-                .filter(key -> !key.startsWith("jasypt.encryptor."))
-                .filter(key -> !isEncrypted(properties.getProperty(key)))
-                .collect(Collectors.toMap(key -> key, properties::getProperty));
-    }
-
-    private static List<String> withoutJasyptSettings(Properties properties) {
-        return properties.stringPropertyNames().stream()
-                .filter(key -> !key.startsWith("jasypt.encryptor."))
-                .toList();
     }
 
     private static boolean isEncrypted(String value) {
