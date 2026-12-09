@@ -156,8 +156,13 @@ for s in meteor-beta meteor-ci; do /root/scripts/meteor-maintenance.sh $s stopBa
 1. MySQL : `ALTER USER 'meteor_ci_db'@'<host>' IDENTIFIED BY '<nouveau>';` pour chaque host de
    `SELECT user, host FROM mysql.user WHERE user = 'meteor_ci_db';`.
 2. `JASYPT_ENCRYPTOR_PASSWORD` de `meteor-ci` et de `meteor-beta` : **chacun son nouveau mot de passe**, là où l'étape 0
-   les a trouvés, puis `systemctl daemon-reload`.
+   les a trouvés, puis **`systemctl daemon-reload`**. Sans lui, systemd garde l'ancienne version de l'unité en mémoire :
+   même après un redémarrage, le service démarre avec l'ancien mot de passe et échoue à la connexion MySQL
+   (`Error creating bean with name 'userRepository' … entityManagerFactory`). Vérifier avec
+   `systemctl show meteor-ci -p NeedDaemonReload` : la réponse doit être `NeedDaemonReload=no`.
 3. Pousser le commit : CircleCI déploie ci automatiquement (le playbook relance le service et lève la maintenance).
+   Si le commit est parti avant l'étape 2 : `systemctl daemon-reload && systemctl restart meteor-ci` une fois l'unité
+   corrigée.
    **Ne pas approuver la prod** tant que ci n'est pas validée ; ce jar ne change rien pour la prod de toute façon.
 4. `meteor-beta` n'a pas de déploiement CircleCI : y copier le jar (`/home/meteor-beta/RocketMotorDesign.jar`) et
    redémarrer, ou le laisser arrêté et le désactiver s'il ne sert plus.
@@ -201,6 +206,14 @@ Toute la mécanique de la phase C est ainsi validée.
 
 ### C.2 Basculer (fenêtre de maintenance)
 
+**Avant tout**, vérifier que le jar de la prod contient le profil `production` (déploiement prod de C.1.3 approuvé
+et terminé). Sinon le service, passé en `production`, démarre sans configuration et s'arrête aussitôt, avec des
+avertissements « Appender named [FILE-APPENDER] not referenced » :
+
+```bash
+unzip -l /home/meteor/RocketMotorDesign.jar | grep -c application-production.properties   # doit afficher 1
+```
+
 ```bash
 # sur le serveur, en root
 /root/scripts/meteor-maintenance.sh meteor stopBack
@@ -211,7 +224,9 @@ systemctl stop meteor
 2. OVH Manager → `postmaster.meteor` → appliquer le nouveau mot de passe préparé en C.1 ; mettre à jour `EMAIL_PASSWORD`
    sur le serveur, et les scripts de sauvegarde s'ils contiennent le mot de passe MySQL.
 3. Service `meteor` : `spring.profiles.active` de `prod` à **`production`**, et le nouveau `JASYPT_ENCRYPTOR_PASSWORD`
-   de la prod (unité systemd ou `EnvironmentFile`), puis `systemctl daemon-reload && systemctl start meteor`.
+   de la prod (unité systemd ou `EnvironmentFile`), puis `systemctl daemon-reload && systemctl start meteor`. Le
+   `daemon-reload` est indispensable : sans lui, le service repart en `prod` avec l'ancien mot de passe (vérifier
+   `systemctl show meteor -p NeedDaemonReload` → `no`).
 4. Vérifier :
    ```bash
    journalctl -u meteor -n 200 | grep -iE 'profiles are active|jasypt|DecryptionException|Access denied|AuthenticationFailed'
