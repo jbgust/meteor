@@ -107,7 +107,7 @@
             <appender-ref ref="FILE-APPENDER" />
         </root>
     </springProfile>
-    <springProfile name="prod">
+    <springProfile name="prod | production">
         <root level="info">
             <appender-ref ref="CONSOLE-APPENDER" />
             <appender-ref ref="FILE-APPENDER" />

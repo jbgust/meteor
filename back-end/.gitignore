@@ -31,3 +31,5 @@
 .env
 
 check-jasypt-leak.sh
+read-secrets.sh
+rotate-secrets.sh
