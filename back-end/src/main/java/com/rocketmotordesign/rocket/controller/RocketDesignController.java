@@ -7,6 +7,8 @@ import com.rocketmotordesign.rocket.response.SavedRocket;
 import com.rocketmotordesign.rocket.service.InvalidRocketDesignException;
 import com.rocketmotordesign.rocket.service.RocketDesignNotFoundException;
 import com.rocketmotordesign.rocket.service.RocketDesignService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +25,7 @@ import java.util.UUID;
 @RequestMapping("rockets")
 public class RocketDesignController {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(RocketDesignController.class);
     private static final String SAVE_ERROR = "METEOR can't save this rocket due to the following error:";
 
     private final RocketDesignService rocketDesignService;
@@ -38,17 +41,22 @@ public class RocketDesignController {
 
     @PostMapping
     public ResponseEntity<SavedRocket> create(@RequestBody SaveRocketRequest request, Principal principal) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(rocketDesignService.create(request, principal.getName()));
+        SavedRocket savedRocket = rocketDesignService.create(request, principal.getName());
+        LOGGER.info("METEOR[ROCKET-DESIGN|CREATE]");
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedRocket);
     }
 
     @PutMapping("{id}")
     public SavedRocket update(@PathVariable UUID id, @RequestBody SaveRocketRequest request, Principal principal) {
-        return rocketDesignService.update(id, request, principal.getName());
+        SavedRocket savedRocket = rocketDesignService.update(id, request, principal.getName());
+        LOGGER.info("METEOR[ROCKET-DESIGN|UPDATE]");
+        return savedRocket;
     }
 
     @DeleteMapping("{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id, Principal principal) {
         rocketDesignService.delete(id, principal.getName());
+        LOGGER.info("METEOR[ROCKET-DESIGN|DELETE]");
         return ResponseEntity.noContent().build();
     }
 

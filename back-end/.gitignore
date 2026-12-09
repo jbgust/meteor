@@ -29,3 +29,5 @@
 
 ### Secrets locaux ###
 .env
+
+check-jasypt-leak.sh
