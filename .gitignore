@@ -1,34 +1,3 @@
-.DS_Store
-node_modules
-/dist
-
-# local env files
-.env.local
-.env.*.local
-
-# Log files
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-junit.xml
-
-# Editor directories and files
-.idea
-# VS Code : configurations de lancement et extensions recommandées partagées, le reste reste local
-.vscode/*
-!.vscode/launch.json
-!.vscode/extensions.json
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw*
-*.iml
-
-/cypress/screenshots
-/cypress/videos
-/cypress/downloads/*
-
 # Claude Code (worktrees, etc.), sauf les skills du projet
 .claude/*
 !.claude/skills/
