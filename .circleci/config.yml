@@ -7,40 +7,44 @@ version: 2.1
 
 jobs:
   back-build-and-test:
-    working_directory: ~/meteor/back-end
+    working_directory: ~/meteor
     resource_class: large
     docker:
       - image: cimg/openjdk:25.0
     steps:
       - run: java -version
-      - checkout:
-          path: ~/meteor
+      - checkout
       - restore_cache:
-          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "pom.xml" }}
-      - run: mvn dependency:go-offline
+          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "back-end/pom.xml" }}
+      - run:
+          working_directory: back-end
+          command: mvn dependency:go-offline
       - save_cache:
           paths:
             - ~/.m2
-          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "pom.xml" }}
-      - run: mvn verify
+          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "back-end/pom.xml" }}
+      - run:
+          working_directory: back-end
+          command: mvn verify
       - store_test_results:
-          path: target/surefire-reports
+          path: back-end/target/surefire-reports
       - persist_to_workspace:
           root: ~/
           paths:
             - .m2
   back-package:
-    working_directory: ~/meteor/back-end
+    working_directory: ~/meteor
     docker:
       - image: cimg/openjdk:25.0
     steps:
-      - checkout:
-          path: ~/meteor
+      - checkout
       - attach_workspace:
           at: ~/
-      - run: mvn package -DskipTests
+      - run:
+          working_directory: back-end
+          command: mvn package -DskipTests
       - store_artifacts:
-          path: target/RocketMotorDesign.jar
+          path: back-end/target/RocketMotorDesign.jar
       - persist_to_workspace:
           root: ~/meteor
           paths:
@@ -71,45 +75,46 @@ jobs:
             cd ~/meteor/back-end/ansible
             ansible-playbook -i inventory open-sky.fr.yml --extra-vars serviceName=<<parameters.serviceName>>
   front-install:
-    working_directory: ~/meteor/front-end
+    working_directory: ~/meteor
     docker:
       - image: cimg/node:22.23.5
     steps:
-      - checkout:
-          path: ~/meteor
+      - checkout
       - restore_cache:
-          key: npm-cache-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
+          key: npm-cache-v1-{{ .Branch }}-{{ checksum "front-end/package-lock.json" }}
       - run:
           name: Install Dependencies
+          working_directory: front-end
           command: |
             npm --version
             node --version
             npm ci
       - save_cache:
-          key: npm-cache-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
+          key: npm-cache-v1-{{ .Branch }}-{{ checksum "front-end/package-lock.json" }}
           paths:
-            - node_modules
+            - front-end/node_modules
       - persist_to_workspace:
           root: ~/meteor
           paths:
             - front-end/node_modules
   front-unit-test:
-    working_directory: ~/meteor/front-end
+    working_directory: ~/meteor
     docker:
       - image: cimg/node:22.23.5
     steps:
-      - checkout:
-          path: ~/meteor
+      - checkout
       - attach_workspace:
           at: ~/meteor
       - run:
           name: Linter
+          working_directory: front-end
           command: npm run lint
       - run:
           name: Run Tests
+          working_directory: front-end
           command: npx vitest run
   front-package:
-    working_directory: ~/meteor/front-end
+    working_directory: ~/meteor
     resource_class: large
     docker:
       - image: cimg/node:22.23.5
@@ -118,20 +123,20 @@ jobs:
         type: string
         default: "npm run build -- --mode ci"
     steps:
-      - checkout:
-          path: ~/meteor
+      - checkout
       - attach_workspace:
           at: ~/meteor
       - run:
           name: Build
+          working_directory: front-end
           command: <<parameters.build-command>>
       - run:
           name: zip dist
           command: |
-            cd ./dist
+            cd front-end/dist
             zip -r meteor-dist.zip ./
       - store_artifacts:
-          path: dist/meteor-dist.zip
+          path: front-end/dist/meteor-dist.zip
       - persist_to_workspace:
           root: ~/meteor
           paths:
@@ -162,13 +167,12 @@ jobs:
             cd ~/meteor/front-end/ansible
             ansible-playbook -i inventory open-sky.fr.yml --extra-vars frontFolder=<<parameters.front-folder>>
   cypress:
-    working_directory: ~/meteor/front-end
+    working_directory: ~/meteor
     machine:
       image: ubuntu-2204:current
     resource_class: large
     steps:
-      - checkout:
-          path: ~/meteor
+      - checkout
       - run:
           name: Start CI
           command: ssh ssh.open-sky.fr "~/env-ci.sh start"
@@ -190,12 +194,11 @@ jobs:
           name: Stop CI
           command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
   cypress-check-prod:
-    working_directory: ~/meteor/front-end
+    working_directory: ~/meteor
     machine:
       image: ubuntu-2204:current
     steps:
-      - checkout:
-          path: ~/meteor
+      - checkout
       - run:
           name: Run cypress tests
           command: |
