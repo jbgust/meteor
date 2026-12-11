@@ -149,6 +149,23 @@ class UserTokenServiceTest {
     }
 
     @Test
+    void doitPrevenirLeProprietaireQuUnCompteExisteDeja() throws EnvoiLienException, MessagingException {
+        //GIVEN
+        User utilisateur = new User("jojo@jeje.tz", "pass");
+
+        //WHEN
+        userTokenService.envoyerMailCompteExistant(utilisateur);
+
+        //THEN
+        ArgumentCaptor<String> mailContentArgumentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mailService).sendHtmlMessage(eq("METEOR : you already have an account"), mailContentArgumentCaptor.capture(), eq("jojo@jeje.tz"));
+        assertThat(mailContentArgumentCaptor.getValue())
+                .contains("already has a METEOR account")
+                .contains("http://BaseURL.com/lost-password");
+        verifyNoInteractions(userValidationTokenRepository);
+    }
+
+    @Test
     void envoiUneExceptionSiMailResetNonEnvoye() throws MessagingException {
         User utilisateur = new User("jojo@jeje.tz", "pass");
         doThrow(new MessagingException()).when(mailService).sendHtmlMessage(anyString(), anyString(), anyString());

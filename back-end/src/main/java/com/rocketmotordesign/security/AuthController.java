@@ -97,10 +97,6 @@ public class AuthController {
 		try {
 			authenticationService.enregistrerUtilisateur(signUpRequest);
 			return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
-		} catch (UtilisateurDejaEnregistrerException e) {
-			return ResponseEntity
-					.badRequest()
-					.body(new MessageResponse("Error: Email is already in use!"));
 		} catch (EnvoiLienException e) {
 			return ResponseEntity.status(INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("Failed to send activation link"));
@@ -114,8 +110,6 @@ public class AuthController {
 		try {
 			authenticationService.envoyerMailChangementPassword(changePasswordRequest);
 			return ResponseEntity.ok(new MessageResponse("Reset link sent successfully!"));
-		} catch (UtilisateurNonTrouve utilisateurNonTrouve) {
-			return ResponseEntity.notFound().build();
 		} catch (EnvoiLienException e) {
 			return ResponseEntity.status(INTERNAL_SERVER_ERROR)
 					.body(new MessageResponse("Failed to send reset link"));

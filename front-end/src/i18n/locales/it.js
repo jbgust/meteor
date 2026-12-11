@@ -556,7 +556,7 @@ export default {
         createAccount: 'Crea l\'account',
         activationSent: 'Un link di attivazione è stato inviato al tuo indirizzo. Controlla anche la cartella spam.',
         resetTitle: 'Reimposta la password',
-        resetSent: 'Un link per reimpostare la password è stato inviato al tuo indirizzo. Controlla anche la cartella spam.',
+        resetSent: 'Se esiste un account per questo indirizzo, gli è stato inviato un link per reimpostare la password. Controlla anche la cartella spam.',
         resetFailed: 'Impossibile inviare il link, controlla il tuo indirizzo e-mail. Se il problema persiste, contattaci.',
         accountValidated: 'Il tuo account è stato convalidato',
         tokenNotFound: 'Link non trovato',

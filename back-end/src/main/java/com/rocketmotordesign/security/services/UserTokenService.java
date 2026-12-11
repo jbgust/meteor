@@ -86,6 +86,29 @@ public class UserTokenService {
         }
     }
 
+    /** Prévient le propriétaire d'une adresse déjà enregistrée qu'une inscription a été tentée. */
+    public void envoyerMailCompteExistant(User utilisateur) throws EnvoiLienException {
+        String url = baseUrl + "/lost-password";
+        String contenu = String.format("<div class=\"bloc\">\n" +
+                "    <p>\n" +
+                "        <b>Someone, maybe you, tried to sign up with this address, which already has a METEOR account.</b>\n" +
+                "    </p>\n" +
+                "    <p>If you forgot your password, reset your password here:</p>\n" +
+                "    <a href=\"%s\">%1$s</a>\n" +
+                "    <p>Otherwise, you can ignore this email.</p>\n" +
+                "</div>", url);
+        try {
+            String texte = mailTemplate
+                    .replace("${METEOR_BASE_URL}", baseUrl)
+                    .replace("${METEOR_TITLE}", "METEOR")
+                    .replace("${MAIL_CONTENT}", contenu);
+            mailService.sendHtmlMessage("METEOR : you already have an account", texte, utilisateur.getEmail());
+        } catch (MessagingException e) {
+            logger.error("Echec envoi mail compte existant pour utilisateur : " + utilisateur.getId(), e);
+            throw new EnvoiLienException();
+        }
+    }
+
     public Optional<UserValidationToken> checkToken(String idToken, UserValidationTokenType tokenType) throws TokenExpireException {
         Optional<UserValidationToken> userToken = userValidationTokenRepository.findByIdAndTokenType(idToken, tokenType);
         if(userToken.isPresent()){

@@ -39,10 +39,16 @@ public class AuthenticationService {
         this.userTokenService = userTokenService;
     }
 
-    public void enregistrerUtilisateur(SignupRequest signUpRequest) throws UtilisateurDejaEnregistrerException, EnvoiLienException {
+    /**
+     * Inscrit un utilisateur. Si l'adresse est déjà enregistrée, seul son propriétaire en est
+     * prévenu, par email : la réponse reste la même, pour ne pas révéler les comptes existants.
+     */
+    public void enregistrerUtilisateur(SignupRequest signUpRequest) throws EnvoiLienException {
 
-        if (userRepository.findByEmail(signUpRequest.getEmail()).isPresent()) {
-            throw new UtilisateurDejaEnregistrerException();
+        Optional<User> utilisateurExistant = userRepository.findByEmail(signUpRequest.getEmail());
+        if (utilisateurExistant.isPresent()) {
+            userTokenService.envoyerMailCompteExistant(utilisateurExistant.get());
+            return;
         }
 
         // Create new user's account
@@ -60,12 +66,11 @@ public class AuthenticationService {
     }
 
 
-    public void envoyerMailChangementPassword(ChangePasswordRequest changePasswordRequest) throws UtilisateurNonTrouve, EnvoiLienException {
+    /** Rien n'est envoyé pour une adresse inconnue, sans que la réponse ne le révèle. */
+    public void envoyerMailChangementPassword(ChangePasswordRequest changePasswordRequest) throws EnvoiLienException {
         Optional<User> byEmail = userRepository.findByEmail(changePasswordRequest.getEmail());
         if (byEmail.isPresent()) {
             userTokenService.envoyerLienResetPassword(byEmail.get());
-        } else {
-            throw new UtilisateurNonTrouve();
         }
     }
 

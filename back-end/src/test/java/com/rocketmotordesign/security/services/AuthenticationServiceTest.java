@@ -46,22 +46,24 @@ class AuthenticationServiceTest {
     UserTokenService userTokenService;
 
     @Test
-    void neDoitPasEnregistrerUnEmailExistant() {
+    void doitPrevenirLeProprietaireSansReenregistrerUnEmailExistant() throws EnvoiLienException {
         SignupRequest signUpRequest = new SignupRequest();
         signUpRequest.setEmail("email@domain.cz");
         signUpRequest.setPassword("password");
+        User existingUser = new User();
 
-        given(userRepository.findByEmail(signUpRequest.getEmail())).willReturn(Optional.of(new User()));
+        given(userRepository.findByEmail(signUpRequest.getEmail())).willReturn(Optional.of(existingUser));
 
-        assertThatThrownBy( () -> authenticationService.enregistrerUtilisateur(signUpRequest))
-                .isInstanceOf(UtilisateurDejaEnregistrerException.class);
+        // no exception: the answer must not tell that the address is already registered
+        authenticationService.enregistrerUtilisateur(signUpRequest);
 
-        verifyNoInteractions(userTokenService);
+        verify(userTokenService).envoyerMailCompteExistant(existingUser);
+        verifyNoMoreInteractions(userTokenService);
         verifyNoMoreInteractions(userRepository);
     }
 
     @Test
-    void doitEnregistrerUnUtilisateur() throws UtilisateurDejaEnregistrerException, EnvoiLienException {
+    void doitEnregistrerUnUtilisateur() throws EnvoiLienException {
         //GIVEN
         SignupRequest signUpRequest = new SignupRequest();
         signUpRequest.setEmail("email@domain.cz");
@@ -158,7 +160,7 @@ class AuthenticationServiceTest {
     }
 
     @Test
-    void doitEnvoyerMailChangementPassword() throws EnvoiLienException, UtilisateurNonTrouve {
+    void doitEnvoyerMailChangementPassword() throws EnvoiLienException {
         //GIVEN
         User user = new User("e.mail@domain.pl", "pwd");
         given(userRepository.findByEmail("e.mail@domain.pl"))
@@ -174,7 +176,7 @@ class AuthenticationServiceTest {
         verify(userTokenService, times(1)).envoyerLienResetPassword(user);
     }
     @Test
-    void envoiExceptionSiUtilisateurNonTrouve() throws EnvoiLienException, UtilisateurNonTrouve {
+    void neDoitRienEnvoyerSiUtilisateurNonTrouve() throws EnvoiLienException {
         //GIVEN
         given(userRepository.findByEmail("e.mail@domain.pl"))
                 .willReturn(Optional.empty());
@@ -182,10 +184,11 @@ class AuthenticationServiceTest {
         ChangePasswordRequest changePasswordRequest = new ChangePasswordRequest();
         changePasswordRequest.setEmail("e.mail@domain.pl");
 
-        //WHEN
-        assertThatThrownBy( () -> authenticationService.envoyerMailChangementPassword(changePasswordRequest))
-                .isInstanceOf(UtilisateurNonTrouve.class);
+        //WHEN: no exception, the answer must not tell that the address is unknown
+        authenticationService.envoyerMailChangementPassword(changePasswordRequest);
 
+        //THEN
+        verifyNoInteractions(userTokenService);
     }
 
 }

@@ -100,7 +100,7 @@ describe('Authentication', function() {
 
         cy.get('.v-form').contains('Reset').click()
 
-        cy.contains('A reset link has been sent to your address. Also please check the Spam folder in your mailbox.')
+        cy.contains('If an account exists for this address, a reset link has been sent to it. Also please check the Spam folder in your mailbox.')
     })
 
     it('Should change password from reset link', () => {

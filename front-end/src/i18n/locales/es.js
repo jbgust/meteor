@@ -556,7 +556,7 @@ export default {
         createAccount: 'Crear la cuenta',
         activationSent: 'Se ha enviado un enlace de activación a tu dirección. Revisa también la carpeta de spam.',
         resetTitle: 'Restablecer la contraseña',
-        resetSent: 'Se ha enviado un enlace para restablecer la contraseña a tu dirección. Revisa también la carpeta de spam.',
+        resetSent: 'Si existe una cuenta con esta dirección, se le ha enviado un enlace para restablecer la contraseña. Revisa también la carpeta de spam.',
         resetFailed: 'No se pudo enviar el enlace, comprueba tu correo electrónico. Si el problema persiste, contáctanos.',
         accountValidated: 'Tu cuenta ha sido validada',
         tokenNotFound: 'Enlace no encontrado',

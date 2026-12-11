@@ -556,7 +556,7 @@ export default {
         createAccount: 'Créer le compte',
         activationSent: 'Un lien d\'activation a été envoyé à votre adresse. Pensez à vérifier votre dossier de courriers indésirables.',
         resetTitle: 'Réinitialiser votre mot de passe',
-        resetSent: 'Un lien de réinitialisation a été envoyé à votre adresse. Pensez à vérifier votre dossier de courriers indésirables.',
+        resetSent: 'Si un compte existe pour cette adresse, un lien de réinitialisation lui a été envoyé. Pensez à vérifier votre dossier de courriers indésirables.',
         resetFailed: 'Impossible d\'envoyer le lien de réinitialisation, vérifiez votre adresse e-mail. Si le problème persiste, contactez-nous.',
         accountValidated: 'Votre compte a été validé',
         tokenNotFound: 'Lien introuvable',

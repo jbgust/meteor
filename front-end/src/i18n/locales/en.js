@@ -558,7 +558,7 @@ export default {
         createAccount: 'Create account',
         activationSent: 'An activation link has been sent to your address. Also please check the Spam folder in your mailbox.',
         resetTitle: 'Reset your password',
-        resetSent: 'A reset link has been sent to your address. Also please check the Spam folder in your mailbox.',
+        resetSent: 'If an account exists for this address, a reset link has been sent to it. Also please check the Spam folder in your mailbox.',
         resetFailed: 'Failed to send reset link, please double check your email. If the problem persist please contact us.',
         accountValidated: 'Your account has been validated',
         tokenNotFound: 'Token not found',
