@@ -11,6 +11,7 @@ const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue'
 import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
 import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
+import { isChunkLoadError } from '@/router/chunkLoadError.js'
 
 const routes = [
     {
@@ -119,7 +120,7 @@ router.beforeEach(to => {
 const RELOAD_KEY_PREFIX = 'reload-after-deploy:'
 
 router.onError((error, to) => {
-    if (/dynamically imported module|Importing a module script failed/.test(error.message)) {
+    if (isChunkLoadError(error)) {
         const key = RELOAD_KEY_PREFIX + to.fullPath
         if (!sessionStorage.getItem(key)) {
             sessionStorage.setItem(key, '1')
