@@ -56,10 +56,13 @@ jobs:
           path: ~/meteor/cypress/screenshots
       - store_artifacts:
           path: ~/meteor/cypress/downloads
+  stop-ci:
+    machine:
+      image: ubuntu-2204:current
+    steps:
       - run:
           name: Stop CI
           command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
-          when: always
   package-ci:
     working_directory: ~/meteor
     resource_class: large
@@ -194,6 +197,19 @@ workflows:
       - cypress:
           requires:
             - deploy-ci
+          filters:
+            tags:
+              ignore: /.*/
+      - approve-stop-ci:
+          type: approval
+          requires:
+            - cypress: [success, failed]
+          filters:
+            tags:
+              ignore: /.*/
+      - stop-ci:
+          requires:
+            - approve-stop-ci
           filters:
             tags:
               ignore: /.*/
