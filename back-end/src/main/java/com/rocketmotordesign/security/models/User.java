@@ -45,6 +45,10 @@ public class User implements UserDetails {
 
 	private LocalDateTime derniereConnexion;
 
+	/** The JWT issued before this date are rejected. */
+	@Column(name = "password_changed_at")
+	private LocalDateTime passwordChangedAt;
+
 	private boolean compteValide;
 
 	/**
@@ -243,5 +247,13 @@ public class User implements UserDetails {
 
 	public boolean isBan() {
 		return ban;
+	}
+
+	public LocalDateTime getPasswordChangedAt() {
+		return passwordChangedAt;
+	}
+
+	public void setPasswordChangedAt(LocalDateTime passwordChangedAt) {
+		this.passwordChangedAt = passwordChangedAt;
 	}
 }

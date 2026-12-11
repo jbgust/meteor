@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Date;
 import java.util.Map;
 
@@ -44,6 +45,11 @@ public class JwtUtils {
 						"betaTester", userPrincipal.isBetaTester()))
 				.signWith(SignatureAlgorithm.HS512, jwtSecret)
 				.compact();
+	}
+
+	public Instant getIssuedAtFromJwtToken(String token) {
+		Date issuedAt = Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token).getBody().getIssuedAt();
+		return issuedAt == null ? null : issuedAt.toInstant();
 	}
 
 	public String getUserNameFromJwtToken(String token) {

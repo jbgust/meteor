@@ -12,6 +12,8 @@ import com.rocketmotordesign.security.request.SignupRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -73,6 +75,8 @@ public class AuthenticationService {
         if(tokenType.isPresent()){
             UserValidationToken userValidationToken = tokenType.get();
             userValidationToken.getUtilisateur().setPassword(encoder.encode(updatePasswordRequest.getPassword()));
+            // seconds only: the issue date of a JWT has no milliseconds
+            userValidationToken.getUtilisateur().setPasswordChangedAt(LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS));
             userRepository.save(userValidationToken.getUtilisateur());
             userTokenService.deleteToken(userValidationToken);
         } else {

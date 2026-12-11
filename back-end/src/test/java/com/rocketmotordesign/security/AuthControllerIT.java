@@ -132,6 +132,8 @@ class AuthControllerIT {
                         "  \"password\": \"NewP@ssw0d!\"\n" +
                         "}"))
                 .andExpect(status().isOk());
+        // the JWT issued before the change are revoked
+        assertThat(userRepository.findByEmail("user@titi.fr").get().getPasswordChangedAt()).isNotNull();
 
         mvc.perform(post("/auth/signin")
                 .contentType(MediaType.APPLICATION_JSON)
