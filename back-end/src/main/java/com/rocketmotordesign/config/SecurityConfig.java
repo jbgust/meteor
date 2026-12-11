@@ -1,5 +1,7 @@
 package com.rocketmotordesign.config;
 
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import com.rocketmotordesign.security.jwt.AuthEntryPointJwt;
 import com.rocketmotordesign.security.jwt.AuthTokenFilter;
 import com.rocketmotordesign.security.services.UserDetailsServiceImpl;
@@ -40,6 +42,9 @@ public class SecurityConfig {
 
     @Value("${cors.allowed.domains}")
     private String[] allowedCORSDomains;
+
+    @Value("${management.prometheus.allowed-network:172.16.0.0/12}")
+    private String prometheusAllowedNetwork;
 
     @Autowired
     UserDetailsServiceImpl userDetailsService;
@@ -88,10 +93,12 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/auth/**", "/stripe/events", "/donations").permitAll()
-                        .requestMatchers(EndpointRequest.to(
-                                InfoEndpoint.class,
-                                PrometheusScrapeEndpoint.class
-                        )).permitAll()
+                        .requestMatchers(EndpointRequest.to(InfoEndpoint.class)).permitAll()
+                        // metrics: only for Prometheus, on the Docker network of the server; the requests coming
+                        // through the Apache proxy come from localhost and are refused
+                        .requestMatchers(EndpointRequest.to(PrometheusScrapeEndpoint.class))
+                        .access((authentication, context) -> new AuthorizationDecision(
+                                new IpAddressMatcher(prometheusAllowedNetwork).matches(context.getRequest())))
                         .anyRequest().authenticated())
                 .csrf(AbstractHttpConfigurer::disable);
 
