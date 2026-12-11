@@ -1,5 +1,6 @@
 package com.rocketmotordesign.motor.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.rocketmotordesign.security.models.User;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -29,6 +30,8 @@ public class Motor {
     @Size(max = 1000)
     private String description;
 
+    // never serialized (password hash) nor overwritten by a request: set by @CreatedBy only
+    @JsonIgnore
     @ManyToOne
     @CreatedBy
     @JoinColumn(name = "owner_id", nullable = false)

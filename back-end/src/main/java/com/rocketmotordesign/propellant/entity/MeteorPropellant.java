@@ -1,5 +1,6 @@
 package com.rocketmotordesign.propellant.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.rocketmotordesign.security.models.User;
 import com.rocketmotordesign.service.MeasureUnit;
 import org.springframework.data.annotation.CreatedBy;
@@ -37,6 +38,8 @@ public class MeteorPropellant {
     @Enumerated(EnumType.STRING)
     private MeasureUnit unit;
 
+    // never serialized (password hash) nor overwritten by a request: set by @CreatedBy only
+    @JsonIgnore
     @ManyToOne
     @CreatedBy
     @JoinColumn(name = "owner_id", nullable = false)
