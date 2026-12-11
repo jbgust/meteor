@@ -176,6 +176,33 @@ jobs:
       - run:
           name: Start CI
           command: ssh ssh.open-sky.fr "~/env-ci.sh start"
+      # Sans cette étape, les premiers tests tombent sur un serveur encore occupé par le démarrage du back-end
+      # (jusqu'à 45 s) et sur un cache Cloudflare vide quand les noms des chunks ont changé : un chunk qui ne
+      # répond pas à temps laisse la page blanche.
+      - run:
+          name: Attendre l'environnement de CI et préchauffer le cache Cloudflare
+          command: |
+            SITE=https://ci-meteor.open-sky.fr
+            for i in $(seq 1 36); do
+              curl -sf -o /dev/null --max-time 10 "$SITE/jsrm/actuator/info" && break
+              echo "back-end pas encore prêt ($i)"
+              sleep 5
+            done
+            curl -sf -o /dev/null --max-time 10 "$SITE/jsrm/actuator/info" || { echo "back-end injoignable"; exit 1; }
+            # fichiers de l'index, puis, de proche en proche, les chunks référencés par chaque fichier JS
+            todo=$(curl -sf --max-time 30 "$SITE/" | grep -oE '/assets/[^"]+' | sort -u)
+            seen=""
+            while [ -n "$todo" ]; do
+              next=""
+              for asset in $todo; do
+                seen="$seen $asset"
+                curl -sf -o /tmp/asset --retry 5 --retry-delay 3 --retry-all-errors --max-time 30 "$SITE$asset" \
+                  && echo "préchauffé $asset" || { echo "échec du préchauffage de $asset"; continue; }
+                # || true : un chunk sans référence ne doit pas arrêter l'étape (bash -eo pipefail)
+                case "$asset" in *.js) next="$next $(grep -oE '[A-Za-z0-9_]+-[A-Za-z0-9_-]{8}\.(js|css)' /tmp/asset | sed 's|^|/assets/|' || true)";; esac
+              done
+              todo=$(for a in $next; do case " $seen " in *" $a "*) ;; *) echo "$a";; esac; done | sort -u)
+            done
       - run:
           name: Run cypress tests
           command: |
