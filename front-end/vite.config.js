@@ -7,9 +7,39 @@ import ViteFonts from 'unplugin-fonts/vite'
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
+// Content Security Policy of the built application, as a meta tag: the web server configuration is not in this
+// repository. The API is on the same origin (/jsrm). 'unsafe-inline' styles: Vue and Vuetify set inline styles.
+// 'unsafe-eval': Ajv compiles the validators of the saved motors with Function(); inline and external scripts
+// stay blocked.
+const CONTENT_SECURITY_POLICY = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    "connect-src 'self'",
+    "worker-src 'self' blob:",
+    'frame-src https://www.youtube.com',
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'"
+].join('; ')
+
+function securityMetaTags() {
+    return {
+        name: 'security-meta-tags',
+        apply: 'build',
+        transformIndexHtml: () => [
+            { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY }, injectTo: 'head-prepend' },
+            { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' }
+        ]
+    }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [
+        securityMetaTags(),
         vue({
             template: { transformAssetUrls }
         }),
@@ -22,12 +52,15 @@ export default defineConfig({
         }),
         ViteFonts({
             google: {
+                // defer: false gives a plain stylesheet link, without the inline onload handler the CSP blocks
                 families: [{
                     name: 'Inter',
-                    styles: 'wght@400;500;600;700'
+                    styles: 'wght@400;500;600;700',
+                    defer: false
                 }, {
                     name: 'Space Grotesk',
-                    styles: 'wght@500;600;700'
+                    styles: 'wght@500;600;700',
+                    defer: false
                 }]
             }
         })
