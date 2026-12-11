@@ -553,6 +553,7 @@ export default {
         createAccountLink: 'Create an account',
         forgotPassword: 'Forgot password?',
         authenticationFailed: 'Authentication failed',
+        tooManyRequests: 'Too many attempts, please wait a few minutes before trying again.',
         signupTitle: 'Create an account',
         createAccount: 'Create account',
         activationSent: 'An activation link has been sent to your address. Also please check the Spam folder in your mailbox.',

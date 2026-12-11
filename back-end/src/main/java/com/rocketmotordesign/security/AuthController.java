@@ -2,6 +2,7 @@ package com.rocketmotordesign.security;
 
 import com.rocketmotordesign.security.jwt.JwtUtils;
 import com.rocketmotordesign.security.models.User;
+import com.rocketmotordesign.security.ratelimit.AuthRateLimitService;
 import com.rocketmotordesign.security.repository.UserRepository;
 import com.rocketmotordesign.security.request.ChangePasswordRequest;
 import com.rocketmotordesign.security.request.LoginRequest;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -29,12 +31,14 @@ public class AuthController {
 	private final UserRepository userRepository;
 	private final JwtUtils jwtUtils;
 	private final AuthenticationService authenticationService;
+	private final AuthRateLimitService rateLimitService;
 
-	public AuthController(AuthenticationManager authenticationManager, UserRepository userRepository, JwtUtils jwtUtils, AuthenticationService authenticationService) {
+	public AuthController(AuthenticationManager authenticationManager, UserRepository userRepository, JwtUtils jwtUtils, AuthenticationService authenticationService, AuthRateLimitService rateLimitService) {
 		this.authenticationManager = authenticationManager;
 		this.userRepository = userRepository;
 		this.jwtUtils = jwtUtils;
 		this.authenticationService = authenticationService;
+		this.rateLimitService = rateLimitService;
 	}
 
 
@@ -42,8 +46,15 @@ public class AuthController {
 	@PostMapping("/signin")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
 
-		Authentication authentication = authenticationManager.authenticate(
-				new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+		rateLimitService.checkSigninAllowed(loginRequest.getUsername());
+		Authentication authentication;
+		try {
+			authentication = authenticationManager.authenticate(
+					new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+		} catch (AuthenticationException e) {
+			rateLimitService.recordSigninFailure(loginRequest.getUsername());
+			throw e;
+		}
 
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 		String jwt = jwtUtils.generateJwtToken(authentication);
@@ -99,6 +110,7 @@ public class AuthController {
 	@Transactional
 	@PostMapping("/reset-password")
 	public ResponseEntity demandeRenouvellementPassword(@Valid @RequestBody ChangePasswordRequest changePasswordRequest) {
+		rateLimitService.acquireResetPasswordMail(changePasswordRequest.getEmail());
 		try {
 			authenticationService.envoyerMailChangementPassword(changePasswordRequest);
 			return ResponseEntity.ok(new MessageResponse("Reset link sent successfully!"));

@@ -79,7 +79,7 @@ export default {
                                 me.loading = false
                             })
                             .catch((error) => {
-                                me.message = me.$t('auth.resetFailed')
+                                me.message = error.response?.status === 429 ? me.$t('auth.tooManyRequests') : me.$t('auth.resetFailed')
                                 me.messageType = 'error'
                                 me.showMessage = true
                                 me.loading = false

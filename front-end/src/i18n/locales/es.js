@@ -551,6 +551,7 @@ export default {
         createAccountLink: 'Crear una cuenta',
         forgotPassword: '¿Olvidaste tu contraseña?',
         authenticationFailed: 'Error de autenticación',
+        tooManyRequests: 'Demasiados intentos, espera unos minutos antes de volver a intentarlo.',
         signupTitle: 'Crear una cuenta',
         createAccount: 'Crear la cuenta',
         activationSent: 'Se ha enviado un enlace de activación a tu dirección. Revisa también la carpeta de spam.',

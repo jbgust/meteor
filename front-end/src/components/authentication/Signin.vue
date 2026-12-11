@@ -110,7 +110,9 @@ export default {
                             me.showError = true
                             me.loading = false
                             me.authenticationFailedMessage = me.$t('auth.authenticationFailed')
-                            if(error.response.data) {
+                            if (error.response?.status === 429) {
+                                me.authenticationFailedMessage = me.$t('auth.tooManyRequests')
+                            } else if (error.response?.data) {
                                 me.authenticationFailedMessage = error.response.data
                             }
                             console.error(error)

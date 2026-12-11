@@ -112,7 +112,7 @@ export default {
                                 this.loading = false
                             })
                             .catch((error) => {
-                                this.message = error.response.data.message
+                                this.message = error.response?.status === 429 ? this.$t('auth.tooManyRequests') : error.response.data.message
                                 this.messageType = 'error'
                                 this.showMessage = true
                                 this.loading = false
