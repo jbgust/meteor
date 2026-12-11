@@ -1,0 +1,53 @@
+{
+  "id": "evt_1IMJ1TLSR74LGIXzAs4RlZOP",
+  "object": "event",
+  "api_version": "2020-08-27",
+  "created": 1613679771,
+  "data": {
+    "object": {
+      "id": "cus_IyFWZ6cmcXsZEY",
+      "object": "customer",
+      "address": {
+        "city": "",
+        "country": "",
+        "line1": "",
+        "line2": "",
+        "postal_code": "",
+        "state": ""
+      },
+      "balance": 0,
+      "created": 1613679770,
+      "currency": null,
+      "default_source": "card_1IMM1PLSR74LGIXz17HwiYk8",
+      "delinquent": false,
+      "description": "person_id: 759467 person: per_04816ee21b9e",
+      "discount": null,
+      "email": "customer1@test.com",
+      "invoice_prefix": "5FDD0427",
+      "invoice_settings": {
+        "custom_fields": null,
+        "default_payment_method": null,
+        "footer": null
+      },
+      "livemode": true,
+      "metadata": {
+        "person": "per_04816ee21b9e",
+        "name": " "
+      },
+      "name": null,
+      "next_invoice_sequence": 1,
+      "phone": null,
+      "preferred_locales": [
+      ],
+      "shipping": null,
+      "tax_exempt": "none"
+    }
+  },
+  "livemode": true,
+  "pending_webhooks": 2,
+  "request": {
+    "id": "req_bykSgJwwbL9dHe",
+    "idempotency_key": null
+  },
+  "type": "customer.created"
+}

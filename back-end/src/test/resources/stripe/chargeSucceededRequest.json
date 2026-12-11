@@ -1,0 +1,141 @@
+{
+  "id": "evt_1IMJBQLSR74LGIXzMqsk4YEz",
+  "object": "event",
+  "api_version": "2020-08-27",
+  "created": 1613680388,
+  "data": {
+    "object": {
+      "id": "ch_1IMJBPLSR74LGIXzPdjbuHJd",
+      "object": "charge",
+      "amount": 100,
+      "amount_captured": 100,
+      "amount_refunded": 0,
+      "application": "ca_Dl383xjI8xQU20AZFuHQikSer2EgdepR",
+      "application_fee": null,
+      "application_fee_amount": 4,
+      "balance_transaction": "txn_1IMJBQLSR74LGIXzrw3H4sdE",
+      "billing_details": {
+        "address": {
+          "city": "",
+          "country": "",
+          "line1": "",
+          "line2": "",
+          "postal_code": "",
+          "state": ""
+        },
+        "email": null,
+        "name": " ",
+        "phone": null
+      },
+      "calculated_statement_descriptor": "DON METEOR",
+      "captured": true,
+      "created": 1613680387,
+      "currency": "usd",
+      "customer": "cus_IyFWZ6cmcXsZEY",
+      "description": "Donation to METEOR",
+      "destination": null,
+      "dispute": null,
+      "disputed": false,
+      "failure_code": null,
+      "failure_message": null,
+      "fraud_details": {
+      },
+      "invoice": null,
+      "livemode": true,
+      "metadata": {
+        "donation": "dnt_d9caa39b8687",
+        "recurring": "false",
+        "subscription": "false",
+        "campaign": "cmp_538c8c9886c5",
+        "fundraiser": "false",
+        "anonymous": "false"
+      },
+      "on_behalf_of": null,
+      "order": null,
+      "outcome": {
+        "network_status": "approved_by_network",
+        "reason": null,
+        "risk_level": "normal",
+        "seller_message": "Payment complete.",
+        "type": "authorized"
+      },
+      "paid": true,
+      "payment_intent": null,
+      "payment_method": "card_1IMJBMLSR74LGIXzTuWwoYAG",
+      "payment_method_details": {
+        "card": {
+          "brand": "mastercard",
+          "checks": {
+            "address_line1_check": null,
+            "address_postal_code_check": null,
+            "cvc_check": "pass"
+          },
+          "country": "FR",
+          "exp_month": 4,
+          "exp_year": 2021,
+          "fingerprint": "vAw8xr8UvnW5B3PV",
+          "funding": "debit",
+          "installments": null,
+          "last4": "9277",
+          "network": "mastercard",
+          "three_d_secure": null,
+          "wallet": null
+        },
+        "type": "card"
+      },
+      "receipt_email": null,
+      "receipt_number": null,
+      "receipt_url": "https://pay.stripe.com/receipts/acct_1FwVB2LSR74LGPrt/ch_1IMJBPLSR74LGIXzPdjbuqhC/rcpt_IyFgjdZULNTHGK9uIxVtrkC0MY8yIOE",
+      "refunded": false,
+      "refunds": {
+        "object": "list",
+        "data": [
+        ],
+        "has_more": false,
+        "total_count": 0,
+        "url": "/v1/charges/ch_1IMJBPLSR74LGIXzPdjbuqhC/refunds"
+      },
+      "review": null,
+      "shipping": null,
+      "source": {
+        "id": "card_1IMJBMLSR74LGIXzTuWwoYAG",
+        "object": "card",
+        "address_city": "",
+        "address_country": "",
+        "address_line1": "",
+        "address_line1_check": null,
+        "address_line2": "",
+        "address_state": "",
+        "address_zip": "",
+        "address_zip_check": null,
+        "brand": "MasterCard",
+        "country": "FR",
+        "customer": "cus_IyFWZ6cmcXsZEY",
+        "cvc_check": "pass",
+        "dynamic_last4": null,
+        "exp_month": 4,
+        "exp_year": 2021,
+        "fingerprint": "vAw8xr8UvnW5B3PV",
+        "funding": "debit",
+        "last4": "9277",
+        "metadata": {
+        },
+        "name": " ",
+        "tokenization_method": null
+      },
+      "source_transfer": null,
+      "statement_descriptor": null,
+      "statement_descriptor_suffix": null,
+      "status": "succeeded",
+      "transfer_data": null,
+      "transfer_group": null
+    }
+  },
+  "livemode": true,
+  "pending_webhooks": 2,
+  "request": {
+    "id": "req_az66KBDe3CLwkH",
+    "idempotency_key": null
+  },
+  "type": "charge.succeeded"
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        .header {
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bloc {
+            margin: 20px 0;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body style="padding:25px;font-family: ubuntu, Arial, Helvetica, sans-serif;">
+<div class="header bloc">
+    <a href="${METEOR_BASE_URL}"><img src='cid:logoMeteorImg' /></a>
+    <h1><a href="${METEOR_BASE_URL}" style="color: black; text-decoration: none;">${METEOR_TITLE}</a></h1>
+</div>
+<div class="content">
+    ${MAIL_CONTENT}
+</div>
+<div class="bloc">
+    <div>
+        <b>Jérôme</b>
+    </div>
+    <hr />
+    <p>Any question? Visit to the
+
+
+        <a href="https://meteor.boards.net/">forum</a>
+    </p>
+    <p>Feel free to make a donation to support this totally free application on
+
+
+        <a href="https://pages.donately.com/meteor/campaign/meteor/donate">donately</a>
+    </p>
+    <div>
+        <p style="font-size: 9px">To unsubscribe send a mail to : <b>meteor@open-sky.fr</b></p>
+    </div>
+</div>
+</body>
+</html>

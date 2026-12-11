@@ -1,0 +1,10 @@
+services:
+  claude-rocket-motor:
+    build: { context: ., args: { UID: "1000" } }
+    stdin_open: true
+    tty: true
+    volumes:
+      - ../:/workspace
+      - claude-config:/home/node/.claude
+volumes:
+  claude-config:
