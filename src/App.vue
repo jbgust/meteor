@@ -6,7 +6,7 @@
             </v-app-bar-nav-icon>
             <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
-                <span class="brand-name">Meteor</span>
+                <span class="brand-name" :class="{ 'brand-name-ci': isCiEnvironment }">{{ isCiEnvironment ? 'Meteor-CI' : 'Meteor' }}</span>
             </router-link>
 
             <nav class="main-nav hidden-sm-and-down">
@@ -179,6 +179,10 @@ export default {
     },
     computed: {
         ...mapGetters('authentication', ['isLogged', 'isBetaTester']),
+        // CI build (npm run build -- --mode ci), to tell the CI environment apart from production
+        isCiEnvironment() {
+            return import.meta.env.MODE === 'ci'
+        },
         // Christmas decoration of the app bar, from December 1st to Epiphany (January 6th)
         isChristmasSeason() {
             const today = new Date()
@@ -240,6 +244,9 @@ export default {
         font-weight: 700;
         font-size: 1.3rem;
         letter-spacing: -.01em;
+    }
+    .brand-name-ci {
+        color: chartreuse;
     }
     .main-nav {
         display: flex;
