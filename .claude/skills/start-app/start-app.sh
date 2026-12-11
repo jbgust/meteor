@@ -5,8 +5,10 @@
 #   start-app.sh restart  arrête puis redémarre (le backend réinitialise la base de dev au démarrage)
 set -u
 
-FRONT_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
-BACKEND_DIR="${BACKEND_DIR:-$FRONT_DIR/../backend}"
+# le script est dans <monorepo>/.claude/skills/start-app ; front-end/ et back-end/ sont à la racine du monorepo
+REPO_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+FRONT_DIR="$REPO_DIR/front-end"
+BACKEND_DIR="${BACKEND_DIR:-$REPO_DIR/back-end}"
 LOG_DIR="${LOG_DIR:-${TMPDIR:-/tmp}/meteor-app}"
 # adresse joignable depuis le navigateur de l'utilisateur : l'IP du conteneur (ports non publiés sur l'hôte)
 APP_HOST="${APP_HOST:-$(hostname -I 2>/dev/null | awk '{print $1}')}"

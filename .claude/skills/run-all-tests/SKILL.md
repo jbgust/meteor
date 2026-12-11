@@ -11,24 +11,24 @@ doit être signalée à l'utilisateur.
 
 | Étape | Commande | Dossier |
 |---|---|---|
-| backend test + IT | `./mvnw -B verify` (surefire `*Test`, failsafe `*IT`, base H2) | `backend/` |
-| frontend lint | `npm run lint` | `frontend/` |
-| frontend unitaires | `npx vitest run` | `frontend/` |
-| frontend build | `npx vite build` (dans `dist/`, le dossier fait pour le build) | `frontend/` |
-| e2e cypress | `npx cypress run` sur `cypress/e2e/IT` et `cypress/e2e/mock` | `frontend/` |
+| backend test + IT | `./mvnw -B verify` (surefire `*Test`, failsafe `*IT`, base H2) | `back-end/` |
+| frontend lint | `npm run lint` | `front-end/` |
+| frontend unitaires | `npx vitest run` | `front-end/` |
+| frontend build | `npx vite build` (dans `dist/`, le dossier fait pour le build) | `front-end/` |
+| e2e cypress | `npx cypress run` sur `cypress/e2e/IT` et `cypress/e2e/mock` | `front-end/` |
 
 ## Déroulé
 
-1. **Outils.** Le conteneur Claude (`frontend/docker-claude-code`) fournit tout : JDK 25 (`$JAVA_HOME`), Maven,
+1. **Outils.** Le conteneur Claude (`front-end/docker-claude-code`) fournit tout : JDK 25 (`$JAVA_HOME`), Maven,
    Node 22 et npm, Xvfb et le binaire Cypress, le client `mysql`, et une base MySQL 8 de dev (service `mysql`
    du docker-compose, joignable sur `localhost:3308` comme le veut le profil `dev`). Hors de ce conteneur,
    vérifier `java -version` (il faut un JDK 25) et exporter `JAVA_HOME` et `PATH` si besoin ; le wrapper
    `./mvnw` télécharge Maven lui-même.
 
 2. **Prérequis des e2e.** Tous les specs Cypress, y compris ceux de `mock/`, se connectent au backend
-   (`POST <backend>/auth/signin` avec le compte de `frontend/cypress.env.json`). Il faut donc :
+   (`POST <backend>/auth/signin` avec le compte de `front-end/cypress.env.json`). Il faut donc :
    - le backend lancé en profil `dev` sur une base MySQL de dev contenant ce compte. S'il ne tourne pas, le lancer en
-     arrière-plan depuis `backend/` (le profil dev n'a aucun secret chiffré, pas besoin du mot de passe Jasypt) :
+     arrière-plan depuis `back-end/` (le profil dev n'a aucun secret chiffré, pas besoin du mot de passe Jasypt) :
      `./mvnw -B -q spring-boot:run "-Dspring-boot.run.arguments=--spring.profiles.active=dev"`
      (ajouter `--spring.datasource.url=...` si la base n'est pas celle par défaut), et attendre qu'il réponde
      sur `http://localhost:8090`. Au premier démarrage sur une base vide, Flyway crée le schéma et
@@ -46,18 +46,18 @@ doit être signalée à l'utilisateur.
 3. **Lancer le script** en arrière-plan (la suite complète dure plusieurs minutes, le backend seul ~3 min) :
 
    ```bash
-   BACKEND_URL=http://<hôte du backend>:8090 <dépôt frontend>/.claude/skills/run-all-tests/run-all-tests.sh
+   BACKEND_URL=http://<hôte du backend>:8090 <monorepo>/.claude/skills/run-all-tests/run-all-tests.sh
    ```
 
    - `BACKEND_URL` : défaut `http://172.17.0.1:8090` (celui de `.env.cypress`). Le docker-compose du conteneur
      Claude le règle sur `http://localhost:8090`, où répond le backend lancé dans le conteneur.
    - `--skip-backend`, `--skip-frontend`, `--skip-e2e` pour ne lancer qu'une partie ;
      `--spec cypress/e2e/mock/rocketDesign.cy.js` pour un seul spec e2e.
-   - `BACKEND_DIR=<dossier>` si le backend n'est pas cloné à côté du frontend (défaut `../backend`).
+   - `BACKEND_DIR=<dossier>` pour un autre dossier backend (défaut `back-end/` du monorepo).
    - `LOG_DIR=<dossier>` pour choisir où vont les journaux (sinon un dossier temporaire, affiché dans le bilan).
 
 4. **Rendre compte.** Donner le bilan étape par étape avec les nombres de tests (backend : tests, échecs,
    erreurs ; Vitest : ligne `Tests` ; Cypress : specs passés ou en échec). Pour chaque échec, ouvrir le journal
-   indiqué (et pour le backend `backend/target/surefire-reports/`), citer le test et l'erreur, et donner la cause
+   indiqué (et pour le backend `back-end/target/surefire-reports/`), citer le test et l'erreur, et donner la cause
    probable. Dire clairement ce qui a été SAUTÉ et pourquoi : ne jamais présenter une suite sautée comme passée.
    Ne pas corriger de code ni modifier d'assertions sans que l'utilisateur le demande.

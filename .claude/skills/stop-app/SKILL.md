@@ -8,7 +8,7 @@ description: Arrête l'application METEOR démarrée pour des tests manuels (bac
 Lancer, au premier plan :
 
 ```bash
-<dépôt frontend>/.claude/skills/start-app/start-app.sh stop
+<monorepo>/.claude/skills/start-app/start-app.sh stop
 ```
 
 Le script du skill `start-app` arrête :

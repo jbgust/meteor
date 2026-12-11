@@ -1,11 +1,82 @@
 version: 2.1
+
+# Monorepo METEOR : back-end (Spring, back-end/) et front-end (Vue, front-end/).
+# - master : déploiement automatique sur l'environnement de CI, back-end puis front-end, puis tests Cypress.
+# - autres branches : même chose, après validation manuelle (hold-deploy-ci).
+# - tag v* : déploiement en production, back-end puis front-end. Aucun autre chemin vers la production.
+
 jobs:
-  install:
+  back-build-and-test:
+    working_directory: ~/meteor/back-end
+    resource_class: large
+    docker:
+      - image: cimg/openjdk:25.0
+    steps:
+      - run: java -version
+      - checkout:
+          path: ~/meteor
+      - restore_cache:
+          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "pom.xml" }}
+      - run: mvn dependency:go-offline
+      - save_cache:
+          paths:
+            - ~/.m2
+          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "pom.xml" }}
+      - run: mvn verify
+      - store_test_results:
+          path: target/surefire-reports
+      - persist_to_workspace:
+          root: ~/
+          paths:
+            - .m2
+  back-package:
+    working_directory: ~/meteor/back-end
+    docker:
+      - image: cimg/openjdk:25.0
+    steps:
+      - checkout:
+          path: ~/meteor
+      - attach_workspace:
+          at: ~/
+      - run: mvn package -DskipTests
+      - store_artifacts:
+          path: target/RocketMotorDesign.jar
+      - persist_to_workspace:
+          root: ~/meteor
+          paths:
+            - back-end/target/RocketMotorDesign.jar
+            - back-end/ansible
+  back-deploy:
     working_directory: ~/meteor
+    docker:
+      - image: quay.io/ansible/ansible-runner:stable-2.12-latest
+    environment:
+      ANSIBLE_HOST_KEY_CHECKING: 'false'
+    parameters:
+      serviceName:
+        type: string
+        default: "meteor-ci"
+    steps:
+      - add_ssh_keys:
+          fingerprints:
+            - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
+      - attach_workspace:
+          at: ~/meteor
+      # SSH-KEYSCAN permet d'autoriser la clé du server distant (open-sky)
+      - run: |
+          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
+      - run:
+          name: Deploy back-end to <<parameters.serviceName>>
+          command: |
+            cd ~/meteor/back-end/ansible
+            ansible-playbook -i inventory open-sky.fr.yml --extra-vars serviceName=<<parameters.serviceName>>
+  front-install:
+    working_directory: ~/meteor/front-end
     docker:
       - image: cimg/node:22.23.5
     steps:
-      - checkout
+      - checkout:
+          path: ~/meteor
       - restore_cache:
           key: npm-cache-v1-{{ .Branch }}-{{ checksum "package-lock.json" }}
       - run:
@@ -21,13 +92,14 @@ jobs:
       - persist_to_workspace:
           root: ~/meteor
           paths:
-            - node_modules
-  unit-test:
-    working_directory: ~/meteor
+            - front-end/node_modules
+  front-unit-test:
+    working_directory: ~/meteor/front-end
     docker:
       - image: cimg/node:22.23.5
     steps:
-      - checkout
+      - checkout:
+          path: ~/meteor
       - attach_workspace:
           at: ~/meteor
       - run:
@@ -36,45 +108,23 @@ jobs:
       - run:
           name: Run Tests
           command: npx vitest run
-  cypress:
-    working_directory: ~/meteor
-    machine:
-      image: ubuntu-2204:current
-    resource_class: large
-    steps:
-      - checkout
-      - run:
-          name: Start CI
-          command: ssh ssh.open-sky.fr "~/env-ci.sh start"
-      - run:
-          name: Run cypress tests
-          command: |
-            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci-meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci-meteor.open-sky.fr,defaultCommandTimeout=8000
-      - store_artifacts:
-          path: ~/meteor/cypress/videos
-      - store_artifacts:
-          path: ~/meteor/cypress/screenshots
-      - store_artifacts:
-          path: ~/meteor/cypress/downloads
-  stop-ci:
-    machine:
-      image: ubuntu-2204:current
-    steps:
-      - run:
-          name: Stop CI
-          command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
-  package-ci:
-    working_directory: ~/meteor
+  front-package:
+    working_directory: ~/meteor/front-end
     resource_class: large
     docker:
       - image: cimg/node:22.23.5
+    parameters:
+      build-command:
+        type: string
+        default: "npm run build -- --mode ci"
     steps:
-      - checkout
+      - checkout:
+          path: ~/meteor
       - attach_workspace:
           at: ~/meteor
       - run:
-          name: Build for CI
-          command: npm run build -- --mode ci
+          name: Build
+          command: <<parameters.build-command>>
       - run:
           name: zip dist
           command: |
@@ -85,33 +135,9 @@ jobs:
       - persist_to_workspace:
           root: ~/meteor
           paths:
-            - dist
-            - ansible
-  package-prod:
-    working_directory: ~/meteor
-    resource_class: large
-    docker:
-      - image: cimg/node:22.23.5
-    steps:
-      - checkout
-      - attach_workspace:
-          at: ~/meteor
-      - run:
-          name: Build for CI
-          command: npm run build
-      - run:
-          name: zip dist
-          command: |
-            cd ./dist
-            zip -r meteor-dist.zip ./
-      - store_artifacts:
-          path: dist/meteor-dist.zip
-      - persist_to_workspace:
-          root: ~/meteor
-          paths:
-            - dist
-            - ansible
-  deploy:
+            - front-end/dist
+            - front-end/ansible
+  front-deploy:
     working_directory: ~/meteor
     docker:
       - image: quay.io/ansible/ansible-runner:stable-2.12-latest
@@ -131,24 +157,54 @@ jobs:
       - run: |
           ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
       - run:
-          name: Deploy to <<parameters.front-folder>>
+          name: Deploy front-end to <<parameters.front-folder>>
           command: |
-            cd ~/meteor/ansible
+            cd ~/meteor/front-end/ansible
             ansible-playbook -i inventory open-sky.fr.yml --extra-vars frontFolder=<<parameters.front-folder>>
-  cypress-check-prod:
-    working_directory: ~/meteor
+  cypress:
+    working_directory: ~/meteor/front-end
     machine:
       image: ubuntu-2204:current
+    resource_class: large
     steps:
-      - checkout
+      - checkout:
+          path: ~/meteor
+      - run:
+          name: Start CI
+          command: ssh ssh.open-sky.fr "~/env-ci.sh start"
       - run:
           name: Run cypress tests
           command: |
-            docker run -it -v ~/meteor:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://www.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
+            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci-meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci-meteor.open-sky.fr,defaultCommandTimeout=8000
       - store_artifacts:
-          path: ~/meteor/cypress/videos
+          path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
-          path: ~/meteor/cypress/screenshots
+          path: ~/meteor/front-end/cypress/screenshots
+      - store_artifacts:
+          path: ~/meteor/front-end/cypress/downloads
+  stop-ci:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - run:
+          name: Stop CI
+          command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
+  cypress-check-prod:
+    working_directory: ~/meteor/front-end
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout:
+          path: ~/meteor
+      - run:
+          name: Run cypress tests
+          command: |
+            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://www.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
+      - store_artifacts:
+          path: ~/meteor/front-end/cypress/videos
+      - store_artifacts:
+          path: ~/meteor/front-end/cypress/screenshots
+
 workflows:
   version: 2
   check-production:
@@ -161,43 +217,110 @@ workflows:
                 - master
     jobs:
       - cypress-check-prod
-  build-test-and-approval-package:
+  build-test-and-deploy:
     jobs:
-      - install:
+      # Build et tests (branches et tags v*)
+      - back-build-and-test:
           filters:
             tags:
               only: /^v.*/
-      - unit-test:
+      - back-package:
+          requires:
+            - back-build-and-test
           filters:
             tags:
               only: /^v.*/
+      - front-install:
+          filters:
+            tags:
+              only: /^v.*/
+      - front-unit-test:
           requires:
-            - install
-      - package-ci:
+            - front-install
+          filters:
+            tags:
+              only: /^v.*/
+      - front-package:
+          name: front-package-ci
           requires:
-            - unit-test
+            - front-unit-test
           filters:
             tags:
               ignore: /.*/
-      - package-prod:
+      - front-package:
+          name: front-package-prod
+          build-command: "npm run build"
           requires:
-            - unit-test
+            - front-unit-test
           filters:
             branches:
               ignore: /.*/
             tags:
               only: /^v.*/
-      - deploy:
-          name: deploy-ci
+
+      # Environnement de CI : automatique sur master, après validation sur les autres branches
+      - hold-deploy-ci:
+          type: approval
           requires:
-            - package-ci
+            - back-package
+            - front-package-ci
           filters:
+            branches:
+              ignore: master
+            tags:
+              ignore: /.*/
+      - back-deploy:
+          name: back-deploy-ci
+          requires:
+            - back-package
+            - front-package-ci
+          filters:
+            branches:
+              only: master
+            tags:
+              ignore: /.*/
+      - back-deploy:
+          name: back-deploy-ci-branch
+          requires:
+            - hold-deploy-ci
+          filters:
+            branches:
+              ignore: master
+            tags:
+              ignore: /.*/
+      - front-deploy:
+          name: front-deploy-ci
+          requires:
+            - back-deploy-ci
+          filters:
+            branches:
+              only: master
+            tags:
+              ignore: /.*/
+      - front-deploy:
+          name: front-deploy-ci-branch
+          requires:
+            - back-deploy-ci-branch
+          filters:
+            branches:
+              ignore: master
             tags:
               ignore: /.*/
       - cypress:
           requires:
-            - deploy-ci
+            - front-deploy-ci
           filters:
+            branches:
+              only: master
+            tags:
+              ignore: /.*/
+      - cypress:
+          name: cypress-branch
+          requires:
+            - front-deploy-ci-branch
+          filters:
+            branches:
+              ignore: master
             tags:
               ignore: /.*/
       - approve-stop-ci:
@@ -205,21 +328,56 @@ workflows:
           requires:
             - cypress: [success, failed]
           filters:
+            branches:
+              only: master
+            tags:
+              ignore: /.*/
+      - approve-stop-ci-branch:
+          type: approval
+          requires:
+            - cypress-branch: [success, failed]
+          filters:
+            branches:
+              ignore: master
             tags:
               ignore: /.*/
       - stop-ci:
           requires:
             - approve-stop-ci
           filters:
+            branches:
+              only: master
             tags:
               ignore: /.*/
-      - deploy:
-          name: deploy-prod-auto-tag
-          front-folder: "meteor"
+      - stop-ci:
+          name: stop-ci-branch
           requires:
-            - package-prod
+            - approve-stop-ci-branch
           filters:
+            branches:
+              ignore: master
             tags:
-              only: /^v.*/
+              ignore: /.*/
+
+      # Production : uniquement sur tag v*, back-end puis front-end
+      - back-deploy:
+          name: back-deploy-prod
+          serviceName: "meteor"
+          requires:
+            - back-package
+            - front-package-prod
+          filters:
             branches:
               ignore: /.*/
+            tags:
+              only: /^v.*/
+      - front-deploy:
+          name: front-deploy-prod
+          front-folder: "meteor"
+          requires:
+            - back-deploy-prod
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /^v.*/

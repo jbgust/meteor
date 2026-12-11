@@ -8,7 +8,7 @@
 
 - name: Copie du jar
   copy:
-    src: ~/rocketMotorDesign/target/RocketMotorDesign.jar
+    src: ~/meteor/back-end/target/RocketMotorDesign.jar
     dest: "/home/{{serviceName}}/RocketMotorDesign.jar"
 
 - name: Start METEOR {{serviceName}}

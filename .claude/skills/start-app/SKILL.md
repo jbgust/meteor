@@ -11,7 +11,7 @@ teste lui-même. La vérification se limite à ce que fait le script (l'app rép
 ## Démarrer
 
 ```bash
-<dépôt frontend>/.claude/skills/start-app/start-app.sh
+<monorepo>/.claude/skills/start-app/start-app.sh
 ```
 
 Le script :
@@ -25,7 +25,7 @@ Le script :
 Lancer le script au premier plan (timeout ~6 min : le premier démarrage du backend compile).
 
 Variables : `APP_HOST` (adresse donnée au navigateur, défaut : IP du conteneur), `BACKEND_DIR`
-(défaut `../backend`), `LOG_DIR` (défaut `$TMPDIR/meteor-app`).
+(défaut `back-end/` du monorepo), `LOG_DIR` (défaut `$TMPDIR/meteor-app`).
 
 ## Arrêter ou redémarrer
 
@@ -37,7 +37,7 @@ Variables : `APP_HOST` (adresse donnée au navigateur, défaut : IP du conteneur
 
 Donner à l'utilisateur :
 - l'adresse de l'app, `http://<IP du conteneur>:8080/` (pas `localhost`) ;
-- le compte de test : `dev@meteor.fr`, celui de `frontend/cypress.env.json` (rôles utilisateur, admin et
+- le compte de test : `dev@meteor.fr`, celui de `front-end/cypress.env.json` (rôles utilisateur, admin et
   bêta-testeur, donc menu « Conception de fusée » visible). Ne pas recopier le mot de passe ;
 - où sont les journaux, et qu'il suffit de demander pour arrêter.
 

@@ -4,14 +4,15 @@
 # Variables :
 #   BACKEND_URL  backend utilisé par les e2e (défaut http://172.17.0.1:8090, comme .env.cypress)
 #   FRONTEND_URL frontend testé par Cypress (défaut http://localhost:8080, baseUrl de cypress.config.js)
-#   BACKEND_DIR  dépôt backend (défaut : ../backend, à côté du frontend)
+#   BACKEND_DIR  dossier du backend (défaut : back-end/ du monorepo)
 #   LOG_DIR      dossier des journaux (défaut : un dossier temporaire)
 # Code de sortie : 0 si aucune étape n'échoue (une étape SAUTÉE n'est pas un échec, elle est signalée).
 
 set -u
-# Le script est dans frontend/.claude/skills/run-all-tests ; le backend est cloné à côté du frontend.
-FRONTEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-BACKEND_DIR="${BACKEND_DIR:-$(dirname "$FRONTEND_DIR")/backend}"
+# Le script est dans <monorepo>/.claude/skills/run-all-tests ; front-end/ et back-end/ sont à la racine du monorepo.
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+FRONTEND_DIR="$REPO_DIR/front-end"
+BACKEND_DIR="${BACKEND_DIR:-$REPO_DIR/back-end}"
 BACKEND_URL="${BACKEND_URL:-http://172.17.0.1:8090}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:8080}"
 LOG_DIR="${LOG_DIR:-$(mktemp -d -t meteor-tests-XXXXXX)}"

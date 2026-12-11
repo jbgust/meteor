@@ -16,7 +16,14 @@
   passer l'identité avec `git -c user.name=... -c user.email=...`.
 - Terminer le message de commit par la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
+## Structure
+
+- Monorepo : `front-end/` (Vue + Vite, ex-dépôt `meteor`) et `back-end/` (Spring Boot, ex-dépôt
+  `rocket-motor-design`, importé avec son historique). Les règles de code du back-end sont dans `back-end/CLAUDE.md`.
+- Un seul pipeline CircleCI (`.circleci/config.yml`) : le back-end est déployé avant le front-end, et la
+  production ne se déploie que par tag `v*` (aucun job manuel vers la production).
+
 ## Tests
 
 - Pour lancer toute la suite (backend tests + IT, frontend lint, Vitest, build, e2e Cypress), utiliser le skill
-  `run-all-tests` (`.claude/skills/run-all-tests/`). Il suppose le dépôt backend cloné à côté (`../backend`).
+  `run-all-tests` (`.claude/skills/run-all-tests/`). Il prend le back-end dans `back-end/`.

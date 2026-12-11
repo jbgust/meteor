@@ -8,7 +8,7 @@ services:
     env_file:
       - path: .env.local
         required: false
-      - path: ../../rocket-motor-design/.env
+      - path: ../../back-end/.env
         required: false
     # shares the network of the mysql service: the backend profile dev finds its database on localhost:3308
     # (application-dev.properties), and the backend, Vite and Cypress talk to each other on localhost
@@ -23,15 +23,15 @@ services:
       mysql:
         condition: service_healthy
     volumes:
-      - ../:/workspace/frontend
-      - ../../rocket-motor-design:/workspace/backend
-      - ../../jsrm:/workspace/jsrm
+      # monorepo METEOR (front-end/ and back-end/)
+      - ../..:/workspace/meteor
+      - ../../../jsrm:/workspace/jsrm
       - claude-config:/home/node/.claude
       # Maven dependencies and Cypress binary are kept when the container is recreated
       - maven-repository:/home/node/.m2
       - cypress-cache:/home/node/.cache/Cypress
 
-  # dev database of the backend (same as backend/docker/docker-compose.yml), on the port of the profile dev
+  # dev database of the backend (same as back-end/docker/docker-compose.yml), on the port of the profile dev
   mysql:
     image: mysql:8.0
     command: --port=3308
