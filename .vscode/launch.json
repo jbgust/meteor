@@ -5,9 +5,10 @@
   // Garder la même version majeure que front-end/.nvmrc.
   "version": "0.2.0",
   "configurations": [
+
     {
       "type": "java",
-      "name": "METEOR DEV",
+      "name": "dev-backend",
       "request": "launch",
       "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
       "projectName": "RocketMotorDesign",
@@ -18,7 +19,7 @@
     },
     {
       "type": "java",
-      "name": "METEOR DEV (sans démarrer Docker)",
+      "name": "dev-backend (sans démarrer Docker)",
       "request": "launch",
       "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
       "projectName": "RocketMotorDesign",
@@ -27,7 +28,7 @@
       "console": "internalConsole"
     },
     {
-      "name": "dev",
+      "name": "dev-frontend",
       "type": "node",
       "request": "launch",
       "runtimeVersion": "22",
@@ -70,8 +71,8 @@
   ],
   "compounds": [
     {
-      "name": "METEOR DEV + front",
-      "configurations": ["METEOR DEV", "dev"],
+      "name": "dev-backend + dev-frontend",
+      "configurations": ["dev-backend", "dev-frontend"],
       "stopAll": true
     }
   ]
