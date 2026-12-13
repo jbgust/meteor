@@ -1,4 +1,5 @@
 {
+  // back-end
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.compile.nullAnalysis.mode": "disabled",
   "files.exclude": {
@@ -14,5 +15,7 @@
       "username": "root",
       "password": "pass"
     }
-  ]
+  ],
+  // front-end : eslint.config.js est dans front-end/, pas à la racine
+  "eslint.workingDirectories": ["front-end"]
 }

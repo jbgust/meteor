@@ -1,9 +1,0 @@
-{
-  "recommendations": [
-    "Vue.volar",
-    "dbaeumer.vscode-eslint",
-    "vitest.explorer",
-    "ms-azuretools.vscode-docker"
-  ],
-  "unwantedRecommendations": []
-}

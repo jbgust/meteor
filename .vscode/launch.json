@@ -1,11 +1,31 @@
 {
-  // Migré des run configurations IntelliJ (.idea/workspace.xml et .run/CI Cypress docker local.run.xml)
+  // Front-end : migré des run configurations IntelliJ (.idea/workspace.xml et .run/CI Cypress docker local.run.xml)
   // runtimeVersion : Node pris dans nvm, comme la config IntelliJ "dev" qui pointait sur ~/.nvm/.../v22.
   // Sans lui, le terminal prend la version nvm par défaut (Node 18) et Vite 8 plante sur styleText.
-  // Garder la même version majeure que .nvmrc.
+  // Garder la même version majeure que front-end/.nvmrc.
   "version": "0.2.0",
   "configurations": [
-    
+    {
+      "type": "java",
+      "name": "METEOR DEV",
+      "request": "launch",
+      "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
+      "projectName": "RocketMotorDesign",
+      "args": "--spring.profiles.active=dev",
+      "cwd": "${workspaceFolder}/back-end",
+      "preLaunchTask": "docker: mysql",
+      "console": "internalConsole"
+    },
+    {
+      "type": "java",
+      "name": "METEOR DEV (sans démarrer Docker)",
+      "request": "launch",
+      "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
+      "projectName": "RocketMotorDesign",
+      "args": "--spring.profiles.active=dev",
+      "cwd": "${workspaceFolder}/back-end",
+      "console": "internalConsole"
+    },
     {
       "name": "dev",
       "type": "node",
@@ -13,7 +33,7 @@
       "runtimeVersion": "22",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}/front-end",
       "console": "integratedTerminal"
     },
     {
@@ -23,7 +43,7 @@
       "runtimeVersion": "22",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "test-unit"],
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}/front-end",
       "console": "integratedTerminal"
     },
     {
@@ -33,7 +53,7 @@
       "runtimeVersion": "22",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "cypress-run"],
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}/front-end",
       "console": "integratedTerminal"
     },
     {
@@ -44,8 +64,15 @@
       "runtimeVersion": "22",
       "runtimeExecutable": "bash",
       "runtimeArgs": ["./cypress-ci-local.sh"],
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}/front-end",
       "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "METEOR DEV + front",
+      "configurations": ["METEOR DEV", "dev"],
+      "stopAll": true
     }
   ]
 }
