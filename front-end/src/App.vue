@@ -6,7 +6,7 @@
             </v-app-bar-nav-icon>
             <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
-                <span class="brand-name">{{ isCiEnvironment ? 'Meteor-CI' : 'Meteor' }}</span>
+                <span class="brand-name">{{ isCiEnvironment ? 'Meteor CI' : 'Meteor' }}</span>
             </router-link>
 
             <nav class="main-nav hidden-sm-and-down">
