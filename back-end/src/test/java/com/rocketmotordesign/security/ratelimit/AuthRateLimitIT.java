@@ -16,13 +16,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Limite de débit sur l'authentification : par adresse IP, par compte pour les échecs de
- * connexion, et par compte pour les emails de réinitialisation du mot de passe.
+ * Limite de débit sur l'authentification, uniquement par compte : échecs de connexion et emails de
+ * réinitialisation du mot de passe. Aucune limite par adresse IP : elle dépendrait du proxy placé
+ * devant le back-end (Cloudflare aujourd'hui).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
-        "meteor.rate-limit.auth.requests-per-ip=3",
         "meteor.rate-limit.signin.failures-per-account=2",
         "meteor.rate-limit.reset-password.mails-per-account=1"
 })
@@ -35,15 +35,10 @@ class AuthRateLimitIT {
     private MailService mailService;
 
     @Test
-    void shouldLimitAuthenticationRequestsPerIp() throws Exception {
-        for (int i = 0; i < 3; i++) {
+    void shouldNotLimitAuthenticationRequestsPerIp() throws Exception {
+        for (int i = 0; i < 25; i++) {
             signin("10.0.0.1", "unknown-" + i + "@meteor.fr").andExpect(status().isUnauthorized());
         }
-
-        signin("10.0.0.1", "unknown-3@meteor.fr")
-                .andExpect(status().isTooManyRequests())
-                .andExpect(header().exists("Retry-After"));
-        signin("10.0.0.2", "unknown-4@meteor.fr").andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -51,7 +46,9 @@ class AuthRateLimitIT {
         signin("10.0.1.1", "another-user@meteor.fr").andExpect(status().isUnauthorized());
         signin("10.0.1.2", "another-user@meteor.fr").andExpect(status().isUnauthorized());
 
-        signin("10.0.1.3", "another-user@meteor.fr").andExpect(status().isTooManyRequests());
+        signin("10.0.1.3", "another-user@meteor.fr")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"));
         signin("10.0.1.3", "test@meteor.fr").andExpect(status().isUnauthorized());
     }
 
