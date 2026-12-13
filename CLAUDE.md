@@ -25,5 +25,7 @@
 
 ## Tests
 
+- Lancer les tests en local n'est pas obligatoire avant un commit ou un push : le pipeline CircleCI les passe
+  tous. Proposer néanmoins de les lancer (toute la suite ou les tests concernés) quand une modification le justifie.
 - Pour lancer toute la suite (backend tests + IT, frontend lint, Vitest, build, e2e Cypress), utiliser le skill
   `run-all-tests` (`.claude/skills/run-all-tests/`). Il prend le back-end dans `back-end/`.
