@@ -1,5 +1,7 @@
 {
   // back-end
+  // Standard : importe toujours le projet Maven (en Lightweight, les run configs Java échouent avec "not a valid java project")
+  "java.server.launchMode": "Standard",
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.compile.nullAnalysis.mode": "disabled",
   "files.exclude": {
