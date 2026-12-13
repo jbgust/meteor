@@ -6,12 +6,14 @@
   "version": "0.2.0",
   "configurations": [
 
+  
+
     {
       "type": "java",
       "name": "dev-backend",
       "request": "launch",
       "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
-      "projectName": "RocketMotorDesign",
+      "projectName": "com.rocketmotordesign-RocketMotorDesign",
       "args": "--spring.profiles.active=dev",
       "cwd": "${workspaceFolder}/back-end",
       "preLaunchTask": "docker: mysql",
@@ -22,7 +24,7 @@
       "name": "dev-backend (sans démarrer Docker)",
       "request": "launch",
       "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
-      "projectName": "RocketMotorDesign",
+      "projectName": "com.rocketmotordesign-RocketMotorDesign",
       "args": "--spring.profiles.active=dev",
       "cwd": "${workspaceFolder}/back-end",
       "console": "internalConsole"
