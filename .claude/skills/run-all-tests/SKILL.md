@@ -19,7 +19,7 @@ doit être signalée à l'utilisateur.
 
 ## Déroulé
 
-1. **Outils.** Le conteneur Claude (`front-end/docker-claude-code`) fournit tout : JDK 25 (`$JAVA_HOME`), Maven,
+1. **Outils.** Le conteneur Claude (`docker-claude-code`, lancé par `./run-claude.sh`) fournit tout : JDK 25 (`$JAVA_HOME`), Maven,
    Node 22 et npm, Xvfb et le binaire Cypress, le client `mysql`, et une base MySQL 8 de dev (service `mysql`
    du docker-compose, joignable sur `localhost:3308` comme le veut le profil `dev`). Hors de ce conteneur,
    vérifier `java -version` (il faut un JDK 25) et exporter `JAVA_HOME` et `PATH` si besoin ; le wrapper

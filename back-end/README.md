@@ -9,7 +9,7 @@ Spring Boot 4, Java 25, MySQL 8.
 ## Lancer en développement
 
 ```
-cd docker && docker-compose up -d mysql      # MySQL sur le port 3308
+(cd ../docker && docker compose up -d mysql)   # MySQL sur le port 3308
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # http://localhost:8090
 ```
 
