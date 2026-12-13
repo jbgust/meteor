@@ -66,7 +66,7 @@ prod. Pour chacune, choisir avant de commencer :
 | Accès | Ce qu'il permet | A faire |
 |---|---|---|
 | Compte GitHub | pousser du code, donc déployer en prod via CircleCI | mot de passe, 2FA, révoquer les jetons personnels, apps OAuth, clés SSH et deploy keys inconnues |
-| Compte et jetons CircleCI | lire les variables, lancer des déploiements | mot de passe, révoquer les jetons personnels dont `CIRCLECI_TOKEN` (`frontend/docker-claude-code/.env.local`) |
+| Compte et jetons CircleCI | lire les variables, lancer des déploiements | mot de passe, révoquer les jetons personnels dont `CIRCLECI_TOKEN` (`docker-claude-code/.env`) |
 | Clés SSH de déploiement CircleCI (backend `fb:23:4a:…`, frontend `5f:7e:ed:…`) | se connecter au serveur avec `become` : root | nouvelles paires de clés (phase D) |
 | Accès SSH / root au serveur | tout | mot de passe root, `authorized_keys` de root et de `ansible_user` |
 | Compte OVH | DNS, mails, serveur | mot de passe, 2FA |
@@ -273,7 +273,7 @@ de corriger. C'est pourquoi les changements à la source sont faits en dernier, 
 5. **jsrm** : nouveau jeton Sonatype Central dans `~/.m2/settings.xml`, jeton Coveralls dans CircleCI.
 6. **Postes et conteneur Claude** : le profil dev n'a plus besoin de mot de passe Jasypt : retirer
    `JASYPT_ENCRYPTOR_PASSWORD` de `backend/.env` (et de `.env.example`). Nouveau `CIRCLECI_TOKEN` dans
-   `frontend/docker-claude-code/.env.local`. L'ancien mot de passe Jasypt apparaît aussi dans les transcriptions locales
+   `docker-claude-code/.env`. L'ancien mot de passe Jasypt apparaît aussi dans les transcriptions locales
    de Claude Code (`~/.claude/projects/`) : sans importance une fois changé.
 7. **Clôture** :
    - `./check-jasypt-leak.sh` une dernière fois, puis supprimer ce script ;

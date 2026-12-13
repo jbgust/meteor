@@ -1,3 +1,4 @@
 # Claude Code (worktrees, etc.), sauf les skills du projet
 .claude/*
 !.claude/skills/
+node_modules/
