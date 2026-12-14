@@ -2,17 +2,23 @@
 // généré par reference/generate.sh).
 import { describe, expect, it } from 'vitest'
 import {
-    createCombustionChamber, createConfig, createHollowCylinderGrain, createPropellant, createSolidRocketMotor,
-    findCause, GrainSurface, LineCalculatorError, PropellantType, runSimulation
+    createCombustionChamber, createConfig, createPropellant, createSolidRocketMotor, findCause, LineCalculatorError,
+    PropellantType, runSimulation
 } from '../../../src/modules/jsrm/index.mjs'
+import { buildGrain } from './grainFactory.js'
 import reference from './reference/jsrm-reference.json'
 
 // Java (Math.pow, Math.exp…) et V8 peuvent différer d'un bit sur certains calculs : on tolère un écart relatif infime.
-const RELATIVE_TOLERANCE = 1e-9
-const ABSOLUTE_TOLERANCE = 1e-12
+const EXACT = { relative: 1e-9, absolute: 1e-12, curve: 1e-9 }
+// Les grains à forme passent par java.awt.geom.Area en Java et par Clipper2 ici, avec des artefacts différents
+// (voir grainGeometry.spec.js) : les résultats sont proches sans être identiques. « curve » est l'écart toléré sur
+// la courbe, rapporté au maximum de la colonne ; le Kn, proportionnel à la surface en combustion, reprend
+// directement les artefacts de Java (jusqu'à 3 % du maximum sur le finocyl), que la pression lisse ensuite.
+const SHAPED = { relative: 2e-3, absolute: 1e-6, curve: 5e-3, knCurve: 0.05 }
+const SHAPED_GRAINS = ['StarGrain', 'FinocylGrain', 'CSlotGrain', 'MoonBurnerGrain', 'EndBurnerGrain']
 
-function expectClose(actual, expected, label) {
-    const tolerance = Math.max(ABSOLUTE_TOLERANCE, Math.abs(expected) * RELATIVE_TOLERANCE)
+function expectClose(actual, expected, label, { relative, absolute } = EXACT) {
+    const tolerance = Math.max(absolute, Math.abs(expected) * relative)
     if (!(Math.abs(actual - expected) <= tolerance)) {
         expect.fail(`${label}: ${actual} au lieu de ${expected} (écart ${Math.abs(actual - expected)})`)
     }
@@ -30,15 +36,9 @@ function buildMotor(testCase) {
     const propellant = testCase.propellantType
         ? PropellantType[testCase.propellantType]
         : createPropellant(testCase.customPropellant)
-    const grain = testCase.grain
     return createSolidRocketMotor(
         propellant,
-        createHollowCylinderGrain({
-            ...grain,
-            outerSurface: GrainSurface[grain.outerSurface],
-            endsSurface: GrainSurface[grain.endsSurface],
-            coreSurface: GrainSurface[grain.coreSurface]
-        }),
+        buildGrain(testCase.grain),
         createCombustionChamber(testCase.chamberDiameter, testCase.chamberLength),
         testCase.throatDiameter)
 }
@@ -55,28 +55,46 @@ const NOZZLE_RESULTS = ['nozzleThroatDiameterInMillimeter', 'chamberInsideDiamet
 
 describe('JSRM JavaScript donne les mêmes résultats que JSRM Java', () => {
     for (const testCase of reference.filter(c => c.result)) {
-        it(testCase.name, () => {
+        const shaped = SHAPED_GRAINS.includes(testCase.grain.type)
+        const tolerance = shaped ? SHAPED : EXACT
+        // les grains à forme demandent plusieurs secondes de calcul géométrique
+        it(testCase.name, { timeout: shaped ? 60000 : 5000 }, () => {
             const expected = testCase.result
             const result = runSimulation(buildMotor(testCase), createConfig(testCase.config))
 
             for (const key of SCALAR_RESULTS) {
-                expectClose(result[key], expected[key], key)
+                expectClose(result[key], expected[key], key, tolerance)
             }
             expect(result.motorClassification).toBe(expected.motorClassification)
-            expect(result.averageThrustInNewton).toBe(expected.averageThrustInNewton)
+            if (shaped) {
+                expectClose(result.averageThrustInNewton, expected.averageThrustInNewton, 'averageThrustInNewton', tolerance)
+            } else {
+                expect(result.averageThrustInNewton).toBe(expected.averageThrustInNewton)
+            }
             expect(result.numberOfKNCorrection).toBe(expected.numberOfKNCorrection)
             expect(result.portToThroatAreaWarning).toBe(expected.portToThroatAreaWarning)
 
             for (const key of NOZZLE_RESULTS) {
-                expectClose(result.nozzle[key], expected.nozzle[key], `nozzle.${key}`)
+                expectClose(result.nozzle[key], expected.nozzle[key], `nozzle.${key}`, tolerance)
             }
-            expectClose(result.nozzle.getConvergenceLengthInMillimeter(30), expected.nozzle.convergenceLengthAt30, 'convergence')
-            expectClose(result.nozzle.getDivergenceLengthInMillimeter(12), expected.nozzle.divergenceLengthAt12, 'divergence')
+            expectClose(result.nozzle.getConvergenceLengthInMillimeter(30), expected.nozzle.convergenceLengthAt30, 'convergence', tolerance)
+            expectClose(result.nozzle.getDivergenceLengthInMillimeter(12), expected.nozzle.divergenceLengthAt12, 'divergence', tolerance)
 
             expect(result.motorParameters).toHaveLength(expected.motorParametersCount)
+            const columnMax = PARAMETER_COLUMNS.map((_, index) =>
+                Math.max(...expected.motorParameters.map(values => Math.abs(values[index + 1]))))
             for (const [line, ...values] of expected.motorParameters) {
-                PARAMETER_COLUMNS.forEach((column, index) =>
-                    expectClose(result.motorParameters[line][column], values[index], `ligne ${line}, ${column}`))
+                PARAMETER_COLUMNS.forEach((column, index) => {
+                    const actual = result.motorParameters[line][column]
+                    if (shaped) {
+                        const deviation = Math.abs(actual - values[index]) / columnMax[index]
+                        if (!(deviation <= (column === 'kn' ? tolerance.knCurve : tolerance.curve))) {
+                            expect.fail(`ligne ${line}, ${column}: ${actual} au lieu de ${values[index]} (${deviation} du maximum)`)
+                        }
+                    } else {
+                        expectClose(actual, values[index], `ligne ${line}, ${column}`)
+                    }
+                })
             }
         })
     }

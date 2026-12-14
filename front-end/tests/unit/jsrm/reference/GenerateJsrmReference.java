@@ -1,17 +1,18 @@
-// Génère jsrm-reference.json avec la vraie lib Java JSRM, pour vérifier que le portage JavaScript
+// Génère les résultats de référence de la vraie lib Java JSRM, pour vérifier que le portage JavaScript
 // (src/modules/jsrm) donne les mêmes résultats. Voir generate.sh.
+//  - jsrm-reference.json : simulations complètes et cas d'erreur
+//  - jsrm-grain-reference.json : géométrie des grains (surfaces, volume) à différents avancements
 
 import com.github.jbgust.jsrm.application.JSRMConfig;
 import com.github.jbgust.jsrm.application.JSRMConfigBuilder;
 import com.github.jbgust.jsrm.application.JSRMSimulation;
+import com.github.jbgust.jsrm.application.exception.ChamberPressureOutOfBoundException;
 import com.github.jbgust.jsrm.application.motor.CombustionChamber;
 import com.github.jbgust.jsrm.application.motor.PropellantGrain;
 import com.github.jbgust.jsrm.application.motor.SolidRocketMotor;
-import com.github.jbgust.jsrm.application.motor.grain.GrainSurface;
-import com.github.jbgust.jsrm.application.motor.grain.HollowCylinderGrain;
+import com.github.jbgust.jsrm.application.motor.grain.*;
 import com.github.jbgust.jsrm.application.motor.propellant.PropellantType;
 import com.github.jbgust.jsrm.application.motor.propellant.SolidPropellant;
-import com.github.jbgust.jsrm.application.exception.ChamberPressureOutOfBoundException;
 import com.github.jbgust.jsrm.application.result.JSRMResult;
 import com.github.jbgust.jsrm.application.result.MotorParameters;
 
@@ -22,6 +23,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+
+import static com.github.jbgust.jsrm.application.motor.grain.GrainSurface.EXPOSED;
+import static com.github.jbgust.jsrm.application.motor.grain.GrainSurface.INHIBITED;
 
 public class GenerateJsrmReference {
 
@@ -46,67 +50,186 @@ public class GenerateJsrmReference {
         }
     }
 
-    record Grain(double outerDiameter, double coreDiameter, double segmentLength, int numberOfSegment,
-                 GrainSurface outerSurface, GrainSurface endsSurface, GrainSurface coreSurface) {}
+    /** Grain décrit par son type et ses paramètres, dans l'ordre du constructeur Java. */
+    record Grain(String type, Map<String, Object> params) {
+        GrainConfigutation create() {
+            List<Object> v = new ArrayList<>(params.values());
+            return switch (type) {
+                case "HollowCylinderGrain" -> new HollowCylinderGrain(d(v, 0), d(v, 1), d(v, 2), i(v, 3), s(v, 4), s(v, 5), s(v, 6));
+                case "StarGrain" -> new StarGrain(d(v, 0), d(v, 1), d(v, 2), i(v, 3), i(v, 4), d(v, 5), s(v, 6));
+                case "FinocylGrain" -> new FinocylGrain(d(v, 0), d(v, 1), d(v, 2), d(v, 3), i(v, 4), d(v, 5), i(v, 6), s(v, 7));
+                case "CSlotGrain" -> new CSlotGrain(d(v, 0), d(v, 1), d(v, 2), d(v, 3), d(v, 4), i(v, 5), d(v, 6), s(v, 7));
+                case "MoonBurnerGrain" -> new MoonBurnerGrain(d(v, 0), d(v, 1), d(v, 2), i(v, 3), d(v, 4), s(v, 5));
+                case "RodAndTubeGrain" -> new RodAndTubeGrain(d(v, 0), d(v, 1), d(v, 2), i(v, 3), d(v, 4), s(v, 5));
+                case "EndBurnerGrain" -> new EndBurnerGrain(d(v, 0), d(v, 1), d(v, 2), d(v, 3));
+                default -> throw new IllegalArgumentException(type);
+            };
+        }
+        private static double d(List<Object> v, int i) { return ((Number) v.get(i)).doubleValue(); }
+        private static int i(List<Object> v, int i) { return (Integer) v.get(i); }
+        private static GrainSurface s(List<Object> v, int i) { return (GrainSurface) v.get(i); }
+
+        String toJson() {
+            StringJoiner json = new StringJoiner(", ", "{", "}");
+            json.add("\"type\": " + str(type));
+            params.forEach((key, value) -> json.add(str(key) + ": " + (value instanceof GrainSurface g ? str(g.name()) : value)));
+            return json.toString();
+        }
+    }
 
     record Case(String name, String propellantType, Propellant customPropellant, Grain grain,
                 double chamberDiameter, double chamberLength, double throatDiameter,
                 Map<String, Object> config, int sampleStep) {}
 
+    private static final Propellant CUSTOM = new Propellant("CUSTOM", 1.8, 1.15, 1.2, 40.0, 1650.0, List.of(
+            new BurnRate(null, 1.0, 9.5, 0.55),
+            new BurnRate(1.0, 4.0, 8.2, 0.1),
+            new BurnRate(4.0, null, 4.1, 0.6)));
+    private static final Propellant NARROW = new Propellant("NARROW", 1.8, 1.15, 1.2, 40.0, 1650.0, List.of(
+            new BurnRate(0.0, 0.5, 9.5, 0.55)));
+
+    static Grain hollow(double outer, double core, double length, int segments, GrainSurface outerSurface,
+                        GrainSurface endsSurface, GrainSurface coreSurface) {
+        return new Grain("HollowCylinderGrain", map("outerDiameter", outer, "coreDiameter", core, "segmentLength", length,
+                "numberOfSegment", segments, "outerSurface", outerSurface, "endsSurface", endsSurface, "coreSurface", coreSurface));
+    }
+
+    static Grain star(double outer, double inner, double point, int pointCount, int segments, double length, GrainSurface ends) {
+        return new Grain("StarGrain", map("outerDiameter", outer, "innerDiameter", inner, "pointDiameter", point,
+                "pointCount", pointCount, "numberOfSegment", segments, "segmentLength", length, "endSurface", ends));
+    }
+
+    static Grain finocyl(double outer, double inner, double finWidth, double finDiameter, int finCount, double length,
+                         int segments, GrainSurface ends) {
+        return new Grain("FinocylGrain", map("outerDiameter", outer, "innerDiameter", inner, "finWidth", finWidth,
+                "finDiameter", finDiameter, "finCount", finCount, "length", length, "numberOfSegment", segments, "endSurface", ends));
+    }
+
+    static Grain cslot(double outer, double core, double slotWidth, double slotDepth, double slotOffset, int segments,
+                       double length, GrainSurface ends) {
+        return new Grain("CSlotGrain", map("outerDiameter", outer, "coreDiameter", core, "slotWidth", slotWidth,
+                "slotDepth", slotDepth, "slotOffset", slotOffset, "numberOfSegment", segments, "length", length, "endSurface", ends));
+    }
+
+    static Grain moon(double outer, double core, double offset, int segments, double length, GrainSurface ends) {
+        return new Grain("MoonBurnerGrain", map("outerDiameter", outer, "coreDiameter", core, "coreOffset", offset,
+                "numberOfSegment", segments, "length", length, "endSurface", ends));
+    }
+
+    static Grain rodAndTube(double rod, double tubeOuter, double tubeInner, int segments, double length, GrainSurface ends) {
+        return new Grain("RodAndTubeGrain", map("rodDiameter", rod, "tubeOuterDiameter", tubeOuter, "tubeInnerDiameter", tubeInner,
+                "numberOfSegment", segments, "length", length, "endSurface", ends));
+    }
+
+    static Grain endBurner(double length, double outer, double holeDiameter, double holeDepth) {
+        return new Grain("EndBurnerGrain", map("length", length, "outerDiameter", outer, "holeDiameter", holeDiameter,
+                "holeDepth", holeDepth));
+    }
+
     public static void main(String[] args) throws Exception {
-        Path output = Path.of(args.length > 0 ? args[0] : "jsrm-reference.json");
-        Propellant custom = new Propellant("CUSTOM", 1.8, 1.15, 1.2, 40.0, 1650.0, List.of(
-                new BurnRate(null, 1.0, 9.5, 0.55),
-                new BurnRate(1.0, 4.0, 8.2, 0.1),
-                new BurnRate(4.0, null, 4.1, 0.6)));
-        Propellant narrowRange = new Propellant("NARROW", 1.8, 1.15, 1.2, 40.0, 1650.0, List.of(
-                new BurnRate(0.0, 0.5, 9.5, 0.55)));
+        Path directory = Path.of(args.length > 0 ? args[0] : ".");
+        Grain bates = hollow(69, 20, 115, 4, INHIBITED, EXPOSED, EXPOSED);
 
         List<Case> cases = List.of(
                 new Case("KNSB fine, BATES 4 segments, tuyère optimale, config par défaut", "KNSB_FINE", null,
-                        new Grain(69, 20, 115, 4, GrainSurface.INHIBITED, GrainSurface.EXPOSED, GrainSurface.EXPOSED),
-                        75, 470, 17.39, Map.of(), 10),
+                        bates, 75, 470, 17.39, Map.of(), 10),
                 new Case("KNDX, toutes faces exposées, tuyère fixe, érosion et combustion érosive", "KNDX", null,
-                        new Grain(30, 10, 50, 2, GrainSurface.EXPOSED, GrainSurface.EXPOSED, GrainSurface.EXPOSED),
-                        35, 110, 7, config(
-                                "nozzleExpansionRatio", 6.0, "nozzleErosionInMillimeter", 0.2,
-                                "erosiveBurningVelocityCoefficient", 0.5, "ambiantPressureInMPa", 0.09,
-                                "densityRatio", 0.92, "combustionEfficiencyRatio", 0.9, "nozzleEfficiency", 0.8,
-                                "numberOfCalculationLine", 300), 1),
-                new Case("Propergol personnalisé à 3 plages, cœur inhibé, safe KN", null, custom,
-                        new Grain(40, 12, 60, 3, GrainSurface.EXPOSED, GrainSurface.EXPOSED, GrainSurface.INHIBITED),
-                        42, 200, 9, config("safeKNFailure", true), 10),
+                        hollow(30, 10, 50, 2, EXPOSED, EXPOSED, EXPOSED), 35, 110, 7, map(
+                        "nozzleExpansionRatio", 6.0, "nozzleErosionInMillimeter", 0.2,
+                        "erosiveBurningVelocityCoefficient", 0.5, "ambiantPressureInMPa", 0.09,
+                        "densityRatio", 0.92, "combustionEfficiencyRatio", 0.9, "nozzleEfficiency", 0.8,
+                        "numberOfCalculationLine", 300), 1),
+                new Case("Propergol personnalisé à 3 plages, cœur inhibé, safe KN", null, CUSTOM,
+                        hollow(40, 12, 60, 3, EXPOSED, EXPOSED, INHIBITED), 42, 200, 9, map("safeKNFailure", true), 10),
                 new Case("KNSU, Kn faible avec correction safe KN", "KNSU", null,
-                        new Grain(50, 30, 40, 1, GrainSurface.INHIBITED, GrainSurface.INHIBITED, GrainSurface.EXPOSED),
-                        50, 45, 29, config("safeKNFailure", true, "numberOfCalculationLine", 500), 5),
+                        hollow(50, 30, 40, 1, INHIBITED, INHIBITED, EXPOSED), 50, 45, 29,
+                        map("safeKNFailure", true, "numberOfCalculationLine", 500), 5),
                 new Case("Tuyère fixe à faible rapport de détente (solveur lent)", "KNSB_FINE", null,
-                        new Grain(69, 20, 115, 4, GrainSurface.INHIBITED, GrainSurface.EXPOSED, GrainSurface.EXPOSED),
-                        75, 470, 17.39, config("nozzleExpansionRatio", 1.8, "numberOfCalculationLine", 400), 5),
-                new Case("Erreur : résultat NaN pendant le calcul", "KNSB_COARSE", null,
-                        new Grain(40, 15, 70, 2, GrainSurface.INHIBITED, GrainSurface.EXPOSED, GrainSurface.EXPOSED),
-                        40, 150, 10, config("nozzleExpansionRatio", 1.6, "numberOfCalculationLine", 400), 5),
+                        bates, 75, 470, 17.39, map("nozzleExpansionRatio", 1.8, "numberOfCalculationLine", 400), 5),
+                new Case("Grain étoile 6 branches, extrémités exposées", "KNSB_FINE", null,
+                        star(69, 20, 40, 6, 3, 115, EXPOSED), 75, 400, 22, Map.of(), 10),
+                new Case("Grain finocyl 5 ailettes, extrémités inhibées", "KNDX", null,
+                        finocyl(69, 20, 3, 50, 5, 115, 3, INHIBITED), 75, 400, 20, Map.of(), 10),
+                new Case("Grain C-slot", "KNSB_FINE", null,
+                        cslot(69, 20, 4, 30, 5, 3, 115, EXPOSED), 75, 400, 17, Map.of(), 10),
+                new Case("Grain moon burner", "KNSU", null,
+                        moon(69, 20, 8, 3, 115, EXPOSED), 75, 400, 17, Map.of(), 10),
+                new Case("Grain rod and tube", "KNSB_FINE", null,
+                        rodAndTube(20, 69, 40, 3, 115, EXPOSED), 75, 400, 19, Map.of(), 10),
+                new Case("Grain end burner avec trou", "KNDX", null,
+                        endBurner(100, 69, 20, 30), 75, 110, 8, map("safeKNFailure", true), 10),
                 new Case("Erreur : cœur plus petit que le col", "KNSB_FINE", null,
-                        new Grain(69, 15, 115, 4, GrainSurface.INHIBITED, GrainSurface.EXPOSED, GrainSurface.EXPOSED),
-                        75, 470, 17.39, Map.of(), 10),
-                new Case("Erreur : pression hors des plages du propergol", null, narrowRange,
-                        new Grain(69, 20, 115, 4, GrainSurface.INHIBITED, GrainSurface.EXPOSED, GrainSurface.EXPOSED),
-                        75, 470, 17.39, Map.of(), 10)
+                        hollow(69, 15, 115, 4, INHIBITED, EXPOSED, EXPOSED), 75, 470, 17.39, Map.of(), 10),
+                new Case("Erreur : pression hors des plages du propergol", null, NARROW,
+                        bates, 75, 470, 17.39, Map.of(), 10),
+                new Case("Erreur : résultat NaN pendant le calcul", "KNSB_COARSE", null,
+                        hollow(40, 15, 70, 2, INHIBITED, EXPOSED, EXPOSED), 40, 150, 10,
+                        map("nozzleExpansionRatio", 1.6, "numberOfCalculationLine", 400), 5),
+                new Case("Erreur : rod and tube trop court", "KNSB_FINE", null,
+                        rodAndTube(20, 69, 40, 3, 12, EXPOSED), 75, 400, 19, Map.of(), 10)
         );
-
         StringJoiner json = new StringJoiner(",\n", "[\n", "\n]\n");
         for (Case c : cases) {
             json.add(run(c));
         }
-        Files.writeString(output, json.toString());
-        System.out.println("Écrit : " + output.toAbsolutePath());
+        write(directory.resolve("jsrm-reference.json"), json.toString());
+
+        List<Grain> grains = List.of(
+                bates,
+                hollow(30, 10, 50, 2, EXPOSED, INHIBITED, INHIBITED),
+                star(69, 20, 40, 6, 3, 115, EXPOSED),
+                star(50, 10, 35, 5, 1, 60, INHIBITED),
+                finocyl(69, 20, 3, 50, 5, 115, 3, INHIBITED),
+                finocyl(40, 12, 2, 30, 4, 20, 2, EXPOSED),
+                cslot(69, 20, 4, 30, 5, 3, 115, EXPOSED),
+                cslot(40, 0, 3, 15, 0, 1, 80, INHIBITED),
+                moon(69, 20, 8, 3, 115, EXPOSED),
+                moon(40, 15, 0, 1, 60, INHIBITED),
+                rodAndTube(20, 69, 40, 3, 115, EXPOSED),
+                rodAndTube(10, 50, 30, 1, 60, INHIBITED),
+                endBurner(100, 69, 20, 30),
+                endBurner(60, 40, 0, 0)
+        );
+        double[] progressions = {0, 0.001, 0.05, 0.1, 0.25, 0.333, 0.5, 0.666, 0.75, 0.9, 0.95, 0.99, 1};
+        StringJoiner grainJson = new StringJoiner(",\n", "[\n", "\n]\n");
+        for (Grain grain : grains) {
+            GrainConfigutation g = grain.create();
+            StringJoiner values = new StringJoiner(",\n      ", "[\n      ", "\n    ]");
+            for (double p : progressions) {
+                values.add("[" + p + ", " + g.getGrainEndSurface(p) + ", " + g.getGrainVolume(p) + ", " + g.getBurningArea(p) + "]");
+            }
+            grainJson.add("  {\n    \"grain\": " + grain.toJson()
+                    + ",\n    \"webThickness\": " + webThickness(g)
+                    + ",\n    \"xincp\": " + g.getXincp(835)
+                    + ",\n    \"values\": " + values + "\n  }");
+        }
+        write(directory.resolve("jsrm-grain-reference.json"), grainJson.toString());
     }
 
-    private static Map<String, Object> config(Object... keyValues) {
-        Map<String, Object> config = new LinkedHashMap<>();
-        for (int i = 0; i < keyValues.length; i += 2) {
-            config.put((String) keyValues[i], keyValues[i + 1]);
+    private static String webThickness(GrainConfigutation g) {
+        if (g instanceof com.github.jbgust.jsrm.application.motor.grain.core.ExtrudedShapeGrain e) {
+            return Double.toString(e.webThickness());
         }
-        return config;
+        if (g instanceof com.github.jbgust.jsrm.application.motor.grain.core.RotatedShapeGrain r) {
+            return Double.toString(r.webThickness());
+        }
+        if (g instanceof RodAndTubeGrain r) {
+            return Double.toString(r.webThickness());
+        }
+        return "null";
+    }
+
+    private static void write(Path path, String content) throws Exception {
+        Files.writeString(path, content);
+        System.out.println("Écrit : " + path.toAbsolutePath().normalize());
+    }
+
+    private static Map<String, Object> map(Object... keyValues) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i < keyValues.length; i += 2) {
+            map.put((String) keyValues[i], keyValues[i + 1]);
+        }
+        return map;
     }
 
     private static JSRMConfig toJsrmConfig(Map<String, Object> config) {
@@ -131,21 +254,11 @@ public class GenerateJsrmReference {
 
     private static String run(Case c) {
         SolidPropellant propellant = c.propellantType() != null ? PropellantType.valueOf(c.propellantType()) : c.customPropellant();
-        Grain g = c.grain();
-        SolidRocketMotor motor = new SolidRocketMotor(
-                new PropellantGrain(propellant, new HollowCylinderGrain(g.outerDiameter(), g.coreDiameter(),
-                        g.segmentLength(), g.numberOfSegment(), g.outerSurface(), g.endsSurface(), g.coreSurface())),
-                new CombustionChamber(c.chamberDiameter(), c.chamberLength()),
-                c.throatDiameter());
-
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("name", str(c.name()));
         fields.put("propellantType", c.propellantType() == null ? "null" : str(c.propellantType()));
         fields.put("customPropellant", c.customPropellant() == null ? "null" : propellantJson(c.customPropellant()));
-        fields.put("grain", "{\"outerDiameter\": " + g.outerDiameter() + ", \"coreDiameter\": " + g.coreDiameter()
-                + ", \"segmentLength\": " + g.segmentLength() + ", \"numberOfSegment\": " + g.numberOfSegment()
-                + ", \"outerSurface\": " + str(g.outerSurface().name()) + ", \"endsSurface\": " + str(g.endsSurface().name())
-                + ", \"coreSurface\": " + str(g.coreSurface().name()) + "}");
+        fields.put("grain", c.grain().toJson());
         fields.put("chamberDiameter", Double.toString(c.chamberDiameter()));
         fields.put("chamberLength", Double.toString(c.chamberLength()));
         fields.put("throatDiameter", Double.toString(c.throatDiameter()));
@@ -154,6 +267,8 @@ public class GenerateJsrmReference {
         fields.put("config", config.toString());
 
         try {
+            SolidRocketMotor motor = new SolidRocketMotor(new PropellantGrain(propellant, c.grain().create()),
+                    new CombustionChamber(c.chamberDiameter(), c.chamberLength()), c.throatDiameter());
             JSRMResult result = new JSRMSimulation(motor).run(toJsrmConfig(c.config()));
             fields.put("result", resultJson(result, c.sampleStep()));
         } catch (Exception e) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Régénère jsrm-reference.json avec la lib Java JSRM (Java 21+ requis, jars téléchargés depuis Maven Central).
+# Régénère jsrm-reference.json et jsrm-grain-reference.json avec la lib Java JSRM (Java 21+ requis, jars téléchargés depuis Maven Central).
 # À relancer après un changement de version de JSRM ou des cas de GenerateJsrmReference.java.
 set -euo pipefail
 
@@ -14,4 +14,4 @@ curl -sfL -o "$LIB_DIR/exp4j.jar" "$MAVEN/net/objecthunter/exp4j/0.4.8/exp4j-0.4
 curl -sfL -o "$LIB_DIR/guava.jar" "$MAVEN/com/google/guava/guava/32.1.3-jre/guava-32.1.3-jre.jar"
 
 java -cp "$LIB_DIR/jsrm.jar:$LIB_DIR/exp4j.jar:$LIB_DIR/guava.jar" \
-    "$HERE/GenerateJsrmReference.java" "$HERE/jsrm-reference.json"
+    "$HERE/GenerateJsrmReference.java" "$HERE"
