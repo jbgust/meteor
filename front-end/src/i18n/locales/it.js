@@ -189,6 +189,7 @@ export default {
         propellantDeleted: 'Hai eliminato il propellente di questo motore, scegline uno nuovo',
         motorNotFound: 'Questo motore non esiste più',
         motorInvalid: 'Il tuo motore "{name}" non è valido',
+        imperialNotSupported: 'Il motore "{name}" usa unità imperiali: METEOR usa solo unità metriche. Importalo dalla pagina Backup per convertirlo.',
         motorSaved: 'Motore salvato',
         saveFailed: 'Salvataggio non riuscito per un motivo sconosciuto! Contatta il supporto.',
         duplicateName: 'Due motori non possono avere lo stesso nome, cambialo prima di salvare il nuovo motore'

@@ -1,14 +1,14 @@
-// Adaptateur Axios qui sert les appels /motors, /propellants et /rockets depuis le navigateur (IndexedDB), avec
-// les mêmes réponses que le back-end : les écrans n'ont pas à changer. Les autres appels (calculs, export RASP,
-// authentification) partent toujours vers le back-end.
-import { AxiosError, getAdapter } from 'axios'
+// Adaptateur Axios qui remplace le back-end : /motors, /propellants et /rockets sont servis depuis le navigateur
+// (IndexedDB), /compute, /export/rasp et /rocket/compute par les calculs JavaScript, avec les mêmes réponses que le
+// back-end : les écrans n'ont pas à changer. Aucun appel ne part vers un serveur.
+import { AxiosError } from 'axios'
 import { get, getAll, MOTORS, newId, PROPELLANTS, put, remove, ROCKETS } from './localDatabase.mjs'
+import { MOTOR, RASP, ROCKET } from '../computation/computationHandlers.mjs'
+import { runComputation } from '../computation/computationClient.mjs'
 
 const RESOURCE_PATTERN = /^\/?(motors|propellants|rockets)(?:\/([^/?#]+))?\/?(?:[?#].*)?$/
 const MAX_ROCKET_NAME_LENGTH = 256
 const MAX_ROCKET_DESCRIPTION_LENGTH = 1000
-
-export const isBrowserStorageEnabled = () => import.meta.env.VITE_METEOR_STORAGE !== 'server'
 
 /** Ressource visée par une requête Axios, ou null si elle ne relève pas du stockage local. */
 export function localResource(url = '') {
@@ -70,6 +70,57 @@ async function checkUniqueName(store, name, id) {
     }
 }
 
+const COMPUTATION_PATTERN = /^\/?(compute(?:\/[a-z]+)?|export\/rasp|rocket\/compute)\/?(?:[?#].*)?$/
+
+// grain calculé par chaque URL du back-end, le grain creux utilise /compute
+const GRAIN_TYPES = {
+    compute: 'HOLLOW',
+    'compute/finocyl': 'FINOCYL',
+    'compute/star': 'STAR',
+    'compute/endburner': 'END_BURNER',
+    'compute/moonburner': 'MOON_BURNER',
+    'compute/cslot': 'C_SLOT',
+    'compute/rodtube': 'ROD_TUBE'
+}
+
+/** Calcul visé par une requête Axios ({ kind, grainType }), ou null. */
+export function localComputation(url = '') {
+    const match = COMPUTATION_PATTERN.exec(url)
+    if (!match) {
+        return null
+    }
+    const path = match[1]
+    if (path === 'export/rasp') {
+        return { kind: RASP }
+    }
+    if (path === 'rocket/compute') {
+        return { kind: ROCKET }
+    }
+    return GRAIN_TYPES[path] ? { kind: MOTOR, grainType: GRAIN_TYPES[path] } : null
+}
+
+/** Propergol personnalisé enregistré dans le navigateur ({ unit, json }), ou null pour un propergol du catalogue. */
+async function findCustomPropellant(propellantId) {
+    if (!propellantId) {
+        return null
+    }
+    const id = String(propellantId)
+    return (await get(PROPELLANTS, id)) || (id.startsWith('CUSTOM_') ? await get(PROPELLANTS, id.substring(7)) : null) || null
+}
+
+async function handleComputationRequest({ kind, grainType }, body) {
+    if (kind === ROCKET) {
+        return runComputation(ROCKET, { request: body })
+    }
+    const request = kind === RASP ? body : { ...body, grainType: body.grainType || grainType }
+    const motorRequest = kind === RASP ? body.computationRequest || {} : request
+    const customPropellant = await findCustomPropellant(motorRequest.propellantId)
+    return runComputation(kind, {
+        request,
+        customPropellant: customPropellant && { unit: customPropellant.unit, json: customPropellant.json }
+    })
+}
+
 const parseBody = data => typeof data === 'string' && data ? JSON.parse(data) : (data || {})
 
 /** Traite une requête sur le stockage local : { status, data }. */
@@ -117,19 +168,25 @@ export async function handleLocalRequest(method, { store, id }, body) {
     }
 }
 
-/**
- * Adaptateur Axios : le stockage local pour /motors, /propellants et /rockets, « fallback » pour le reste.
- * @param {function} fallback adaptateur Axios d'origine
- */
-export function createLocalAdapter(fallback) {
+async function handleRequest(config) {
+    const method = config.method || 'get'
+    const resource = localResource(config.url)
+    if (resource) {
+        return handleLocalRequest(method, resource, parseBody(config.data))
+    }
+    const computation = localComputation(config.url)
+    if (computation && method.toUpperCase() === 'POST') {
+        return handleComputationRequest(computation, parseBody(config.data))
+    }
+    throw new LocalApiError(404)
+}
+
+/** Adaptateur Axios : stockage local et calculs dans le navigateur, une erreur 404 pour toute autre URL. */
+export function createLocalAdapter() {
     return async config => {
-        const resource = localResource(config.url)
-        if (!resource) {
-            return fallback(config)
-        }
+        let result
         try {
-            const { status, data } = await handleLocalRequest(config.method || 'get', resource, parseBody(config.data))
-            return { data, status, statusText: String(status), headers: {}, config, request: null }
+            result = await handleRequest(config)
         } catch (error) {
             if (!(error instanceof LocalApiError)) {
                 throw new AxiosError(error.message, AxiosError.ERR_BAD_REQUEST, config, null)
@@ -138,10 +195,16 @@ export function createLocalAdapter(fallback) {
             throw new AxiosError(error.message, error.status >= 500 ? AxiosError.ERR_BAD_RESPONSE : AxiosError.ERR_BAD_REQUEST,
                 config, null, response)
         }
+        const { status, data } = result
+        const response = { data, status, statusText: String(status), headers: {}, config, request: null }
+        if (status >= 400) {
+            throw new AxiosError(`Request failed with status code ${status}`, AxiosError.ERR_BAD_REQUEST, config, null, response)
+        }
+        return response
     }
 }
 
-/** Fait passer les appels /motors, /propellants et /rockets d'une instance Axios par le stockage local. */
+/** Fait passer tous les appels d'une instance Axios par le navigateur (stockage et calculs). */
 export function installLocalApi(axios) {
-    axios.defaults.adapter = createLocalAdapter(getAdapter(axios.defaults.adapter))
+    axios.defaults.adapter = createLocalAdapter()
 }

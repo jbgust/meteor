@@ -189,6 +189,7 @@ export default {
         propellantDeleted: 'Vous avez supprimé le propergol de ce moteur, veuillez en choisir un nouveau',
         motorNotFound: 'Ce moteur n\'existe plus',
         motorInvalid: 'Votre moteur « {name} » est invalide',
+        imperialNotSupported: 'Le moteur « {name} » est en unités impériales : METEOR n\'utilise plus que les unités métriques. Importez-le depuis la page Sauvegarde pour le convertir.',
         motorSaved: 'Moteur enregistré',
         saveFailed: 'L\'enregistrement a échoué pour une raison inconnue ! Veuillez contacter le support.',
         duplicateName: 'Deux moteurs ne peuvent pas avoir le même nom, veuillez le changer avant d\'enregistrer le nouveau moteur'

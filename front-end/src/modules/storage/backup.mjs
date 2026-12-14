@@ -8,6 +8,7 @@
 //   rockets: [{ id, name, description, rocket }]     // rocket.motor.motorId : id d'un moteur
 // }
 // L'import accepte aussi un moteur seul aux formats v1, v2 et v3 des anciens exports METEOR.
+// Les moteurs et propergols en unités impériales sont convertis en unités métriques à l'import.
 import {
     convertFromVersion1ToVersion2, convertFromVersion2ToVersion3, LAST_VERSION, validateImportVersion1,
     validateImportVersion2, validateImportVersion3
@@ -15,6 +16,7 @@ import {
 import { isCustomPropellant, validatePropellant } from '../customPropellant.mjs'
 import { sortByName } from './localApi.mjs'
 import { getAll, MOTORS, newId, PROPELLANTS, putAll, ROCKETS } from './localDatabase.mjs'
+import { motorToMetric, propellantToMetric } from './metricConversion.mjs'
 
 export const EXPORT_FORMAT = 'meteor-export'
 export const EXPORT_VERSION = 1
@@ -129,7 +131,7 @@ export function parseImport(text) {
             !validatePropellant(item.propellant)) {
             throw new ImportError('invalidPropellant', { name: item?.name })
         }
-        return item
+        return { ...item, ...propellantToMetric(item.unit, item.propellant) }
     })
     const motors = (content.motors || []).map(item => {
         if (!isObject(item) || !isName(item.name) || !isObject(item.motor)) {
@@ -140,7 +142,7 @@ export function parseImport(text) {
         if (!validateImportVersion3(motor)) {
             throw new ImportError('invalidMotor', { name: item.name })
         }
-        return { ...item, motor }
+        return { ...item, motor: motorToMetric(motor) }
     })
     const rockets = (content.rockets || []).map(item => {
         if (!isObject(item) || !isName(item.name) || !isObject(item.rocket)) {

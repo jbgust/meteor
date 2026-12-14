@@ -26,7 +26,7 @@
                             <v-btn @click="$refs.helpDialog.show()">{{ $t('common.help') }}</v-btn>
                             <v-spacer></v-spacer>
                             <v-btn @click="close">{{ $t('common.close') }}</v-btn>
-                            <v-btn id="btnExportRASP" v-if="isLogged" @click="isFormValid" :loading="computationInProgress" color="primary">{{ $t('common.export') }}</v-btn>
+                            <v-btn id="btnExportRASP" @click="isFormValid" :loading="computationInProgress" color="primary">{{ $t('common.export') }}</v-btn>
                         </v-card-actions>
                     </v-card>
                 </v-dialog>
@@ -65,8 +65,7 @@ export default {
         }
     },
     computed: {
-        ...mapGetters('computation', ['currentComputation']),
-        ...mapGetters('authentication', ['isLogged'])
+        ...mapGetters('computation', ['currentComputation'])
     },
     methods: {
         show() {

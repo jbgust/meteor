@@ -191,6 +191,7 @@ export default {
         propellantDeleted: 'You have deleted the propellant for this motor, please choose a new one',
         motorNotFound: 'This motor no longer exists',
         motorInvalid: 'Your motor "{name}" is invalid',
+        imperialNotSupported: 'The motor "{name}" uses imperial units: METEOR now only uses metric units. Import it from the Backup page to convert it.',
         motorSaved: 'Motor saved',
         saveFailed: 'Saving failed due to unkonw reason! Please contact the support.',
         duplicateName: 'You can\'t have two motors with the same name, please change it to before save as new motor'

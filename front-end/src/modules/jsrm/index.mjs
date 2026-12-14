@@ -10,7 +10,7 @@ export {
     createCSlotGrain, createEndBurnerGrain, createFinocylGrain, createMoonBurnerGrain, createRodAndTubeGrain, createStarGrain
 } from './grains.mjs'
 export { createPropellant, PropellantType } from './propellant.mjs'
-export { runSimulation, getMotorClassification, getPortToThroatAreaWarning } from './simulation.mjs'
+export { runSimulation, getMotorClassification, getMotorClassificationRange, getPortToThroatAreaWarning } from './simulation.mjs'
 export {
     JSRMError, InvalidMotorDesignError, InvalidConfigurationError, ChamberPressureOutOfBoundError,
     MotorClassificationOutOfBoundError, InvalidResultError, LineCalculatorError, SimulationFailedError, findCause

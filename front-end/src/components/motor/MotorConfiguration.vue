@@ -21,7 +21,7 @@
             <template v-slot:append>
                 <v-tooltip location="bottom">
                     <template v-slot:activator="{ props }">
-                        <v-btn v-if="isLogged" density="compact" variant="text" icon="mdi-progress-wrench" @click="managePropellant" color="primary" v-bind="props" id="custom-propellant-add">
+                        <v-btn density="compact" variant="text" icon="mdi-progress-wrench" @click="managePropellant" color="primary" v-bind="props" id="custom-propellant-add">
                         </v-btn>
                     </template>
                     <span>{{ $t('motor.managePropellant') }}</span>
@@ -89,7 +89,6 @@ export default {
     },
     computed: {
         ...mapGetters('customPropellants', ['customPropellants']),
-        ...mapGetters('authentication', ['isLogged']),
         chamberDiameterRules() {
             return rangeRule(0, this.units.type === SI_UNITS ? 500 : 500 / 2.54)
         },

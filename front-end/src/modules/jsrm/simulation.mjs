@@ -29,6 +29,15 @@ export function getMotorClassification(totalImpulseInNewtonSecond) {
     return classification[0]
 }
 
+/** Bornes [classe, min exclu, max inclus] en N.s d'une classe de moteur (« A » à « V »). */
+export function getMotorClassificationRange(motorClassification) {
+    const classification = MOTOR_CLASSIFICATIONS.find(([name]) => name === motorClassification)
+    if (!classification) {
+        throw new MotorClassificationOutOfBoundError()
+    }
+    return classification
+}
+
 export function getPortToThroatAreaWarning(portToThroatArea) {
     if (portToThroatArea < 1) {
         return 'DANGER'
