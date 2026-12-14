@@ -13,6 +13,9 @@
                     <v-btn id="btnOpenRocketEmpty" color="primary" variant="tonal" prepend-icon="mdi-folder-open-outline" @click="$refs.rocketSelect.show()">
                         {{ $t('rocket.openRocket') }}
                     </v-btn>
+                    <v-btn id="btnChooseMotorEmpty" color="accent" variant="tonal" prepend-icon="mdi-fire" :loading="motorLoading" @click="$refs.motorSelect.show()">
+                        {{ $t('rocket.chooseMotor') }}
+                    </v-btn>
                     <v-btn id="btnGoToMotorDesign" :to="'/motorDesign'" color="accent" variant="flat" prepend-icon="mdi-rocket-launch">
                         {{ $t('rocket.goToMotorDesign') }}
                     </v-btn>
@@ -224,6 +227,9 @@
                                             </div>
                                             <p v-else class="text-caption mt-2">{{ $t('rocket.motorMissing') }}</p>
                                             <div v-if="!demo" class="d-flex flex-wrap ga-2 mt-3">
+                                                <v-btn id="btnChooseMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-format-list-bulleted" :loading="motorLoading" @click="$refs.motorSelect.show()">
+                                                    {{ $t('rocket.chooseMotor') }}
+                                                </v-btn>
                                                 <v-btn v-if="computedMotor" id="btnUseLastMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-swap-horizontal" @click="useComputedMotor">
                                                     {{ $t('rocket.useLastMotor', { name: computedMotor.description || '-' }) }}
                                                 </v-btn>
@@ -387,6 +393,7 @@
 
             <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000" location="bottom right">{{ snackbarText }}</v-snackbar>
             <rocket-select ref="rocketSelect" @open="openRocket" @deleted="rocketDeleted"/>
+            <rocket-motor-select ref="motorSelect" @select="chooseSavedMotor"/>
             <rocket-help-dialog ref="helpDialog"/>
         </v-container>
     </v-layout>
@@ -398,6 +405,7 @@ import { mapGetters } from 'vuex'
 import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
+import RocketMotorSelect from '@/components/rocket/RocketMotorSelect.vue'
 import { greaterOrEqualsThanRule, greaterThanRule, rangeRule, stringMaxLengthRule, stringRequiredMaxLengthRule } from '@/modules/formValidationRules.mjs'
 import { demoRocket, demoRocketName, demoRocketResult } from '@/modules/dataRocketDemo.mjs'
 import {
@@ -412,11 +420,13 @@ import {
     DEPLOYMENT_BURNOUT,
     DEPLOYMENT_APOGEE,
     motorFromComputation,
+    motorFromSavedMotor,
     motorSummary,
     NOSE_CONE_SHAPES,
     pointsToSvgPath,
     rocketProfile,
     round,
+    savedMotorComputation,
     stabilityGaugePercent
 } from '@/modules/rocketDesign.mjs'
 
@@ -429,7 +439,7 @@ const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
 
 export default {
     name: 'RocketDesignTool',
-    components: { RocketFlightChart, RocketSelect, RocketHelpDialog },
+    components: { RocketFlightChart, RocketSelect, RocketHelpDialog, RocketMotorSelect },
     props: {
         // demo: Horizon and its result, read only and without the backend
         demo: {
@@ -451,6 +461,8 @@ export default {
             stale: false,
             loading: false,
             saving: false,
+            // computation of the saved motor chosen for the rocket
+            motorLoading: false,
             errorMessage: null,
             errorDetail: null,
             tab: 'structure',
@@ -700,6 +712,31 @@ export default {
         },
         useComputedMotor() {
             applyMotor(this.form, this.computedMotor)
+        },
+        // the thrust curve of a saved motor comes from its computation, the motor design screen is not needed
+        async chooseSavedMotor(savedMotor) {
+            this.motorLoading = true
+            try {
+                const { url, request, config } = savedMotorComputation(savedMotor)
+                const response = await Axios.post(url, request)
+                const motor = motorFromSavedMotor(response.data, savedMotor, config)
+                if (!motor) {
+                    this.notify(this.$t('rocket.motorList.computeFailed', { name: savedMotor.name }), 'error')
+                } else if (this.form) {
+                    applyMotor(this.form, motor)
+                } else {
+                    this.loadForm(defaultRocket(motor))
+                }
+            } catch (error) {
+                console.error(error)
+                if (!(error.response && error.response.status === 401)) {
+                    const detail = error.response?.data?.detail
+                    const message = this.$t('rocket.motorList.computeFailed', { name: savedMotor.name })
+                    this.notify(detail ? `${message} : ${detail}` : message, 'error')
+                }
+            } finally {
+                this.motorLoading = false
+            }
         },
         saveDraft() {
             if (!this.form || this.demo) return

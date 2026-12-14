@@ -135,7 +135,7 @@ describe('Rocket design', function() {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/rocketDesign')
 
-        cy.get('#rocketEmptyState').contains('Create a rocket or open a saved one')
+        cy.get('#rocketEmptyState').contains('Create a rocket, open a saved one')
         cy.get('#btnGoToMotorDesign').click()
         cy.url().should('include', '/motorDesign')
     })
@@ -150,6 +150,65 @@ describe('Rocket design', function() {
         cy.get('#rocketEmptyState').should('not.exist')
         cy.get('#rocketName').contains('New rocket')
         cy.get('#rocketNoMotor').should('be.visible')
+    })
+
+    it('Creates a rocket from a saved motor of the empty state', function() {
+        localStorage.removeItem('meteor-rocket-design')
+        cy.visit('/rocketDesign')
+        cy.mockMotorList([buildMotorConfig('Mock saved motor')])
+        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult()).as('motorCompute')
+        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+
+        cy.get('#btnChooseMotorEmpty').click()
+        cy.get('#rocketMotorList').contains('Mock saved motor').click()
+
+        // the saved motor is computed as on the motor design screen
+        cy.wait('@motorCompute').its('request.body').then(body => {
+            expect(body.grainType).to.equal('HOLLOW')
+            expect(body.outerDiameter).to.equal(28)
+            expect(body.numberOfSegment).to.equal(2)
+            expect(body.propellantId).to.equal('KNSB_FINE')
+            expect(body).not.to.have.property('grainConfig')
+        })
+        cy.url().should('include', '/rocketDesign')
+        cy.get('#rocketMotorInfo').contains('Mock saved motor')
+        cy.get('#bodyTube-diameter').should('have.value', '40')
+        cy.wait('@rocketCompute').its('request.body.motor.propellantMassInGram').should('equal', 150)
+        cy.get('#result-apogee').contains('829 m')
+    })
+
+    it('Replaces the motor of the rocket by a saved motor', function() {
+        cy.mockMotorList([buildMotorConfig('Mock saved motor'), buildMotorConfig('Another motor')])
+        const computation = buildComputationResult()
+        computation.performanceResult.grainMass = '90'
+        cy.intercept('POST', buildUrlIntercep('/compute'), computation)
+        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+
+        cy.get('#tabMotor').click()
+        cy.get('#motor-dryMassInGram').clear()
+        cy.get('#motor-dryMassInGram').type('123')
+        cy.get('#btnChooseMotor').click()
+        cy.get('#rocketMotorList').contains('Another motor').click()
+
+        cy.get('#motorName').contains('Another motor')
+        cy.get('#propellantMass').contains('90 g')
+        // the dry mass of the rocket motor is kept
+        cy.get('#motor-dryMassInGram').should('have.value', '123')
+        cy.get('#btnEditMotor').should('be.visible')
+    })
+
+    it('Displays the computation error of the saved motor', function() {
+        cy.mockMotorList([buildMotorConfig('Broken motor')])
+        cy.intercept('POST', buildUrlIntercep('/compute'), {
+            statusCode: 400,
+            body: { message: 'METEOR can\'t run this computation due to the following error:', detail: 'Throat diameter too large' }
+        })
+
+        cy.get('#btnChooseMotor').click()
+        cy.get('#rocketMotorList').contains('Broken motor').click()
+
+        cy.contains('Computation of the motor Broken motor failed : Throat diameter too large')
+        cy.get('#motorName').contains('Another motor')
     })
 
     it('Computes automatically the rocket with the last motor', function() {

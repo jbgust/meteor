@@ -570,7 +570,7 @@ export default {
     rocket: {
         demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',
         emptyTitle: 'Progetta il tuo razzo',
-        emptyText: 'Crea un razzo o apri un razzo salvato. Per simulare il volo, calcola un motore in Progettazione motore: la sua curva di spinta e la massa di propellente servono alla simulazione.',
+        emptyText: 'Crea un razzo, apri un razzo salvato o scegli uno dei tuoi motori salvati. La simulazione del volo usa la curva di spinta e la massa di propellente del motore.',
         createRocket: 'Crea un razzo',
         openRocket: 'Apri un razzo',
         newRocket: 'Nuovo razzo',
@@ -582,8 +582,15 @@ export default {
         editMotor: 'Modifica il motore',
         goToMotorDesign: 'Progetta un motore',
         noMotorName: 'Motore senza nome',
-        motorMissing: 'Nessuna curva di spinta: usa il motore del tuo ultimo calcolo o progetta un motore.',
+        motorMissing: 'Nessuna curva di spinta: scegli uno dei tuoi motori salvati, usa il motore del tuo ultimo calcolo o progetta un motore.',
         useLastMotor: 'Usa l\'ultimo motore calcolato ({name})',
+        chooseMotor: 'Scegli un motore salvato',
+        motorList: {
+            title: 'I miei motori',
+            empty: 'Nessun motore salvato: salva prima un motore in Progettazione motore.',
+            select: 'Usa questo motore',
+            computeFailed: 'Il calcolo del motore {name} non è riuscito'
+        },
         propellantMass: 'Propellente',
         addMass: 'Aggiungi una massa',
         removeMass: 'Rimuovi la massa',

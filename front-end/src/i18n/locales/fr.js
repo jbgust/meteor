@@ -570,7 +570,7 @@ export default {
     rocket: {
         demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
         emptyTitle: 'Concevez votre fusée',
-        emptyText: 'Créez une fusée ou ouvrez une fusée enregistrée. Pour simuler le vol, calculez un moteur dans Conception moteur : sa courbe de poussée et sa masse de propergol servent à la simulation.',
+        emptyText: 'Créez une fusée, ouvrez une fusée enregistrée ou choisissez un de vos moteurs enregistrés. La simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
         createRocket: 'Créer une fusée',
         openRocket: 'Ouvrir une fusée',
         newRocket: 'Nouvelle fusée',
@@ -582,8 +582,15 @@ export default {
         editMotor: 'Modifier le moteur',
         goToMotorDesign: 'Concevoir un moteur',
         noMotorName: 'Moteur sans nom',
-        motorMissing: 'Pas de courbe de poussée : utilisez le moteur de votre dernier calcul ou concevez un moteur.',
+        motorMissing: 'Pas de courbe de poussée : choisissez un de vos moteurs enregistrés, utilisez le moteur de votre dernier calcul ou concevez un moteur.',
         useLastMotor: 'Utiliser le dernier moteur calculé ({name})',
+        chooseMotor: 'Choisir un moteur enregistré',
+        motorList: {
+            title: 'Mes moteurs',
+            empty: 'Aucun moteur enregistré : enregistrez d\'abord un moteur dans Conception moteur.',
+            select: 'Utiliser ce moteur',
+            computeFailed: 'Le calcul du moteur {name} a échoué'
+        },
         propellantMass: 'Propergol',
         addMass: 'Ajouter une masse',
         removeMass: 'Supprimer la masse',

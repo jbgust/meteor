@@ -570,7 +570,7 @@ export default {
     rocket: {
         demoBanner: 'Cohete de demostración, solo lectura: el diseño de cohetes estará disponible próximamente.',
         emptyTitle: 'Diseña tu cohete',
-        emptyText: 'Crea un cohete o abre un cohete guardado. Para simular el vuelo, calcula un motor en Diseño de motor: su curva de empuje y su masa de propelente se usan para la simulación.',
+        emptyText: 'Crea un cohete, abre un cohete guardado o elige uno de tus motores guardados. La simulación del vuelo usa la curva de empuje y la masa de propelente del motor.',
         createRocket: 'Crear un cohete',
         openRocket: 'Abrir un cohete',
         newRocket: 'Nuevo cohete',
@@ -582,8 +582,15 @@ export default {
         editMotor: 'Editar el motor',
         goToMotorDesign: 'Diseñar un motor',
         noMotorName: 'Motor sin nombre',
-        motorMissing: 'Sin curva de empuje: usa el motor de tu último cálculo o diseña un motor.',
+        motorMissing: 'Sin curva de empuje: elige uno de tus motores guardados, usa el motor de tu último cálculo o diseña un motor.',
         useLastMotor: 'Usar el último motor calculado ({name})',
+        chooseMotor: 'Elegir un motor guardado',
+        motorList: {
+            title: 'Mis motores',
+            empty: 'Ningún motor guardado: guarda primero un motor en Diseño de motor.',
+            select: 'Usar este motor',
+            computeFailed: 'El cálculo del motor {name} ha fallado'
+        },
         propellantMass: 'Propelente',
         addMass: 'Añadir una masa',
         removeMass: 'Eliminar la masa',

@@ -11,12 +11,15 @@ import {
     stabilityGaugePercent,
     CONICAL,
     defaultRocket,
+    computationUrl,
     motorFromComputation,
+    motorFromSavedMotor,
     noseConeRadius,
     OGIVE,
     PARABOLIC,
     pointsToSvgPath,
     rocketProfile,
+    savedMotorComputation,
     thrustCurve
 } from '../../src/modules/rocketDesign.mjs'
 
@@ -30,6 +33,55 @@ const computation = {
         { x: 1.4, y: -0.2 }
     ]
 }
+
+describe('savedMotorComputation', () => {
+    const savedMotor = {
+        id: 'motor-1',
+        name: 'My H motor',
+        json: JSON.stringify({
+            version: 3,
+            grainType: 'FINOCYL',
+            measureUnit: 'SI',
+            chamberLength: '170',
+            chamberInnerDiameter: '30',
+            propellantId: 'KNSB_FINE',
+            extraConfig: { densityRatio: 0.96 },
+            nozzleDesign: { divergenceAngle: 24 },
+            grainConfig: { outerDiameter: 28, numberOfSegment: 2 }
+        })
+    }
+
+    it('gives the computation url of each grain type', () => {
+        expect(computationUrl('HOLLOW')).toBe('/compute')
+        expect(computationUrl('FINOCYL')).toBe('/compute/finocyl')
+        expect(computationUrl('ROD_TUBE')).toBe('/compute/rodtube')
+        expect(computationUrl(undefined)).toBe('/compute')
+    })
+
+    it('builds the request as the motor design screen', () => {
+        const { url, request, config } = savedMotorComputation(savedMotor)
+        expect(url).toBe('/compute/finocyl')
+        expect(request).toEqual({
+            grainType: 'FINOCYL',
+            measureUnit: 'SI',
+            chamberLength: '170',
+            chamberInnerDiameter: '30',
+            propellantId: 'KNSB_FINE',
+            extraConfig: { densityRatio: 0.96 },
+            outerDiameter: 28,
+            numberOfSegment: 2,
+            name: 'My H motor'
+        })
+        expect(config.chamberInnerDiameter).toBe('30')
+    })
+
+    it('names the motor of the rocket as the saved motor', () => {
+        const { config } = savedMotorComputation(savedMotor)
+        const motor = motorFromSavedMotor(computation, savedMotor, config)
+        expect(motor).toMatchObject({ description: 'My H motor', motorId: 'motor-1', propellantMassInGram: 220, diameter: 34, length: 200 })
+        expect(motorFromSavedMotor({ motorParameters: [] }, savedMotor, config)).toBeNull()
+    })
+})
 
 describe('motorFromComputation', () => {
     it('returns null without computation', () => {

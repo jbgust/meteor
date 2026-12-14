@@ -1,6 +1,8 @@
 // Rocket design: request building from the last METEOR computation and 2D profile geometry.
 // Every length is in mm, every mass in g (SI only in this first version).
 
+import { C_SLOT, END_BURNER, FINOCYL, MOON_BURNER, ROD_TUBE, STAR } from './grainsConstants.mjs'
+
 export const CONICAL = 'CONICAL'
 export const OGIVE = 'OGIVE'
 export const PARABOLIC = 'PARABOLIC'
@@ -39,6 +41,43 @@ export function motorFromComputation(computation, motorConfig, motorId = null) {
         length: isNaN(chamberLength) ? null : round(chamberLength + (isNaN(chamberDiameter) ? 0 : chamberDiameter), 1),
         thrustCurve: thrustCurve(computation.motorParameters)
     }
+}
+
+// computation url of each grain type, the hollow grain uses /compute
+const COMPUTATION_URLS = {
+    [FINOCYL]: '/compute/finocyl',
+    [STAR]: '/compute/star',
+    [END_BURNER]: '/compute/endburner',
+    [MOON_BURNER]: '/compute/moonburner',
+    [C_SLOT]: '/compute/cslot',
+    [ROD_TUBE]: '/compute/rodtube'
+}
+
+export function computationUrl(grainType) {
+    return COMPUTATION_URLS[grainType] || '/compute'
+}
+
+/**
+ * Computation of a saved motor (/motors), to get its thrust curve without the motor design screen.
+ * @param savedMotor motor of the /motors list ({ id, name, json })
+ * @return { url, request, config }: config is the saved configuration (chamber dimensions and measure unit)
+ */
+export function savedMotorComputation(savedMotor) {
+    const config = JSON.parse(savedMotor.json)
+    // flat grain configuration, without the fields of the saved file only
+    const request = { ...config, ...config.grainConfig, grainType: config.grainType, name: savedMotor.name }
+    delete request.grainConfig
+    delete request.nozzleDesign
+    delete request.version
+    return { url: computationUrl(config.grainType), request, config }
+}
+
+/**
+ * Motor of the rocket from the computation of a saved motor, named as the saved motor.
+ */
+export function motorFromSavedMotor(computation, savedMotor, config) {
+    const motor = motorFromComputation(computation, config, savedMotor.id)
+    return motor ? { ...motor, description: savedMotor.name || motor.description } : null
 }
 
 /**

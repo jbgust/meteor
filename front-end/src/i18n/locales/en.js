@@ -572,7 +572,7 @@ export default {
     rocket: {
         demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
         emptyTitle: 'Design your rocket',
-        emptyText: 'Create a rocket or open a saved one. To simulate the flight, compute a motor in Motor design: its thrust curve and propellant mass are used for the simulation.',
+        emptyText: 'Create a rocket, open a saved one or choose one of your saved motors. To simulate the flight, the thrust curve and propellant mass of the motor are used.',
         createRocket: 'Create a rocket',
         openRocket: 'Open a rocket',
         newRocket: 'New rocket',
@@ -584,8 +584,15 @@ export default {
         editMotor: 'Edit the motor',
         goToMotorDesign: 'Design a motor',
         noMotorName: 'Motor without name',
-        motorMissing: 'No thrust curve: use the motor of your last computation or design a motor.',
+        motorMissing: 'No thrust curve: choose one of your saved motors, use the motor of your last computation or design a motor.',
         useLastMotor: 'Use the last computed motor ({name})',
+        chooseMotor: 'Choose a saved motor',
+        motorList: {
+            title: 'My motors',
+            empty: 'No saved motor: save a motor in Motor design first.',
+            select: 'Use this motor',
+            computeFailed: 'Computation of the motor {name} failed'
+        },
         propellantMass: 'Propellant',
         addMass: 'Add a mass',
         removeMass: 'Remove the mass',

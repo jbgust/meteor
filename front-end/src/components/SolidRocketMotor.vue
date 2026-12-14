@@ -86,7 +86,8 @@ import AdvancedConfiguration from './motor/AdvancedConfiguration.vue'
 import MotorConfiguration from './motor/MotorConfiguration.vue'
 import GrainPreview from './motor/GrainPreview.vue'
 import { defaultAdvanceConfig } from '../modules/dataDemo.mjs'
-import { C_SLOT, END_BURNER, FINOCYL, HOLLOW, MOON_BURNER, ROD_TUBE, STAR } from '../modules/grainsConstants.mjs'
+import { HOLLOW } from '../modules/grainsConstants.mjs'
+import { computationUrl } from '../modules/rocketDesign.mjs'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {
@@ -141,33 +142,9 @@ export default {
                 })
         },
         checkGrainAndGetURL() {
-            let url = '/compute'
-            let grainCheck = true
-            if (this.getGrainType() === HOLLOW) {
-                grainCheck = this.checkMotorDimensions()
-            } else if (this.getGrainType() === FINOCYL) {
-                grainCheck = true
-                url += '/finocyl'
-            } else if (this.getGrainType() === STAR) {
-                grainCheck = true
-                url += '/star'
-            } else if (this.getGrainType() === END_BURNER) {
-                grainCheck = true
-                url += '/endburner'
-            } else if (this.getGrainType() === MOON_BURNER) {
-                grainCheck = true
-                url += '/moonburner'
-            } else if (this.getGrainType() === C_SLOT) {
-                grainCheck = true
-                url += '/cslot'
-            } else if (this.getGrainType() === ROD_TUBE) {
-                grainCheck = true
-                url += '/rodtube'
-            }
-
             return {
-                grainCheck: grainCheck,
-                url: url
+                grainCheck: this.getGrainType() === HOLLOW ? this.checkMotorDimensions() : true,
+                url: computationUrl(this.getGrainType())
             }
         },
         ...mapMutations('computation', ['setCurrentComputation', 'setPreviousComputation', 'saveCurrentMotor']),
