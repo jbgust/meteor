@@ -1,0 +1,47 @@
+{
+  "format": "meteor-export",
+  "version": 1,
+  "exportedAt": "2026-12-14T17:00:00Z",
+  "propellants": [],
+  "motors": [
+    {
+      "id": "9048315a-a8de-4f3c-ba79-52f5d8f25e43",
+      "name": "Meteor V3",
+      "description": "Moteur KNSB de la fusée Horizon (F54), grain creux de 80,5 mm, chambre de 28 × 81 mm",
+      "motor": {
+        "version": 3,
+        "measureUnit": "SI",
+        "propellantId": "KNSB_COARSE",
+        "throatDiameter": 6,
+        "chamberInnerDiameter": 28,
+        "chamberLength": 81,
+        "grainType": "HOLLOW",
+        "grainConfig": {
+          "outerDiameter": 27.5,
+          "coreDiameter": 14.1,
+          "segmentLength": 80.5,
+          "numberOfSegment": 1,
+          "outerSurface": "INHIBITED",
+          "endsSurface": "INHIBITED",
+          "coreSurface": "EXPOSED"
+        },
+        "extraConfig": {
+          "densityRatio": 0.9529,
+          "nozzleErosionInMillimeter": 1,
+          "combustionEfficiencyRatio": 0.9,
+          "ambiantPressureInMPa": 0.101,
+          "erosiveBurningAreaRatioThreshold": 6,
+          "erosiveBurningVelocityCoefficient": 0,
+          "nozzleEfficiency": 0.85,
+          "nozzleExpansionRatio": 3.95,
+          "optimalNozzleDesign": false
+        },
+        "nozzleDesign": {
+          "divergenceAngle": 24,
+          "convergenceAngle": 60
+        }
+      }
+    }
+  ],
+  "rockets": []
+}
