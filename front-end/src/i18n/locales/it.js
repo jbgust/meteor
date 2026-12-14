@@ -32,7 +32,46 @@ export default {
         demo: 'Demo',
         learn: 'Impara la missilistica',
         subtitle: 'Progettazione di motori a razzo a propellente solido',
-        rocketDesign: 'Progettazione razzo'
+        rocketDesign: 'Progettazione razzo',
+        backup: 'Backup'
+    },
+    backup: {
+        eyebrow: 'I tuoi dati',
+        title: 'Backup',
+        subtitle: 'I tuoi motori, propellenti e razzi sono salvati in questo browser. Esportali in un file per conservarli o usarli su un altro dispositivo.',
+        storedTitle: 'In questo browser',
+        storedText: 'Questi dati restano su questo dispositivo: cancellare i dati del sito nel browser li elimina.',
+        motors: 'motore | motori',
+        propellants: 'propellente | propellenti',
+        rockets: 'razzo | razzi',
+        exportTitle: 'Esporta',
+        exportText: 'Scarica un file JSON con tutti i tuoi motori, propellenti e razzi.',
+        export: 'Esporta',
+        importTitle: 'Importa',
+        importText: 'Aggiunge il contenuto di un file esportato da METEOR. Un elemento già presente viene sostituito; un nuovo elemento con un nome già usato viene rinominato.',
+        import: 'Scegli un file',
+        imported: 'Importazione completata: {motors}, {propellants} e {rockets}.',
+        renamed: '{type} «{from}» rinominato in «{to}».',
+        missingPropellants: 'Propellente personalizzato non trovato per: {names}.',
+        types: {
+            motor: 'Motore',
+            propellant: 'Propellente',
+            rocket: 'Razzo'
+        },
+        clear: 'Cancella tutto',
+        clearTitle: 'Cancellare i dati del browser?',
+        clearText: 'Tutti i motori, propellenti e razzi salvati in questo browser saranno eliminati. Ricordati di esportarli prima.',
+        errors: {
+            notJson: 'Questo file non è un file JSON.',
+            unknownFormat: 'Questo file non è un backup di METEOR.',
+            unsupportedVersion: 'Questo backup (versione {version}) proviene da una versione più recente di METEOR.',
+            invalidMotor: 'Il motore «{name}» non è valido: non è stato importato nulla.',
+            invalidPropellant: 'Il propellente «{name}» non è valido: non è stato importato nulla.',
+            invalidRocket: 'Il razzo «{name}» non è valido: non è stato importato nulla.',
+            importFailed: 'L\'importazione non è riuscita.',
+            exportFailed: 'L\'esportazione non è riuscita.',
+            storageUnavailable: 'L\'archiviazione del browser non è disponibile (navigazione privata?).'
+        }
     },
     footer: {
         tagline: 'Meteor · progettazione gratuita di motori a razzo a propellente solido, basata su {jsrm}',

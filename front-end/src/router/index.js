@@ -11,6 +11,7 @@ const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue'
 import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
 import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
+import BackupPage from '@/components/BackupPage.vue'
 import { isChunkLoadError } from '@/router/chunkLoadError.js'
 
 const routes = [
@@ -50,6 +51,15 @@ const routes = [
         path: '/learn',
         name: 'LearnRocketry',
         component: LearnRocketry,
+        meta: {
+            publicAccess: true
+        }
+    },
+    {
+        // données enregistrées dans le navigateur : pas besoin d'être connecté
+        path: '/backup',
+        name: 'Backup',
+        component: BackupPage,
         meta: {
             publicAccess: true
         }

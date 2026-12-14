@@ -34,7 +34,46 @@ export default {
         demo: 'Demo',
         learn: 'Learn rocketry',
         subtitle: 'Solid rocket motor design',
-        rocketDesign: 'Rocket design'
+        rocketDesign: 'Rocket design',
+        backup: 'Backup'
+    },
+    backup: {
+        eyebrow: 'Your data',
+        title: 'Backup',
+        subtitle: 'Your motors, propellants and rockets are saved in this browser. Export them to a file to keep them safe or to use them on another device.',
+        storedTitle: 'In this browser',
+        storedText: 'This data stays on this device: clearing the site data in the browser deletes it.',
+        motors: 'motor | motors',
+        propellants: 'propellant | propellants',
+        rockets: 'rocket | rockets',
+        exportTitle: 'Export',
+        exportText: 'Downloads a JSON file with all your motors, propellants and rockets.',
+        export: 'Export',
+        importTitle: 'Import',
+        importText: 'Adds the content of a file exported by METEOR. An item already present is replaced; a new item whose name is already taken is renamed.',
+        import: 'Choose a file',
+        imported: 'Import done: {motors}, {propellants} and {rockets}.',
+        renamed: '{type} "{from}" renamed to "{to}".',
+        missingPropellants: 'Custom propellant not found for: {names}.',
+        types: {
+            motor: 'Motor',
+            propellant: 'Propellant',
+            rocket: 'Rocket'
+        },
+        clear: 'Delete all',
+        clearTitle: 'Delete the browser data?',
+        clearText: 'All the motors, propellants and rockets saved in this browser will be deleted. Remember to export them first.',
+        errors: {
+            notJson: 'This file is not a JSON file.',
+            unknownFormat: 'This file is not a METEOR backup.',
+            unsupportedVersion: 'This backup (version {version}) comes from a newer version of METEOR.',
+            invalidMotor: 'The motor "{name}" is invalid: nothing was imported.',
+            invalidPropellant: 'The propellant "{name}" is invalid: nothing was imported.',
+            invalidRocket: 'The rocket "{name}" is invalid: nothing was imported.',
+            importFailed: 'The import failed.',
+            exportFailed: 'The export failed.',
+            storageUnavailable: 'The browser storage is not available (private browsing?).'
+        }
     },
     footer: {
         tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',

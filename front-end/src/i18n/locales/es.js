@@ -32,7 +32,46 @@ export default {
         demo: 'Demo',
         learn: 'Aprender cohetería',
         subtitle: 'Diseño de motores cohete de propelente sólido',
-        rocketDesign: 'Diseño de cohete'
+        rocketDesign: 'Diseño de cohete',
+        backup: 'Copia de seguridad'
+    },
+    backup: {
+        eyebrow: 'Tus datos',
+        title: 'Copia de seguridad',
+        subtitle: 'Tus motores, propergoles y cohetes se guardan en este navegador. Expórtalos a un archivo para conservarlos o usarlos en otro dispositivo.',
+        storedTitle: 'En este navegador',
+        storedText: 'Estos datos se quedan en este dispositivo: borrar los datos del sitio en el navegador los elimina.',
+        motors: 'motor | motores',
+        propellants: 'propergol | propergoles',
+        rockets: 'cohete | cohetes',
+        exportTitle: 'Exportar',
+        exportText: 'Descarga un archivo JSON con todos tus motores, propergoles y cohetes.',
+        export: 'Exportar',
+        importTitle: 'Importar',
+        importText: 'Añade el contenido de un archivo exportado por METEOR. Un elemento ya presente se reemplaza; un elemento nuevo cuyo nombre ya existe se renombra.',
+        import: 'Elegir un archivo',
+        imported: 'Importación terminada: {motors}, {propellants} y {rockets}.',
+        renamed: '{type} «{from}» renombrado como «{to}».',
+        missingPropellants: 'Propergol personalizado no encontrado para: {names}.',
+        types: {
+            motor: 'Motor',
+            propellant: 'Propergol',
+            rocket: 'Cohete'
+        },
+        clear: 'Borrar todo',
+        clearTitle: '¿Borrar los datos del navegador?',
+        clearText: 'Se eliminarán todos los motores, propergoles y cohetes guardados en este navegador. Recuerda exportarlos antes.',
+        errors: {
+            notJson: 'Este archivo no es un archivo JSON.',
+            unknownFormat: 'Este archivo no es una copia de seguridad de METEOR.',
+            unsupportedVersion: 'Esta copia de seguridad (versión {version}) viene de una versión más reciente de METEOR.',
+            invalidMotor: 'El motor «{name}» no es válido: no se ha importado nada.',
+            invalidPropellant: 'El propergol «{name}» no es válido: no se ha importado nada.',
+            invalidRocket: 'El cohete «{name}» no es válido: no se ha importado nada.',
+            importFailed: 'La importación ha fallado.',
+            exportFailed: 'La exportación ha fallado.',
+            storageUnavailable: 'El almacenamiento del navegador no está disponible (¿navegación privada?).'
+        }
     },
     footer: {
         tagline: 'Meteor · diseño gratuito de motores cohete de propelente sólido, impulsado por {jsrm}',

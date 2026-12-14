@@ -32,7 +32,46 @@ export default {
         demo: 'Démo',
         learn: 'Apprendre la fuséologie',
         subtitle: 'Conception de moteurs-fusées à propergol solide',
-        rocketDesign: 'Conception fusée'
+        rocketDesign: 'Conception fusée',
+        backup: 'Sauvegarde'
+    },
+    backup: {
+        eyebrow: 'Vos données',
+        title: 'Sauvegarde',
+        subtitle: 'Vos moteurs, propergols et fusées sont enregistrés dans ce navigateur. Exportez-les dans un fichier pour les garder en lieu sûr ou les retrouver sur un autre appareil.',
+        storedTitle: 'Dans ce navigateur',
+        storedText: 'Ces données restent sur cet appareil : vider les données du site dans le navigateur les efface.',
+        motors: 'moteur | moteurs',
+        propellants: 'propergol | propergols',
+        rockets: 'fusée | fusées',
+        exportTitle: 'Exporter',
+        exportText: 'Télécharge un fichier JSON avec tous vos moteurs, propergols et fusées.',
+        export: 'Exporter',
+        importTitle: 'Importer',
+        importText: 'Ajoute le contenu d\'un fichier exporté par METEOR. Un élément déjà présent est remplacé ; un nouvel élément dont le nom est déjà pris est renommé.',
+        import: 'Choisir un fichier',
+        imported: 'Import terminé : {motors}, {propellants} et {rockets}.',
+        renamed: '{type} « {from} » renommé en « {to} ».',
+        missingPropellants: 'Propergol personnalisé introuvable pour : {names}.',
+        types: {
+            motor: 'Moteur',
+            propellant: 'Propergol',
+            rocket: 'Fusée'
+        },
+        clear: 'Tout effacer',
+        clearTitle: 'Effacer les données du navigateur ?',
+        clearText: 'Tous les moteurs, propergols et fusées enregistrés dans ce navigateur seront supprimés. Pensez à les exporter avant.',
+        errors: {
+            notJson: 'Ce fichier n\'est pas un fichier JSON.',
+            unknownFormat: 'Ce fichier n\'est pas une sauvegarde METEOR.',
+            unsupportedVersion: 'Cette sauvegarde (version {version}) vient d\'une version plus récente de METEOR.',
+            invalidMotor: 'Le moteur « {name} » est invalide : rien n\'a été importé.',
+            invalidPropellant: 'Le propergol « {name} » est invalide : rien n\'a été importé.',
+            invalidRocket: 'La fusée « {name} » est invalide : rien n\'a été importé.',
+            importFailed: 'L\'import a échoué.',
+            exportFailed: 'L\'export a échoué.',
+            storageUnavailable: 'Le stockage du navigateur n\'est pas disponible (navigation privée ?).'
+        }
     },
     footer: {
         tagline: 'Meteor · conception gratuite de moteurs-fusées à propergol solide, propulsé par {jsrm}',
