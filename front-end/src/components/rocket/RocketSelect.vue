@@ -9,7 +9,7 @@
                     <template v-slot:item.description="{ item }">{{ shortLabel(item.description, 120) }}</template>
                     <template v-slot:item.motor="{ item }">{{ item.rocket.motor?.name || '-' }}</template>
                     <template v-slot:item.actions="{ item }">
-                        <v-btn icon="mdi-folder-open-outline" size="small" variant="text" color="primary" :aria-label="$t('rocket.list.open')" @click.stop="open(item)"/>
+                        <v-btn icon="mdi-play" size="small" variant="text" color="green" :aria-label="$t('rocket.list.open')" @click.stop="open(item)"/>
                         <v-btn icon="mdi-delete-outline" size="small" variant="text" color="error" :aria-label="$t('common.delete')" @click.stop="rocketToDelete = item"/>
                     </template>
                 </v-data-table>
