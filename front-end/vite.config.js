@@ -7,19 +7,20 @@ import ViteFonts from 'unplugin-fonts/vite'
 import { defineConfig, loadEnv } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
-// Content Security Policy of the built application, as a meta tag: the web server configuration is not in this
-// repository. The API origin comes from VITE_METEOR_BACKEND_BASE_URL: it is not always the page origin (the site
-// is also served on www.meteor.open-sky.fr, the API on meteor.open-sky.fr). 'unsafe-inline' styles: Vue and
-// Vuetify set inline styles. 'unsafe-eval': Ajv compiles the validators of the saved motors with Function();
-// inline and external scripts stay blocked.
-export function contentSecurityPolicy(backendBaseUrl) {
+// Content Security Policy of the built application, as a meta tag (CloudFront adds the headers that can't be in a
+// meta tag, like frame-ancestors). The API is served by CloudFront on the same origin, under /api: connect-src 'self'
+// is enough, unless VITE_METEOR_BACKEND_BASE_URL is an absolute URL. 'unsafe-inline' styles: Vue and Vuetify set
+// inline styles. 'unsafe-eval': Ajv compiles the validators of the saved motors with Function(); inline and external
+// scripts stay blocked.
+export function contentSecurityPolicy(backendBaseUrl = '/api') {
+    const apiOrigin = /^https?:\/\//.test(backendBaseUrl) ? ` ${new URL(backendBaseUrl).origin}` : ''
     return [
         "default-src 'self'",
         "script-src 'self' 'unsafe-eval'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' data: https://fonts.gstatic.com",
         "img-src 'self' data: blob:",
-        `connect-src 'self' ${new URL(backendBaseUrl).origin}`,
+        `connect-src 'self'${apiOrigin}`,
         "worker-src 'self' blob:",
         'frame-src https://www.youtube.com',
         "object-src 'none'",
@@ -80,7 +81,11 @@ export default defineConfig(({ mode }) => ({
         __INTLIFY_PROD_DEVTOOLS__: false
     },
     server: {
-        port: 8080
+        port: 8080,
+        // local API (back-end/: LocalServer), same /api path as CloudFront in production
+        proxy: {
+            '/api': 'http://localhost:8090'
+        }
     },
     test: {
         environment: 'jsdom'

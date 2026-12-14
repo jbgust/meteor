@@ -13,9 +13,6 @@ export default {
         actions: 'Actions',
         name: 'Nom',
         description: 'Description',
-        signIn: 'Se connecter',
-        signUp: 'S\'inscrire',
-        signOut: 'Se déconnecter',
         contact: 'Contact',
         areYouSure: 'Êtes-vous sûr ?',
         newBadge: 'nouveau',
@@ -38,10 +35,6 @@ export default {
         tagline: 'Meteor · conception gratuite de moteurs-fusées à propergol solide, propulsé par {jsrm}',
         openSource: 'Open source'
     },
-    session: {
-        expiredTitle: 'Session expirée',
-        expiredText: 'Pour continuer à utiliser METEOR, veuillez vous connecter.'
-    },
     home: {
         chip: 'Gratuit · Open source · Basé sur JSRM',
         title: 'Concevez votre {highlight}',
@@ -49,8 +42,6 @@ export default {
         subtitle: 'Meteor est une application moderne et gratuite qui vous aide à concevoir votre moteur : choisissez un propergol et un bloc, obtenez la poussée, la pression et la tuyère optimale en quelques secondes.',
         tryIt: 'Essayer !',
         viewDemo: 'Voir la démo',
-        signup: 'Pas encore de compte ? {link} pour enregistrer vos moteurs et vos propergols.',
-        signupLink: 'Inscrivez-vous sur METEOR',
         grainCaption: 'Bloc finocyl · simulation de combustion',
         stats: {
             grains: 'configurations de bloc',
@@ -72,7 +63,7 @@ export default {
             propellant: { title: 'Tout propergol', text: 'Compatible avec tout propergol solide' },
             grains: { title: 'Plusieurs configurations de bloc', text: 'C slot, end burner, finocyl, cylindre creux, moon burner, rod and tube, étoile' },
             easy: { title: 'Facile à utiliser', text: 'Remplissez le formulaire, lancez le calcul, lisez la courbe de poussée.' },
-            save: { title: 'Enregistrez votre travail', text: 'Conservez vos moteurs et vos propergols personnalisés dans votre compte.' },
+            save: { title: 'Enregistrez votre travail', text: 'Conservez vos moteurs et vos propergols personnalisés dans votre navigateur, sans compte.' },
             nozzle: { title: 'Tuyère optimale', text: 'Par défaut, Meteor calcule le meilleur rapport de détente de la tuyère' },
             advanced: { title: 'Configuration avancée', text: 'Ajustez le modèle de calcul grâce à une configuration avancée' },
             dimensioning: { title: 'Dimensionnement de la tuyère', text: 'Obtenez les longueurs du convergent et du divergent de votre tuyère.' }
@@ -128,11 +119,7 @@ export default {
         newMotor: 'Nouveau moteur',
         duplicate: 'Dupliquer le moteur',
         openMotor: 'Ouvrir un moteur',
-        metric: 'MÉTRIQUE',
-        imperial: 'IMPÉRIAL',
         documentation: 'Documentation',
-        defaultUnitInfo: 'Par défaut, vous êtes en unités métriques. Vous pouvez changer ci-dessus.',
-        unitChangeInfo: 'Changer d\'unité <b>ne convertit pas les valeurs</b> du formulaire. Vérifiez vos valeurs, y compris dans les <b>paramètres avancés</b> et votre <b>propergol personnalisé</b>.',
         demoBanner: 'Moteur de démo, en lecture seule',
         tryIt: 'Essayer !',
         results: 'Résultats',
@@ -251,7 +238,7 @@ export default {
         unknownError: 'Le calcul a échoué pour une raison inconnue',
         serverBusyTitle: 'Serveur occupé',
         serverBusy: 'METEOR est très sollicité : beaucoup de moteurs sont en cours de calcul.',
-        serverBusyDetail: 'Les grains étoile, finocyl, C-slot, moon burner et end burner sont calculés les uns après les autres pour protéger le serveur, et la file d\'attente est pleine. Votre moteur n\'est pas en cause : réessayez dans quelques instants.',
+        serverBusyDetail: 'Trop de calculs sont en cours en même temps. Votre moteur n\'est pas en cause : réessayez dans quelques instants.',
         dimensionsError: 'La « longueur de la chambre de combustion » doit être >= « longueur d\'un segment » multipliée par le « nombre de segments ». Sinon votre bloc ne rentrera pas dans votre moteur. Augmentez la longueur de la chambre et/ou diminuez la longueur ou le nombre de segments.'
     },
     advanced: {
@@ -321,9 +308,6 @@ export default {
     },
     propellantEditor: {
         title: 'Propergol personnalisé',
-        unit: 'Unité',
-        metric: 'Métrique',
-        imperial: 'Impérial',
         name: 'Nom du propergol',
         specificHeatRatio: 'Rapport des chaleurs spécifiques',
         density: 'Densité',
@@ -332,7 +316,7 @@ export default {
         useComplexBurnRate: 'Utiliser des coefficients de combustion et exposants de pression par plage',
         burnRateCoefficient: 'Coefficient de vitesse de combustion',
         pressureExponent: 'Exposant de pression',
-        burnRateHint: 'La valeur diffère entre SI et impérial',
+        burnRateHint: 'Unités métriques : vitesse de combustion en mm/s, pression en MPa',
         setChamberTemperature: 'Saisir la température de chambre',
         cstar: 'C*',
         chamberTemperature: 'Température de chambre',
@@ -396,15 +380,15 @@ export default {
                 grain: 'Choisissez la <b>configuration du bloc</b> et ses dimensions : l\'aperçu dessine le bloc pendant la saisie.',
                 compute: 'Cliquez sur <b>Calculer</b> pour calculer le moteur.',
                 results: 'Lisez les <b>résultats</b> : classe du moteur, courbe de poussée, pression, alertes et dimensions de la tuyère.',
-                save: '<b>Enregistrez</b> votre moteur dans votre compte, comparez-le au précédent ou exportez-le au format RASP.'
+                save: '<b>Enregistrez</b> votre moteur dans votre navigateur, comparez-le au précédent ou exportez-le au format RASP.'
             },
             rocket: 'Une fois votre moteur calculé, l\'écran Conception fusée utilise sa courbe de poussée et sa masse de propergol pour vérifier la stabilité de votre fusée et simuler son vol.'
         },
         propellant: {
             builtIn: 'Propergols fournis, avec les données de vitesse de combustion de Richard Nakka :',
             customTitle: 'Propergols personnalisés',
-            custom: 'Avec Gérer les propergols, créez votre propre propergol : masse volumique, rapport des chaleurs spécifiques, masse molaire (essayez 45 si vous ne la connaissez pas), température de chambre ou C*, coefficient de vitesse de combustion et exposant de pression. Ils sont enregistrés dans votre compte.',
-            burnRate: 'Quand la loi de vitesse de combustion change avec la pression, utilisez la vitesse de combustion complexe : un coefficient et un exposant de pression par intervalle de pression. Les intervalles ne doivent pas se chevaucher et doivent couvrir toutes les pressions atteintes dans la chambre, sinon le calcul échoue. Le coefficient de vitesse de combustion n\'est pas le même en unités SI et impériales.'
+            custom: 'Avec Gérer les propergols, créez votre propre propergol : masse volumique, rapport des chaleurs spécifiques, masse molaire (essayez 45 si vous ne la connaissez pas), température de chambre ou C*, coefficient de vitesse de combustion et exposant de pression. Ils sont enregistrés dans votre navigateur.',
+            burnRate: 'Quand la loi de vitesse de combustion change avec la pression, utilisez la vitesse de combustion complexe : un coefficient et un exposant de pression par intervalle de pression. Les intervalles ne doivent pas se chevaucher et doivent couvrir toutes les pressions atteintes dans la chambre, sinon le calcul échoue.'
         },
         grains: {
             intro: 'Le bloc est composé d\'un ou plusieurs segments de même forme, placés dans la chambre de combustion. Leur longueur totale ne doit pas dépasser la longueur de la chambre.',
@@ -462,9 +446,9 @@ export default {
             }
         },
         save: {
-            account: 'Inscrivez-vous pour enregistrer vos moteurs et vos propergols personnalisés dans votre compte et les ouvrir depuis n\'importe quel ordinateur.',
+            account: 'Aucun compte n\'est nécessaire : vos moteurs et vos propergols personnalisés sont enregistrés dans ce navigateur, sur cet ordinateur. Effacer les données du navigateur les supprime.',
             actions: 'La barre d\'outils crée un nouveau moteur, duplique, ouvre et enregistre le moteur en cours. Restaurer la configuration précédente ramène le moteur de votre calcul précédent.',
-            units: 'Choisissez les unités MÉTRIQUE ou IMPÉRIAL au-dessus du formulaire. Changer d\'unité <b>ne convertit pas les valeurs</b> déjà saisies : vérifiez-les, y compris dans la configuration avancée et vos propergols personnalisés.'
+            units: 'METEOR n\'utilise que des unités métriques : longueurs en millimètres, pressions en MPa (résultats en bar), masses en grammes et en kilogrammes.'
         },
         rasp: {
             intro: 'L\'export RASP enregistre la courbe de poussée de votre moteur dans un fichier .eng, utilisé par d\'autres applications comme <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulateur de fusées gratuit.',
@@ -492,7 +476,7 @@ export default {
                 masses: 'Ajoutez les <b>autres masses</b> (parachute, électronique, charge utile) à leur position.',
                 flight: 'Réglez le <b>vol</b> : rampe de lancement, coefficient de traînée, parachute et son déploiement.',
                 results: 'Les <b>résultats</b> sont calculés automatiquement après chaque modification : stabilité, apogée, vitesses et alertes.',
-                save: '<b>Enregistrez</b> la fusée dans votre compte pour la rouvrir plus tard.'
+                save: '<b>Enregistrez</b> la fusée dans votre navigateur pour la rouvrir plus tard.'
             }
         },
         conventions: {
@@ -543,30 +527,6 @@ export default {
             descent: 'Avant le déploiement, OpenRocket simule la fusée qui retombe avec une incidence, ce qui la freine : la vitesse au déploiement calculée par Meteor est un peu plus élevée (20,6 m/s contre 19,3 m/s).'
         }
     },
-    auth: {
-        email: 'E-mail',
-        password: 'Mot de passe',
-        confirmPassword: 'Confirmer le mot de passe',
-        signinTitle: 'Connexion à METEOR',
-        createAccountLink: 'Créer un compte',
-        forgotPassword: 'Mot de passe oublié ?',
-        authenticationFailed: 'Échec de l\'authentification',
-        tooManyRequests: 'Trop de tentatives, patientez quelques minutes avant de réessayer.',
-        signupTitle: 'Créer un compte',
-        createAccount: 'Créer le compte',
-        activationSent: 'Un lien d\'activation a été envoyé à votre adresse. Pensez à vérifier votre dossier de courriers indésirables.',
-        resetTitle: 'Réinitialiser votre mot de passe',
-        resetSent: 'Si un compte existe pour cette adresse, un lien de réinitialisation lui a été envoyé. Pensez à vérifier votre dossier de courriers indésirables.',
-        resetFailed: 'Impossible d\'envoyer le lien de réinitialisation, vérifiez votre adresse e-mail. Si le problème persiste, contactez-nous.',
-        accountValidated: 'Votre compte a été validé',
-        tokenNotFound: 'Lien introuvable',
-        passwordChanged: 'Votre mot de passe a été modifié',
-        newLinkSent: 'Un nouveau lien d\'activation a été envoyé à votre adresse. Pensez à vérifier votre dossier de courriers indésirables.',
-        newLinkFailed: 'Impossible d\'envoyer un nouveau lien d\'activation. Si le problème persiste, contactez-nous.',
-        newLinkButton: 'Cliquez ici pour recevoir un nouveau lien',
-        changePassword: 'Changer le mot de passe',
-        passwordMismatch: 'Les mots de passe ne correspondent pas'
-    },
     rocket: {
         demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
         emptyTitle: 'Concevez votre fusée',
@@ -579,6 +539,7 @@ export default {
         unsaved: 'non enregistrée',
         saved: 'Fusée enregistrée',
         saveFailed: 'L\'enregistrement a échoué, veuillez réessayer',
+        duplicateName: 'Vous avez déjà une fusée avec ce nom, veuillez en choisir un autre',
         editMotor: 'Modifier le moteur',
         goToMotorDesign: 'Concevoir un moteur',
         noMotorName: 'Moteur sans nom',

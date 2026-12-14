@@ -1,33 +1,30 @@
 package com.rocketmotordesign.service;
 
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
 import com.rocketmotordesign.controler.request.BasicComputationRequest;
 import com.rocketmotordesign.controler.response.GraphResult;
 
-@Service
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class ResultService {
 
-    private Integer moduloLimitSize;
-    private final MeasureUnitService measureUnitService;
+    private final int moduloLimitSize;
+    private final JSRMMapper jsrmMapper;
 
-    public ResultService(
-            @Value("${computation.response.limit.size}") Integer moduloLimitSize, MeasureUnitService measureUnitService) {
+    /**
+     * @param moduloLimitSize only one point out of moduloLimitSize is sent to the client (lighter responses)
+     */
+    public ResultService(int moduloLimitSize, JSRMMapper jsrmMapper) {
         this.moduloLimitSize = moduloLimitSize;
-        this.measureUnitService = measureUnitService;
+        this.jsrmMapper = jsrmMapper;
     }
 
-    public List<GraphResult> reduceGraphResults(SimulationResult result, MeasureUnit userUnits, BasicComputationRequest request) {
+    public List<GraphResult> reduceGraphResults(SimulationResult result, BasicComputationRequest request) {
         boolean allResults = request.getExtraConfig().getNumberOfCalculationLine() != null;
         AtomicInteger i = new AtomicInteger();
         return result.getMotorParameters(request.isRemovePostBurnResult()).stream()
                 .filter(thrustResult -> allResults || (moduloLimitSize == 1 || i.getAndIncrement() % moduloLimitSize == 0))
-                .map(motorParameters1 -> measureUnitService.toGraphResult(motorParameters1, userUnits))
-                .collect(Collectors.toList());
+                .map(jsrmMapper::toGraphResult)
+                .toList();
     }
 }

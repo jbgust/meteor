@@ -12,7 +12,7 @@
                               <v-text-field id="densityRatio" :label="$t('advanced.densityRatio')" v-model="modelValue.densityRatio" :rules="ratioRules"/>
                               <v-text-field id="nozzleErosionInMillimeter" :label="$t('advanced.nozzleErosion')" :suffix="units.lengthUnit" v-model="modelValue.nozzleErosionInMillimeter" :rules="numericGreaterOrEqual0Rules"/>
                               <v-text-field id="combustionEfficiencyRatio" :label="$t('advanced.combustionEfficiency')" v-model="modelValue.combustionEfficiencyRatio" :rules="ratioRules"/>
-                              <v-text-field id="ambiantPressureInMPa" :label="$t('advanced.ambientPressure')" :hint="psiLabel" :persistent-hint="true" suffix="MPa" v-model="modelValue.ambiantPressureInMPa" :rules="pressureRules"/>
+                              <v-text-field id="ambiantPressureInMPa" :label="$t('advanced.ambientPressure')" :hint="barLabel" :persistent-hint="true" suffix="MPa" v-model="modelValue.ambiantPressureInMPa" :rules="pressureRules"/>
                           </div>
                       </v-col>
                       <v-col lg="6" md="6" sm="6">
@@ -108,8 +108,8 @@ export default {
         }
     },
     computed: {
-        psiLabel() {
-            return Number(this.modelValue.ambiantPressureInMPa * 1000000 / 6895).toFixed(3) + ' psi'
+        barLabel() {
+            return Number(this.modelValue.ambiantPressureInMPa * 10).toFixed(3) + ' bar'
         }
     }
 }

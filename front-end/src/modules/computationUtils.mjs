@@ -1,12 +1,10 @@
+// METEOR only uses metric units
 export const SI_UNITS = 'SI'
-export const IMPERIAL_UNITS = 'IMPERIAL'
 
-export function getUnit(unitSelected) {
-    if (unitSelected === SI_UNITS) {
-        return { type: unitSelected, lengthUnit: 'mm', pressureUnit: 'MPa', resultPressureUnit: 'Bar', massUnit: 'Kg', grainMassUnit: 'g', massFluxUnit: 'Kg/s', speedUnit: 'm/s', densityUnit: 'g/cm3' }
-    } else {
-        return { type: unitSelected, lengthUnit: 'inch', pressureUnit: 'psi', resultPressureUnit: 'psi', massUnit: 'lb', grainMassUnit: 'lb',massFluxUnit: 'lb/s', speedUnit: 'feet/sec', densityUnit: 'lb/cubic inch' }
-    }
+export const UNITS = Object.freeze({ type: SI_UNITS, lengthUnit: 'mm', pressureUnit: 'MPa', resultPressureUnit: 'Bar', massUnit: 'Kg', grainMassUnit: 'g', massFluxUnit: 'Kg/s', speedUnit: 'm/s', densityUnit: 'g/cm3' })
+
+export function getUnit() {
+    return UNITS
 }
 
 export function comparePerformanceResults(currentComputation, previousComputation) {
@@ -91,33 +89,6 @@ function getComparisonMotorDescription(currentValue, previousValue) {
 
 export function computeNozzleLength(sectionDiameter, angle) {
     return Number.parseFloat(sectionDiameter / 2 / Math.tan(angle / 2 * Math.PI / 180))
-}
-
-export function hasSelectedUnits() {
-    const selectedUnit = getSelectedUnit()
-    return selectedUnit === IMPERIAL_UNITS || selectedUnit === SI_UNITS
-}
-
-export function setSelectedUnits(unit) {
-    if (unit === IMPERIAL_UNITS || unit === SI_UNITS) {
-        localStorage.setItem('unitSelected', unit)
-    } else {
-        console.error(`Unit ${unit} not known.`)
-    }
-}
-
-export function getSelectedUnit() {
-    const savedUnit  = localStorage.getItem('unitSelected')
-    if(savedUnit == SI_UNITS) {
-        return SI_UNITS;
-    } else if(savedUnit == IMPERIAL_UNITS) {
-        return IMPERIAL_UNITS;
-    }
-    return undefined
-}
-
-export function getSelectedUnitOrSI() {
-    return getSelectedUnit() || SI_UNITS
 }
 
 export function cloneMotor(motor) {

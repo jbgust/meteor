@@ -4,7 +4,6 @@ import com.rocketmotordesign.rocket.request.DeploymentEvent;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.ThrustPoint;
 import com.rocketmotordesign.rocket.response.FlightPoint;
 import com.rocketmotordesign.rocket.response.FlightResult;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +16,6 @@ import static com.rocketmotordesign.rocket.service.Atmosphere.GRAVITY;
  * drag with the ISA air density, parachute deployed at burnout or apogee + ejection delay (or at apogee).
  * SI units: seconds, meters, kilograms, newtons.
  */
-@Component
 public class FlightSimulator {
 
     private static final double POWERED_TIME_STEP = 0.001;

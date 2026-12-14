@@ -21,3 +21,32 @@ export function validatePropellant(propellant) {
 export function validateComplexBurnRateData(burnRateDataSet) {
     return burnRateDataSet && burnRateDataSet.length > 0
 }
+
+/**
+ * Data of a saved custom propellant, as expected by the API (metric units).
+ * @return undefined when the propellant is not found
+ */
+export function customPropellantData(propellantId, customPropellants = []) {
+    const saved = customPropellants.find(propellant => propellant.id === propellantId)
+    if (!saved) {
+        return undefined
+    }
+    const data = JSON.parse(saved.json)
+    delete data.id
+    delete data.name
+    delete data.description
+    delete data.unit
+    return data
+}
+
+/**
+ * Adds the custom propellant to the computation request: the API has no propellant database.
+ */
+export function withCustomPropellant(request, customPropellants = []) {
+    if (isCustomPropellant(request.propellantId)) {
+        request.customPropellant = customPropellantData(request.propellantId, customPropellants)
+    } else {
+        delete request.customPropellant
+    }
+    return request
+}

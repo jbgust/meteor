@@ -3,62 +3,61 @@ package com.rocketmotordesign.service;
 import com.github.jbgust.jsrm.application.result.JSRMResult;
 import com.rocketmotordesign.controler.request.CustomPropellantRequest;
 import com.rocketmotordesign.controler.request.HollowComputationRequest;
-import com.rocketmotordesign.propellant.repository.MeteorPropellantRepository;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.Optional;
-import java.util.UUID;
-
-import static com.rocketmotordesign.service.MeasureUnit.IMPERIAL;
-import static com.rocketmotordesign.utils.TestHelper.customPropellantToMeteorPropellant;
-import static com.rocketmotordesign.utils.TestHelper.getDefaultRequestImperial;
+import static com.rocketmotordesign.utils.TestHelper.CUSTOM_PROPELLANT;
+import static com.rocketmotordesign.utils.TestHelper.getDefaultRequest;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
-@ExtendWith(SpringExtension.class)
-@Import({JSRMService.class, MeasureUnitService.class, ConfigRestricterService.class})
 public class JSRMServiceTest {
 
-    @Autowired
-    private JSRMService jsrmService;
-
-    @MockitoBean
-    private MeteorPropellantRepository propellantRepository;
+    private final JSRMMapper jsrmMapper = new JSRMMapper();
+    private final JSRMService jsrmService = new JSRMService(jsrmMapper, new ConfigRestricterService(200), 200);
 
     @Test
     void shouldUseCustomPropellantViper() throws UnauthorizedValueException {
-        // GIVEN
+        // GIVEN: Viper propellant, metric conversion of the former imperial data
+        // (c* 5468.4 ft/s, a 0.0174 in/s/psi^n, density 0.06 lb/in3)
         CustomPropellantRequest customPropellant = new CustomPropellantRequest();
-        customPropellant.setCstar(5468.4);
-        customPropellant.setBurnRateCoefficient(0.0174);
+        customPropellant.setCstar(5468.4 * 0.3048);
+        customPropellant.setBurnRateCoefficient(0.0174 * 25.4 * Math.pow(1000000d / 6895d, 0.4285));
         customPropellant.setPressureExponent(0.4285);
-        customPropellant.setDensity(0.06);
+        customPropellant.setDensity(0.06 * 453.6 / Math.pow(2.54, 3));
         customPropellant.setK(1.2768);
         customPropellant.setMolarMass(45.0);
 
-        UUID customPropellantId = UUID.randomUUID();
-        given(propellantRepository.findById(customPropellantId))
-                .willReturn(Optional.of(customPropellantToMeteorPropellant(customPropellant, IMPERIAL)));
-
-        HollowComputationRequest defaultRequest = getDefaultRequestImperial();
-
-        defaultRequest.setPropellantId("To be defined");
+        HollowComputationRequest defaultRequest = getDefaultRequest();
+        defaultRequest.setPropellantId(CUSTOM_PROPELLANT);
+        defaultRequest.setCustomPropellant(customPropellant);
         defaultRequest.getExtraConfig().setNozzleExpansionRatio(8.0);
         defaultRequest.getExtraConfig().setNozzleEfficiency(0.85);
         defaultRequest.getExtraConfig().setOptimalNozzleDesign(false);
         defaultRequest.getExtraConfig().setCombustionEfficiencyRatio(1);
         defaultRequest.getExtraConfig().setDensityRatio(1);
 
-        defaultRequest.setPropellantId(customPropellantId.toString());
-
         JSRMResult jsrmResult = jsrmService.runComputation(defaultRequest).getResult();
         assertThat(100*1878/jsrmResult.getAverageThrustInNewton())
                 .describedAs("At least 98% matching burnsim result for viper propellant")
                 .isGreaterThanOrEqualTo(98);
+    }
+
+    @Test
+    void shouldRejectTooLargeCombustionChamber() {
+        HollowComputationRequest request = getDefaultRequest();
+        request.setChamberLength(1201);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jsrmService.runComputation(request))
+                .isInstanceOf(UnauthorizedValueException.class)
+                .hasMessage("Combustion chamber parameters are out of max range.");
+    }
+
+    @Test
+    void shouldRejectUnknownPropellantWithoutCustomPropellant() {
+        HollowComputationRequest request = getDefaultRequest();
+        request.setPropellantId("unknown");
+        request.setCustomPropellant(null);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jsrmService.runComputation(request))
+                .isInstanceOf(UnauthorizedValueException.class);
     }
 }

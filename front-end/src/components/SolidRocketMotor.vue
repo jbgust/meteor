@@ -89,6 +89,7 @@ import { defaultAdvanceConfig } from '../modules/dataDemo.mjs'
 import { HOLLOW } from '../modules/grainsConstants.mjs'
 import { computationUrl } from '../modules/rocketDesign.mjs'
 import { mapGetters, mapMutations } from 'vuex'
+import { withCustomPropellant } from '../modules/customPropellant.mjs'
 
 export default {
     name: 'solid-rocket-motor',
@@ -108,6 +109,9 @@ export default {
     },
     props: {
         units: Object
+    },
+    computed: {
+        ...mapGetters('customPropellants', ['customPropellants'])
     },
     methods: {
         catchDeletedPropellant(propellantId) {
@@ -169,13 +173,13 @@ export default {
                         console.error(error)
                         component.loading = false
 
-                        component.serverBusy = !!(error.response && error.response.status === 503)
+                        component.serverBusy = !!(error.response && [429, 502, 503].includes(error.response.status))
                         if (component.serverBusy) {
                             // heavy computations queue full: the user only has to try again
                             component.errorMessage = component.$t('run.serverBusy')
                             component.errorDetail = component.$t('run.serverBusyDetail')
                             component.showError = true
-                        } else if (!(error.response && error.response.status === 401)) {
+                        } else {
                             if (error.response && error.response.data) {
                                 component.errorMessage = error.response.data.message
                             } else {
@@ -214,14 +218,11 @@ export default {
         buildExport() {
             let request = Object.assign({ }, this.formValue)
             request.extraConfig = Object.assign({}, this.extraConfig)
-            request.measureUnit = this.units.type
-            delete request.measureUnit
             return request
         },
         buildRequest() {
             let request = Object.assign({ }, this.formValue)
             request.extraConfig = Object.assign({}, this.extraConfig)
-            request.measureUnit = this.units.type
 
             // save cuurent config to restore it later if necessary
             this.saveCurrentMotor(Object.assign({ }, request))
@@ -232,7 +233,8 @@ export default {
 
             request.grainType = this.getGrainType()
 
-            return request
+            // no propellant database: a custom propellant is sent with the request
+            return withCustomPropellant(request, this.customPropellants)
         },
         loadForm(formData = {}, extraConfig = this.getDefaultAdvanceConfig()) {
             this.extraConfig = extraConfig

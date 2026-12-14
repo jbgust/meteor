@@ -35,10 +35,10 @@
 </template>
 
 <script>
-import Axios from 'axios'
+import { rocketRepository } from '@/modules/localRepository.mjs'
 import { shortLabel } from '@/modules/utils.mjs'
 
-// Rockets saved by the user
+// Rockets saved by the user in the browser
 export default {
     name: 'RocketSelect',
     emits: ['open', 'deleted'],
@@ -71,7 +71,7 @@ export default {
             this.loading = true
             this.errorMessage = null
             try {
-                this.rockets = (await Axios.get('/rockets')).data
+                this.rockets = rocketRepository.list()
             } catch (error) {
                 console.error(error)
                 this.errorMessage = this.$t('rocket.list.loadFailed')
@@ -87,7 +87,7 @@ export default {
             const rocket = this.rocketToDelete
             this.rocketToDelete = null
             try {
-                await Axios.delete(`/rockets/${rocket.id}`)
+                rocketRepository.remove(rocket.id)
                 this.$emit('deleted', rocket)
             } catch (error) {
                 console.error(error)

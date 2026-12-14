@@ -4,11 +4,9 @@
 /** @type {import('cypress').ConfigOptions} */
 export default {
     // Public values, read with Cypress.expose(); override with `cypress run --expose key=value`.
-    // Credentials (user, password, passwordUserTestToken) are read with cy.env(): cypress.env.json locally,
-    // `--env` on the CI.
+    // prefixProxy: path of the API, as served by CloudFront and by the Vite development server.
     expose: {
-        urlAuth: 'http://172.17.0.1:8090/auth/signin',
-        prefixProxy: ''
+        prefixProxy: '/api'
     },
     e2e: {
         baseUrl: 'http://localhost:8080',

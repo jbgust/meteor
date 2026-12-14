@@ -64,7 +64,6 @@ public class RodTubeGrainComputationRequest extends BasicComputationRequest{
                 Double.compare(that.chamberLength, chamberLength) == 0 &&
                 Objects.equals(propellantId, that.propellantId) &&
                 Objects.equals(extraConfig, that.extraConfig) &&
-                measureUnit == that.measureUnit &&
 
                 Double.compare(that.rodDiameter, rodDiameter) == 0 &&
                 Double.compare(that.getTubeOuterDiameter(), tubeOuterDiameter) == 0 &&
@@ -92,7 +91,6 @@ public class RodTubeGrainComputationRequest extends BasicComputationRequest{
                 ", segmentLength=" + segmentLength +
                 ", numberOfSegment=" + numberOfSegment +
                 ", extraConfig=" + extraConfig +
-                ", measureUnit=" + measureUnit +
                 '}';
     }
 }

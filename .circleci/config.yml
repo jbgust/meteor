@@ -1,11 +1,19 @@
 version: 2.1
 
-# Monorepo METEOR : back-end (Spring, back-end/) et front-end (Vue, front-end/).
-# Le back-end et le front-end sont déployés ensemble, par un seul job (deploy) et un seul playbook (ansible/),
-# dans une seule fenêtre de maintenance.
-# - master : déploiement automatique sur l'environnement de CI, puis tests Cypress.
-# - autres branches : même chose, après validation manuelle (hold-deploy-ci).
+# Monorepo METEOR : API AWS Lambda (Java, back-end/), site Vue (front-end/), infrastructure Terraform (infra/terraform/).
+# Le site (S3) et l'API (Lambda) sont servis par une seule distribution CloudFront et déployés ensemble par
+# un seul job (terraform-deploy).
+# - master : déploiement automatique de l'environnement test, puis tests Cypress.
+# - autres branches : même chose, après validation manuelle (hold-deploy-test).
 # - tag v* : déploiement en production. Aucun autre chemin vers la production.
+#
+# Identifiants AWS : contexte CircleCI "meteor-aws" (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION) ou,
+# de préférence, un rôle IAM assumé par OIDC. L'URL de production (vérification planifiée) : variable PROD_SITE_URL.
+
+parameters:
+  terraform-version:
+    type: string
+    default: "1.13"
 
 jobs:
   back-build-and-test:
@@ -14,69 +22,28 @@ jobs:
     docker:
       - image: cimg/openjdk:25.0
     steps:
-      - run: java -version
       - checkout
       - restore_cache:
-          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "back-end/pom.xml" }}
+          key: rocketMotorDesign-v2-{{ checksum "back-end/pom.xml" }}
       - run:
           working_directory: back-end
           command: mvn dependency:go-offline
       - save_cache:
           paths:
             - ~/.m2
-          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "back-end/pom.xml" }}
+          key: rocketMotorDesign-v2-{{ checksum "back-end/pom.xml" }}
+      # tests et jar de la Lambda (target/RocketMotorDesign-lambda.jar)
       - run:
           working_directory: back-end
           command: mvn verify
       - store_test_results:
           path: back-end/target/surefire-reports
-      - persist_to_workspace:
-          root: ~/
-          paths:
-            - .m2
-  back-package:
-    working_directory: ~/meteor
-    docker:
-      - image: cimg/openjdk:25.0
-    steps:
-      - checkout
-      - attach_workspace:
-          at: ~/
-      - run:
-          working_directory: back-end
-          command: mvn package -DskipTests
       - store_artifacts:
-          path: back-end/target/RocketMotorDesign.jar
+          path: back-end/target/RocketMotorDesign-lambda.jar
       - persist_to_workspace:
           root: ~/meteor
           paths:
-            - back-end/target/RocketMotorDesign.jar
-            - ansible
-  deploy:
-    working_directory: ~/meteor
-    docker:
-      - image: quay.io/ansible/ansible-runner:stable-2.12-latest
-    environment:
-      ANSIBLE_HOST_KEY_CHECKING: 'false'
-    parameters:
-      target:
-        type: string
-        default: "meteor-ci"
-    steps:
-      - add_ssh_keys:
-          fingerprints:
-            - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
-      # Playbook (ansible/), jar et front-end construits : tous viennent du workspace
-      - attach_workspace:
-          at: ~/meteor
-      # SSH-KEYSCAN permet d'autoriser la clé du server distant (open-sky)
-      - run: |
-          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
-      - run:
-          name: Deploy back-end and front-end to <<parameters.target>>
-          command: |
-            cd ~/meteor/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars target=<<parameters.target>>
+            - back-end/target/RocketMotorDesign-lambda.jar
   front-install:
     working_directory: ~/meteor
     docker:
@@ -88,10 +55,7 @@ jobs:
       - run:
           name: Install Dependencies
           working_directory: front-end
-          command: |
-            npm --version
-            node --version
-            npm ci
+          command: npm ci
       - save_cache:
           key: npm-cache-v1-{{ .Branch }}-{{ checksum "front-end/package-lock.json" }}
           paths:
@@ -133,17 +97,47 @@ jobs:
           name: Build
           working_directory: front-end
           command: <<parameters.build-command>>
-      - run:
-          name: zip dist
-          command: |
-            cd front-end/dist
-            zip -r meteor-dist.zip ./
-      - store_artifacts:
-          path: front-end/dist/meteor-dist.zip
       - persist_to_workspace:
           root: ~/meteor
           paths:
             - front-end/dist
+  terraform-validate:
+    working_directory: ~/meteor
+    docker:
+      - image: hashicorp/terraform:<<pipeline.parameters.terraform-version>>
+    steps:
+      - checkout
+      - run:
+          working_directory: infra/terraform
+          command: |
+            terraform fmt -check -recursive
+            terraform init -backend=false -input=false
+            terraform validate
+  terraform-deploy:
+    working_directory: ~/meteor
+    docker:
+      - image: hashicorp/terraform:<<pipeline.parameters.terraform-version>>
+    parameters:
+      environment:
+        type: string
+        default: "test"
+    steps:
+      - checkout
+      # jar de la Lambda et site construit
+      - attach_workspace:
+          at: ~/meteor
+      - run:
+          name: Deploy <<parameters.environment>> (S3, CloudFront, Lambda)
+          working_directory: infra/terraform
+          command: |
+            terraform init -input=false -backend-config=env/<<parameters.environment>>.s3.tfbackend
+            terraform apply -input=false -auto-approve -var-file=env/<<parameters.environment>>.tfvars
+            mkdir -p ~/meteor/deploy
+            terraform output -raw site_url > ~/meteor/deploy/site-url
+      - persist_to_workspace:
+          root: ~/meteor
+          paths:
+            - deploy
   cypress:
     working_directory: ~/meteor
     machine:
@@ -151,53 +145,29 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - attach_workspace:
+          at: ~/meteor
       - run:
-          name: Start CI
-          command: ssh ssh.open-sky.fr "~/env-ci.sh start"
-      # Sans cette étape, les premiers tests tombent sur un serveur encore occupé par le démarrage du back-end
-      # (jusqu'à 45 s) et sur un cache Cloudflare vide quand les noms des chunks ont changé : un chunk qui ne
-      # répond pas à temps laisse la page blanche.
-      - run:
-          name: Attendre l'environnement de CI et préchauffer le cache Cloudflare
+          name: Attendre l'API (premier appel de la nouvelle version)
           command: |
-            SITE=https://ci-meteor.open-sky.fr
-            for i in $(seq 1 36); do
-              curl -sf -o /dev/null --max-time 10 "$SITE/jsrm/actuator/info" && break
-              echo "back-end pas encore prêt ($i)"
+            SITE=$(cat ~/meteor/deploy/site-url)
+            for i in $(seq 1 24); do
+              curl -sf -o /dev/null --max-time 10 "$SITE/api/health" && break
+              echo "API pas encore prête ($i)"
               sleep 5
             done
-            curl -sf -o /dev/null --max-time 10 "$SITE/jsrm/actuator/info" || { echo "back-end injoignable"; exit 1; }
-            # fichiers de l'index, puis, de proche en proche, les chunks référencés par chaque fichier JS
-            todo=$(curl -sf --max-time 30 "$SITE/" | grep -oE '/assets/[^"]+' | sort -u)
-            seen=""
-            while [ -n "$todo" ]; do
-              next=""
-              for asset in $todo; do
-                seen="$seen $asset"
-                curl -sf -o /tmp/asset --retry 5 --retry-delay 3 --retry-all-errors --max-time 30 "$SITE$asset" \
-                  && echo "préchauffé $asset" || { echo "échec du préchauffage de $asset"; continue; }
-                # || true : un chunk sans référence ne doit pas arrêter l'étape (bash -eo pipefail)
-                case "$asset" in *.js) next="$next $(grep -oE '[A-Za-z0-9_]+-[A-Za-z0-9_-]{8}\.(js|css)' /tmp/asset | sed 's|^|/assets/|' || true)";; esac
-              done
-              todo=$(for a in $next; do case " $seen " in *" $a "*) ;; *) echo "$a";; esac; done | sort -u)
-            done
+            curl -sf -o /dev/null --max-time 10 "$SITE/api/health" || { echo "API injoignable"; exit 1; }
       - run:
           name: Run cypress tests
           command: |
-            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci-meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci-meteor.open-sky.fr,defaultCommandTimeout=8000
+            SITE=$(cat ~/meteor/deploy/site-url)
+            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --config baseUrl=$SITE,defaultCommandTimeout=8000
       - store_artifacts:
           path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
           path: ~/meteor/front-end/cypress/screenshots
       - store_artifacts:
           path: ~/meteor/front-end/cypress/downloads
-  stop-ci:
-    machine:
-      image: ubuntu-2204:current
-    steps:
-      - run:
-          name: Stop CI
-          command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
   cypress-check-prod:
     working_directory: ~/meteor
     machine:
@@ -207,7 +177,7 @@ jobs:
       - run:
           name: Run cypress tests
           command: |
-            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://www.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
+            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --config baseUrl=${PROD_SITE_URL} --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
       - store_artifacts:
           path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
@@ -232,12 +202,6 @@ workflows:
           filters:
             tags:
               only: /^v.*/
-      - back-package:
-          requires:
-            - back-build-and-test
-          filters:
-            tags:
-              only: /^v.*/
       - front-install:
           filters:
             tags:
@@ -248,8 +212,12 @@ workflows:
           filters:
             tags:
               only: /^v.*/
+      - terraform-validate:
+          filters:
+            tags:
+              only: /^v.*/
       - front-package:
-          name: front-package-ci
+          name: front-package-test
           requires:
             - front-unit-test
           filters:
@@ -266,31 +234,35 @@ workflows:
             tags:
               only: /^v.*/
 
-      # Environnement de CI : automatique sur master, après validation sur les autres branches
-      - hold-deploy-ci:
+      # Environnement test : automatique sur master, après validation sur les autres branches
+      - hold-deploy-test:
           type: approval
           requires:
-            - back-package
-            - front-package-ci
+            - back-build-and-test
+            - front-package-test
+            - terraform-validate
           filters:
             branches:
               ignore: master
             tags:
               ignore: /.*/
-      - deploy:
-          name: deploy-ci
+      - terraform-deploy:
+          name: deploy-test
+          context: meteor-aws
           requires:
-            - back-package
-            - front-package-ci
+            - back-build-and-test
+            - front-package-test
+            - terraform-validate
           filters:
             branches:
               only: master
             tags:
               ignore: /.*/
-      - deploy:
-          name: deploy-ci-branch
+      - terraform-deploy:
+          name: deploy-test-branch
+          context: meteor-aws
           requires:
-            - hold-deploy-ci
+            - hold-deploy-test
           filters:
             branches:
               ignore: master
@@ -298,7 +270,7 @@ workflows:
               ignore: /.*/
       - cypress:
           requires:
-            - deploy-ci
+            - deploy-test
           filters:
             branches:
               only: master
@@ -307,42 +279,7 @@ workflows:
       - cypress:
           name: cypress-branch
           requires:
-            - deploy-ci-branch
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
-      - approve-stop-ci:
-          type: approval
-          requires:
-            - cypress: [success, failed]
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - approve-stop-ci-branch:
-          type: approval
-          requires:
-            - cypress-branch: [success, failed]
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
-      - stop-ci:
-          requires:
-            - approve-stop-ci
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - stop-ci:
-          name: stop-ci-branch
-          requires:
-            - approve-stop-ci-branch
+            - deploy-test-branch
           filters:
             branches:
               ignore: master
@@ -350,12 +287,14 @@ workflows:
               ignore: /.*/
 
       # Production : uniquement sur tag v*
-      - deploy:
+      - terraform-deploy:
           name: deploy-prod
-          target: "meteor"
+          environment: "prod"
+          context: meteor-aws
           requires:
-            - back-package
+            - back-build-and-test
             - front-package-prod
+            - terraform-validate
           filters:
             branches:
               ignore: /.*/

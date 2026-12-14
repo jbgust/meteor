@@ -1,7 +1,8 @@
 import { expect, test, describe } from 'vitest'
 import {
     isCustomPropellant,
-    validatePropellant, validateComplexBurnRateData
+    validatePropellant, validateComplexBurnRateData,
+    customPropellantData, withCustomPropellant
 } from '../../src/modules/customPropellant.mjs'
 import { KNDX } from '@/modules/grainsConstants.mjs'
 
@@ -191,3 +192,23 @@ function createCustomPropellant() {
         k2ph: 23
     })
 }
+
+describe('Custom propellant sent with the computation request', () => {
+    const saved = [{ id: 'p1', name: 'My KNSU', description: 'd', json: '{"k":"1.133","density":"1.889","unit":"SI"}' }]
+
+    test('should add the custom propellant data to the request', () => {
+        const request = withCustomPropellant({ propellantId: 'p1', throatDiameter: 10 }, saved)
+
+        expect(request.customPropellant).toEqual({ k: '1.133', density: '1.889' })
+    })
+
+    test('should not send a custom propellant for a native propellant', () => {
+        const request = withCustomPropellant({ propellantId: KNDX, customPropellant: {} }, saved)
+
+        expect(request.customPropellant).toBeUndefined()
+    })
+
+    test('should return undefined for an unknown propellant', () => {
+        expect(customPropellantData('unknown', saved)).toBeUndefined()
+    })
+})

@@ -1,30 +1,14 @@
-import { buildUrlIntercep, generateId } from './commands.js'
+import { generateId } from './commands.js'
 
+// Saved motors: in the browser storage (no more motor database)
 Cypress.Commands.add('mockMotorList', (motors) => {
-    const motorResponses = motors.map(motor => {
-        const motorId = generateId()
-        return {
-            'name': motor.name,
-            'id': motorId,
-            'json': JSON.stringify(motor.config),
-            'description': null,
-            '_links': {
-                'self': {
-                    'href': `http://localhost:8090/motors/${motorId}`
-                },
-                'motor': {
-                    'href': `http://localhost:8090/motors/{?projection}`,
-                    'templated': true
-                },
-                'owner': {
-                    'href': `http://localhost:8090/motors/${motorId}/owner`
-                }
-            }
-        }
-    })
-    cy.intercept('GET', buildUrlIntercep('/motors'), {
-        '_embedded': {
-            'motors': motorResponses
-        }
+    cy.then(() => {
+        const savedMotors = motors.map(motor => ({
+            id: `motor-${generateId()}`,
+            name: motor.name,
+            description: null,
+            json: JSON.stringify(motor.config)
+        }))
+        localStorage.setItem('meteor.motors', JSON.stringify(savedMotors))
     })
 })

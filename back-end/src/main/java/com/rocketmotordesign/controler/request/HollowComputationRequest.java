@@ -76,13 +76,12 @@ public class HollowComputationRequest extends BasicComputationRequest{
                 endsSurface == that.endsSurface &&
                 coreSurface == that.coreSurface &&
                 Objects.equals(propellantId, that.propellantId) &&
-                Objects.equals(extraConfig, that.extraConfig) &&
-                measureUnit == that.measureUnit;
+                Objects.equals(extraConfig, that.extraConfig);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(throatDiameter, outerDiameter, coreDiameter, segmentLength, numberOfSegment, outerSurface, endsSurface, coreSurface, propellantId, chamberInnerDiameter, chamberLength, extraConfig, measureUnit);
+        return Objects.hash(throatDiameter, outerDiameter, coreDiameter, segmentLength, numberOfSegment, outerSurface, endsSurface, coreSurface, propellantId, chamberInnerDiameter, chamberLength, extraConfig);
     }
 
     @Override
@@ -100,7 +99,6 @@ public class HollowComputationRequest extends BasicComputationRequest{
                 ", chamberInnerDiameter=" + chamberInnerDiameter +
                 ", chamberLength=" + chamberLength +
                 ", extraConfig=" + extraConfig.toString() +
-                ", measureUnit=" + measureUnit +
                 '}';
     }
 }

@@ -2,9 +2,6 @@ package com.rocketmotordesign.controler.request;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.rocketmotordesign.service.MeasureUnit;
-
-import java.util.Optional;
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -34,7 +31,10 @@ public abstract class BasicComputationRequest {
 
     protected ExtraConfiguration extraConfig;
 
-    protected MeasureUnit measureUnit;
+    /**
+     * Custom propellant (metric units), used when propellantId is not a native JSRM propellant.
+     */
+    protected CustomPropellantRequest customPropellant;
 
     public BasicComputationRequest() {
     }
@@ -47,12 +47,12 @@ public abstract class BasicComputationRequest {
         this.propellantId = propellantId;
     }
 
-    public final MeasureUnit getMeasureUnit() {
-        return Optional.ofNullable(measureUnit).orElse(MeasureUnit.SI);
+    public final CustomPropellantRequest getCustomPropellant() {
+        return customPropellant;
     }
 
-    public final void setMeasureUnit(MeasureUnit measureUnit) {
-        this.measureUnit = measureUnit;
+    public final void setCustomPropellant(CustomPropellantRequest customPropellant) {
+        this.customPropellant = customPropellant;
     }
 
     public final ExtraConfiguration getExtraConfig() {

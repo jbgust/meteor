@@ -1,53 +1,43 @@
-// initial state
-import Axios from 'axios'
+// Motors saved in the browser
 import { t } from '@/i18n/index.js'
+import { motorRepository } from '@/modules/localRepository.mjs'
 
 const state = () => ({
     motors: [],
     loadingMotors: false
 })
 
-// getters
 const getters = {
-    motors: (state) => {
-        return state.motors
-    },
-    loadingMotors: (state) => {
-        return state.loadingMotors
-    }
+    motors: (state) => state.motors,
+    loadingMotors: (state) => state.loadingMotors
 }
 
-// actions
 const actions = {
     loadMotors({ commit }, showError = (message) => console.error(message)) {
-        commit('setLoadingMotors', true)
-        Axios.get('/motors')
-            .then(function(response) {
-                commit('setMotors', response.data._embedded.motors)
-            })
-            .catch(function(error) {
-                console.error(error)
-                showError(t('motors.loadFailed'))
-            })
-            .finally(() => commit('setLoadingMotors', false))
+        try {
+            commit('setMotors', motorRepository.list())
+        } catch (error) {
+            console.error(error)
+            showError(t('motors.loadFailed'))
+        }
     },
     deleteMotor({ dispatch }, { motor, showError = (message) => console.error(message) }) {
-        Axios.delete(`/motors/${motor.id}`)
-            .catch(function(error) {
-                console.error(error)
-                showError(t('motors.deleteFailed'))
-            })
-            .finally(() => dispatch('loadMotors'))
+        try {
+            motorRepository.remove(motor.id)
+        } catch (error) {
+            console.error(error)
+            showError(t('motors.deleteFailed'))
+        }
+        dispatch('loadMotors')
     }
 }
 
-// mutations
 const mutations = {
     setMotors(state, motors) {
         state.motors = motors
     },
     setLoadingMotors(state, isLoading) {
-        state.loadingMotors=isLoading
+        state.loadingMotors = isLoading
     }
 }
 

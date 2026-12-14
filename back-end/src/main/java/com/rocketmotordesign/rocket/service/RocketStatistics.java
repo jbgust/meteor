@@ -26,14 +26,13 @@ public final class RocketStatistics {
     private RocketStatistics() {
     }
 
-    public static void log(RocketComputationRequest rocket, RocketComputationResponse response, String clientId) {
-        markers(rocket, response, clientId).forEach(marker -> LOGGER.info("METEOR[{}]", marker));
+    public static void log(RocketComputationRequest rocket, RocketComputationResponse response) {
+        markers(rocket, response).forEach(marker -> LOGGER.info("METEOR[{}]", marker));
     }
 
-    static List<String> markers(RocketComputationRequest rocket, RocketComputationResponse response, String clientId) {
+    static List<String> markers(RocketComputationRequest rocket, RocketComputationResponse response) {
         List<String> markers = new ArrayList<>();
         markers.add("ROCKET-COMPUTE|" + rocket.hashCode());
-        markers.add("ROCKET-CLIENT-ID|" + clientId);
         markers.add("ROCKET-NOSE|" + rocket.noseCone().shape());
         markers.add("ROCKET-FINS|" + rocket.fins().count());
         markers.add("ROCKET-MOTORCLASS|" + motorClass(rocket.motor().thrustCurve()));

@@ -22,7 +22,7 @@
                             </v-tooltip>
                             <v-tooltip location="top">
                                 <template v-slot:activator="{ props }">
-                                    <v-btn id="btnSaveMotor" icon="mdi-content-save-outline" v-bind="props" @click="saveMotor" :loading="saveLoading" size="small" density="comfortable" variant="text" color="primary">
+                                    <v-btn id="btnSaveMotor" icon="mdi-content-save-outline" v-bind="props" @click="saveMotor" size="small" density="comfortable" variant="text" color="primary">
                                     </v-btn>
                                 </template>
                                 <span>{{ $t('common.save') }}</span>
@@ -35,21 +35,6 @@
                                 <span>{{ $t('tool.openMotor') }}</span>
                             </v-tooltip>
                         </div>
-                        <v-btn-toggle
-                            v-model="unitSelected"
-                            density="compact"
-                            divided
-                            variant="outlined"
-                            class="unit-toggle"
-                            color="primary"
-                            mandatory>
-                            <v-btn :value="siUnits" size="x-small">
-                                {{ $t('tool.metric') }}
-                            </v-btn>
-                            <v-btn :value="imperialUnits" size="x-small">
-                                {{ $t('tool.imperial') }}
-                            </v-btn>
-                        </v-btn-toggle>
 
                         <v-spacer></v-spacer>
 
@@ -82,24 +67,6 @@
                         {{ successMessage }}
                     </v-alert>
 
-                    <v-alert
-                        :model-value="displayDefaultUnitInfo"
-                        color="info"
-                        class="mx-4 mt-3"
-                        border="start"
-                        closable
-                        icon="mdi-alert-box-outline">
-                        {{ $t('tool.defaultUnitInfo') }}
-                    </v-alert>
-
-                    <v-alert
-                        class="mx-4 mt-3"
-                        border="start"
-                        :model-value="displayUnitInfo"
-                        type="info"
-                    >
-                        <span v-html="$t('tool.unitChangeInfo')"></span>
-                    </v-alert>
 
                     <div v-if="demo" class="demo-banner">
                         <div class="demo-banner__text"><v-icon size="18">mdi-play-circle-outline</v-icon> {{ $t('tool.demoBanner') }}</div>
@@ -207,18 +174,11 @@ import {
     LAST_VERSION
 } from '../modules/importValidator.mjs'
 import NozzleDesign from './result/NozzleDesign.vue'
-import {
-    cloneMotor,
-    getSelectedUnit,
-    getSelectedUnitOrSI, getUnit,
-    hasSelectedUnits, IMPERIAL_UNITS,
-    setSelectedUnits,
-    SI_UNITS
-} from '../modules/computationUtils.mjs'
+import { cloneMotor, getUnit, SI_UNITS } from '../modules/computationUtils.mjs'
 import ExportRasp from './result/ExportRASPForm.vue'
 import MotorSelect from '@/components/motor/MotorSelect.vue'
-import Axios from 'axios'
-import { extractIdFromHateoasResponse, scrollToElement } from '@/modules/utils.mjs'
+import { scrollToElement } from '@/modules/utils.mjs'
+import { DuplicateNameError, motorRepository } from '@/modules/localRepository.mjs'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {
@@ -237,16 +197,10 @@ export default {
             demoForm: Object.assign({}, demoForm),
             demoResultData: Object.assign({}, demoResultData),
             displayImportError: false,
-            displayUnitInfo: false,
-            displayDefaultUnitInfo: !hasSelectedUnits(),
             nozzleDesignValue: { convergenceAngle: 60, divergenceAngle: 24 },
             showPerformanceInfo: true,
-            unitSelected: getSelectedUnitOrSI(),
             importInProgress: false,
-            siUnits: SI_UNITS,
-            imperialUnits: IMPERIAL_UNITS,
             motorId: null,
-            saveLoading: false,
             displaySuccess: false,
             successMessage: null,
             showUseRefBtn: false
@@ -256,11 +210,9 @@ export default {
         if (this.demo) {
             this.$refs.form.disabledControls(true)
             this.$refs.form.loadForm(this.demoForm)
-            this.unitSelected = SI_UNITS
             this.setCurrentComputation(this.demoResultData)
             this.loadResult()
         } else {
-            this.unitSelected = getSelectedUnitOrSI()
             this.openMotorFromUrl()
         }
     },
@@ -271,21 +223,13 @@ export default {
             const motorId = this.$route?.query?.motorId
             if (!motorId) return
             this.$router.replace({ query: {} })
-            Axios.get('/motors')
-                .then(response => {
-                    const motor = (response.data?._embedded?.motors || []).find(item => item.id === motorId)
-                    if (motor) {
-                        this.$refs.motorSelect.loadMotor(motor)
-                    } else {
-                        this.errorMessage = this.$t('tool.motorNotFound')
-                        this.displayImportError = true
-                    }
-                })
-                .catch(error => {
-                    console.error(error)
-                    this.errorMessage = this.$t('motors.loadFailed')
-                    this.displayImportError = true
-                })
+            const motor = motorRepository.get(motorId)
+            if (motor) {
+                this.$refs.motorSelect.loadMotor(motor)
+            } else {
+                this.errorMessage = this.$t('tool.motorNotFound')
+                this.displayImportError = true
+            }
         },
         ...mapGetters('computation', ['compareWithPrevious', 'previousMotors', 'previousComputation', 'getPreviousMotorComputation', 'previousMotors']),
         ...mapMutations('computation', ['setCompareWithPrevious', 'toggleUseAsRef']),
@@ -323,7 +267,6 @@ export default {
                 scope.hasResult = false
                 scope.$refs.form.loadForm(loadedConfig, loadedConfig.extraConfig)
                 scope.nozzleDesignValue = loadedConfig.nozzleDesign
-                scope.unitSelected = loadedConfig.measureUnit
                 // If nextTick is not here, the form will not be valid when call runComputation()
                 nextTick(() => {
                     scope.$refs.form.runComputation()
@@ -335,9 +278,7 @@ export default {
             }
         },
         loadResult(request) {
-            // save defaultUnit
             if (!this.demo) {
-                setSelectedUnits(this.unitSelected)
                 this.$refs.rasp.setComputationRequest(this.$refs.form.getGrainType(), request)
             } else {
                 const demoRequest = demoFormRequest
@@ -345,10 +286,7 @@ export default {
                 this.$refs.rasp.setComputationRequest(this.$refs.form.getGrainType(), demoRequest)
             }
 
-            this.displayDefaultUnitInfo = false
-
             this.displayImportError = false
-            this.displayUnitInfo = false
             this.$refs.thrustGraphicalResult.filePrefix = this.$refs.form.getMotorName()
             this.hasResult = true
             nextTick(() => {
@@ -367,7 +305,7 @@ export default {
             this.displayImportError = false
             const dataToExport = {
                 version: LAST_VERSION,
-                measureUnit: this.unitSelected,
+                measureUnit: SI_UNITS,
                 ...this.$refs.form.buildExport()
             }
 
@@ -381,46 +319,18 @@ export default {
             delete dataToExport.description
             request.json = JSON.stringify(dataToExport)
 
-            this.saveLoading = true
-            if (this.motorId) {
-                Axios.put(`/motors/${this.motorId}`, request)
-                    .then(() => {
-                        this.successMessage = this.$t('tool.motorSaved')
-                        this.displaySuccess = true
-                        setTimeout(() => {
-                            this.displaySuccess = false
-                        }, 4000)
-                    })
-                    .catch(() => {
-                        this.errorMessage = this.$t('tool.saveFailed')
-                        this.displayImportError = true
-                    })
-                    .finally(() => {
-                        this.saveLoading = false
-                    })
-            } else {
-                Axios.post(`/motors`, request)
-                    .then((response) => {
-                        this.motorId = extractIdFromHateoasResponse(response)
-                        this.successMessage = this.$t('tool.motorSaved')
-                        this.displaySuccess = true
-                        setTimeout(() => {
-                            this.displaySuccess = false
-                        }, 4000)
-                    })
-                    .catch((error) => {
-                        console.error(error)
-                        if (error.response.status === 409) {
-                            this.errorMessage = this.$t('tool.duplicateName')
-                            this.displayImportError = true
-                        } else {
-                            this.errorMessage = this.$t('tool.saveFailed')
-                            this.displayImportError = true
-                        }
-                    })
-                    .finally(() => {
-                        this.saveLoading = false
-                    })
+            try {
+                const saved = motorRepository.save({ ...request, id: this.motorId || undefined })
+                this.motorId = saved.id
+                this.successMessage = this.$t('tool.motorSaved')
+                this.displaySuccess = true
+                setTimeout(() => {
+                    this.displaySuccess = false
+                }, 4000)
+            } catch (error) {
+                console.error(error)
+                this.errorMessage = error instanceof DuplicateNameError ? this.$t('tool.duplicateName') : this.$t('tool.saveFailed')
+                this.displayImportError = true
             }
         },
         saveMotor() {
@@ -446,12 +356,6 @@ export default {
                 this.$refs.form.loadForm()
                 this.$refs.form.disabledControls(false)
 
-                // reset the default unit when exit demo
-                if (hasSelectedUnits()) {
-                    this.unitSelected = getSelectedUnit()
-                } else {
-                    this.displayDefaultUnitInfo = true
-                }
 
                 this.importInProgress = true
                 nextTick(() => {
@@ -459,15 +363,6 @@ export default {
                 })
             }
         },
-        unitSelected(newValue, oldValue) {
-            if (newValue !== oldValue && !this.demo) {
-                setSelectedUnits(newValue)
-                this.displayDefaultUnitInfo = false
-                if (!this.importInProgress) {
-                    this.displayUnitInfo = true
-                }
-            }
-        }
     },
     computed: {
         disabledPrevious() {
@@ -485,7 +380,7 @@ export default {
             }
         },
         units() {
-            return getUnit(this.unitSelected)
+            return getUnit()
         }
     }
 }
@@ -506,9 +401,6 @@ export default {
     .form-toolbar__group {
         display: flex;
         gap: 2px;
-    }
-    .unit-toggle {
-        height: 32px !important;
     }
     .demo-banner {
         padding: 16px 16px 0;

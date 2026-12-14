@@ -53,7 +53,6 @@ public class EndBurnerGrainComputationRequest extends BasicComputationRequest{
                 Double.compare(that.chamberLength, chamberLength) == 0 &&
                 Objects.equals(propellantId, that.propellantId) &&
                 Objects.equals(extraConfig, that.extraConfig) &&
-                measureUnit == that.measureUnit &&
 
                 Double.compare(that.outerDiameter, outerDiameter) == 0 &&
                 Double.compare(that.holeDiameter, holeDiameter) == 0 &&
@@ -80,7 +79,6 @@ public class EndBurnerGrainComputationRequest extends BasicComputationRequest{
                 ", propellantType='" + propellantId + '\'' +
                 ", segmentLength=" + segmentLength +
                 ", extraConfig=" + extraConfig +
-                ", measureUnit=" + measureUnit +
                 '}';
     }
 

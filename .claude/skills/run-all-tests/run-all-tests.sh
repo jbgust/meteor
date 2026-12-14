@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Lance tous les tests de METEOR : backend (unitaires + IT), frontend (lint, unitaires, build) et e2e Cypress.
+# Lance tous les tests de METEOR : backend (JUnit), frontend (lint, unitaires, build) et e2e Cypress.
 # Usage : run-all-tests.sh [--skip-backend] [--skip-frontend] [--skip-e2e] [--spec <motif cypress>]
 # Variables :
-#   BACKEND_URL  backend utilisé par les e2e (défaut http://172.17.0.1:8090, comme .env.cypress)
 #   FRONTEND_URL frontend testé par Cypress (défaut http://localhost:8080, baseUrl de cypress.config.js)
 #   BACKEND_DIR  dossier du backend (défaut : back-end/ du monorepo)
 #   LOG_DIR      dossier des journaux (défaut : un dossier temporaire)
@@ -13,7 +12,8 @@ set -u
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 FRONTEND_DIR="$REPO_DIR/front-end"
 BACKEND_DIR="${BACKEND_DIR:-$REPO_DIR/back-end}"
-BACKEND_URL="${BACKEND_URL:-http://172.17.0.1:8090}"
+# Vite relaie /api vers ce backend local (vite.config.js), comme CloudFront vers la Lambda
+BACKEND_URL=http://localhost:8090
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:8080}"
 LOG_DIR="${LOG_DIR:-$(mktemp -d -t meteor-tests-XXXXXX)}"
 mkdir -p "$LOG_DIR"
@@ -44,7 +44,7 @@ step() { # step <étape> <journal> <commande...> : lance la commande dans le dos
 }
 reachable() { curl -s -o /dev/null --max-time 5 "$1"; }
 
-# ---------- Backend : surefire (*Test) + failsafe (*IT) ----------
+# ---------- Backend : tests JUnit (surefire) et jar de la Lambda ----------
 if [ "$RUN_BACKEND" = 1 ]; then
     cd "$BACKEND_DIR"
     if ! java -version 2>&1 | grep -q 'version "25'; then
@@ -57,8 +57,8 @@ if [ "$RUN_BACKEND" = 1 ]; then
                 if (kv[1] == "tests") t += kv[2]; else if (kv[1] == "failures") f += kv[2];
                 else if (kv[1] == "errors") e += kv[2]; else if (kv[1] == "skipped") s += kv[2] } }
             END { printf "%d tests, %d échecs, %d erreurs, %d ignorés", t, f, e, s }')
-        if [ $status = 0 ]; then record "backend test + IT" "OK" "$counts"
-        else record "backend test + IT" "ÉCHEC" "$counts, voir $LOG_DIR/backend.log"; fi
+        if [ $status = 0 ]; then record "backend tests" "OK" "$counts"
+        else record "backend tests" "ÉCHEC" "$counts, voir $LOG_DIR/backend.log"; fi
     fi
 fi
 
@@ -85,17 +85,26 @@ fi
 if [ "$RUN_E2E" = 1 ]; then
     cd "$FRONTEND_DIR"
     VITE_PID=""
-    if [ ! -f cypress.env.json ]; then
-        record "e2e cypress" "SAUTÉ" "cypress.env.json absent (identifiants du compte de test)"
-    elif ! reachable "$BACKEND_URL"; then
-        record "e2e cypress" "SAUTÉ" "backend injoignable sur $BACKEND_URL (profil dev à lancer)"
+    BACK_PID=""
+    if ! reachable "$BACKEND_URL/api/health"; then
+        jar="$BACKEND_DIR/target/RocketMotorDesign-lambda.jar"
+        [ -f "$jar" ] || (cd "$BACKEND_DIR" && ./mvnw -B -q package -DskipTests > "$LOG_DIR/backend-build.log" 2>&1)
+        if [ -f "$jar" ]; then
+            echo ">>> démarrage du backend local ($BACKEND_URL)"
+            COMPUTATION_RESPONSE_LIMIT_SIZE=4 setsid java -cp "$jar" com.rocketmotordesign.local.LocalServer > "$LOG_DIR/backend-local.log" 2>&1 &
+            BACK_PID=$!
+            for _ in $(seq 1 30); do reachable "$BACKEND_URL/api/health" && break; sleep 1; done
+        fi
+    fi
+    if ! reachable "$BACKEND_URL/api/health"; then
+        record "e2e cypress" "ÉCHEC" "backend local injoignable sur $BACKEND_URL, voir $LOG_DIR/backend-local.log"
     elif ! npx cypress verify > "$LOG_DIR/cypress-verify.log" 2>&1; then
         record "e2e cypress" "SAUTÉ" "Cypress ne peut pas démarrer (Xvfb ou binaire manquant), voir $LOG_DIR/cypress-verify.log"
     else
         if ! reachable "$FRONTEND_URL"; then
             port="${FRONTEND_URL##*:}"
-            echo ">>> démarrage de Vite sur le port $port (backend $BACKEND_URL)"
-            VITE_METEOR_BACKEND_BASE_URL="$BACKEND_URL" setsid npx vite --port "$port" --strictPort \
+            echo ">>> démarrage de Vite sur le port $port (proxy /api vers $BACKEND_URL)"
+            setsid npx vite --port "$port" --strictPort \
                 > "$LOG_DIR/vite.log" 2>&1 &
             VITE_PID=$!
             for _ in $(seq 1 60); do reachable "$FRONTEND_URL" && break; sleep 1; done
@@ -103,7 +112,7 @@ if [ "$RUN_E2E" = 1 ]; then
         if ! reachable "$FRONTEND_URL"; then
             record "e2e cypress" "ÉCHEC" "frontend injoignable sur $FRONTEND_URL, voir $LOG_DIR/vite.log"
         else
-            args=(run --expose "urlAuth=$BACKEND_URL/auth/signin" --config "baseUrl=$FRONTEND_URL")
+            args=(run --config "baseUrl=$FRONTEND_URL")
             [ -n "$SPEC" ] && args+=(--spec "$SPEC")
             step "e2e cypress" cypress.log npx cypress "${args[@]}"; status=$?
             summary=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG_DIR/cypress.log" | grep -E '(✔|✖)\s+(All specs passed|[0-9]+ of [0-9]+ failed)' | tail -1 | sed 's/^ *//')
@@ -112,6 +121,7 @@ if [ "$RUN_E2E" = 1 ]; then
         fi
         [ -n "$VITE_PID" ] && kill -- "-$VITE_PID" 2>/dev/null
     fi
+    [ -n "$BACK_PID" ] && kill -- "-$BACK_PID" 2>/dev/null
 fi
 
 echo

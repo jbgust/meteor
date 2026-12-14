@@ -1,9 +1,6 @@
 import { expect, test, describe } from 'vitest'
 import {
-    computeNozzleLength,
-    hasSelectedUnits, IMPERIAL_UNITS,
-    setSelectedUnits, SI_UNITS
-    , getSelectedUnit, getSelectedUnitOrSI, comparePerformanceResults, mergeCharetResults
+    computeNozzleLength, getUnit, SI_UNITS, comparePerformanceResults, mergeCharetResults
 } from '../../src/modules/computationUtils.mjs'
 
 describe('Nozzle length calculation (divergence and convergence length)', () => {
@@ -95,41 +92,8 @@ describe('Should merge results for chart', () => {
 })
 
 describe('Units management', () => {
-    test('should retrieve selected unit', () => {
-        expect(hasSelectedUnits()).toBe(false)
-
-        localStorage.setItem('unitSelected', 'badUnits')
-        expect(hasSelectedUnits()).toBe(false)
-    })
-
-    test('should set selected unit', () => {
-        setSelectedUnits(SI_UNITS)
-        expect(hasSelectedUnits()).toBe(true)
-
-        setSelectedUnits(IMPERIAL_UNITS)
-        expect(hasSelectedUnits()).toBe(true)
-    })
-
-    test('should not set invalid unit', () => {
-        localStorage.clear()
-        setSelectedUnits('bad unit')
-        expect(hasSelectedUnits()).toBe(false)
-    })
-
-    test('should get default unit', () => {
-        localStorage.clear()
-        expect(getSelectedUnit()).toBe(undefined)
-
-        setSelectedUnits(SI_UNITS)
-        expect(getSelectedUnit()).toBe(SI_UNITS)
-    })
-
-    test('should get default unit or return SI_UNITS', () => {
-        localStorage.clear()
-        expect(getSelectedUnitOrSI()).toBe(SI_UNITS)
-
-        setSelectedUnits(IMPERIAL_UNITS)
-        expect(getSelectedUnitOrSI()).toBe(IMPERIAL_UNITS)
+    test('should only use metric units', () => {
+        expect(getUnit()).toEqual({ type: SI_UNITS, lengthUnit: 'mm', pressureUnit: 'MPa', resultPressureUnit: 'Bar', massUnit: 'Kg', grainMassUnit: 'g', massFluxUnit: 'Kg/s', speedUnit: 'm/s', densityUnit: 'g/cm3' })
     })
 })
 

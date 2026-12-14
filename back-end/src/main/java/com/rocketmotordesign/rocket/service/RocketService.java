@@ -12,7 +12,6 @@ import com.rocketmotordesign.rocket.response.FlightResult;
 import com.rocketmotordesign.rocket.response.RocketComputationResponse;
 import com.rocketmotordesign.rocket.response.RocketWarning;
 import com.rocketmotordesign.rocket.response.StabilityResult;
-import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +19,6 @@ import java.util.List;
 /**
  * Rocket design: static stability (Barrowman) and vertical flight simulation with the motor designed in METEOR.
  */
-@Service
 public class RocketService {
 
     static final double MIN_RAIL_EXIT_VELOCITY = 15;

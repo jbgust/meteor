@@ -112,7 +112,8 @@ export function convertFromVersion1ToVersion2(loadedConfig) {
 
 const propellantPattern = '(^((' + KNDX + ')|(' + KNER_COARSE + ')|(' + KNMN_COARSE + ')|(' + KNSB_COARSE + ')|(' + KNSB_FINE + ')|(' + KNSU + '))$)|(^' + CUSTOM_PROPELLANT_PREFIX + ')'
 const grainSurfacePattern = '^((' + INHIBITED + ')|(' + EXPOSED + '))$'
-const unitsPattern = '^((SI)|(IMPERIAL))$'
+// metric units only: the motors in imperial units of the former versions are rejected
+const unitsPattern = '^SI$'
 const grainTypePattern = '^((' + HOLLOW + ')|(' + FINOCYL + ')|(' + STAR + ')|(' + END_BURNER + ')|(' + MOON_BURNER + ')|(' + C_SLOT + ')|(' + ROD_TUBE + '))$'
 
 export const importVersion2ValidatorSchema = {

@@ -100,10 +100,10 @@ describe('motorFromComputation', () => {
         expect(motorFromComputation(computation, { chamberInnerDiameter: '25', chamberLength: '150' }).motorId).toBeNull()
     })
 
-    it('converts an imperial computation', () => {
-        const imperialComputation = { ...computation, performanceResult: { grainMass: '0.5' } }
-        const motor = motorFromComputation(imperialComputation, { chamberInnerDiameter: 1, chamberLength: 6, measureUnit: 'IMPERIAL' })
-        expect(motor.propellantMassInGram).toBeCloseTo(226.8, 1)
+    it('uses the metric values as they are (grain mass in g, dimensions in mm)', () => {
+        const metricComputation = { ...computation, performanceResult: { grainMass: '227' } }
+        const motor = motorFromComputation(metricComputation, { chamberInnerDiameter: 25.4, chamberLength: 152.4 })
+        expect(motor.propellantMassInGram).toBe(227)
         expect(motor.diameter).toBeCloseTo(29.4, 1)
         expect(motor.length).toBeCloseTo(177.8, 1)
     })

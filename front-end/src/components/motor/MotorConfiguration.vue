@@ -21,7 +21,7 @@
             <template v-slot:append>
                 <v-tooltip location="bottom">
                     <template v-slot:activator="{ props }">
-                        <v-btn v-if="isLogged" density="compact" variant="text" icon="mdi-progress-wrench" @click="managePropellant" color="primary" v-bind="props" id="custom-propellant-add">
+                        <v-btn density="compact" variant="text" icon="mdi-progress-wrench" @click="managePropellant" color="primary" v-bind="props" id="custom-propellant-add">
                         </v-btn>
                     </template>
                     <span>{{ $t('motor.managePropellant') }}</span>
@@ -63,7 +63,6 @@ import GrainConfigurator from './GrainConfigurator.vue'
 import { NATIVE_PROPELLANTS } from '@/modules/grainsConstants.mjs'
 import { mapActions, mapGetters } from 'vuex'
 import PropellantSelect from '@/components/propellant/PropellantSelect.vue'
-import { SI_UNITS } from '@/modules/computationUtils.mjs'
 
 export default {
     name: 'motor-configuration',
@@ -89,12 +88,11 @@ export default {
     },
     computed: {
         ...mapGetters('customPropellants', ['customPropellants']),
-        ...mapGetters('authentication', ['isLogged']),
         chamberDiameterRules() {
-            return rangeRule(0, this.units.type === SI_UNITS ? 500 : 500 / 2.54)
+            return rangeRule(0, 500)
         },
         chamberLengthRules() {
-            return rangeRule(0, this.units.type === SI_UNITS ? 1200 : 1200 / 2.54)
+            return rangeRule(0, 1200)
         },
         propellants() {
             let propellants = []

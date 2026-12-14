@@ -26,7 +26,7 @@
                             <v-btn @click="$refs.helpDialog.show()">{{ $t('common.help') }}</v-btn>
                             <v-spacer></v-spacer>
                             <v-btn @click="close">{{ $t('common.close') }}</v-btn>
-                            <v-btn id="btnExportRASP" v-if="isLogged" @click="isFormValid" :loading="computationInProgress" color="primary">{{ $t('common.export') }}</v-btn>
+                            <v-btn id="btnExportRASP" @click="isFormValid" :loading="computationInProgress" color="primary">{{ $t('common.export') }}</v-btn>
                         </v-card-actions>
                     </v-card>
                 </v-dialog>
@@ -41,7 +41,6 @@ import Axios from 'axios'
 import { greaterThanRule, regexValidator, requiredValidator } from '../../modules/formValidationRules.mjs'
 import HelpDialog from '../motor/HelpDialog.vue'
 import { mapGetters } from 'vuex'
-import { SI_UNITS } from '@/modules/computationUtils.mjs'
 export default {
     name: 'export-rasp',
     components: { HelpDialog },
@@ -65,8 +64,7 @@ export default {
         }
     },
     computed: {
-        ...mapGetters('computation', ['currentComputation']),
-        ...mapGetters('authentication', ['isLogged'])
+        ...mapGetters('computation', ['currentComputation'])
     },
     methods: {
         show() {
@@ -86,7 +84,7 @@ export default {
         },
         setComputationRequest(grainType, request) {
             this.computationRequest = Object.assign({}, request)
-            this.massRules = greaterThanRule(Number(this.units.type === SI_UNITS ? this.currentComputation.performanceResult.grainMass / 1000 : this.currentComputation.performanceResult.grainMass))
+            this.massRules = greaterThanRule(Number(this.currentComputation.performanceResult.grainMass) / 1000)
             this.motorDiameterRules = greaterThanRule(Number(request.chamberInnerDiameter))
             this.motorLengthRules = greaterThanRule(Number(request.chamberLength))
             this.safeKN = this.currentComputation.performanceResult.safeKN

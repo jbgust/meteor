@@ -1,8 +1,5 @@
 package com.rocketmotordesign.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 import com.rocketmotordesign.controler.request.BasicComputationRequest;
 import com.rocketmotordesign.controler.request.FinocylComputationRequest;
@@ -12,7 +9,6 @@ import com.rocketmotordesign.controler.request.StarGrainComputationRequest;
  * Limits of the computations, the cost (time and memory) of the shape grains grows with the number
  * of calculation lines and with the number of branches or fins.
  */
-@Service
 public class ConfigRestricterService {
 
     public static final int DEFAULT_MAX_CALCULATION_LINES = 1000;
@@ -24,12 +20,12 @@ public class ConfigRestricterService {
     private final int maxStarBranches;
     private final int maxFinocylFins;
 
-    @Autowired
+
     public ConfigRestricterService(
-            @Value("${computation.finocyl.limit.size:400}") Integer finocylLimit,
-            @Value("${computation.max.calculation.lines:" + DEFAULT_MAX_CALCULATION_LINES + "}") int maxCalculationLines,
-            @Value("${computation.star.max.branches:" + DEFAULT_MAX_STAR_BRANCHES + "}") int maxStarBranches,
-            @Value("${computation.finocyl.max.fins:" + DEFAULT_MAX_FINOCYL_FINS + "}") int maxFinocylFins) {
+            Integer finocylLimit,
+            int maxCalculationLines,
+            int maxStarBranches,
+            int maxFinocylFins) {
         this.finocylLimit = finocylLimit;
         this.maxCalculationLines = maxCalculationLines;
         this.maxStarBranches = maxStarBranches;

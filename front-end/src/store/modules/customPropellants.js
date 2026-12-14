@@ -1,48 +1,38 @@
-// initial state
-import Axios from 'axios'
+// Custom propellants saved in the browser (metric units)
 import { t } from '@/i18n/index.js'
+import { propellantRepository } from '@/modules/localRepository.mjs'
 
 const state = () => ({
-    customPropellants: [],
+    customPropellants: propellantRepository.list(),
     loadingPropellant: false
 })
 
-// getters
 const getters = {
-    customPropellants: (state) => {
-        return state.customPropellants
-    },
-    loadingPropellant: (state) => {
-        return state.loadingPropellant
-    }
+    customPropellants: (state) => state.customPropellants,
+    loadingPropellant: (state) => state.loadingPropellant
 }
 
-// actions
 const actions = {
     loadCustomPropellants({ commit }, showError = (message) => console.error(message)) {
-        commit('setLoadingPropellant', true)
-        Axios.get('/propellants')
-            .then(function(response) {
-                commit('setCustomPropellants', response.data._embedded.meteorPropellants)
-            })
-            .catch(function(error) {
-                console.error(error)
-                showError(t('propellants.loadFailed'))
-            })
-            .finally(() => commit('setLoadingPropellant', false))
+        try {
+            commit('setCustomPropellants', propellantRepository.list())
+        } catch (error) {
+            console.error(error)
+            showError(t('propellants.loadFailed'))
+        }
     },
     deletePropellant({ dispatch }, { propellant, showError = (message) => console.error(message), successCallback = () => {} }) {
-        Axios.delete(`/propellants/${propellant.id}`)
-            .then(successCallback)
-            .catch(function(error) {
-                console.error(error)
-                showError(t('propellants.deleteFailed'))
-            })
-            .finally(() => dispatch('loadCustomPropellants'))
+        try {
+            propellantRepository.remove(propellant.id)
+            successCallback()
+        } catch (error) {
+            console.error(error)
+            showError(t('propellants.deleteFailed'))
+        }
+        dispatch('loadCustomPropellants')
     }
 }
 
-// mutations
 const mutations = {
     setCustomPropellants(state, customPropellants) {
         state.customPropellants = customPropellants

@@ -6,7 +6,6 @@ import com.rocketmotordesign.rocket.request.RocketComputationRequest.BodyTube;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.FinSet;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.NoseCone;
 import com.rocketmotordesign.rocket.response.StabilityResult;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
@@ -19,7 +18,6 @@ import java.util.function.DoubleUnaryOperator;
  * </ul>
  * Lengths in millimeters, masses in grams, positions from the nose tip.
  */
-@Component
 public class StabilityCalculator {
 
     static final double MIN_STABILITY_MARGIN = 1;

@@ -2,11 +2,8 @@ package com.rocketmotordesign.controler.response;
 
 import com.github.jbgust.jsrm.application.result.MotorClassification;
 import com.github.jbgust.jsrm.application.result.PortToThroatAreaWarning;
-import com.rocketmotordesign.service.MeasureUnit;
 
 import java.util.Locale;
-
-import static com.rocketmotordesign.service.MeasureUnit.SI;
 
 public class PerformanceResult {
     private final String motorDescription;
@@ -45,12 +42,9 @@ public class PerformanceResult {
                              long numberOfKNCorrection,
                              double grainMass,
                              MotorClassification motorClassification,
-                             MeasureUnit measureUnit,
                              double portToThroatArea,
                              PortToThroatAreaWarning portToThroatAreaWarning) {
 
-        // ça n'a pas de sens d'avoir la même précision en SI et en IMPERIAL. En IMPERIAL on perd trop en précision sur avec 2 décimales.
-        String formatPourlongueur = SI == measureUnit ? "%.2f" : "%.4f";
 
         this.motorDescription = motorDescription;
         this.maxThrust = format(maxThrust);
@@ -59,18 +53,15 @@ public class PerformanceResult {
         this.maxPressure = format(maxPressure);
         this.thrustTime = format(thrustTime);
         this.optimalDesign = optimalDesign;
-        this.nozzleExitDiameter = format(nozzleExitDiameter, formatPourlongueur);
+        this.nozzleExitDiameter = format(nozzleExitDiameter, "%.2f");
         this.exitSpeedInitial = format(exitSpeedInitial);
         this.averagePressure = format(averagePressure);
         this.convergenceCrossSectionDiameter = convergenceCrossSectionDiameter;
         this.divergenceCrossSectionDiameter = divergenceCrossSectionDiameter;
         this.optimalNozzleExpansionRatio = format(optimalNozzleExpansionRatio);
         this.lowKNCorrection = isLowKNCorrection(numberOfKNCorrection);
-        if(SI == measureUnit) {
-            this.grainMass = format(Double.valueOf(grainMass).intValue(), "%d");
-        } else {
-            this.grainMass = format(grainMass, "%.3f");
-        }
+        // grain mass in g
+        this.grainMass = format(Double.valueOf(grainMass).intValue(), "%d");
         this.safeKN = numberOfKNCorrection > 0 ? true : false;
         this.classPercentage = (int)Math.ceil(100 * (totalImpulse - motorClassification.getTotalImpulseRangeInNewtowSecond().lowerEndpoint()) / (motorClassification.getTotalImpulseRangeInNewtowSecond().upperEndpoint()-motorClassification.getTotalImpulseRangeInNewtowSecond().lowerEndpoint()));
 

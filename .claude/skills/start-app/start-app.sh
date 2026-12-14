@@ -1,8 +1,8 @@
 #!/bin/bash
-# Démarre METEOR pour des tests manuels : backend (profil dev) + frontend (Vite), sans lancer aucun test.
+# Démarre METEOR pour des tests manuels : backend (serveur local du jar de la Lambda) + frontend (Vite), sans lancer aucun test.
 #   start-app.sh          démarre ce qui ne tourne pas encore, puis affiche les adresses
 #   start-app.sh stop     arrête le backend et Vite démarrés par ce script
-#   start-app.sh restart  arrête puis redémarre (le backend réinitialise la base de dev au démarrage)
+#   start-app.sh restart  arrête puis redémarre (le backend est reconstruit)
 set -u
 
 # le script est dans <monorepo>/.claude/skills/start-app ; front-end/ et back-end/ sont à la racine du monorepo
@@ -28,7 +28,7 @@ arreter() {
         fi
     done
     # processus lancés hors du script ; pgrep -f trouverait aussi le shell appelant, qui contient ces motifs
-    for motif in "spring-boot:run" "RocketMotorDesignApplication" "vite --host 0.0.0.0 --port $FRONT_PORT"; do
+    for motif in "com.rocketmotordesign.local.LocalServer" "vite --host 0.0.0.0 --port $FRONT_PORT"; do
         for pid in $(pgrep -f "$motif"); do
             [ "$pid" = "$$" ] || [ "$pid" = "$PPID" ] || kill "$pid" 2>/dev/null
         done
@@ -43,28 +43,28 @@ case "${1:-start}" in
     *) echo "usage : $0 [start|stop|restart]"; exit 2 ;;
 esac
 
-# --- backend ---
-if repond "http://localhost:$BACK_PORT/actuator/info"; then
+# --- backend : même routeur que la Lambda, servi par com.rocketmotordesign.local.LocalServer sur 127.0.0.1 ---
+if repond "http://localhost:$BACK_PORT/api/health"; then
     echo "backend : déjà lancé"
 else
-    if ! timeout 2 bash -c "echo > /dev/tcp/localhost/3308" 2>/dev/null; then
-        echo "ERREUR : MySQL de dev injoignable sur localhost:3308"; exit 1
-    fi
-    echo "backend : démarrage (profil dev)…"
-    (cd "$BACKEND_DIR" && TZ=Europe/Paris setsid ./mvnw -B -q spring-boot:run \
-        "-Dspring-boot.run.arguments=--spring.profiles.active=dev" > "$LOG_DIR/backend.log" 2>&1 &
+    echo "backend : construction du jar (sans tests)…"
+    (cd "$BACKEND_DIR" && ./mvnw -B -q package -DskipTests > "$LOG_DIR/backend-build.log" 2>&1) \
+        || { echo "ERREUR : construction impossible, voir $LOG_DIR/backend-build.log"; tail -20 "$LOG_DIR/backend-build.log"; exit 1; }
+    echo "backend : démarrage…"
+    (cd "$BACKEND_DIR" && COMPUTATION_RESPONSE_LIMIT_SIZE=4 setsid java -cp target/RocketMotorDesign-lambda.jar com.rocketmotordesign.local.LocalServer \
+        > "$LOG_DIR/backend.log" 2>&1 &
      echo $! > "$LOG_DIR/backend.pid")
-    for _ in $(seq 1 100); do repond "http://localhost:$BACK_PORT/actuator/info" && break; sleep 3; done
-    repond "http://localhost:$BACK_PORT/actuator/info" || { echo "ERREUR : le backend ne répond pas, voir $LOG_DIR/backend.log"; tail -20 "$LOG_DIR/backend.log"; exit 1; }
+    for _ in $(seq 1 30); do repond "http://localhost:$BACK_PORT/api/health" && break; sleep 1; done
+    repond "http://localhost:$BACK_PORT/api/health" || { echo "ERREUR : le backend ne répond pas, voir $LOG_DIR/backend.log"; tail -20 "$LOG_DIR/backend.log"; exit 1; }
     echo "backend : prêt"
 fi
 
 # --- frontend ---
 if repond "http://localhost:$FRONT_PORT/"; then
-    echo "frontend : déjà lancé (vérifier qu'il vise bien http://$APP_HOST:$BACK_PORT, sinon : restart)"
+    echo "frontend : déjà lancé"
 else
     echo "frontend : démarrage de Vite…"
-    (cd "$FRONT_DIR" && VITE_METEOR_BACKEND_BASE_URL="http://$APP_HOST:$BACK_PORT" setsid npx vite \
+    (cd "$FRONT_DIR" && setsid npx vite \
         --host 0.0.0.0 --port $FRONT_PORT --strictPort > "$LOG_DIR/vite.log" 2>&1 &
      echo $! > "$LOG_DIR/vite.pid")
     for _ in $(seq 1 30); do repond "http://localhost:$FRONT_PORT/" && break; sleep 1; done
@@ -74,5 +74,5 @@ fi
 
 echo
 echo "Application : http://$APP_HOST:$FRONT_PORT/"
-echo "Backend     : http://$APP_HOST:$BACK_PORT"
+echo "API         : http://$APP_HOST:$FRONT_PORT/api (proxy Vite vers 127.0.0.1:$BACK_PORT)"
 echo "Journaux    : $LOG_DIR/backend.log et $LOG_DIR/vite.log"

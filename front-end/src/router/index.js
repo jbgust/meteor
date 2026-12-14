@@ -1,66 +1,22 @@
 // Composables
 import { createRouter, createWebHistory } from 'vue-router'
-import Signin from '@/components/authentication/Signin.vue'
-import Signup from '@/components/authentication/Signup.vue'
-import LostPassword from '@/components/authentication/LostPassword.vue'
-import TokenValidator from '@/components/authentication/TokenValidator.vue'
 import Home from '@/components/Home.vue'
 // loaded on demand: it pulls amCharts, the largest dependency
 const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
 const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue')
-import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
-import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
 import { isChunkLoadError } from '@/router/chunkLoadError.js'
 
 const routes = [
     {
-        path: '/signin',
-        name: 'Signin',
-        component: Signin,
-        meta: {
-            publicAccess: true
-        }
-    },
-    {
-        path: '/signup',
-        name: 'Signup',
-        component: Signup,
-        meta: {
-            publicAccess: true
-        }
-    },
-    {
-        path: '/lost-password',
-        name: 'LostPassword',
-        component: LostPassword,
-        meta: {
-            publicAccess: true
-        }
-    },
-    {
-        path: '/validate',
-        name: 'TokenValidator',
-        component: TokenValidator,
-        meta: {
-            publicAccess: true
-        }
-    },
-    {
         path: '/learn',
         name: 'LearnRocketry',
-        component: LearnRocketry,
-        meta: {
-            publicAccess: true
-        }
+        component: LearnRocketry
     },
     {
         path: '/home',
         name: 'Home',
-        component: Home,
-        meta: {
-            publicAccess: true
-        }
+        component: Home
     },
     {
         path: '/demo',
@@ -68,9 +24,6 @@ const routes = [
         component: MotorDesignTool,
         props: {
             demo: true
-        },
-        meta: {
-            publicAccess: true
         }
     },
     {
@@ -87,18 +40,12 @@ const routes = [
         component: RocketDesignTool,
         props: {
             demo: true
-        },
-        meta: {
-            publicAccess: true
         }
     },
     {
         path: '/rocketDesign',
         name: 'Rocket design',
-        component: RocketDesignTool,
-        meta: {
-            betaTester: true
-        }
+        component: RocketDesignTool
     },
     { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]
@@ -108,11 +55,6 @@ const router = createRouter({
     routes
 })
 
-router.beforeEach(to => {
-    const token = localStorage.getItem(TOKEN_STORAGE_KEY)
-    if (!to.meta.publicAccess && !isTokenValid(token)) return { name: 'Signin' }
-    if (to.meta.betaTester && !isBetaTester(token)) return { path: '/home' }
-})
 
 // After a deployment, a tab opened on the previous version asks for chunks that no longer exist:
 // load the page again to get the new version. Only once per path: if the chunk still fails to load after

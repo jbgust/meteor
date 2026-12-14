@@ -1,5 +1,5 @@
 // Rocket design: request building from the last METEOR computation and 2D profile geometry.
-// Every length is in mm, every mass in g (SI only in this first version).
+// Every length is in mm, every mass in g (METEOR only uses metric units).
 
 import { C_SLOT, END_BURNER, FINOCYL, MOON_BURNER, ROD_TUBE, STAR } from './grainsConstants.mjs'
 
@@ -8,8 +8,6 @@ export const OGIVE = 'OGIVE'
 export const PARABOLIC = 'PARABOLIC'
 export const NOSE_CONE_SHAPES = [OGIVE, CONICAL, PARABOLIC]
 
-const INCH_IN_MM = 25.4
-const POUND_IN_GRAM = 453.59237
 // casing wall and closures around the chamber, used to propose the motor dimensions
 const MOTOR_WALL_THICKNESS = 2
 const PROFILE_STEPS = 40
@@ -19,23 +17,21 @@ const toNumber = value => (value === null || value === undefined || value === ''
 /**
  * Motor data from the last METEOR computation.
  * @param computation result of /compute (motorParameters: x = time in s, y = thrust in N)
- * @param motorConfig request of the computation (chamber dimensions and measure unit)
+ * @param motorConfig request of the computation (chamber dimensions in mm)
  * @return null when no computation is available
  */
 export function motorFromComputation(computation, motorConfig, motorId = null) {
     if (!computation || !Array.isArray(computation.motorParameters) || computation.motorParameters.length < 2) {
         return null
     }
-    const imperial = motorConfig?.measureUnit === 'IMPERIAL'
-    const lengthFactor = imperial ? INCH_IN_MM : 1
     const grainMass = toNumber(computation.performanceResult?.grainMass)
-    const chamberDiameter = toNumber(motorConfig?.chamberInnerDiameter) * lengthFactor
-    const chamberLength = toNumber(motorConfig?.chamberLength) * lengthFactor
+    const chamberDiameter = toNumber(motorConfig?.chamberInnerDiameter)
+    const chamberLength = toNumber(motorConfig?.chamberLength)
 
     return {
         description: computation.performanceResult?.motorDescription,
         motorId: motorId || null,
-        propellantMassInGram: round(grainMass * (imperial ? POUND_IN_GRAM : 1), 1),
+        propellantMassInGram: round(grainMass, 1),
         diameter: isNaN(chamberDiameter) ? null : round(chamberDiameter + 2 * MOTOR_WALL_THICKNESS, 1),
         // nozzle and bulkhead approximated by one chamber diameter
         length: isNaN(chamberLength) ? null : round(chamberLength + (isNaN(chamberDiameter) ? 0 : chamberDiameter), 1),
@@ -60,7 +56,7 @@ export function computationUrl(grainType) {
 /**
  * Computation of a saved motor (/motors), to get its thrust curve without the motor design screen.
  * @param savedMotor motor of the /motors list ({ id, name, json })
- * @return { url, request, config }: config is the saved configuration (chamber dimensions and measure unit)
+ * @return { url, request, config }: config is the saved configuration (chamber dimensions)
  */
 export function savedMotorComputation(savedMotor) {
     const config = JSON.parse(savedMotor.json)

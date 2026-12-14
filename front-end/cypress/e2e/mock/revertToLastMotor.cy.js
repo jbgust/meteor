@@ -120,7 +120,6 @@ describe('Should revert to last motor config', () => {
         // })
 
         // SET new config
-        cy.contains('IMPERIAL').click()
 
         cy.get('input#name')
             .clear()
@@ -132,7 +131,7 @@ describe('Should revert to last motor config', () => {
             .type(15)
         cy.get('input#throatDiameter')
             .parent()
-            .contains('inch')
+            .contains('mm')
 
         cy.get('input#segmentLength')
             .clear()

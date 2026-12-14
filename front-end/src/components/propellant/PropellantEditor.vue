@@ -18,18 +18,6 @@
                         <v-form ref="formCustomPropellant">
                             <v-col lg="6">
                                 <v-row no-gutters>
-                                        <v-select
-                                            v-model="propellant.unit"
-                                            :items="unitList"
-                                            :readonly="!!propellant.id"
-                                            :rules="requiredRules"
-                                            item-title="text"
-                                            @update:model-value="unitChanged"
-                                            variant="filled"
-:label="$t('propellantEditor.unit')"
-                                            class="mr-4"
-                                        >
-                                        </v-select>
                                         <v-text-field variant="filled" id="propellantName" :label="$t('propellantEditor.name')"
                                                       v-model="propellant.name" :rules="nameRule"/>
                                 </v-row>
@@ -156,8 +144,8 @@ import {
 } from '../../modules/formValidationRules.mjs'
 import ComplexBurnRateDatas from '../propellant/ComplexBurnRateDatas.vue'
 import { nextTick } from 'vue'
-import Axios from 'axios'
-import { getUnit, IMPERIAL_UNITS, SI_UNITS } from '@/modules/computationUtils.mjs'
+import { getUnit } from '@/modules/computationUtils.mjs'
+import { DuplicateNameError, propellantRepository } from '@/modules/localRepository.mjs'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -178,18 +166,10 @@ export default {
             loading: false,
             showError: false,
             errorMessage: null,
-            units: getUnit(SI_UNITS)
-        }
-    },
-    computed: {
-        unitList() {
-            return [{ value: SI_UNITS, text: this.$t('propellantEditor.metric') }, { value: IMPERIAL_UNITS, text: this.$t('propellantEditor.imperial') }]
+            units: getUnit()
         }
     },
     methods: {
-        unitChanged() {
-            this.units = getUnit(this.propellant.unit)
-        },
         checkNamesExists(fieldValue) {
             if (fieldValue) {
                 const length = this.customPropellants()
@@ -202,8 +182,7 @@ export default {
         ...mapGetters('customPropellants', ['customPropellants']),
         show(customPropellant, show = true) {
             this.loading = false
-            this.propellant = customPropellant || { unit: SI_UNITS }
-            this.unitChanged()
+            this.propellant = customPropellant || {}
 
             this.useK2ph = !!this.propellant.k2ph
             this.useChamberTemperature = !!this.propellant.chamberTemperature
@@ -226,48 +205,22 @@ export default {
             this.nameRule.forEach(rule => { checkNameAndDescription = checkNameAndDescription && (rule(this.propellant.name) === true) })
             this.descriptionRule.forEach(rule => { checkNameAndDescription = checkNameAndDescription && (rule(this.propellant.description) === true) })
 
-            if (checkNameAndDescription && validatePropellant(this.propellant) && !!this.propellant.unit) {
-                const name = this.propellant.name
-                const description = this.propellant.description
-                const me = this
-                const unit = this.propellant.unit
-                delete this.propellant.unit
-                delete this.propellant.name
-                delete this.propellant.description
-                const request = { name: name, description: description, unit: unit, json: JSON.stringify(this.propellant) }
-                this.loading = true
-                if (this.propellant.id) {
-                    Axios.put(`/propellants/${this.propellant.id}`, request)
-                        .then(() => {
-                            me.$emit('propellantCommit')
-                            me.dialog = false
-                        })
-                        .catch((error) => {
-                            this.errorMessage = this.$t('propellantEditor.saveFailed')
-                            this.showError = true
-                            setTimeout(() => { this.showError = false }, 5000)
-                            console.error(error)
-                        })
-                } else {
-                    Axios.post(`/propellants`, request)
-                        .then(function() {
-                            me.$emit('propellantCommit')
-                            me.dialog = false
-                        })
-                        .catch((error) => {
-                            if (error.response.status === 409) {
-                                this.errorMessage = this.$t('propellantEditor.duplicateName')
-                                this.showError = true
-                                setTimeout(() => { this.showError = false }, 5000)
-                                console.error('propellant name duplication')
-                            } else {
-                                this.errorMessage = this.$t('propellantEditor.saveFailed')
-                                this.showError = true
-                                setTimeout(() => { this.showError = false }, 5000)
-                                console.error(error)
-                            }
-                        })
-                        .finally(() => { this.loading = false })
+            if (checkNameAndDescription && validatePropellant(this.propellant)) {
+                const { id, name, description } = this.propellant
+                const data = { ...this.propellant }
+                delete data.id
+                delete data.unit
+                delete data.name
+                delete data.description
+                try {
+                    propellantRepository.save({ id, name, description, json: JSON.stringify(data) })
+                    this.$emit('propellantCommit')
+                    this.dialog = false
+                } catch (error) {
+                    console.error(error)
+                    this.errorMessage = error instanceof DuplicateNameError ? this.$t('propellantEditor.duplicateName') : this.$t('propellantEditor.saveFailed')
+                    this.showError = true
+                    setTimeout(() => { this.showError = false }, 5000)
                 }
             } else {
                 this.errorMessage = this.$t('propellantEditor.formInvalid')

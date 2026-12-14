@@ -70,7 +70,6 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/motorDesign')
         // advanced settings in mm: nozzle erosion
-        cy.contains('METRIC').click()
 
         setMeteorV3AdvancedConfig()
         cy.fillForm(meteorV3Motor, 'METRIC')

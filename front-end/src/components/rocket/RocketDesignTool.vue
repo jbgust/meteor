@@ -402,6 +402,8 @@
 <script>
 import Axios from 'axios'
 import { mapGetters } from 'vuex'
+import { withCustomPropellant } from '@/modules/customPropellant.mjs'
+import { DuplicateNameError, rocketRepository } from '@/modules/localRepository.mjs'
 import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
@@ -525,6 +527,7 @@ export default {
     },
     computed: {
         ...mapGetters('computation', ['currentComputation', 'previousMotors', 'currentMotorId']),
+        ...mapGetters('customPropellants', ['customPropellants']),
         computedMotor() {
             return motorFromComputation(this.currentComputation, this.previousMotors[0], this.currentMotorId)
         },
@@ -718,7 +721,7 @@ export default {
             this.motorLoading = true
             try {
                 const { url, request, config } = savedMotorComputation(savedMotor)
-                const response = await Axios.post(url, request)
+                const response = await Axios.post(url, withCustomPropellant(request, this.customPropellants))
                 const motor = motorFromSavedMotor(response.data, savedMotor, config)
                 if (!motor) {
                     this.notify(this.$t('rocket.motorList.computeFailed', { name: savedMotor.name }), 'error')
@@ -729,11 +732,9 @@ export default {
                 }
             } catch (error) {
                 console.error(error)
-                if (!(error.response && error.response.status === 401)) {
-                    const detail = error.response?.data?.detail
-                    const message = this.$t('rocket.motorList.computeFailed', { name: savedMotor.name })
-                    this.notify(detail ? `${message} : ${detail}` : message, 'error')
-                }
+                const detail = error.response?.data?.detail
+                const message = this.$t('rocket.motorList.computeFailed', { name: savedMotor.name })
+                this.notify(detail ? `${message} : ${detail}` : message, 'error')
             } finally {
                 this.motorLoading = false
             }
@@ -775,10 +776,8 @@ export default {
                 this.stale = false
             } catch (error) {
                 console.error(error)
-                if (!(error.response && error.response.status === 401)) {
-                    this.errorMessage = error.response?.data?.message || this.$t('run.unknownError')
-                    this.errorDetail = error.response?.data?.detail
-                }
+                this.errorMessage = error.response?.data?.message || this.$t('run.unknownError')
+                this.errorDetail = error.response?.data?.detail
             } finally {
                 this.loading = false
             }
@@ -803,19 +802,18 @@ export default {
         },
         async persist(name, description, id) {
             this.saving = true
-            const request = { name, description, rocket: buildSavedRocket(this.form) }
             try {
-                const response = id ? await Axios.put(`/rockets/${id}`, request) : await Axios.post('/rockets', request)
-                this.rocketId = response.data.id
-                this.rocketName = response.data.name
-                this.rocketDescription = response.data.description
+                const saved = rocketRepository.save({ id: id || undefined, name, description, rocket: buildSavedRocket(this.form) })
+                this.rocketId = saved.id
+                this.rocketName = saved.name
+                this.rocketDescription = saved.description
                 this.dirty = false
                 this.saveDraft()
                 this.saveDialog = false
                 this.notify(this.$t('rocket.saved'))
             } catch (error) {
                 console.error(error)
-                this.notify(error.response?.data?.detail || this.$t('rocket.saveFailed'), 'error')
+                this.notify(error instanceof DuplicateNameError ? this.$t('rocket.duplicateName') : this.$t('rocket.saveFailed'), 'error')
             } finally {
                 this.saving = false
             }

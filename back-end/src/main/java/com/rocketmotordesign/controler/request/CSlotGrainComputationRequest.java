@@ -82,7 +82,6 @@ public class CSlotGrainComputationRequest extends BasicComputationRequest{
                 Double.compare(that.chamberLength, chamberLength) == 0 &&
                 Objects.equals(propellantId, that.propellantId) &&
                 Objects.equals(extraConfig, that.extraConfig) &&
-                measureUnit == that.measureUnit &&
 
                 Double.compare(that.outerDiameter, outerDiameter) == 0 &&
                 Double.compare(that.getCoreDiameter(), coreDiameter) == 0 &&
@@ -114,7 +113,6 @@ public class CSlotGrainComputationRequest extends BasicComputationRequest{
                 ", segmentLength=" + segmentLength +
                 ", numberOfSegment=" + numberOfSegment +
                 ", extraConfig=" + extraConfig +
-                ", measureUnit=" + measureUnit +
                 '}';
     }
 

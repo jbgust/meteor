@@ -21,9 +21,8 @@ class RocketStatisticsTest {
         RocketComputationRequest rocket = getDefaultRocket();
         RocketComputationResponse response = rocketService.compute(rocket);
 
-        assertThat(RocketStatistics.markers(rocket, response, "42")).containsExactly(
+        assertThat(RocketStatistics.markers(rocket, response)).containsExactly(
                 "ROCKET-COMPUTE|" + rocket.hashCode(),
-                "ROCKET-CLIENT-ID|42",
                 "ROCKET-NOSE|OGIVE",
                 "ROCKET-FINS|3",
                 "ROCKET-MOTORCLASS|G",
@@ -39,7 +38,7 @@ class RocketStatisticsTest {
                 List.of(new ThrustPoint(0, 0), new ThrustPoint(0.5, 2), new ThrustPoint(1, 0))));
         RocketComputationResponse response = rocketService.compute(rocket);
 
-        assertThat(RocketStatistics.markers(rocket, response, "42"))
+        assertThat(RocketStatistics.markers(rocket, response))
                 .contains("ROCKET-MOTORCLASS|A", "ROCKET-APOGEE|NO_LIFTOFF", "ROCKET-WARNING|NO_LIFTOFF")
                 .doesNotContain("ROCKET-WARNING|NONE");
     }
@@ -72,7 +71,7 @@ class RocketStatisticsTest {
     }
 
     private String recovery(RocketComputationRequest rocket) {
-        return RocketStatistics.markers(rocket, rocketService.compute(rocket), "42").stream()
+        return RocketStatistics.markers(rocket, rocketService.compute(rocket)).stream()
                 .filter(marker -> marker.startsWith("ROCKET-RECOVERY|"))
                 .findFirst().orElseThrow();
     }

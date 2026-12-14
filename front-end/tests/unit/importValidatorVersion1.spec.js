@@ -106,11 +106,10 @@ describe('Import Validation Version 1', () => {
         expect(validateImportVersion1(jsonToValidate)).toBeTruthy()
     })
 
-    test('should import measure unit', () => {
+    test('should reject imperial units (metric only)', () => {
         let jsonToValidate = createVersion1JsonConfig()
         jsonToValidate.measureUnit = 'IMPERIAL'
-        expect(validateImportVersion1(jsonToValidate)).toBeTruthy()
-        expect(jsonToValidate.measureUnit).toBe('IMPERIAL')
+        expect(validateImportVersion1(jsonToValidate)).toBeFalsy()
     })
 
     test('should replace invalid measure unit with SI', () => {

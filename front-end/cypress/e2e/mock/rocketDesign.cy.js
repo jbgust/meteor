@@ -280,26 +280,25 @@ describe('Rocket design', function() {
     })
 
     it('Saves the rocket', function() {
-        cy.intercept('POST', buildUrlIntercep('/rockets'), req => {
-            req.reply(201, { id: 'b1f8a52c-0000-4d7a-9f3b-2a6c8e4d1f70', name: req.body.name, description: req.body.description, rocket: req.body.rocket })
-        }).as('saveRocket')
         cy.get('#rocketName').contains('not saved')
         cy.get('#btnSaveRocket').click()
         cy.get('#rocketNameInput').type('My first rocket')
         cy.get('#btnConfirmSaveRocket').click()
 
-        cy.wait('@saveRocket').its('request.body').then(body => {
-            expect(body.name).to.equal('My first rocket')
-            expect(body.rocket.motor.name).to.equal('H150')
-            expect(body.rocket.motor.thrustCurve).to.have.length(4)
-        })
         cy.contains('Rocket saved')
         cy.get('#rocketName').contains('My first rocket')
         cy.get('#rocketName').should('not.contain', 'not saved')
+        // saved in the browser storage
+        cy.then(() => {
+            const rockets = JSON.parse(localStorage.getItem('meteor.rockets'))
+            const saved = rockets.find(rocket => rocket.name === 'My first rocket')
+            expect(saved.rocket.motor.name).to.equal('H150')
+            expect(saved.rocket.motor.thrustCurve).to.have.length(4)
+        })
     })
 
     it('Opens a saved rocket', function() {
-        cy.intercept('GET', buildUrlIntercep('/rockets'), [buildSavedRocket('1', 'Saved rocket')])
+        cy.then(() => localStorage.setItem('meteor.rockets', JSON.stringify([buildSavedRocket('1', 'Saved rocket')])))
         cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
         cy.get('#btnOpenRocket').click()
         cy.get('#rocketList').contains('Saved rocket').click()

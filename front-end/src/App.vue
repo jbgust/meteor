@@ -14,7 +14,7 @@
                     <v-icon start id="btnMeteor" :icon="nozzleIcon"/>
                     <span class="nav-label">{{ $t('nav.motorDesign') }}</span>
                 </v-btn>
-                <v-btn variant="text" :to="'/rocketDesign'" :title="$t('nav.rocketDesign')" v-if="isBetaTester">
+                <v-btn variant="text" :to="'/rocketDesign'" :title="$t('nav.rocketDesign')">
                     <v-icon start id="btnRocket">mdi-rocket-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.rocketDesign') }}</span>
                 </v-btn>
@@ -33,20 +33,6 @@
 
             <v-spacer></v-spacer>
 
-            <div class="hidden-sm-and-down d-flex align-center ga-1 ml-2">
-                <v-btn variant="text" :to="'/signin'" v-if="!isLogged">
-                    <v-icon start id="btnSignIn">mdi-login</v-icon>
-                    {{ $t('common.signIn') }}
-                </v-btn>
-                <v-btn variant="flat" color="accent" :to="'/signup'" v-if="!isLogged">
-                    <v-icon start id="btnSignUp">mdi-account-plus</v-icon>
-                    {{ $t('common.signUp') }}
-                </v-btn>
-                <v-btn variant="text" v-if="isLogged" @click="signOut">
-                    <v-icon start id="btnSignOut">mdi-logout</v-icon>
-                    {{ $t('common.signOut') }}
-                </v-btn>
-            </div>
             <locale-switcher/>
             <meteor-news/>
         </v-app-bar>
@@ -63,7 +49,7 @@
             <v-list nav density="comfortable" color="primary">
                 <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" :title="$t('nav.home')"/>
                 <v-list-item :to="'/motorDesign'" :prepend-icon="nozzleIcon" :title="$t('nav.motorDesign')"/>
-                <v-list-item :to="'/rocketDesign'" v-if="isBetaTester" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')"/>
+                <v-list-item :to="'/rocketDesign'" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')"/>
                 <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')"/>
                 <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" :title="$t('nav.learn')">
                     <template v-slot:append v-if="highlightNewsFct1">
@@ -71,10 +57,6 @@
                     </template>
                 </v-list-item>
                 <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" :title="$t('common.contact')"/>
-                <v-divider class="my-2"/>
-                <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login" :title="$t('common.signIn')"/>
-                <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus" :title="$t('common.signUp')"/>
-                <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout" :title="$t('common.signOut')"/>
             </v-list>
         </v-navigation-drawer>
 
@@ -95,28 +77,6 @@
             </footer>
         </v-main>
 
-        <v-dialog
-            v-model="lostConnectDialog"
-            max-width="360">
-            <v-card>
-                <v-card-title class="dialog-title">
-                    {{ $t('session.expiredTitle') }}
-                </v-card-title>
-                <v-card-text class="pt-5">
-                    {{ $t('session.expiredText') }}
-                </v-card-text>
-                <v-card-actions class="px-4 pb-4">
-                    <v-spacer></v-spacer>
-                    <v-btn
-                        color="primary"
-                        variant="flat"
-                        @click="closeLostConnectionPopUp"
-                    >
-                        {{ $t('common.signIn') }}
-                    </v-btn>
-                </v-card-actions>
-            </v-card>
-        </v-dialog>
     </v-app>
 </template>
 
@@ -125,8 +85,7 @@ import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
-import Axios from 'axios'
-import { mapActions, mapGetters } from  'vuex'
+import { configureApi } from '@/modules/api.mjs'
 // Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
 // conical de Laval nozzle (convergent, throat, divergent) and three Mach disks in the exhaust plume
 const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
@@ -137,48 +96,21 @@ export default {
     name: 'app',
     components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
     created() {
-        Axios.defaults.baseURL = import.meta.env.VITE_METEOR_BACKEND_BASE_URL
-        this.loadToken()
-        let me = this
-        Axios.interceptors.response.use(function(response) {
-            // Any status code that lie within the range of 2xx cause this function to trigger
-            // Do something with response data
-            return response
-        }, function(error) {
-            // Don't show lost connection dialog when calling auth endpoint
-            if (error.response && error.response.status === 401 &&
-                !(error.response.data && error.response.data.path && error.response.data.path.match(/\/auth\//))) {
-                const isOnDemoPage = me.$router.currentRoute.value.path.includes('demo')
-                me.lostConnectDialog = !isOnDemoPage
-                me.clearToken()
-            }
-            return Promise.reject(error)
-        })
+        configureApi()
     },
     data: () => ({
         nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
-        lostConnectDialog: false,
         highlightNewsFct1 : !localStorage.getItem('newsFct1Shown')
     }),
     methods: {
-        closeLostConnectionPopUp() {
-            this.lostConnectDialog = false
-            this.$router.push({ name: 'Signin' })
-        },
-        signOut() {
-            this.clearToken()
-            this.$router.push({ name: 'Home' }).catch(() => {})
-        },
         hideBadgeFct1() {
             localStorage.setItem('newsFct1Shown', true)
             this.highlightNewsFct1 = false
-        },
-        ...mapActions('authentication', ['loadToken', 'clearToken'])
+        }
     },
     computed: {
-        ...mapGetters('authentication', ['isLogged', 'isBetaTester']),
         // CI build (npm run build -- --mode ci), to tell the CI environment apart from production
         isCiEnvironment() {
             return import.meta.env.MODE === 'ci'
