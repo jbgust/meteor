@@ -1,7 +1,7 @@
 # Réglage mémoire et redémarrage automatique en production
 
 Serveur visé : VPS OVH, 1 cœur et 2 Go de RAM. Le backend (service systemd `meteor`, jar dans
-`/home/meteor/RocketMotorDesign.jar`, déployé par `ansible/`) et MySQL tournent sur la même machine.
+`/home/meteor/RocketMotorDesign.jar`, déployé par le playbook `ansible/` à la racine du dépôt) et MySQL tournent sur la même machine.
 
 Sans réglage, Java prend comme limite de heap un quart de la RAM (environ 512 Mo). Il n'y a rien pour
 relancer le service s'il tombe en `OutOfMemoryError`, et rien pour protéger MySQL si la JVM grossit.

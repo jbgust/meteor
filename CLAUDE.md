@@ -20,8 +20,9 @@
 
 - Monorepo : `front-end/` (Vue + Vite, ex-dépôt `meteor`) et `back-end/` (Spring Boot, ex-dépôt
   `rocket-motor-design`, importé avec son historique). Les règles de code du back-end sont dans `back-end/CLAUDE.md`.
-- Un seul pipeline CircleCI (`.circleci/config.yml`) : le back-end est déployé avant le front-end, et la
-  production ne se déploie que par tag `v*` (aucun job manuel vers la production).
+- Un seul pipeline CircleCI (`.circleci/config.yml`) : le back-end et le front-end sont déployés ensemble par un
+  seul job (`deploy`) et un seul playbook (`ansible/`), dans une seule fenêtre de maintenance, et la production ne
+  se déploie que par tag `v*` (aucun job manuel vers la production).
 
 ## Tests
 

@@ -1,9 +1,11 @@
 version: 2.1
 
 # Monorepo METEOR : back-end (Spring, back-end/) et front-end (Vue, front-end/).
-# - master : déploiement automatique sur l'environnement de CI, back-end puis front-end, puis tests Cypress.
+# Le back-end et le front-end sont déployés ensemble, par un seul job (deploy) et un seul playbook (ansible/),
+# dans une seule fenêtre de maintenance.
+# - master : déploiement automatique sur l'environnement de CI, puis tests Cypress.
 # - autres branches : même chose, après validation manuelle (hold-deploy-ci).
-# - tag v* : déploiement en production, back-end puis front-end. Aucun autre chemin vers la production.
+# - tag v* : déploiement en production. Aucun autre chemin vers la production.
 
 jobs:
   back-build-and-test:
@@ -49,31 +51,32 @@ jobs:
           root: ~/meteor
           paths:
             - back-end/target/RocketMotorDesign.jar
-            - back-end/ansible
-  back-deploy:
+            - ansible
+  deploy:
     working_directory: ~/meteor
     docker:
       - image: quay.io/ansible/ansible-runner:stable-2.12-latest
     environment:
       ANSIBLE_HOST_KEY_CHECKING: 'false'
     parameters:
-      serviceName:
+      target:
         type: string
         default: "meteor-ci"
     steps:
       - add_ssh_keys:
           fingerprints:
             - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
+      # Playbook (ansible/), jar et front-end construits : tous viennent du workspace
       - attach_workspace:
           at: ~/meteor
       # SSH-KEYSCAN permet d'autoriser la clé du server distant (open-sky)
       - run: |
           ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
       - run:
-          name: Deploy back-end to <<parameters.serviceName>>
+          name: Deploy back-end and front-end to <<parameters.target>>
           command: |
-            cd ~/meteor/back-end/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars serviceName=<<parameters.serviceName>>
+            cd ~/meteor/ansible
+            ansible-playbook -i inventory open-sky.fr.yml --extra-vars target=<<parameters.target>>
   front-install:
     working_directory: ~/meteor
     docker:
@@ -141,31 +144,6 @@ jobs:
           root: ~/meteor
           paths:
             - front-end/dist
-            - front-end/ansible
-  front-deploy:
-    working_directory: ~/meteor
-    docker:
-      - image: quay.io/ansible/ansible-runner:stable-2.12-latest
-    environment:
-      ANSIBLE_HOST_KEY_CHECKING: 'false'
-    parameters:
-      front-folder:
-        type: string
-        default: "meteor-ci"
-    steps:
-      - add_ssh_keys:
-          fingerprints:
-            - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
-      - attach_workspace:
-          # Must be absolute path or relative path from working_directory
-          at: ~/meteor
-      - run: |
-          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
-      - run:
-          name: Deploy front-end to <<parameters.front-folder>>
-          command: |
-            cd ~/meteor/front-end/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars frontFolder=<<parameters.front-folder>>
   cypress:
     working_directory: ~/meteor
     machine:
@@ -299,8 +277,8 @@ workflows:
               ignore: master
             tags:
               ignore: /.*/
-      - back-deploy:
-          name: back-deploy-ci
+      - deploy:
+          name: deploy-ci
           requires:
             - back-package
             - front-package-ci
@@ -309,8 +287,8 @@ workflows:
               only: master
             tags:
               ignore: /.*/
-      - back-deploy:
-          name: back-deploy-ci-branch
+      - deploy:
+          name: deploy-ci-branch
           requires:
             - hold-deploy-ci
           filters:
@@ -318,27 +296,9 @@ workflows:
               ignore: master
             tags:
               ignore: /.*/
-      - front-deploy:
-          name: front-deploy-ci
-          requires:
-            - back-deploy-ci
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - front-deploy:
-          name: front-deploy-ci-branch
-          requires:
-            - back-deploy-ci-branch
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
       - cypress:
           requires:
-            - front-deploy-ci
+            - deploy-ci
           filters:
             branches:
               only: master
@@ -347,7 +307,7 @@ workflows:
       - cypress:
           name: cypress-branch
           requires:
-            - front-deploy-ci-branch
+            - deploy-ci-branch
           filters:
             branches:
               ignore: master
@@ -389,23 +349,13 @@ workflows:
             tags:
               ignore: /.*/
 
-      # Production : uniquement sur tag v*, back-end puis front-end
-      - back-deploy:
-          name: back-deploy-prod
-          serviceName: "meteor"
+      # Production : uniquement sur tag v*
+      - deploy:
+          name: deploy-prod
+          target: "meteor"
           requires:
             - back-package
             - front-package-prod
-          filters:
-            branches:
-              ignore: /.*/
-            tags:
-              only: /^v.*/
-      - front-deploy:
-          name: front-deploy-prod
-          front-folder: "meteor"
-          requires:
-            - back-deploy-prod
           filters:
             branches:
               ignore: /.*/
