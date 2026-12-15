@@ -51,7 +51,6 @@
                                     </v-row>
                                         <v-row>
                                             <v-text-field id="burnRateCoefficient" v-if="!useComplexBurnRate"
-                                                          :hint="$t('propellantEditor.burnRateHint')" persistent-hint
                                                           :label="$t('propellantEditor.burnRateCoefficient')"
                                                           v-model="propellant.burnRateCoefficient"
                                                           :rules="numericGreater0Rules" step="0.01"

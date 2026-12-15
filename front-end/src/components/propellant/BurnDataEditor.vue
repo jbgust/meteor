@@ -11,8 +11,8 @@
                                 <v-form ref="burnRateEditorForm" class="mr-5 ml-5">
                                     <v-text-field id="startPressureInput" :label="$t('burnData.fromPressure')" v-model="burnData.fromPressureIncluded" :suffix="units.pressureUnit" :rules="numberRule"/>
                                     <v-text-field id="endPressureInput" :label="$t('burnData.toPressure')" v-model="burnData.toPressureExcluded" :suffix="units.pressureUnit" :rules="numberRule" :error-messages="endPressureErrorMessage"/>
-                                    <v-text-field id="burnRateCoeffInput" :label="$t('burnData.burnRateCoefficient')" v-model="burnData.burnRateCoefficient" :hint="$t('propellantEditor.burnRateHint')" persistent-hint :rules="numberRule"/>
-                                    <v-text-field id="pressureExponentInput" :label="$t('burnData.pressureExponent')" v-model="burnData.pressureExponent" :hint="$t('propellantEditor.burnRateHint')" persistent-hint :rules="numberRule"/>
+                                    <v-text-field id="burnRateCoeffInput" :label="$t('burnData.burnRateCoefficient')" v-model="burnData.burnRateCoefficient" :rules="numberRule"/>
+                                    <v-text-field id="pressureExponentInput" :label="$t('burnData.pressureExponent')" v-model="burnData.pressureExponent" :rules="numberRule"/>
                                 </v-form>
 
                         </v-col>
