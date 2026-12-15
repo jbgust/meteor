@@ -83,29 +83,20 @@ describe('Crud propellant', () => {
     it('Should display units correctly', () => {
         cy.visit('/motorDesign')
         cy.reload()
-        // set main form to metric
-        cy.contains('METRIC').click()
 
         cy.get('button#custom-propellant-add').click()
         cy.contains('New propellant').click()
 
-        // set propellant unit to IMPERIAL
-        cy.get('.v-select--single')
-            .eq(3)
-            .click()
-        cy.get('.v-overlay__content .v-list')
-            .contains('Imperial').click()
-
-        // check propellant form are in imperial
+        // check propellant form are in metric
         cy.get('#density').click()
-        cy.get('#density').parent().contains('lb/cubic inch')
+        cy.get('#density').parent().contains('g/cm3')
 
-        // check burn rate form are in imperial
+        // check burn rate form are in metric
         cy.get('input#complexBurnRate-switch')
             .parent()
             .click()
         cy.get('#addBurRateDateBtn')
             .click()
-        cy.contains('psi')
+        cy.contains('MPa')
     })
 })

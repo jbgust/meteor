@@ -26,7 +26,8 @@ describe('Crud motor', () => {
         cy.contains('Reset').click()
     })
     it('Should run saved motor', () => {
-        cy.saveAndRunCheck(motorName, {
+        cy.runSavedMotor(motorName)
+        cy.checkPerformanceResults({
             motorClasss: 'F80',
             thrustTime: '0.91',
             maxThrust: '108.77',
@@ -36,7 +37,7 @@ describe('Crud motor', () => {
             averagePressure: '16.00',
             nozzleExitSpeed: '2.43',
             optimalExpansionRatio: '3.47'
-        })
+        }, 'METRIC')
 
         cy.get('input#motor-class')
             .parent()

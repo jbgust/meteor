@@ -1,7 +1,7 @@
-import { buildUrlIntercep, generateId } from '../../support/commands.js'
+import { generateId } from '../../support/commands.js'
 
-// Rocket "Horizon" (backend: openrocket/horizon.ork) with the motor "Moteur Meteor V3", as in the dev data
-// (backend: src/main/resources/data-mysql.sql). The motor is created here: the dev motor belongs to dev@meteor.fr.
+// Rocket "Horizon" with the motor "Moteur Meteor V3", as in the example file export/horizon.json.
+// The motor is created here.
 const rocketName = 'Horizon_' + generateId()
 
 const meteorV3Motor = {
@@ -70,7 +70,6 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/motorDesign')
         // advanced settings in mm: nozzle erosion
-        cy.contains('METRIC').click()
 
         setMeteorV3AdvancedConfig()
         cy.fillForm(meteorV3Motor, 'METRIC')
@@ -104,10 +103,9 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
 
         // computed again after each change: the last computation must have every Horizon value
         let lastCompute = null
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), req => {
-            req.continue(res => {
-                lastCompute = { body: req.body, statusCode: res.statusCode }
-            })
+        // nothing returned: the browser computes the rocket
+        cy.mockApi('POST', '/rocket/compute', req => {
+            lastCompute = { body: req.body }
         })
         cy.get('#tabFlight').click()
         cy.get('#deploymentBurnout').click()
@@ -123,7 +121,6 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
             expect(body.motor).to.include(horizon.motor)
             expect(body.motor.thrustCurve).to.have.length.greaterThan(2)
             expect(body.flight).to.deep.equal({ ...horizon.flight, deploymentEvent: 'BURNOUT' })
-            expect(lastCompute.statusCode).to.equal(200)
         })
 
         cy.get('#rocketError').should('not.exist')

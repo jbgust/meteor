@@ -3,9 +3,10 @@ import { generateId, CUSTOM_KNSU } from '../../support/commands.js'
 const expectedResults = {
     motorClasss: 'G9',
     thrustTime: '10.04',
-    maxThrust: '33.97',
-    totalImpulse: '92.36',
-    isp: '106.66',
+    // computed in the browser: 33.97 N, 92.36 Ns and 106.66 s with the Java backend
+    maxThrust: '33.98',
+    totalImpulse: '92.34',
+    isp: '106.64',
     maxPressure: '9.79',
     averagePressure: '2.74',
     nozzleExitSpeed: '2.96'

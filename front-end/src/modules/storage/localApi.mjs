@@ -168,8 +168,26 @@ export async function handleLocalRequest(method, { store, id }, body) {
     }
 }
 
+/**
+ * Réponse simulée par les tests e2e (commande cy.mockApi), uniquement sous Cypress : les appels ne passent plus par
+ * le réseau, cy.intercept ne les voit pas. undefined quand aucune simulation ne répond.
+ */
+function mockedResponse(method, url, body) {
+    const mocks = typeof window !== 'undefined' && window.Cypress && window.__meteorApiMocks
+    if (!mocks) {
+        return undefined
+    }
+    const path = '/' + (url || '').replace(/^\/+/, '').replace(/[?#].*$/, '')
+    const mock = [...mocks].reverse().find(m => m.method === method.toUpperCase() && m.path === path)
+    return mock ? mock.handler(body) : undefined
+}
+
 async function handleRequest(config) {
     const method = config.method || 'get'
+    const mocked = mockedResponse(method, config.url, parseBody(config.data))
+    if (mocked !== undefined) {
+        return mocked
+    }
     const resource = localResource(config.url)
     if (resource) {
         return handleLocalRequest(method, resource, parseBody(config.data))

@@ -3,7 +3,8 @@ import { generateId, CUSTOM_KNSU } from '../../support/commands.js'
 const expectedResults = {
     motorClasss: 'H215',
     thrustTime: '0.85',
-    maxThrust: '393.83',
+    // computed in the browser: 393.83 with the Java backend
+    maxThrust: '393.80',
     totalImpulse: '181.61',
     isp: '126.17',
     maxPressure: '36.01',

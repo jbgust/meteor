@@ -1,5 +1,3 @@
-import { buildUrlIntercep } from '../../support/commands.js'
-
 describe('Rocket design demo', function() {
     it('Presents the rocket design module on the home page', function() {
         cy.visit('/home')
@@ -14,7 +12,7 @@ describe('Rocket design demo', function() {
     })
 
     it('Opens the demo without the backend', function() {
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), cy.spy().as('rocketCompute'))
+        cy.mockApi('POST', '/rocket/compute', cy.spy().as('rocketCompute'))
         localStorage.removeItem('meteor-rocket-design')
 
         cy.get('#btnRocketDemo').click()
