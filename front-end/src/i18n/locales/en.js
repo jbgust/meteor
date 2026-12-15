@@ -517,7 +517,7 @@ export default {
         flight: {
             railLengthInMeter: 'Length of the launch rail or rod: the rocket is guided until it leaves it.',
             launchAltitudeInMeter: 'Altitude of the launch site, for the air density (ISA standard atmosphere).',
-            dragCoefficient: 'Drag coefficient of the rocket, constant during the flight. Usually 0.4 to 0.6: OpenRocket gives it for your rocket.',
+            dragCoefficient: 'Subsonic drag coefficient of the rocket. Usually 0.4 to 0.6: OpenRocket gives it for your rocket. Above Mach 0.8, the drag rise is added automatically.',
             parachuteDiameter: 'Empty when there is no parachute.',
             parachuteDragCoefficient: 'About 0.8 for a round parachute.',
             ejectionDelayInSecond: 'Delay before the deployment of the parachute. Empty: deployment at apogee.',
@@ -529,7 +529,7 @@ export default {
             cp: 'Center of pressure, computed with the Barrowman equations (nose cone and fins).',
             liftoffCg: 'Center of gravity with the full motor. It moves forward during the burn.',
             apogee: 'Highest altitude above the launch site, and the time to reach it.',
-            maxVelocity: 'Highest velocity and Mach number. Above Mach 0.8 the results are less accurate.',
+            maxVelocity: 'Highest velocity and Mach number. Above Mach 0.8 the drag rise is estimated: results are less accurate.',
             railExitVelocity: 'Velocity when the rocket leaves the rail: at least 15 m/s for a stable flight.',
             optimalEjectionDelay: 'Delay between burnout and apogee: the best motor delay. The parachute should open below 20 m/s.',
             groundHitVelocity: 'Descent velocity under parachute: 7 m/s at most.',
@@ -538,8 +538,8 @@ export default {
         model: {
             stability: 'Stability: Barrowman equations for the nose cone and the fins (the body tube has no normal force), at zero angle of attack.',
             flight: 'Flight: vertical simulation with one degree of freedom, Runge-Kutta 4 integration, ISA standard atmosphere, propellant mass consumed in proportion to the impulse.',
-            drag: 'Drag: the drag coefficient you enter, constant during the whole flight.',
-            limits: 'Not simulated: wind, angle of attack, rocket attitude, drag rise near Mach 1. Check your rocket with a dedicated tool before flying.',
+            drag: 'Drag: the drag coefficient entered up to Mach 0.8, then increased by the nose cone wave drag, the base drag variation and the fin pressure drag (thickness and cross section) in transonic and supersonic flight (methods of the OpenRocket documentation).',
+            limits: 'Not simulated: wind, angle of attack, rocket attitude, supersonic stability. Check your rocket with a dedicated tool before flying.',
             qualificationTitle: 'Comparison with OpenRocket',
             qualification: 'The algorithms are checked against an OpenRocket simulation of the Horizon rocket with the METEOR V3 F54 motor (the rocket of the demo): the results are within a few percent.',
             descent: 'Before the deployment, OpenRocket simulates the rocket falling with an angle of attack, which slows it down: the deployment velocity computed by Meteor is a bit higher (20.6 m/s against 19.3 m/s).'
@@ -705,6 +705,11 @@ export default {
             CONICAL: 'Conical',
             PARABOLIC: 'Parabolic'
         },
+        finCrossSections: {
+            SQUARE: 'Square',
+            ROUNDED: 'Rounded',
+            AIRFOIL: 'Airfoil'
+        },
         fields: {
             shape: 'Shape',
             length: 'Length',
@@ -716,6 +721,8 @@ export default {
             span: 'Span',
             sweepLength: 'Sweep length',
             distanceFromAftEnd: 'Distance from aft end',
+            thickness: 'Thickness',
+            crossSection: 'Cross section',
             dryMassInGram: 'Dry mass',
             railLengthInMeter: 'Rail length',
             launchAltitudeInMeter: 'Site altitude',
@@ -734,6 +741,7 @@ export default {
         hints: {
             sweepLength: 'Between root and tip leading edges',
             finsMass: 'All the fins',
+            finThickness: 'Empty: fin drag above Mach 0.8 not computed',
             dryMass: 'Casing, nozzle, closures',
             dragCoefficient: 'Usually 0.4 to 0.6',
             parachuteDiameter: 'Empty: no parachute',
@@ -773,7 +781,8 @@ export default {
             DEPLOYMENT_AFTER_LANDING: 'The ejection delay is too long: the rocket lands before the parachute deployment.',
             HIGH_DEPLOYMENT_VELOCITY: 'The parachute is deployed above 20 m/s: adjust the ejection delay to the optimal one.',
             HIGH_LANDING_VELOCITY: 'The landing velocity is above 7 m/s: use a bigger parachute.',
-            TRANSONIC: 'The rocket goes faster than Mach 0.8: the drag rise near Mach 1 is not simulated, results are less accurate.'
+            TRANSONIC: 'The rocket goes faster than Mach 0.8: the drag rise near Mach 1 is estimated, results are less accurate.',
+            SUPERSONIC: 'The rocket goes faster than Mach 1: the computed stability is only valid in subsonic flight and the fins must withstand flutter. Check your rocket with a dedicated tool.'
         },
         list: {
             title: 'My rockets',

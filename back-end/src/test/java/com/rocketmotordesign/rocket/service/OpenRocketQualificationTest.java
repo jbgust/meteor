@@ -1,6 +1,7 @@
 package com.rocketmotordesign.rocket.service;
 
 import com.rocketmotordesign.rocket.request.DeploymentEvent;
+import com.rocketmotordesign.rocket.request.FinCrossSection;
 import com.rocketmotordesign.rocket.request.NoseConeShape;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.BodyTube;
@@ -33,7 +34,7 @@ import static org.assertj.core.api.Assertions.withinPercentage;
  * data export (CP at zero angle of attack, 2 s after liftoff). The thrust curve is the RASP export of the motor
  * used by OpenRocket ({@code openrocket/meteor-v3-f54.eng}).
  * <p>
- * Our model is simpler than OpenRocket (1 DOF, no wind, constant Cd, Barrowman CP at zero angle of attack),
+ * Our model is simpler than OpenRocket (1 DOF, no wind, Cd constant below Mach 0.8, Barrowman CP at zero angle of attack),
  * so values are compared with a tolerance, not for equality. Known differences of the input mapping:
  * <ul>
  *     <li>the motor sticks out 30 mm from the aft end in OpenRocket, it is flush with the aft end here;</li>
@@ -127,7 +128,7 @@ class OpenRocketQualificationTest {
         return new RocketComputationRequest(
                 new NoseCone(NoseConeShape.OGIVE, 100, 25),
                 new BodyTube(810, 50, 0),
-                new FinSet(3, 94.5, 45, 49.5, 49.5, 0, 0),
+                new FinSet(3, 94.5, 45, 49.5, 49.5, 0, 0, 3d, FinCrossSection.ROUNDED),
                 List.of(
                         new MassComponent("Corps carbone", 291, 100 + 700 / 2d),
                         new MassComponent("Bloc ailerons", 87, 100 + 700 + 110 / 2d),

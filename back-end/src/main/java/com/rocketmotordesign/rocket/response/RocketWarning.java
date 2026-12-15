@@ -17,6 +17,8 @@ public enum RocketWarning {
     HIGH_DEPLOYMENT_VELOCITY,
     /** landing velocity above 7 m/s */
     HIGH_LANDING_VELOCITY,
-    /** max speed above Mach 0.8: the drag rise near Mach 1 is not simulated, the results are less accurate */
-    TRANSONIC
+    /** max speed above Mach 0.8: the drag rise near Mach 1 is estimated, the results are less accurate */
+    TRANSONIC,
+    /** max speed above Mach 1: Barrowman stability is only valid in subsonic flight, risk of fin flutter */
+    SUPERSONIC
 }

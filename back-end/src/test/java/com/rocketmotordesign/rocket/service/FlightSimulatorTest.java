@@ -148,6 +148,29 @@ class FlightSimulatorTest {
     }
 
     @Test
+    void shouldSlowDownASupersonicRocketWithTheDragRiseNearMach1() {
+        Motor motor = new Motor(constantThrust(1000, 1.5), 0.3);
+
+        FlightResult constantDrag = flightSimulator.simulate(motor, 1.5, 0.002, DragModel.constant(0.5), 1, 0, NO_PARACHUTE, null, DeploymentEvent.BURNOUT);
+        FlightResult machDependentDrag = flightSimulator.simulate(motor, 1.5, 0.002, DragModel.withMachEffects(0.5, 150, 50), 1, 0, NO_PARACHUTE, null, DeploymentEvent.BURNOUT);
+
+        assertThat(constantDrag.maxMach()).isGreaterThan(1);
+        assertThat(machDependentDrag.maxVelocity()).isLessThan(constantDrag.maxVelocity());
+        assertThat(machDependentDrag.apogee()).isLessThan(constantDrag.apogee());
+    }
+
+    @Test
+    void shouldNotChangeASubsonicFlightWithMachEffects() {
+        Motor motor = new Motor(constantThrust(50, 2), 0.1);
+
+        FlightResult constantDrag = flightSimulator.simulate(motor, 1, 0.002, 0.5, 1, 0, NO_PARACHUTE, null);
+        FlightResult machDependentDrag = flightSimulator.simulate(motor, 1, 0.002, DragModel.withMachEffects(0.5, 150, 50), 1, 0, NO_PARACHUTE, null, DeploymentEvent.BURNOUT);
+
+        assertThat(constantDrag.maxMach()).isLessThan(0.8);
+        assertThat(machDependentDrag.apogee()).isEqualTo(constantDrag.apogee());
+    }
+
+    @Test
     void shouldConsumePropellantProportionallyToTheImpulse() {
         Motor motor = new Motor(constantThrust(100, 2), 0.5);
 

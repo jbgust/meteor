@@ -515,7 +515,7 @@ export default {
         flight: {
             railLengthInMeter: 'Longueur de la rampe ou de la tige de lancement : la fusée est guidée jusqu\'à ce qu\'elle la quitte.',
             launchAltitudeInMeter: 'Altitude du site de lancement, pour la masse volumique de l\'air (atmosphère standard ISA).',
-            dragCoefficient: 'Coefficient de traînée de la fusée, constant pendant le vol. Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée.',
+            dragCoefficient: 'Coefficient de traînée subsonique de la fusée. Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée. Au-delà de Mach 0,8, la hausse de traînée est ajoutée automatiquement.',
             parachuteDiameter: 'Vide s\'il n\'y a pas de parachute.',
             parachuteDragCoefficient: 'Environ 0,8 pour un parachute rond.',
             ejectionDelayInSecond: 'Délai avant le déploiement du parachute. Vide : déploiement à l\'apogée.',
@@ -527,7 +527,7 @@ export default {
             cp: 'Centre de poussée aérodynamique, calculé avec les équations de Barrowman (ogive et ailerons).',
             liftoffCg: 'Centre de gravité avec le moteur plein. Il avance pendant la combustion.',
             apogee: 'Altitude la plus haute au-dessus du site de lancement, et le temps pour l\'atteindre.',
-            maxVelocity: 'Vitesse et nombre de Mach les plus élevés. Au-delà de Mach 0,8 les résultats sont moins précis.',
+            maxVelocity: 'Vitesse et nombre de Mach les plus élevés. Au-delà de Mach 0,8 la hausse de traînée est estimée : les résultats sont moins précis.',
             railExitVelocity: 'Vitesse en sortie de rampe : au moins 15 m/s pour un vol stable.',
             optimalEjectionDelay: 'Délai entre la fin de combustion et l\'apogée : le meilleur retard moteur. Le parachute doit s\'ouvrir sous 20 m/s.',
             groundHitVelocity: 'Vitesse de descente sous parachute : 7 m/s au maximum.',
@@ -536,8 +536,8 @@ export default {
         model: {
             stability: 'Stabilité : équations de Barrowman pour l\'ogive et les ailerons (le tube ne crée pas de portance), à incidence nulle.',
             flight: 'Vol : simulation verticale à un degré de liberté, intégration Runge-Kutta 4, atmosphère standard ISA, masse de propergol consommée proportionnellement à l\'impulsion.',
-            drag: 'Traînée : le coefficient de traînée saisi, constant pendant tout le vol.',
-            limits: 'Non simulés : vent, incidence, orientation de la fusée, hausse de traînée près de Mach 1. Vérifiez votre fusée avec un outil dédié avant de voler.',
+            drag: 'Traînée : le coefficient de traînée saisi jusqu\'à Mach 0,8, puis augmenté de la traînée d\'onde de l\'ogive, de la variation de la traînée de culot et de la traînée de pression des ailerons (épaisseur et profil) en transsonique et supersonique (méthodes de la documentation d\'OpenRocket).',
+            limits: 'Non simulés : vent, incidence, orientation de la fusée, stabilité en supersonique. Vérifiez votre fusée avec un outil dédié avant de voler.',
             qualificationTitle: 'Comparaison avec OpenRocket',
             qualification: 'Les algorithmes sont vérifiés par rapport à une simulation OpenRocket de la fusée Horizon avec le moteur METEOR V3 F54 (la fusée de la démo) : les résultats sont à quelques pour cent près.',
             descent: 'Avant le déploiement, OpenRocket simule la fusée qui retombe avec une incidence, ce qui la freine : la vitesse au déploiement calculée par Meteor est un peu plus élevée (20,6 m/s contre 19,3 m/s).'
@@ -703,6 +703,11 @@ export default {
             CONICAL: 'Conique',
             PARABOLIC: 'Parabolique'
         },
+        finCrossSections: {
+            SQUARE: 'Carré',
+            ROUNDED: 'Arrondi',
+            AIRFOIL: 'Aérodynamique'
+        },
         fields: {
             shape: 'Forme',
             length: 'Longueur',
@@ -714,6 +719,8 @@ export default {
             span: 'Envergure',
             sweepLength: 'Flèche',
             distanceFromAftEnd: 'Distance au culot',
+            thickness: 'Épaisseur',
+            crossSection: 'Profil',
             dryMassInGram: 'Masse à vide',
             railLengthInMeter: 'Longueur de rampe',
             launchAltitudeInMeter: 'Altitude du site',
@@ -732,6 +739,7 @@ export default {
         hints: {
             sweepLength: 'Entre les bords d\'attaque emplanture et saumon',
             finsMass: 'Tous les ailerons',
+            finThickness: 'Vide : traînée des ailerons au-delà de Mach 0,8 non calculée',
             dryMass: 'Corps, tuyère, bouchons',
             dragCoefficient: 'Généralement 0,4 à 0,6',
             parachuteDiameter: 'Vide : pas de parachute',
@@ -771,7 +779,8 @@ export default {
             DEPLOYMENT_AFTER_LANDING: 'Le retard d\'éjection est trop long : la fusée atterrit avant l\'ouverture du parachute.',
             HIGH_DEPLOYMENT_VELOCITY: 'Le parachute s\'ouvre à plus de 20 m/s : réglez le retard d\'éjection sur la valeur optimale.',
             HIGH_LANDING_VELOCITY: 'La vitesse à l\'atterrissage dépasse 7 m/s : utilisez un parachute plus grand.',
-            TRANSONIC: 'La fusée dépasse Mach 0,8 : la hausse de traînée près de Mach 1 n\'est pas simulée, les résultats sont moins précis.'
+            TRANSONIC: 'La fusée dépasse Mach 0,8 : la hausse de traînée près de Mach 1 est estimée, les résultats sont moins précis.',
+            SUPERSONIC: 'La fusée dépasse Mach 1 : la stabilité calculée n\'est valable qu\'en subsonique et les ailerons doivent résister au flottement. Vérifiez votre fusée avec un outil dédié.'
         },
         list: {
             title: 'Mes fusées',

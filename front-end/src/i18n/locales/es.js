@@ -515,7 +515,7 @@ export default {
         flight: {
             railLengthInMeter: 'Longitud de la rampa o varilla de lanzamiento: el cohete va guiado hasta que la abandona.',
             launchAltitudeInMeter: 'Altitud del sitio de lanzamiento, para la densidad del aire (atmósfera estándar ISA).',
-            dragCoefficient: 'Coeficiente de arrastre del cohete, constante durante el vuelo. Normalmente de 0,4 a 0,6: OpenRocket lo da para tu cohete.',
+            dragCoefficient: 'Coeficiente de arrastre subsónico del cohete. Normalmente de 0,4 a 0,6: OpenRocket lo da para tu cohete. Por encima de Mach 0,8, el aumento del arrastre se añade automáticamente.',
             parachuteDiameter: 'Vacío si no hay paracaídas.',
             parachuteDragCoefficient: 'Alrededor de 0,8 para un paracaídas redondo.',
             ejectionDelayInSecond: 'Retardo antes de la apertura del paracaídas. Vacío: apertura en el apogeo.',
@@ -527,7 +527,7 @@ export default {
             cp: 'Centro de presión, calculado con las ecuaciones de Barrowman (ojiva y aletas).',
             liftoffCg: 'Centro de gravedad con el motor lleno. Avanza durante la combustión.',
             apogee: 'Altitud más alta sobre el sitio de lanzamiento, y el tiempo para alcanzarla.',
-            maxVelocity: 'Velocidad y número de Mach más altos. Por encima de Mach 0,8 los resultados son menos precisos.',
+            maxVelocity: 'Velocidad y número de Mach más altos. Por encima de Mach 0,8 el aumento del arrastre se estima: los resultados son menos precisos.',
             railExitVelocity: 'Velocidad al salir de la rampa: al menos 15 m/s para un vuelo estable.',
             optimalEjectionDelay: 'Retardo entre el final de la combustión y el apogeo: el mejor retardo del motor. El paracaídas debería abrirse por debajo de 20 m/s.',
             groundHitVelocity: 'Velocidad de descenso con paracaídas: 7 m/s como máximo.',
@@ -536,8 +536,8 @@ export default {
         model: {
             stability: 'Estabilidad: ecuaciones de Barrowman para la ojiva y las aletas (el tubo no genera sustentación), con ángulo de ataque nulo.',
             flight: 'Vuelo: simulación vertical con un grado de libertad, integración Runge-Kutta 4, atmósfera estándar ISA, masa de propelente consumida en proporción al impulso.',
-            drag: 'Arrastre: el coeficiente de arrastre introducido, constante durante todo el vuelo.',
-            limits: 'No se simulan: viento, ángulo de ataque, orientación del cohete, aumento del arrastre cerca de Mach 1. Comprueba tu cohete con una herramienta específica antes de volar.',
+            drag: 'Arrastre: el coeficiente de arrastre introducido hasta Mach 0,8, aumentado después por el arrastre de onda de la ojiva, la variación del arrastre de base y el arrastre de presión de las aletas (espesor y perfil) en régimen transónico y supersónico (métodos de la documentación de OpenRocket).',
+            limits: 'No se simulan: viento, ángulo de ataque, orientación del cohete, estabilidad supersónica. Comprueba tu cohete con una herramienta específica antes de volar.',
             qualificationTitle: 'Comparación con OpenRocket',
             qualification: 'Los algoritmos se comprueban frente a una simulación de OpenRocket del cohete Horizon con el motor METEOR V3 F54 (el cohete de la demo): los resultados difieren en pocos puntos porcentuales.',
             descent: 'Antes de la apertura, OpenRocket simula el cohete cayendo con un ángulo de ataque, lo que lo frena: la velocidad en la apertura calculada por Meteor es algo mayor (20,6 m/s frente a 19,3 m/s).'
@@ -703,6 +703,11 @@ export default {
             CONICAL: 'Cónica',
             PARABOLIC: 'Parabólica'
         },
+        finCrossSections: {
+            SQUARE: 'Cuadrado',
+            ROUNDED: 'Redondeado',
+            AIRFOIL: 'Aerodinámico'
+        },
         fields: {
             shape: 'Forma',
             length: 'Longitud',
@@ -714,6 +719,8 @@ export default {
             span: 'Envergadura',
             sweepLength: 'Flecha',
             distanceFromAftEnd: 'Distancia a la cola',
+            thickness: 'Espesor',
+            crossSection: 'Perfil',
             dryMassInGram: 'Masa en vacío',
             railLengthInMeter: 'Longitud del riel',
             launchAltitudeInMeter: 'Altitud del sitio',
@@ -732,6 +739,7 @@ export default {
         hints: {
             sweepLength: 'Entre los bordes de ataque de raíz y punta',
             finsMass: 'Todas las aletas',
+            finThickness: 'Vacío: arrastre de las aletas por encima de Mach 0,8 no calculado',
             dryMass: 'Carcasa, tobera, cierres',
             dragCoefficient: 'Normalmente 0,4 a 0,6',
             parachuteDiameter: 'Vacío: sin paracaídas',
@@ -771,7 +779,8 @@ export default {
             DEPLOYMENT_AFTER_LANDING: 'El retardo de eyección es demasiado largo: el cohete aterriza antes de abrir el paracaídas.',
             HIGH_DEPLOYMENT_VELOCITY: 'El paracaídas se abre a más de 20 m/s: ajusta el retardo de eyección al valor óptimo.',
             HIGH_LANDING_VELOCITY: 'La velocidad de aterrizaje supera 7 m/s: usa un paracaídas más grande.',
-            TRANSONIC: 'El cohete supera Mach 0,8: el aumento del arrastre cerca de Mach 1 no se simula, los resultados son menos precisos.'
+            TRANSONIC: 'El cohete supera Mach 0,8: el aumento del arrastre cerca de Mach 1 se estima, los resultados son menos precisos.',
+            SUPERSONIC: 'El cohete supera Mach 1: la estabilidad calculada solo es válida en régimen subsónico y las aletas deben resistir el flameo. Comprueba tu cohete con una herramienta específica.'
         },
         list: {
             title: 'Mis cohetes',

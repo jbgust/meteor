@@ -191,6 +191,20 @@ describe('buildRocketRequest', () => {
         expect(Object.keys(request.noseCone)).toEqual(['shape', 'length', 'massInGram'])
     })
 
+    it('sends the fin thickness and cross section', () => {
+        const form = defaultRocket(motor)
+        expect(buildRocketRequest(form).fins).toMatchObject({ thickness: 3, crossSection: 'SQUARE' })
+        form.fins.thickness = '4.5'
+        form.fins.crossSection = 'ROUNDED'
+        expect(buildRocketRequest(form).fins).toMatchObject({ thickness: 4.5, crossSection: 'ROUNDED' })
+    })
+
+    it('sends an unknown fin thickness when it is empty', () => {
+        const form = defaultRocket(motor)
+        form.fins.thickness = ''
+        expect(buildRocketRequest(form).fins.thickness).toBeNull()
+    })
+
     it('keeps the motor name in the saved rocket', () => {
         expect(buildSavedRocket(defaultRocket(motor)).motor.name).toBe('H150')
     })
@@ -203,6 +217,12 @@ describe('saved rocket', () => {
         expect(form.motor.name).toBe('H150')
         expect(form.bodyTube).toEqual(saved.bodyTube)
         expect(form.masses).toEqual(saved.masses)
+    })
+
+    it('keeps the fin thickness unknown for the rockets saved without it', () => {
+        const form = formFromSavedRocket({ fins: { count: 4, span: 50 } })
+        expect(form.fins).toMatchObject({ count: 4, span: 50, thickness: '', crossSection: 'SQUARE' })
+        expect(buildRocketRequest(form).fins.thickness).toBeNull()
     })
 
     it('completes an incomplete saved rocket', () => {

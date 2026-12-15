@@ -217,6 +217,10 @@
                                                                   :hint="field.hint ? $t(`rocket.hints.${field.hint}`) : undefined"
                                                                   density="compact" variant="outlined" hide-details="auto" @focus="activePart = section.key"/>
                                                 </v-col>
+                                                <v-col v-if="section.key === 'fins'" cols="12" sm="6">
+                                                    <v-select id="fins-crossSection" v-model="form.fins.crossSection" :items="finCrossSections" :label="$t('rocket.fields.crossSection')"
+                                                              density="compact" variant="outlined" hide-details @focus="activePart = 'fins'"/>
+                                                </v-col>
                                             </v-row>
                                         </template>
 
@@ -561,6 +565,7 @@ import {
     massMarkers,
     DEPLOYMENT_BURNOUT,
     DEPLOYMENT_APOGEE,
+    FIN_CROSS_SECTIONS,
     motorFromComputation,
     motorFromSavedMotor,
     motorSummary,
@@ -592,6 +597,7 @@ export default {
     data() {
         const positive = greaterThanRule(0)
         const positiveOrZero = greaterOrEqualsThanRule(0)
+        const optionalFinThickness = [value => value === null || value === '' || (!isNaN(value) && Number(value) > 0 && Number(value) <= 50) || this.$t('validation.range', { min: 0, max: 50 })]
         const optional = [value => value === null || value === '' || (!isNaN(value) && Number(value) >= 0) || this.$t('validation.greaterOrEqual', { min: 0 })]
         return {
             form: null,
@@ -639,7 +645,8 @@ export default {
                     { key: 'tipChord', unit: 'mm', rules: positiveOrZero },
                     { key: 'span', unit: 'mm', rules: positive },
                     { key: 'sweepLength', unit: 'mm', rules: positiveOrZero, hint: 'sweepLength' },
-                    { key: 'distanceFromAftEnd', unit: 'mm', rules: positiveOrZero }] }
+                    { key: 'distanceFromAftEnd', unit: 'mm', rules: positiveOrZero },
+                    { key: 'thickness', unit: 'mm', rules: optionalFinThickness, hint: 'finThickness' }] }
             ],
             motorFields: [
                 { key: 'length', unit: 'mm', rules: positive },
@@ -692,6 +699,9 @@ export default {
         },
         shapes() {
             return NOSE_CONE_SHAPES.map(shape => ({ value: shape, title: this.$t(`rocket.shapes.${shape}`) }))
+        },
+        finCrossSections() {
+            return FIN_CROSS_SECTIONS.map(crossSection => ({ value: crossSection, title: this.$t(`rocket.finCrossSections.${crossSection}`) }))
         },
         profile() {
             return this.form ? rocketProfile(this.form) : null

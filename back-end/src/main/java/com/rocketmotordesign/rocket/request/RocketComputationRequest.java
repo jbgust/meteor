@@ -29,9 +29,20 @@ public record RocketComputationRequest(
      * @param sweepLength axial distance between the leading edge at the root and at the tip
      * @param distanceFromAftEnd axial distance between the trailing edge at the root and the body tube aft end
      * @param massInGram mass of the whole fin set
+     * @param thickness fin thickness, null when unknown (the fin wave drag is then not computed)
+     * @param crossSection fin cross section, square when null
      */
     public record FinSet(int count, double rootChord, double tipChord, double span, double sweepLength,
-                         double distanceFromAftEnd, double massInGram) {
+                         double distanceFromAftEnd, double massInGram, Double thickness, FinCrossSection crossSection) {
+
+        public FinSet(int count, double rootChord, double tipChord, double span, double sweepLength,
+                      double distanceFromAftEnd, double massInGram) {
+            this(count, rootChord, tipChord, span, sweepLength, distanceFromAftEnd, massInGram, null, null);
+        }
+
+        public FinCrossSection crossSection() {
+            return crossSection != null ? crossSection : FinCrossSection.SQUARE;
+        }
     }
 
     /**

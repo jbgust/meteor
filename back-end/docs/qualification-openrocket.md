@@ -36,12 +36,12 @@ Origine des valeurs de référence :
 |---|---|---|
 | Ogive | ogive, 100 mm, masse forcée à 25 g | `OGIVE`, 100 mm, 25 g |
 | Corps | corps carbone 700 mm / 291 g + bloc ailerons 110 mm / 87 g, Ø 50 mm | tube 810 mm, Ø 50 mm, 0 g, plus deux masses ponctuelles : 291 g à 450 mm et 87 g à 855 mm |
-| Ailerons | 3 trapézoïdaux, emplanture 94,5, saumon 45, flèche 49,5, envergure 49,5 mm, au ras de l'arrière, masse forcée à 0 g | identique |
+| Ailerons | 3 trapézoïdaux, emplanture 94,5, saumon 45, flèche 49,5, envergure 49,5 mm, épaisseur 3 mm, profil arrondi, au ras de l'arrière, masse forcée à 0 g | identique |
 | Parachute (masse) | 86 g, 80 mm sous le haut du corps, longueur pliée 170 mm | 86 g à 265 mm |
 | Support parachute | 26,6 g, 250 mm sous le haut du corps, longueur 25 mm | 26,6 g à 362,5 mm |
 | SEP | 92 g, à 20 mm du bas du corps carbone, longueur 120 mm | 92 g à 720 mm |
 | Moteur | F54, Ø 32 × 155 mm, 155 g plein, 62 g de propergol, dépasse de 30 mm | lu dans le `.eng` : Ø 32 × 155 mm, 93 g à vide, 62 g de propergol, au ras de l'arrière |
-| Traînée | Cd calculé de 0,575 à 0,583 pendant la montée | Cd constant de 0,58, la moyenne OpenRocket pendant la montée |
+| Traînée | Cd calculé de 0,575 à 0,583 pendant la montée | Cd subsonique de 0,58, la moyenne OpenRocket pendant la montée (le vol reste sous Mach 0,8 : le Cd est constant) |
 | Parachute | Ø 600 mm, Cd « auto » (0,8), ouvert 10 s après le lancement | Ø 600 mm, Cd 0,8, délai de 10 s moins la durée de combustion, compté depuis la fin de combustion |
 
 Les positions sont mesurées depuis la pointe de l'ogive. Notre modèle n'accepte qu'un seul tube. Si on
@@ -90,11 +90,38 @@ Mesures prises le 8 décembre 2026.
 ## Limites du modèle METEOR mises en évidence
 
 - simulation verticale à un degré de liberté, sans vent ni incidence ;
-- Cd constant pendant tout le vol, à saisir par l'utilisateur (ici repris d'OpenRocket) ;
+- Cd subsonique à saisir par l'utilisateur (ici repris d'OpenRocket), constant jusqu'à Mach 0,8 ; au-delà, la
+  hausse de traînée est estimée (voir ci-dessous) mais n'est pas encore comparée à OpenRocket ;
+- traînée de frottement constante : pas d'effet du nombre de Reynolds au décollage ni de la compressibilité ;
 - CP de Barrowman à incidence nulle : le CP réel recule quand l'incidence est faible et avance quand elle
   est forte (641 mm à 3,9° dans OpenRocket) ;
 - moteur toujours au ras de l'arrière du tube ;
 - un seul tube de corps.
+
+## Vitesses transsoniques et supersoniques
+
+Le vol de référence reste sous Mach 0,8 : il ne vérifie pas la hausse de traînée près de Mach 1. Au-delà de
+Mach 0,8, `DragModel` ajoute au Cd saisi la variation, par rapport à Mach 0,8, des termes suivants. Les formules
+sont celles de la documentation technique d'OpenRocket (S. Niskanen, 2009, section 3.4) :
+
+| Terme | Modèle | Données de la fusée |
+|---|---|---|
+| Traînée d'onde de l'ogive | cône de même finesse : loi de puissance jusqu'à Mach 1, interpolation cubique jusqu'à Mach 1,3, puis `2,1 sin²φ + 0,5 sin φ / √(M² − 1)` | longueur de l'ogive, diamètre du tube |
+| Traînée de culot | `0,12 + 0,13 M²` en subsonique, `0,25 / M` en supersonique, rapportée à la section du tube | — |
+| Bord d'attaque des ailerons | carré : `0,85 × q_stag / q` ; arrondi ou aérodynamique : formule du bord arrondi ; × cos² de l'angle de flèche | nombre, envergure, flèche, épaisseur, profil |
+| Bord de fuite des ailerons | traînée de culot : entière (carré), moitié (arrondi), nulle (aérodynamique) | épaisseur, profil |
+
+Seule la hausse au-delà de Mach 0,8 est ajoutée, car le Cd saisi contient déjà la traînée subsonique de
+chaque élément. Un bord carré a donc une hausse plus faible qu'un bord arrondi : sa forte traînée
+subsonique est déjà dans le Cd.
+
+Quand l'épaisseur des ailerons n'est pas connue (fusées enregistrées avant l'ajout du champ, ou champ vide),
+leur traînée d'onde n'est pas calculée. Le Cd ne descend alors jamais sous le Cd saisi, même quand la traînée
+de culot baisse à haut Mach.
+
+Ce qui reste hors du modèle : la compressibilité de la traînée de frottement, la forme exacte des ogives
+tangente et parabolique (calculées comme un cône de même finesse), et la stabilité en supersonique (CP de
+Barrowman). Au-delà de Mach 1, METEOR affiche l'alerte `SUPERSONIC`.
 
 ## Lancer le test
 
