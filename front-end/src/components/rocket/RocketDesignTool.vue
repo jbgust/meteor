@@ -6,19 +6,28 @@
                 <v-icon size="56" color="primary">mdi-rocket-outline</v-icon>
                 <h2 class="result-title mt-3">{{ $t('rocket.emptyTitle') }}</h2>
                 <p class="text-medium-emphasis mt-2" id="noMotorAlert">{{ $t('rocket.emptyText') }}</p>
-                <div class="d-flex flex-wrap justify-center ga-3 mt-5">
-                    <v-btn id="btnCreateRocketEmpty" color="primary" variant="flat" prepend-icon="mdi-file-plus-outline" @click="newRocket">
-                        {{ $t('rocket.createRocket') }}
-                    </v-btn>
-                    <v-btn id="btnOpenRocketEmpty" color="primary" variant="tonal" prepend-icon="mdi-folder-open-outline" @click="$refs.rocketSelect.show()">
-                        {{ $t('rocket.openRocket') }}
-                    </v-btn>
-                    <v-btn id="btnChooseMotorEmpty" color="accent" variant="tonal" prepend-icon="mdi-fire" :loading="motorLoading" @click="$refs.motorSelect.show()">
-                        {{ $t('rocket.chooseMotor') }}
-                    </v-btn>
-                    <v-btn id="btnGoToMotorDesign" :to="'/motorDesign'" color="accent" variant="flat" prepend-icon="mdi-rocket-launch">
-                        {{ $t('rocket.goToMotorDesign') }}
-                    </v-btn>
+                <div class="empty-choices mt-6">
+                    <div class="empty-choice">
+                        <div class="empty-choice__title"><v-icon size="20" color="primary">mdi-rocket-outline</v-icon>{{ $t('rocket.emptyRocket') }}</div>
+                        <div class="d-flex flex-wrap justify-center ga-2">
+                            <v-btn id="btnCreateRocketEmpty" color="primary" variant="flat" prepend-icon="mdi-file-plus-outline" @click="newRocket">
+                                {{ $t('rocket.createRocket') }}
+                            </v-btn>
+                            <v-btn id="btnOpenRocketEmpty" color="primary" variant="tonal" prepend-icon="mdi-folder-open-outline" @click="$refs.rocketSelect.show()">
+                                {{ $t('rocket.openRocket') }}
+                            </v-btn>
+                        </div>
+                    </div>
+                    <div class="empty-choice">
+                        <div class="empty-choice__title"><v-icon size="20" color="accent">mdi-fire</v-icon>{{ $t('rocket.emptyMotor') }}</div>
+                        <div class="d-flex flex-wrap justify-center ga-2">
+                            <rocket-motor-menu id-suffix="Empty" variant="tonal" :label="$t('rocket.motorMenu.choose')" :loading="motorLoading"
+                                               @saved="$refs.motorSelect.show()" @catalog="$refs.thrustCurveSelect.show()" @eng="chooseEngFile"/>
+                            <v-btn id="btnGoToMotorDesign" :to="'/motorDesign'" color="accent" variant="text" prepend-icon="mdi-rocket-launch">
+                                {{ $t('rocket.goToMotorDesign') }}
+                            </v-btn>
+                        </div>
+                    </div>
                 </div>
             </v-card>
 
@@ -149,15 +158,40 @@
                         <v-alert v-if="errorMessage" id="rocketError" type="error" density="compact" class="mb-2">
                             {{ errorMessage }}<span v-if="errorDetail"> : {{ errorDetail }}</span>
                         </v-alert>
-                        <div id="rocketWarnings" v-if="result && result.warnings.length">
-                            <v-alert v-for="warning in result.warnings" :key="warning" :type="warningType(warning)" density="compact" class="mb-2">
-                                {{ $t(`rocket.warnings.${warning}`) }}
-                            </v-alert>
-                        </div>
+                        <!-- all the warnings in one block: the results stay close to the profile -->
+                        <v-alert v-if="result && result.warnings.length" id="rocketWarnings" :type="warningsType" variant="tonal" density="compact" class="mb-2">
+                            <ul class="warning-list">
+                                <li v-for="warning in result.warnings" :key="warning">{{ $t(`rocket.warnings.${warning}`) }}</li>
+                            </ul>
+                        </v-alert>
+                    </div>
+
+                    <!-- design or comparison of the pinned simulations -->
+                    <div v-if="!demo" class="view-bar">
+                        <v-tabs v-model="view" color="primary" density="comfortable" class="view-tabs">
+                            <v-tab value="design" id="viewDesign" prepend-icon="mdi-pencil-ruler">{{ $t('rocket.views.design') }}</v-tab>
+                            <v-tab value="comparison" id="viewComparison" prepend-icon="mdi-chart-multiple">
+                                {{ $t('rocket.views.comparison') }}
+                                <v-chip size="x-small" class="ml-2" :color="comparison.length ? 'primary' : undefined" variant="flat" id="comparisonCount">
+                                    {{ comparison.length }}/{{ maxCompared }}
+                                </v-chip>
+                            </v-tab>
+                        </v-tabs>
+                        <v-spacer/>
+                        <v-tooltip location="bottom" :text="pinHint">
+                            <template v-slot:activator="{ props }">
+                                <span v-bind="props" class="pin-action">
+                                    <v-btn id="btnAddToComparison" variant="flat" color="primary" prepend-icon="mdi-pin-outline"
+                                           :disabled="!canPin" @click="addCurrentToComparison">
+                                        {{ $t('rocket.comparison.add') }}
+                                    </v-btn>
+                                </span>
+                            </template>
+                        </v-tooltip>
                     </div>
                 </v-card>
 
-                <v-row>
+                <v-row v-show="demo || view === 'design'">
                     <!-- Configuration -->
                     <v-col lg="5" md="6" cols="12">
                         <v-card>
@@ -227,17 +261,10 @@
                                             </div>
                                             <p v-else class="text-caption mt-2">{{ $t('rocket.motorMissing') }}</p>
                                             <div v-if="!demo" class="d-flex flex-wrap ga-2 mt-3">
-                                                <v-btn id="btnChooseMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-format-list-bulleted" :loading="motorLoading" @click="$refs.motorSelect.show()">
-                                                    {{ $t('rocket.chooseMotor') }}
-                                                </v-btn>
-                                                <v-btn v-if="computedMotor" id="btnUseLastMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-swap-horizontal" @click="useComputedMotor">
-                                                    {{ $t('rocket.useLastMotor', { name: computedMotor.description || '-' }) }}
-                                                </v-btn>
+                                                <rocket-motor-menu size="small" variant="flat" :last-motor="computedMotor" :loading="motorLoading"
+                                                                   @saved="$refs.motorSelect.show()" @catalog="$refs.thrustCurveSelect.show()" @eng="chooseEngFile" @last="useComputedMotor"/>
                                                 <v-btn v-if="form.motor.motorId" id="btnEditMotor" size="small" variant="tonal" color="primary" :to="motorDesignLink" prepend-icon="mdi-pencil">
                                                     {{ $t('rocket.editMotor') }}
-                                                </v-btn>
-                                                <v-btn v-else id="btnGoToMotorDesignFromCard" size="small" variant="text" color="primary" to="/motorDesign" prepend-icon="mdi-rocket-launch">
-                                                    {{ $t('rocket.goToMotorDesign') }}
                                                 </v-btn>
                                             </div>
                                         </div>
@@ -276,8 +303,60 @@
                         </v-card>
                     </v-col>
 
-                    <!-- Detailed results -->
+                    <!-- Detailed results: flight first, then stability and masses -->
                     <v-col lg="7" md="6" cols="12">
+                        <div :class="{ stale }">
+                        <v-card v-if="flight" id="flightResult" class="mb-4">
+                            <div class="result-header">
+                                <div>
+                                    <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
+                                    <h2 class="result-title">{{ $t('rocket.flight') }}</h2>
+                                </div>
+                            </div>
+                            <v-card-text>
+                                <v-table density="compact">
+                                    <tbody>
+                                        <tr v-for="row in flightRows" :key="row.key">
+                                            <td>{{ $t(`rocket.results.${row.key}`) }}</td>
+                                            <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
+                                        </tr>
+                                    </tbody>
+                                </v-table>
+                            </v-card-text>
+                            <rocket-flight-chart :trajectory="flight.trajectory"/>
+                        </v-card>
+
+                        <v-card v-if="result" id="stabilityResult" class="mb-4">
+                            <div class="result-header">
+                                <div>
+                                    <div class="meteor-eyebrow">{{ $t('tool.results') }}</div>
+                                    <h2 class="result-title">{{ $t('rocket.stability') }}</h2>
+                                </div>
+                            </div>
+                            <v-card-text>
+                                <div class="stability-gauge" :aria-label="$t('rocket.results.stabilityMargin')">
+                                    <div class="gauge-zone gauge-unstable"></div>
+                                    <div class="gauge-zone gauge-stable"></div>
+                                    <div class="gauge-zone gauge-overstable"></div>
+                                    <div class="gauge-marker" :class="gaugeLabelClass(result.stability.stabilityMargin)" :style="{ left: `${gauge(result.stability.stabilityMargin)}%` }">
+                                        <span>{{ $t('rocket.legend.liftoff') }} {{ round(result.stability.stabilityMargin, 1) }}</span>
+                                    </div>
+                                    <div class="gauge-marker gauge-marker--burnout" :class="gaugeLabelClass(result.stability.burnoutStabilityMargin)" :style="{ left: `${gauge(result.stability.burnoutStabilityMargin)}%` }">
+                                        <span>{{ $t('rocket.legend.burnout') }} {{ round(result.stability.burnoutStabilityMargin, 1) }}</span>
+                                    </div>
+                                </div>
+                                <div class="gauge-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 cal</span></div>
+                                <v-table density="compact" class="mt-4">
+                                    <tbody>
+                                        <tr v-for="row in stabilityRows" :key="row.key">
+                                            <td>{{ $t(`rocket.results.${row.key}`) }}</td>
+                                            <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
+                                        </tr>
+                                    </tbody>
+                                </v-table>
+                            </v-card-text>
+                        </v-card>
+                        </div>
                         <v-card id="massResult" class="mb-4">
                             <div class="result-header">
                                 <div>
@@ -315,61 +394,84 @@
                                 </v-table>
                             </v-card-text>
                         </v-card>
-                        <div :class="{ stale }">
-                        <v-card v-if="result" id="stabilityResult" class="mb-4">
-                            <div class="result-header">
-                                <div>
-                                    <div class="meteor-eyebrow">{{ $t('tool.results') }}</div>
-                                    <h2 class="result-title">{{ $t('rocket.stability') }}</h2>
-                                </div>
-                            </div>
-                            <v-card-text>
-                                <div class="stability-gauge" :aria-label="$t('rocket.results.stabilityMargin')">
-                                    <div class="gauge-zone gauge-unstable"></div>
-                                    <div class="gauge-zone gauge-stable"></div>
-                                    <div class="gauge-zone gauge-overstable"></div>
-                                    <div class="gauge-marker" :class="gaugeLabelClass(result.stability.stabilityMargin)" :style="{ left: `${gauge(result.stability.stabilityMargin)}%` }">
-                                        <span>{{ $t('rocket.legend.liftoff') }} {{ round(result.stability.stabilityMargin, 1) }}</span>
-                                    </div>
-                                    <div class="gauge-marker gauge-marker--burnout" :class="gaugeLabelClass(result.stability.burnoutStabilityMargin)" :style="{ left: `${gauge(result.stability.burnoutStabilityMargin)}%` }">
-                                        <span>{{ $t('rocket.legend.burnout') }} {{ round(result.stability.burnoutStabilityMargin, 1) }}</span>
-                                    </div>
-                                </div>
-                                <div class="gauge-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 cal</span></div>
-                                <v-table density="compact" class="mt-4">
-                                    <tbody>
-                                        <tr v-for="row in stabilityRows" :key="row.key">
-                                            <td>{{ $t(`rocket.results.${row.key}`) }}</td>
-                                            <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
-                                        </tr>
-                                    </tbody>
-                                </v-table>
-                            </v-card-text>
-                        </v-card>
-
-                        <v-card v-if="flight" id="flightResult" class="mb-4">
-                            <div class="result-header">
-                                <div>
-                                    <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
-                                    <h2 class="result-title">{{ $t('rocket.flight') }}</h2>
-                                </div>
-                            </div>
-                            <v-card-text>
-                                <v-table density="compact">
-                                    <tbody>
-                                        <tr v-for="row in flightRows" :key="row.key">
-                                            <td>{{ $t(`rocket.results.${row.key}`) }}</td>
-                                            <td :id="`result-${row.key}`" class="text-right font-weight-medium">{{ row.value }}</td>
-                                        </tr>
-                                    </tbody>
-                                </v-table>
-                            </v-card-text>
-                            <rocket-flight-chart :trajectory="flight.trajectory"/>
-                        </v-card>
                         <p class="text-caption text-medium-emphasis">{{ $t('rocket.disclaimer') }}</p>
-                        </div>
                     </v-col>
                 </v-row>
+
+                <template v-if="!demo && view === 'comparison'">
+                <v-card v-if="!comparison.length" id="comparisonEmpty" class="comparison-empty mb-4">
+                    <v-icon size="48" color="primary">mdi-chart-multiple</v-icon>
+                    <h2 class="result-title mt-3">{{ $t('rocket.comparison.emptyTitle', { max: maxCompared }) }}</h2>
+                    <ol class="comparison-steps mt-4">
+                        <li><v-icon size="18" color="primary">mdi-pin-outline</v-icon><span v-html="$t('rocket.comparison.step1')"></span></li>
+                        <li><v-icon size="18" color="primary">mdi-pencil-ruler</v-icon><span v-html="$t('rocket.comparison.step2')"></span></li>
+                        <li><v-icon size="18" color="primary">mdi-chart-line</v-icon><span v-html="$t('rocket.comparison.step3')"></span></li>
+                    </ol>
+                    <v-btn id="btnPinFromEmpty" class="mt-5" color="primary" variant="flat" prepend-icon="mdi-pin-outline" :disabled="!canPin" @click="addCurrentToComparison">
+                        {{ $t('rocket.comparison.pinCurrent') }}
+                    </v-btn>
+                </v-card>
+                <v-card v-else id="comparisonResult" class="mb-4">
+                    <div class="result-header">
+                        <div>
+                            <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
+                            <h2 class="result-title">{{ $t('rocket.comparison.title') }}</h2>
+                        </div>
+                        <v-spacer/>
+                        <v-btn id="btnBackToDesign" size="small" variant="tonal" color="primary" prepend-icon="mdi-pencil-ruler" @click="view = 'design'">
+                            {{ $t('rocket.comparison.backToDesign') }}
+                        </v-btn>
+                        <v-btn id="btnClearComparison" size="small" variant="text" color="error" prepend-icon="mdi-delete-sweep-outline" @click="clearComparison">
+                            {{ $t('rocket.comparison.clear') }}
+                        </v-btn>
+                    </div>
+                    <v-card-text>
+                        <v-table density="compact" class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ $t('common.name') }}</th>
+                                    <th>{{ $t('rocket.sections.motor') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.liftoffMass') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.stabilityMargin') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.apogee') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.maxVelocity') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.railExitVelocity') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.groundHitVelocity') }}</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(entry, index) in comparisonRows" :key="entry.id" :id="`comparison-${index}`" :class="{ 'comparison-current': entry.current }">
+                                    <td class="comparison-label">
+                                        <i class="comparison-dot" :class="{ 'comparison-dot--current': entry.current }"></i>
+                                        <span v-if="entry.current">{{ $t('rocket.comparison.current') }}</span>
+                                        <input v-else :id="`comparison-label-${index}`" v-model.lazy="entry.label" class="comparison-input" maxlength="60"
+                                               :aria-label="$t('common.name')" @change="saveComparison"/>
+                                    </td>
+                                    <td>{{ entry.motorName || '-' }}</td>
+                                    <td class="text-right">{{ round(entry.liftoffMass, 0) }} g</td>
+                                    <td class="text-right">{{ entry.stabilityMargin == null ? '-' : `${round(entry.stabilityMargin)} cal` }}</td>
+                                    <td v-for="key in comparedKeys" :key="key" class="text-right" :class="{ 'comparison-best': bestComparison[key] === entry.id }">
+                                        {{ comparedValue(entry, key) }}
+                                    </td>
+                                    <td class="text-right">
+                                        <v-btn v-if="!entry.current" icon="mdi-close" size="x-small" variant="text" :aria-label="$t('rocket.comparison.remove')"
+                                               @click="removeComparison(entry.id)"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </v-table>
+                        <div class="d-flex align-center flex-wrap ga-2 mt-4">
+                            <v-btn-toggle id="comparisonField" v-model="comparisonField" mandatory divided density="compact" variant="outlined" color="primary">
+                                <v-btn value="altitude">{{ $t('rocket.chart.altitude') }}</v-btn>
+                                <v-btn value="velocity">{{ $t('rocket.chart.velocity') }}</v-btn>
+                            </v-btn-toggle>
+                            <span class="text-caption text-medium-emphasis">{{ $t('rocket.comparison.hint') }}</span>
+                        </div>
+                    </v-card-text>
+                    <rocket-comparison-chart :simulations="comparisonSeries" :field="comparisonField"/>
+                </v-card>
+                </template>
             </template>
 
             <!-- Save as -->
@@ -391,10 +493,36 @@
                 </v-card>
             </v-dialog>
 
-            <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="3000" location="bottom right">{{ snackbarText }}</v-snackbar>
+            <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="4000" location="bottom right">
+                {{ snackbarText }}
+                <template v-if="snackbarAction" v-slot:actions>
+                    <v-btn id="btnSnackbarAction" variant="text" @click="snackbar = false; snackbarAction.run()">{{ snackbarAction.text }}</v-btn>
+                </template>
+            </v-snackbar>
             <rocket-select ref="rocketSelect" @open="openRocket" @deleted="rocketDeleted"/>
             <rocket-motor-select ref="motorSelect" @select="chooseSavedMotor"/>
             <rocket-help-dialog ref="helpDialog"/>
+            <thrust-curve-motor-select ref="thrustCurveSelect" @select="useImportedMotor"/>
+
+            <!-- .eng file (RASP): commercial motors of thrustcurve.org, OpenRocket... -->
+            <input ref="engInput" id="engFileInput" type="file" accept=".eng,.ENG,.txt" class="d-none" @change="importEngFile"/>
+            <v-dialog v-model="engDialog" max-width="600">
+                <v-card>
+                    <v-card-title class="dialog-title">{{ $t('rocket.eng.chooseTitle') }}</v-card-title>
+                    <v-card-text>
+                        <v-list id="engMotorList" density="compact">
+                            <v-list-item v-for="(motor, index) in engMotors" :key="index" :id="`engMotor-${index}`" @click="useEngMotor(motor)"
+                                         :title="`${motor.manufacturer} ${motor.name}`"
+                                         :subtitle="`${motor.diameter} x ${motor.length} mm · ${round(motorTotalImpulse(motor), 1)} N.s`"
+                                         prepend-icon="mdi-fire"/>
+                        </v-list>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer/>
+                        <v-btn @click="engDialog = false">{{ $t('common.cancel') }}</v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
         </v-container>
     </v-layout>
 </template>
@@ -406,6 +534,20 @@ import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
 import RocketMotorSelect from '@/components/rocket/RocketMotorSelect.vue'
+import RocketComparisonChart from '@/components/rocket/RocketComparisonChart.vue'
+import RocketMotorMenu from '@/components/rocket/RocketMotorMenu.vue'
+import ThrustCurveMotorSelect from '@/components/rocket/ThrustCurveMotorSelect.vue'
+import { motorFromEng, parseEngFile } from '@/modules/engFile.mjs'
+import {
+    addToComparison,
+    bestEntries,
+    canAddToComparison,
+    comparisonEntry,
+    MAX_COMPARED_SIMULATIONS,
+    readComparison,
+    removeFromComparison,
+    writeComparison
+} from '@/modules/simulationComparison.mjs'
 import { greaterOrEqualsThanRule, greaterThanRule, rangeRule, stringMaxLengthRule, stringRequiredMaxLengthRule } from '@/modules/formValidationRules.mjs'
 import { demoRocket, demoRocketName, demoRocketResult } from '@/modules/dataRocketDemo.mjs'
 import {
@@ -439,7 +581,7 @@ const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
 
 export default {
     name: 'RocketDesignTool',
-    components: { RocketFlightChart, RocketSelect, RocketHelpDialog, RocketMotorSelect },
+    components: { RocketFlightChart, RocketSelect, RocketHelpDialog, RocketMotorSelect, RocketComparisonChart, RocketMotorMenu, ThrustCurveMotorSelect },
     props: {
         // demo: Horizon and its result, read only and without the backend
         demo: {
@@ -474,6 +616,10 @@ export default {
             snackbar: false,
             snackbarText: '',
             snackbarColor: 'success',
+            // button of the snackbar: { text, run }
+            snackbarAction: null,
+            // design of the rocket or comparison of the pinned simulations
+            view: 'design',
             margin: 10,
             rules: { positive, positiveOrZero },
             nameRules: stringRequiredMaxLengthRule(256),
@@ -511,7 +657,15 @@ export default {
                     { key: 'ejectionDelayInSecond', unit: 's', rules: optional, hint: 'ejectionDelay' }] }
             ],
             DEPLOYMENT_BURNOUT,
-            DEPLOYMENT_APOGEE
+            DEPLOYMENT_APOGEE,
+            // pinned simulations, kept in the browser
+            comparison: readComparison(localStorage),
+            comparisonField: 'altitude',
+            comparedKeys: ['apogee', 'maxVelocity', 'railExitVelocity', 'groundHitVelocity'],
+            maxCompared: MAX_COMPARED_SIMULATIONS,
+            // motors of the imported .eng file, chosen in a dialog when the file has several motors
+            engMotors: [],
+            engDialog: false
         }
     },
     created() {
@@ -579,6 +733,39 @@ export default {
                 { key: 'liftoffCg', value: `${round(s.liftoffCg, 1)} mm` },
                 { key: 'burnoutCg', value: `${round(s.burnoutCg, 1)} mm` }
             ]
+        },
+        canCompare() {
+            return !!this.flight && canAddToComparison(this.comparison)
+        },
+        // the simulation displayed must match the form
+        canPin() {
+            return this.canCompare && !this.stale && !this.loading
+        },
+        pinHint() {
+            if (!this.flight) return this.$t('rocket.comparison.noResult')
+            if (!canAddToComparison(this.comparison)) return this.$t('rocket.comparison.full', { max: this.maxCompared })
+            return this.$t('rocket.comparison.addHint')
+        },
+        warningsType() {
+            return this.result.warnings.some(warning => WARNING_ERRORS.includes(warning)) ? 'error' : 'warning'
+        },
+        // current simulation (not pinned) first, then the pinned ones
+        currentComparisonEntry() {
+            return this.result && !this.stale ? comparisonEntry(this.result, this.form, this.rocketName, 'current') : null
+        },
+        comparisonRows() {
+            const current = this.currentComparisonEntry
+            return current ? [{ ...current, current: true }, ...this.comparison] : this.comparison
+        },
+        bestComparison() {
+            return bestEntries(this.comparisonRows)
+        },
+        comparisonSeries() {
+            return this.comparisonRows.map(entry => ({
+                name: entry.current ? this.$t('rocket.comparison.current') : entry.label,
+                trajectory: entry.trajectory,
+                dashed: !!entry.current
+            }))
         },
         flightRows() {
             const f = this.flight
@@ -649,9 +836,6 @@ export default {
         hasWarning(warning) {
             return !!this.result?.warnings.includes(warning)
         },
-        warningType(warning) {
-            return WARNING_ERRORS.includes(warning) ? 'error' : 'warning'
-        },
         // baseline of the mass labels, level 0 is the closest to the rocket
         massLabelY(level) {
             return -(this.profile.maxHalfHeight + this.markerSize * 3 + level * this.massFontSize * 1.6)
@@ -666,6 +850,7 @@ export default {
         },
         selectMass(index) {
             this.focusMass(index)
+            this.view = 'design'
             this.tab = 'structure'
             this.$nextTick(() => document.getElementById(`mass-name-${index}`)?.focus())
         },
@@ -676,11 +861,13 @@ export default {
         },
         selectPart(part) {
             this.activePart = part
+            this.view = 'design'
             this.tab = part === 'motor' ? 'motor' : 'structure'
         },
-        notify(text, color = 'success') {
+        notify(text, color = 'success', action = null) {
             this.snackbarText = text
             this.snackbarColor = color
+            this.snackbarAction = action
             this.snackbar = true
         },
         // a new rocket, the form watcher must not flag it as modified
@@ -709,6 +896,69 @@ export default {
                 this.dirty = true
                 this.saveDraft()
             }
+        },
+        comparedValue(entry, key) {
+            const value = entry[key]
+            if (value == null) return '-'
+            return key === 'apogee' ? `${round(value, 0)} m` : `${round(value, 1)} m/s`
+        },
+        addCurrentToComparison() {
+            const label = [this.rocketName || this.$t('rocket.untitled'), this.form.motor.name].filter(Boolean).join(' · ')
+            this.comparison = addToComparison(this.comparison, comparisonEntry(this.result, this.form, label))
+            this.saveComparison()
+            if (this.view !== 'comparison') {
+                this.notify(this.$t('rocket.comparison.added', { count: this.comparison.length, max: this.maxCompared }), 'success',
+                    { text: this.$t('rocket.comparison.show'), run: () => { this.view = 'comparison' } })
+            }
+        },
+        removeComparison(id) {
+            this.comparison = removeFromComparison(this.comparison, id)
+            this.saveComparison()
+        },
+        clearComparison() {
+            this.comparison = []
+            this.saveComparison()
+        },
+        saveComparison() {
+            writeComparison(localStorage, this.comparison)
+        },
+        chooseEngFile() {
+            this.$refs.engInput.click()
+        },
+        async importEngFile(event) {
+            const file = event.target.files?.[0]
+            // the same file can be chosen again
+            event.target.value = ''
+            if (!file) return
+            try {
+                const motors = parseEngFile(await file.text())
+                if (motors.length === 1) {
+                    this.useEngMotor(motors[0])
+                } else {
+                    this.engMotors = motors
+                    this.engDialog = true
+                }
+            } catch (error) {
+                console.error(error)
+                this.notify(this.$t('rocket.eng.invalid', { name: file.name, detail: error.message }), 'error')
+            }
+        },
+        useEngMotor(engMotor) {
+            this.engDialog = false
+            this.useImportedMotor(motorFromEng(engMotor))
+        },
+        // motor of a .eng file or of thrustcurve.org
+        useImportedMotor(motor) {
+            if (this.form) {
+                applyMotor(this.form, motor)
+            } else {
+                this.loadForm(defaultRocket(motor))
+            }
+            this.tab = 'motor'
+            this.notify(this.$t('rocket.eng.imported', { name: motor.description }))
+        },
+        motorTotalImpulse(engMotor) {
+            return motorSummary(engMotor.thrustCurve)?.totalImpulse || 0
         },
         useComputedMotor() {
             applyMotor(this.form, this.computedMotor)
@@ -864,7 +1114,7 @@ export default {
     color: #0F172A;
 }
 .empty-state {
-    max-width: 560px;
+    max-width: 680px;
     margin-top: 48px;
     padding: 40px 32px;
     text-align: center;
@@ -1161,5 +1411,104 @@ export default {
     font-size: .7rem;
     color: #94A3B8;
     margin: 36px 4px 0;
+}
+.comparison-table th {
+    white-space: nowrap;
+}
+.comparison-table td {
+    white-space: nowrap;
+}
+.comparison-label {
+    min-width: 240px;
+}
+.comparison-input {
+    width: calc(100% - 20px);
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font: inherit;
+}
+.comparison-input:hover,
+.comparison-input:focus {
+    border-color: var(--meteor-border, #CBD5E1);
+    outline: none;
+}
+.comparison-current td {
+    font-style: italic;
+    color: #475569;
+}
+.comparison-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: rgb(var(--v-theme-primary));
+    vertical-align: middle;
+}
+.comparison-dot--current {
+    background: transparent;
+    border: 2px dashed rgb(var(--v-theme-primary));
+}
+.comparison-table td.comparison-best {
+    font-weight: 700;
+    color: rgb(var(--v-theme-success));
+}
+/* empty state: a rocket on one side, a motor on the other */
+.empty-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+.empty-choice {
+    border: 1px solid var(--meteor-border, #E2E8F0);
+    border-radius: 12px;
+    padding: 16px;
+}
+.empty-choice__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+.warning-list {
+    margin: 0;
+    padding-left: 18px;
+}
+.warning-list li + li {
+    margin-top: 2px;
+}
+/* tabs of the page and pin button, at the bottom of the overview */
+.view-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 0 4px;
+    border-top: 1px solid var(--meteor-border);
+}
+.pin-action {
+    padding: 8px 0;
+}
+.comparison-empty {
+    max-width: 640px;
+    margin: 24px auto;
+    padding: 36px 32px;
+    text-align: center;
+}
+.comparison-steps {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    list-style: none;
+    padding: 0;
+}
+.comparison-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
 }
 </style>

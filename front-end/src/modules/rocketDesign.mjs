@@ -139,14 +139,15 @@ function motorPart(motor, length, diameter) {
         motorId: motor?.motorId || null,
         length,
         diameter,
-        dryMassInGram: round(length * diameter * 0.02, 0),
+        dryMassInGram: motor?.dryMassInGram ?? round(length * diameter * 0.02, 0),
         propellantMassInGram: motor?.propellantMassInGram ?? null,
         thrustCurve: motor?.thrustCurve || []
     }
 }
 
 /**
- * Replaces the motor of the rocket by the one of a METEOR computation, the dry mass is kept.
+ * Replaces the motor of the rocket by the one of a METEOR computation or of a RASP file (.eng).
+ * The dry mass is kept, unless the motor gives it (.eng file).
  */
 export function applyMotor(form, motor) {
     form.motor = {
@@ -155,6 +156,7 @@ export function applyMotor(form, motor) {
         motorId: motor.motorId || null,
         length: motor.length ?? form.motor.length,
         diameter: motor.diameter ?? form.motor.diameter,
+        dryMassInGram: motor.dryMassInGram ?? form.motor.dryMassInGram,
         propellantMassInGram: motor.propellantMassInGram,
         thrustCurve: motor.thrustCurve
     }

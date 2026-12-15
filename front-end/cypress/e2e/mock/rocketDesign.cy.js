@@ -135,7 +135,7 @@ describe('Rocket design', function() {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/rocketDesign')
 
-        cy.get('#rocketEmptyState').contains('Create a rocket, open a saved one')
+        cy.get('#rocketEmptyState').contains('Start from a rocket or a motor')
         cy.get('#btnGoToMotorDesign').click()
         cy.url().should('include', '/motorDesign')
     })
@@ -159,6 +159,7 @@ describe('Rocket design', function() {
         cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult()).as('motorCompute')
         cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
 
+        cy.get('#btnMotorMenuEmpty').click()
         cy.get('#btnChooseMotorEmpty').click()
         cy.get('#rocketMotorList').contains('Mock saved motor').click()
 
@@ -187,6 +188,7 @@ describe('Rocket design', function() {
         cy.get('#tabMotor').click()
         cy.get('#motor-dryMassInGram').clear()
         cy.get('#motor-dryMassInGram').type('123')
+        cy.get('#btnMotorMenu').click()
         cy.get('#btnChooseMotor').click()
         cy.get('#rocketMotorList').contains('Another motor').click()
 
@@ -204,6 +206,7 @@ describe('Rocket design', function() {
             body: { message: 'METEOR can\'t run this computation due to the following error:', detail: 'Throat diameter too large' }
         })
 
+        cy.get('#btnMotorMenu').click()
         cy.get('#btnChooseMotor').click()
         cy.get('#rocketMotorList').contains('Broken motor').click()
 
