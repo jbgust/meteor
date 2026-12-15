@@ -62,6 +62,17 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   l'éditeur de propergol.
 - Rien n'a été repris de Stripe ni des dons.
 
+### Présentation de la migration
+
+- Dans `presentation/`, une présentation de 11 diapositives sur le thème d'un lancement de fusée, de T-10 à T-00 :
+  - `presentation-serverless.html` : un seul fichier qui s'ouvre sans rien d'autre. Flèches ou clic pour
+    naviguer, P pour passer en défilement, Échap pour quitter, `?scroll` dans l'adresse pour l'ouvrir en
+    défilement ;
+  - `presentation-serverless.pdf` : la même, en PDF ;
+  - `build.mjs` : le script qui génère le HTML. Pour le régénérer, dans `presentation/` :
+    `npm install react react-dom react-icons @fontsource/inter @fontsource/space-grotesk @fontsource/jetbrains-mono`
+    puis `node build.mjs`. Les polices et les icônes sont intégrées au HTML.
+
 ## Vérifications
 
 - **Lint et build :** ils passent.
@@ -85,6 +96,10 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 - **Traductions :** celles de la connexion, de la session et des unités impériales ne servent plus. Elles
   peuvent être supprimées.
 - **Polices :** elles sont chargées depuis Google Fonts. On peut les servir avec l'application.
+
+- **Node :** Vite 8 et Rolldown demandent Node 20.19, ou 22.12 et plus. Avec une version plus ancienne, le
+  front ne démarre pas (« Cannot find native binding »). On pourrait ajouter `engines` dans
+  `front-end/package.json`.
 
 ## Limites connues
 
