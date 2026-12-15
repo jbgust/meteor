@@ -25,32 +25,21 @@ doit être signalée à l'utilisateur.
    vérifier `java -version` (il faut un JDK 25) et exporter `JAVA_HOME` et `PATH` si besoin ; le wrapper
    `./mvnw` télécharge Maven lui-même.
 
-2. **Prérequis des e2e.** Tous les specs Cypress, y compris ceux de `mock/`, se connectent au backend
-   (`POST <backend>/auth/signin` avec le compte de `front-end/cypress.env.json`). Il faut donc :
-   - le backend lancé en profil `dev` sur une base MySQL de dev contenant ce compte. S'il ne tourne pas, le lancer en
-     arrière-plan depuis `back-end/` (le profil dev n'a aucun secret chiffré, pas besoin du mot de passe Jasypt) :
-     `./mvnw -B -q spring-boot:run "-Dspring-boot.run.arguments=--spring.profiles.active=dev"`
-     (ajouter `--spring.datasource.url=...` si la base n'est pas celle par défaut), et attendre qu'il réponde
-     sur `http://localhost:8090`. Au premier démarrage sur une base vide, Flyway crée le schéma et
-     `data-mysql.sql` insère le compte de test. Le backend doit tourner dans le même fuseau horaire que MySQL
-     (`TZ=Europe/Paris`, réglé par le docker-compose du conteneur Claude) : les jetons de test sont datés avec
-     `NOW()` côté base, et un décalage rend `expired-token` encore valide, ce qui fait échouer
-     `IT/authentication.cy.js` (« Should ask for new validation link »).
+2. **Prérequis des e2e.** Les specs Cypress n'ont plus besoin du backend ni d'un compte : les données sont
+   enregistrées dans le navigateur (IndexedDB) et les calculs tournent en JavaScript. Chaque spec part d'une base
+   locale vide, et les specs de `mock/` remplacent certaines réponses de l'adaptateur local
+   (`cypress/support/mockCommands.js`). Il faut seulement :
    - Cypress capable de démarrer (binaire installé et un affichage ou Xvfb, tous deux fournis par le conteneur
      Claude). Sinon le script saute les e2e et le dit.
-   - Le frontend sur `http://localhost:8080` : le script lance Vite lui-même s'il ne répond pas, branché sur
-     `BACKEND_URL`, et l'arrête à la fin.
-
-   Ne jamais afficher le mot de passe de `cypress.env.json`.
+   - Le frontend sur `http://localhost:8080` : le script lance Vite lui-même s'il ne répond pas, et l'arrête à la
+     fin.
 
 3. **Lancer le script** en arrière-plan (la suite complète dure plusieurs minutes, le backend seul ~3 min) :
 
    ```bash
-   BACKEND_URL=http://<hôte du backend>:8090 <monorepo>/.claude/skills/run-all-tests/run-all-tests.sh
+   <monorepo>/.claude/skills/run-all-tests/run-all-tests.sh
    ```
 
-   - `BACKEND_URL` : défaut `http://172.17.0.1:8090` (celui de `.env.cypress`). Le docker-compose du conteneur
-     Claude le règle sur `http://localhost:8090`, où répond le backend lancé dans le conteneur.
    - `--skip-backend`, `--skip-frontend`, `--skip-e2e` pour ne lancer qu'une partie ;
      `--spec cypress/e2e/mock/rocketDesign.cy.js` pour un seul spec e2e.
    - `BACKEND_DIR=<dossier>` pour un autre dossier backend (défaut `back-end/` du monorepo).

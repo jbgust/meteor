@@ -1,25 +1,23 @@
 // Plugins
 import vue from '@vitejs/plugin-vue'
 import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
-import ViteFonts from 'unplugin-fonts/vite'
 
 // Utilities
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
 // Content Security Policy of the built application, as a meta tag: the web server configuration is not in this
-// repository. The API origin comes from VITE_METEOR_BACKEND_BASE_URL: it is not always the page origin (the site
-// is also served on www.meteor.open-sky.fr, the API on meteor.open-sky.fr). 'unsafe-inline' styles: Vue and
-// Vuetify set inline styles. 'unsafe-eval': Ajv compiles the validators of the saved motors with Function();
-// inline and external scripts stay blocked.
-export function contentSecurityPolicy(backendBaseUrl) {
+// repository. No back-end: the application only loads its own files (fonts included) and calls no server.
+// 'unsafe-inline' styles: Vue and Vuetify set inline styles. 'unsafe-eval': Ajv compiles the validators of the saved
+// motors with Function(); inline and external scripts stay blocked.
+export function contentSecurityPolicy() {
     return [
         "default-src 'self'",
         "script-src 'self' 'unsafe-eval'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' data: https://fonts.gstatic.com",
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self' data:",
         "img-src 'self' data: blob:",
-        `connect-src 'self' ${new URL(backendBaseUrl).origin}`,
+        "connect-src 'self'",
         "worker-src 'self' blob:",
         'frame-src https://www.youtube.com',
         "object-src 'none'",
@@ -28,21 +26,21 @@ export function contentSecurityPolicy(backendBaseUrl) {
     ].join('; ')
 }
 
-function securityMetaTags(backendBaseUrl) {
+function securityMetaTags() {
     return {
         name: 'security-meta-tags',
         apply: 'build',
         transformIndexHtml: () => [
-            { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy(backendBaseUrl) }, injectTo: 'head-prepend' },
+            { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy() }, injectTo: 'head-prepend' },
             { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' }
         ]
     }
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
     plugins: [
-        securityMetaTags(loadEnv(mode, fileURLToPath(new URL('.', import.meta.url)), 'VITE_').VITE_METEOR_BACKEND_BASE_URL),
+        securityMetaTags(),
         vue({
             template: { transformAssetUrls }
         }),
@@ -51,20 +49,6 @@ export default defineConfig(({ mode }) => ({
             autoImport: true,
             styles: {
                 configFile: 'src/styles/settings.scss'
-            }
-        }),
-        ViteFonts({
-            google: {
-                // defer: false gives a plain stylesheet link, without the inline onload handler the CSP blocks
-                families: [{
-                    name: 'Inter',
-                    styles: 'wght@400;500;600;700',
-                    defer: false
-                }, {
-                    name: 'Space Grotesk',
-                    styles: 'wght@500;600;700',
-                    defer: false
-                }]
             }
         })
     ],
@@ -85,4 +69,4 @@ export default defineConfig(({ mode }) => ({
     test: {
         environment: 'jsdom'
     }
-}))
+})

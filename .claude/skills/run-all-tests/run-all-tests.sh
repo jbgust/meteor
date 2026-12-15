@@ -2,7 +2,6 @@
 # Lance tous les tests de METEOR : backend (unitaires + IT), frontend (lint, unitaires, build) et e2e Cypress.
 # Usage : run-all-tests.sh [--skip-backend] [--skip-frontend] [--skip-e2e] [--spec <motif cypress>]
 # Variables :
-#   BACKEND_URL  backend utilisé par les e2e (défaut http://172.17.0.1:8090, comme .env.cypress)
 #   FRONTEND_URL frontend testé par Cypress (défaut http://localhost:8080, baseUrl de cypress.config.js)
 #   BACKEND_DIR  dossier du backend (défaut : back-end/ du monorepo)
 #   LOG_DIR      dossier des journaux (défaut : un dossier temporaire)
@@ -13,7 +12,6 @@ set -u
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 FRONTEND_DIR="$REPO_DIR/front-end"
 BACKEND_DIR="${BACKEND_DIR:-$REPO_DIR/back-end}"
-BACKEND_URL="${BACKEND_URL:-http://172.17.0.1:8090}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:8080}"
 LOG_DIR="${LOG_DIR:-$(mktemp -d -t meteor-tests-XXXXXX)}"
 mkdir -p "$LOG_DIR"
@@ -85,17 +83,14 @@ fi
 if [ "$RUN_E2E" = 1 ]; then
     cd "$FRONTEND_DIR"
     VITE_PID=""
-    if [ ! -f cypress.env.json ]; then
-        record "e2e cypress" "SAUTÉ" "cypress.env.json absent (identifiants du compte de test)"
-    elif ! reachable "$BACKEND_URL"; then
-        record "e2e cypress" "SAUTÉ" "backend injoignable sur $BACKEND_URL (profil dev à lancer)"
-    elif ! npx cypress verify > "$LOG_DIR/cypress-verify.log" 2>&1; then
+    # sans back-end : les e2e n'ont besoin que du front (données dans le navigateur, calculs en JavaScript)
+    if ! npx cypress verify > "$LOG_DIR/cypress-verify.log" 2>&1; then
         record "e2e cypress" "SAUTÉ" "Cypress ne peut pas démarrer (Xvfb ou binaire manquant), voir $LOG_DIR/cypress-verify.log"
     else
         if ! reachable "$FRONTEND_URL"; then
             port="${FRONTEND_URL##*:}"
-            echo ">>> démarrage de Vite sur le port $port (backend $BACKEND_URL)"
-            VITE_METEOR_BACKEND_BASE_URL="$BACKEND_URL" setsid npx vite --port "$port" --strictPort \
+            echo ">>> démarrage de Vite sur le port $port"
+            setsid npx vite --port "$port" --strictPort \
                 > "$LOG_DIR/vite.log" 2>&1 &
             VITE_PID=$!
             for _ in $(seq 1 60); do reachable "$FRONTEND_URL" && break; sleep 1; done
@@ -103,7 +98,7 @@ if [ "$RUN_E2E" = 1 ]; then
         if ! reachable "$FRONTEND_URL"; then
             record "e2e cypress" "ÉCHEC" "frontend injoignable sur $FRONTEND_URL, voir $LOG_DIR/vite.log"
         else
-            args=(run --expose "urlAuth=$BACKEND_URL/auth/signin" --config "baseUrl=$FRONTEND_URL")
+            args=(run --config "baseUrl=$FRONTEND_URL")
             [ -n "$SPEC" ] && args+=(--spec "$SPEC")
             step "e2e cypress" cypress.log npx cypress "${args[@]}"; status=$?
             summary=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG_DIR/cypress.log" | grep -E '(✔|✖)\s+(All specs passed|[0-9]+ of [0-9]+ failed)' | tail -1 | sed 's/^ *//')

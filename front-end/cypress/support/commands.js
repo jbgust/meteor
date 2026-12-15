@@ -24,35 +24,31 @@
 // -- This is will overwrite an existing command --
 // Cypress.Commands.overwrite("visit", (originalFn, url, options) => { ... })
 
-function getLengthUnit(units) {
-    return units === 'METRIC' ? 'mm' : 'inch'
+// METEOR only uses metric units: the units parameter of the commands below is always 'METRIC'
+function getLengthUnit() {
+    return 'mm'
 }
 
-function getResultPressureUnit(units) {
-    return units === 'METRIC' ? 'Bar' : 'psi'
+function getResultPressureUnit() {
+    return 'Bar'
 }
 
-function getPressureUnit(units) {
-    return units === 'METRIC' ? 'MPa' : 'psi'
+function getPressureUnit() {
+    return 'MPa'
 }
 
-function getDensityUnit(units) {
-    return units === 'METRIC' ? 'g/cm3' : 'lb/cubic inch'
+function getDensityUnit() {
+    return 'g/cm3'
 }
 
-function getCstarUnit(units) {
-    return units === 'METRIC' ? 'm/s' : 'feet/sec'
-}
-function getUnitLabel(units) {
-    return units === 'METRIC' ? 'Metric' : 'Imperial'
+function getCstarUnit() {
+    return 'm/s'
 }
 
-export function generateId(maxInt = 1000) {
-    return Number(Math.random() * maxInt).toFixed(0)
-}
+export { generateId } from './mockCommands.js'
 
 // User propellant with the KNSU parameters of the "custom propellant" spec: several specs have been calibrated
-// with it. Each of them creates it (once per database) instead of relying on the order of the specs.
+// with it. Each spec starts with an empty local database and saves it in the browser.
 export const CUSTOM_KNSU = 'custom KNSU (reference)'
 
 Cypress.Commands.add('createCustomKnsu', () => {
@@ -67,25 +63,15 @@ Cypress.Commands.add('createCustomKnsu', () => {
         cstar: null,
         burnRateDataSet: null
     }
-    cy.request({
-        method: 'POST',
-        url: Cypress.expose('urlAuth').replace(/\/auth\/signin$/, '/propellants'),
-        headers: { Authorization: `Bearer ${localStorage.getItem('accessToken-1')}` },
-        body: { name: CUSTOM_KNSU, description: null, unit: 'SI', json: JSON.stringify(propellant) },
-        // 409: already created by another spec
-        failOnStatusCode: false
-    }).its('status').should('be.oneOf', [201, 409])
+    cy.saveLocalData({
+        propellants: [{ id: 'custom-knsu-reference', name: CUSTOM_KNSU, description: null, unit: 'SI', json: JSON.stringify(propellant) }]
+    })
 })
-
-export function buildUrlIntercep(url) {
-    return Cypress.expose('prefixProxy') + url
-}
 
 function applyCommonCheck(formValues, units) {
     if (!formValues.name) {
         formValues.name = `Motor-${Number(Math.random() * 1000).toFixed(0)}`
     }
-    cy.contains(units).click()
     cy.get('#throatDiameter').click()
     cy.get('#throatDiameter').parent().contains(getLengthUnit(units))
 
@@ -695,12 +681,6 @@ Cypress.Commands.add('checkPerformanceResults', (expectedResults, units) => {
 Cypress.Commands.add("addPropellant", (propellant, unit, closeForm = true) => {
 
     cy.get('.v-dialog--fullscreen > .v-overlay__content > .v-card > .v-card-title').contains('Custom propellant')
-
-    cy.get('.v-select--single')
-        .eq(3)
-        .click()
-    cy.get('.v-overlay__content .v-list')
-        .contains(getUnitLabel(unit)).click()
 
     cy.get('input#propellantName')
         .type(propellant.name)

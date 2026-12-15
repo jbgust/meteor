@@ -1,5 +1,3 @@
-import { buildUrlIntercep } from '../../support/commands.js'
-
 function buildComputationResult(portToThroatArea, portToThroatAreaWarning) {
     return {
         performanceResult: {
@@ -87,7 +85,7 @@ describe('Display computationWarning', function() {
         cy.visit('/motorDesign')
         cy.mockMotorList([buildMotorConfig('Mock motor')])
 
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult('1.00', 'DANGER'))
+        cy.mockApi('POST', '/compute', buildComputationResult('1.00', 'DANGER'))
         cy.runSavedMotor('Mock motor')
 
         cy.get('p')
@@ -96,22 +94,20 @@ describe('Display computationWarning', function() {
     })
 
     it('Display port-to-throat warning', function() {
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult('1.50', 'WARNING'))
+        cy.mockApi('POST', '/compute', buildComputationResult('1.50', 'WARNING'))
         cy.contains('Submit').click()
         cy.get('p')
             .contains('Your port-to-throat ratio is 1.50, it can be a problem')
             .should('have.css', 'color', 'rgb(255, 165, 0)')
     })
 
-    it('Display a clear message when the server is busy', function() {
-        cy.intercept('POST', buildUrlIntercep('/compute'), {
-            statusCode: 503,
-            body: { message: 'METEOR is busy, too many computations are running.', detail: 'Please try again in a few moments.' }
+    it('Displays the error of a failed computation', function() {
+        cy.mockApi('POST', '/compute', {
+            statusCode: 400,
+            body: { message: 'Computation failed', detail: 'Grain is too large for the combustion chamber' }
         })
         cy.contains('Submit').click()
-        cy.contains('Server busy')
-        cy.get('#serverBusyMessage')
-            .should('contain', 'METEOR is busy: many motors are being computed right now.')
-            .and('contain', 'please try again in a few moments')
+        cy.get('.dialog-title').contains('Computation failed')
+        cy.get('.v-dialog textarea:visible').should('have.value', 'Grain is too large for the combustion chamber')
     })
 })

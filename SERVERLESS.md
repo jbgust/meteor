@@ -31,8 +31,9 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   navigateur.
 - Un adaptateur Axios (`front-end/src/modules/storage/localApi.mjs`) répond à la place du serveur, avec les
   mêmes réponses. Les écrans n'ont pas changé.
-- Toute autre adresse renvoie une erreur 404 : aucun appel ne part vers un serveur. Seules les polices Google
-  sont encore chargées depuis Internet.
+- Toute autre adresse renvoie une erreur 404 : aucun appel ne part vers un serveur. Les polices (Inter et
+  Space Grotesk, paquets `@fontsource`) sont servies avec l'application : la page ne charge plus rien d'Internet,
+  et la CSP n'autorise que l'origine de la page.
 
 ### Page Sauvegarde (`/backup`)
 
@@ -61,10 +62,17 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 - **Unités :** tout est en métrique. Le choix métrique/impérial est retiré de la conception moteur et de
   l'éditeur de propergol.
 - Rien n'a été repris de Stripe ni des dons.
+- **Configuration :** `VITE_METEOR_BACKEND_BASE_URL` est retirée, avec `.env`, `.env.production` et
+  `.env.cypress`. Il reste `.env.beta` et `.env.ci`, sélectionnés par `--mode`.
+- **Traductions :** celles de la connexion, de la session, des unités impériales et du « serveur occupé » sont
+  supprimées dans les 4 langues. Les textes d'aide parlent du navigateur et de la page Sauvegarde au lieu du
+  compte. Sur l'accueil, le lien d'inscription est remplacé par un lien vers la page Sauvegarde.
 
 ### Présentation de la migration
 
-- Dans `presentation/`, une présentation de 11 diapositives sur le thème d'un lancement de fusée, de T-10 à T-00 :
+- Dans `presentation/`, une présentation de 12 diapositives sur le thème d'un lancement de fusée, de T-11 à T-00.
+  La diapositive « Bilan carburant » donne le coût en tokens (journaux locaux de Claude Code, au tarif API
+  d'Opus 5.5) et l'estime face à un développeur :
   - `presentation-serverless.html` : un seul fichier qui s'ouvre sans rien d'autre. Flèches ou clic pour
     naviguer, P pour passer en défilement, Échap pour quitter, `?scroll` dans l'adresse pour l'ouvrir en
     défilement ;
@@ -73,13 +81,33 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
     `npm install react react-dom react-icons @fontsource/inter @fontsource/space-grotesk @fontsource/jetbrains-mono`
     puis `node build.mjs`. Les polices et les icônes sont intégrées au HTML.
 
+### Tests e2e Cypress sans back-end
+
+- Plus de connexion ni de compte de test : `cypress.env.json` et les options `urlAuth` et `prefixProxy` sont
+  retirés. Chaque spec part d'une base locale vide.
+- `cypress/support/mockCommands.js` :
+  - `cy.saveLocalData` et `cy.clearLocalData` écrivent la base IndexedDB ;
+  - `cy.mockApi` remplace la réponse de l'adaptateur local pour une requête, à la place de `cy.intercept` ;
+  - `cy.spyApi` enregistre les requêtes sans changer les réponses ;
+  - `cy.waitApi('@alias')` attend l'appel suivant d'un mock, comme `cy.wait`.
+  Sous Cypress, `main.js` expose Axios dans `window.meteorAxios` pour ces commandes.
+- Specs supprimés : connexion, unités impériales et unité par défaut. Le test « serveur occupé » est remplacé
+  par l'affichage d'une erreur de calcul.
+- Les grains end burner et finocyl attendent les valeurs du calcul JavaScript : elles diffèrent de celles du
+  back-end de quelques centièmes (clipper2-js au lieu de Java2D).
+- Le fichier RASP attendu garde un point sur 3, comme le back-end de production. Le back-end de la CI en gardait
+  un sur 4 : avec ce pas, le fichier JavaScript est identique à l'ancien.
+- `defaultCommandTimeout` passe à 15 s : les grains à forme se calculent en quelques secondes.
+- Le skill `run-all-tests` lance les e2e sans back-end ni `cypress.env.json`.
+
 ## Vérifications
 
 - **Lint et build :** ils passent.
-- **Vitest :** les tests passent. Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
+- **Vitest :** les 351 tests passent. Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
   - le grain creux donne les mêmes performances (L1672, 3603,07 Ns…) ;
   - le fichier RASP est identique à celui du serveur ;
   - la fusée de test du back-end a la même stabilité et le même vol.
+- **Cypress :** les 73 tests e2e passent (22 specs), avec le seul serveur Vite.
 - **Chromium, sans serveur :**
   - la conception moteur s'ouvre sans connexion ;
   - les moteurs de `export/` se calculent : Meteor V3 en F54, Meteor V3 KNDX en F79 et Finocyl K en K969 ;
@@ -88,18 +116,13 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 
 ## Ce qui reste à faire
 
-- **Tests e2e Cypress :** ceux qui passent par la connexion ou par le back-end vont échouer. Il faut les
-  réécrire.
 - **Pipeline CircleCI et dossier `back-end/` :** le pipeline compile et déploie toujours le back-end. Il faut
-  retirer le back-end, puis déployer le front en statique, par exemple sur S3 avec CloudFront.
-- **Configuration :** `VITE_METEOR_BACKEND_BASE_URL` ne sert plus.
-- **Traductions :** celles de la connexion, de la session et des unités impériales ne servent plus. Elles
-  peuvent être supprimées.
-- **Polices :** elles sont chargées depuis Google Fonts. On peut les servir avec l'application.
-
-- **Node :** Vite 8 et Rolldown demandent Node 20.19, ou 22.12 et plus. Avec une version plus ancienne, le
-  front ne démarre pas (« Cannot find native binding »). On pourrait ajouter `engines` dans
-  `front-end/package.json`.
+  retirer le back-end, puis déployer le front en statique, par exemple sur S3 avec CloudFront. Le job `cypress`
+  passe encore `--env user/password`, `--expose urlAuth` et `defaultCommandTimeout=8000` : les deux premiers ne
+  servent plus, et le dernier écrase les 15 s de `cypress.config.js`, à retirer.
+- **Skill `start-app` et `.vscode/launch.json` :** ils lancent encore le back-end et passent
+  `VITE_METEOR_BACKEND_BASE_URL` ou `--mode cypress`. Sans effet sur l'application, à simplifier avec le retrait
+  du back-end.
 
 ## Limites connues
 

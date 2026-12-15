@@ -1,5 +1,3 @@
-import { buildUrlIntercep } from '../../support/commands.js'
-
 function buildComputationResult(motorDescription) {
     return {
         performanceResult: {
@@ -89,7 +87,7 @@ describe('Should revert to last motor config', () => {
             buildMotorConfig('Mock motor 1', 'KNSB_FINE'),
             buildMotorConfig('Mock motor 2', 'KNSB_COARSE')])
 
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult('G75'))
+        cy.mockApi('POST', '/compute', buildComputationResult('G75'))
 
         cy.runSavedMotor('Mock motor 1')
         cy.get('input#motor-class')
@@ -101,7 +99,7 @@ describe('Should revert to last motor config', () => {
             buildMotorConfig('Mock motor 1', 'KNSB_FINE'),
             buildMotorConfig('Mock motor 2', 'KNSB_COARSE')])
 
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult('F45'))
+        cy.mockApi('POST', '/compute', buildComputationResult('F45'))
         cy.runSavedMotor('Mock motor 2')
         cy.get('input#motor-class')
             .should('have.value', 'F45')
@@ -115,13 +113,7 @@ describe('Should revert to last motor config', () => {
             .should('have.value', 'G75')
     })
     it('Change values manually ', () => {
-        // cy.on('uncaught:exception', () => {
-        //     return false
-        // })
-
         // SET new config
-        cy.contains('IMPERIAL').click()
-
         cy.get('input#name')
             .clear()
         cy.get('input#name')
@@ -130,9 +122,6 @@ describe('Should revert to last motor config', () => {
             .clear()
         cy.get('input#throatDiameter')
             .type(15)
-        cy.get('input#throatDiameter')
-            .parent()
-            .contains('inch')
 
         cy.get('input#segmentLength')
             .clear()
@@ -147,7 +136,7 @@ describe('Should revert to last motor config', () => {
         cy.get('.v-card-title').contains('Advanced settings').parent().contains('Save').click()
 
         // compute and revert last config
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult('H45'))
+        cy.mockApi('POST', '/compute', buildComputationResult('H45'))
         cy.contains('Submit').click()
 
         cy.get('#btnMotorRevert').click()

@@ -1,6 +1,6 @@
 /*
  * Meteor design: global styles on top of the Vuetify theme (plugins/vuetify.js).
- * Fonts: Inter for the text, Space Grotesk for titles and figures (loaded by unplugin-fonts, see vite.config.js).
+ * Fonts: Inter for the text, Space Grotesk for titles and figures (served with the application by @fontsource, see main.js).
  */
 :root {
     --v-font-body: 'Inter', 'Roboto', system-ui, sans-serif;

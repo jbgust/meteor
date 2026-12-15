@@ -1,4 +1,4 @@
-import { buildUrlIntercep, generateId } from '../../support/commands.js'
+import { generateId } from '../../support/commands.js'
 
 // Rocket "Horizon" (backend: openrocket/horizon.ork) with the motor "Moteur Meteor V3", as in the dev data
 // (backend: src/main/resources/data-mysql.sql). The motor is created here: the dev motor belongs to dev@meteor.fr.
@@ -70,7 +70,6 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/motorDesign')
         // advanced settings in mm: nozzle erosion
-        cy.contains('METRIC').click()
 
         setMeteorV3AdvancedConfig()
         cy.fillForm(meteorV3Motor, 'METRIC')
@@ -103,19 +102,15 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
         setFields('motor', horizon.motor)
 
         // computed again after each change: the last computation must have every Horizon value
-        let lastCompute = null
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), req => {
-            req.continue(res => {
-                lastCompute = { body: req.body, statusCode: res.statusCode }
-            })
-        })
+        cy.spyApi('POST', '/rocket/compute', 'rocketCompute')
         cy.get('#tabFlight').click()
         cy.get('#deploymentBurnout').click()
         setFields('flight', horizon.flight)
 
-        cy.wrap(null).should(() => {
-            expect(lastCompute, 'rocket computation').not.to.equal(null)
-            const body = lastCompute.body
+        cy.get('@rocketCompute').should(spy => {
+            expect(spy.statuses, 'rocket computations').to.have.length.greaterThan(0)
+            expect(spy.statuses).to.have.length(spy.calls.length)
+            const body = spy.calls[spy.calls.length - 1]
             expect(body.noseCone).to.deep.equal({ shape: 'OGIVE', ...horizon.noseCone })
             expect(body.bodyTube).to.deep.equal(horizon.bodyTube)
             expect(body.fins).to.deep.equal(horizon.fins)
@@ -123,7 +118,7 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
             expect(body.motor).to.include(horizon.motor)
             expect(body.motor.thrustCurve).to.have.length.greaterThan(2)
             expect(body.flight).to.deep.equal({ ...horizon.flight, deploymentEvent: 'BURNOUT' })
-            expect(lastCompute.statusCode).to.equal(200)
+            expect(spy.statuses[spy.statuses.length - 1]).to.equal(200)
         })
 
         cy.get('#rocketError').should('not.exist')

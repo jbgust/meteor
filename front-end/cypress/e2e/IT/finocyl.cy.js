@@ -1,9 +1,11 @@
 import { generateId, CUSTOM_KNSU } from '../../support/commands.js'
 
+// computed in the browser: the geometry of the shaped grains uses clipper2-js instead of Java2D, the results
+// differ from the backend by a few hundredths
 const expectedResults = {
     motorClasss: 'H215',
     thrustTime: '0.85',
-    maxThrust: '393.83',
+    maxThrust: '393.80',
     totalImpulse: '181.61',
     isp: '126.17',
     maxPressure: '36.01',

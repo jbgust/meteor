@@ -1,5 +1,3 @@
-import { buildUrlIntercep } from '../../support/commands.js'
-
 function buildComputationResult() {
     return {
         performanceResult: {
@@ -156,14 +154,14 @@ describe('Rocket design', function() {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/rocketDesign')
         cy.mockMotorList([buildMotorConfig('Mock saved motor')])
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult()).as('motorCompute')
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+        cy.mockApi('POST', '/compute', buildComputationResult(), 'motorCompute')
+        cy.mockApi('POST', '/rocket/compute', buildRocketResult(), 'rocketCompute')
 
         cy.get('#btnChooseMotorEmpty').click()
         cy.get('#rocketMotorList').contains('Mock saved motor').click()
 
         // the saved motor is computed as on the motor design screen
-        cy.wait('@motorCompute').its('request.body').then(body => {
+        cy.waitApi('@motorCompute').its('request.body').then(body => {
             expect(body.grainType).to.equal('HOLLOW')
             expect(body.outerDiameter).to.equal(28)
             expect(body.numberOfSegment).to.equal(2)
@@ -173,7 +171,7 @@ describe('Rocket design', function() {
         cy.url().should('include', '/rocketDesign')
         cy.get('#rocketMotorInfo').contains('Mock saved motor')
         cy.get('#bodyTube-diameter').should('have.value', '40')
-        cy.wait('@rocketCompute').its('request.body.motor.propellantMassInGram').should('equal', 150)
+        cy.waitApi('@rocketCompute').its('request.body.motor.propellantMassInGram').should('equal', 150)
         cy.get('#result-apogee').contains('829 m')
     })
 
@@ -181,8 +179,8 @@ describe('Rocket design', function() {
         cy.mockMotorList([buildMotorConfig('Mock saved motor'), buildMotorConfig('Another motor')])
         const computation = buildComputationResult()
         computation.performanceResult.grainMass = '90'
-        cy.intercept('POST', buildUrlIntercep('/compute'), computation)
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+        cy.mockApi('POST', '/compute', computation)
+        cy.mockApi('POST', '/rocket/compute', buildRocketResult(), 'rocketCompute')
 
         cy.get('#tabMotor').click()
         cy.get('#motor-dryMassInGram').clear()
@@ -199,7 +197,7 @@ describe('Rocket design', function() {
 
     it('Displays the computation error of the saved motor', function() {
         cy.mockMotorList([buildMotorConfig('Broken motor')])
-        cy.intercept('POST', buildUrlIntercep('/compute'), {
+        cy.mockApi('POST', '/compute', {
             statusCode: 400,
             body: { message: 'METEOR can\'t run this computation due to the following error:', detail: 'Throat diameter too large' }
         })
@@ -215,11 +213,11 @@ describe('Rocket design', function() {
         localStorage.removeItem('meteor-rocket-design')
         cy.visit('/motorDesign')
         cy.mockMotorList([buildMotorConfig('Mock rocket motor')])
-        cy.intercept('POST', buildUrlIntercep('/compute'), buildComputationResult())
+        cy.mockApi('POST', '/compute', buildComputationResult())
         cy.runSavedMotor('Mock rocket motor')
         cy.get('input#motor-class').should('have.value', 'H150')
 
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+        cy.mockApi('POST', '/rocket/compute', buildRocketResult(), 'rocketCompute')
         // the store keeps the computation: navigate with the menu, no page reload
         cy.get('i#btnRocket').click()
         cy.url().should('include', '/rocketDesign')
@@ -230,7 +228,7 @@ describe('Rocket design', function() {
         cy.get('#bodyTube-diameter').should('have.value', '40')
 
         // no button: computed as soon as the page is opened
-        cy.wait('@rocketCompute').its('request.body').then(body => {
+        cy.waitApi('@rocketCompute').its('request.body').then(body => {
             expect(body.motor.propellantMassInGram).to.equal(150)
             expect(body.motor.diameter).to.equal(34)
             expect(body.motor.length).to.equal(200)
@@ -256,18 +254,18 @@ describe('Rocket design', function() {
     })
 
     it('Computes again and displays the warnings after a change', function() {
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult(['UNSTABLE', 'HIGH_LANDING_VELOCITY'])).as('rocketCompute')
+        cy.mockApi('POST', '/rocket/compute', buildRocketResult(['UNSTABLE', 'HIGH_LANDING_VELOCITY']), 'rocketCompute')
         cy.get('#tabStructure').click()
         cy.get('#fins-span').clear()
         cy.get('#fins-span').type('20')
 
-        cy.wait('@rocketCompute').its('request.body.fins.span').should('equal', 20)
+        cy.waitApi('@rocketCompute').its('request.body.fins.span').should('equal', 20)
         cy.get('#rocketWarnings').contains('The rocket is unstable')
         cy.get('#rocketWarnings').contains('The landing velocity is above 7 m/s')
     })
 
     it('Displays the computation error', function() {
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), {
+        cy.mockApi('POST', '/rocket/compute', {
             statusCode: 400,
             body: {
                 message: 'METEOR can\'t run this rocket computation due to the following error:',
@@ -280,15 +278,16 @@ describe('Rocket design', function() {
     })
 
     it('Saves the rocket', function() {
-        cy.intercept('POST', buildUrlIntercep('/rockets'), req => {
-            req.reply(201, { id: 'b1f8a52c-0000-4d7a-9f3b-2a6c8e4d1f70', name: req.body.name, description: req.body.description, rocket: req.body.rocket })
-        }).as('saveRocket')
+        cy.mockApi('POST', '/rockets', body => ({
+            statusCode: 201,
+            body: { id: 'b1f8a52c-0000-4d7a-9f3b-2a6c8e4d1f70', name: body.name, description: body.description, rocket: body.rocket }
+        }), 'saveRocket')
         cy.get('#rocketName').contains('not saved')
         cy.get('#btnSaveRocket').click()
         cy.get('#rocketNameInput').type('My first rocket')
         cy.get('#btnConfirmSaveRocket').click()
 
-        cy.wait('@saveRocket').its('request.body').then(body => {
+        cy.waitApi('@saveRocket').its('request.body').then(body => {
             expect(body.name).to.equal('My first rocket')
             expect(body.rocket.motor.name).to.equal('H150')
             expect(body.rocket.motor.thrustCurve).to.have.length(4)
@@ -299,14 +298,14 @@ describe('Rocket design', function() {
     })
 
     it('Opens a saved rocket', function() {
-        cy.intercept('GET', buildUrlIntercep('/rockets'), [buildSavedRocket('1', 'Saved rocket')])
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), buildRocketResult()).as('rocketCompute')
+        cy.mockApi('GET', '/rockets', [buildSavedRocket('1', 'Saved rocket')])
+        cy.mockApi('POST', '/rocket/compute', buildRocketResult(), 'rocketCompute')
         cy.get('#btnOpenRocket').click()
         cy.get('#rocketList').contains('Saved rocket').click()
 
         cy.get('#rocketName').contains('Saved rocket')
         cy.get('#rocketMotorInfo').contains('Saved motor')
         cy.get('#bodyTube-diameter').should('have.value', '54')
-        cy.wait('@rocketCompute').its('request.body.fins.count').should('equal', 4)
+        cy.waitApi('@rocketCompute').its('request.body.fins.count').should('equal', 4)
     })
 })

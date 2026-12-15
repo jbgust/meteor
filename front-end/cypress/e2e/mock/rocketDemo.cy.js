@@ -1,5 +1,3 @@
-import { buildUrlIntercep } from '../../support/commands.js'
-
 describe('Rocket design demo', function() {
     it('Presents the rocket design module on the home page', function() {
         cy.visit('/home')
@@ -14,13 +12,13 @@ describe('Rocket design demo', function() {
     })
 
     it('Opens the demo without the backend', function() {
-        cy.intercept('POST', buildUrlIntercep('/rocket/compute'), cy.spy().as('rocketCompute'))
+        cy.spyApi('POST', '/rocket/compute', 'rocketCompute')
         localStorage.removeItem('meteor-rocket-design')
 
         cy.get('#btnRocketDemo').click()
         cy.url().should('include', '/rocket-demo')
 
-        cy.get('#rocketDemoBanner').contains('Coming soon')
+        cy.get('#rocketDemoBanner').contains('Demo rocket, read only')
         cy.get('#rocketName').contains('Horizon')
         cy.get('#rocketProfile').should('be.visible')
         cy.get('#result-stabilityMargin').contains('2.46 cal')
@@ -48,7 +46,7 @@ describe('Rocket design demo', function() {
         })
         cy.viewport(1000, 660)
 
-        cy.get('@rocketCompute').should('not.have.been.called')
+        cy.get('@rocketCompute').its('calls').should('have.length', 0)
         // the demo doesn't replace the rocket being designed
         cy.window().then(win => expect(win.localStorage.getItem('meteor-rocket-design')).to.equal(null))
     })
