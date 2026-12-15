@@ -150,10 +150,10 @@ class RocketServiceTest {
         RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 40, 250, 400,
                 List.of(new ThrustPoint(0, 0), new ThrustPoint(0.05, 1200), new ThrustPoint(1.0, 1000), new ThrustPoint(1.2, 0))));
         RocketComputationRequest bluntNose = new RocketComputationRequest(
-                new NoseCone(NoseConeShape.OGIVE, 40, rocket.noseCone().massInGram()),
+                new NoseCone(NoseConeShape.CONICAL, 40, rocket.noseCone().massInGram()),
                 rocket.bodyTube(), rocket.fins(), rocket.masses(), rocket.motor(), rocket.flight());
 
-        // same subsonic Cd: the blunt nose cone only adds wave drag above Mach 0.8
+        // same entered Cd: the blunt conical nose cone adds more wave drag in transonic and supersonic flight
         assertThat(rocketService.compute(bluntNose).flight().maxVelocity())
                 .isLessThan(rocketService.compute(rocket).flight().maxVelocity());
     }

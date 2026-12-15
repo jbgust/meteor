@@ -72,7 +72,7 @@ class OpenRocketQualificationTest {
     @BeforeAll
     static void computeHorizon() throws IOException {
         RocketService rocketService = new RocketService(new StabilityCalculator(), new FlightSimulator());
-        response = rocketService.compute(horizonMeteorF54());
+        response = rocketService.compute(horizon("/openrocket/meteor-v3-f54.eng"));
     }
 
     @Test
@@ -118,12 +118,12 @@ class OpenRocketQualificationTest {
     }
 
     /**
-     * Horizon as described in the .ork file. The two OpenRocket body tubes (carbon tube 700 mm, 291 g and
-     * fin can 110 mm, 87 g) are one 810 mm tube here: their masses are point masses at their own CG
+     * Horizon as described in the .ork file, with the motor of a RASP file of the test resources.
+     * The two OpenRocket body tubes (carbon tube 700 mm, 291 g and fin can 110 mm, 87 g) are one 810 mm tube here: their masses are point masses at their own CG
      * so that the CG is the same as in OpenRocket.
      */
-    private static RocketComputationRequest horizonMeteorF54() throws IOException {
-        RocketMotor motor = readRaspMotor("/openrocket/meteor-v3-f54.eng");
+    static RocketComputationRequest horizon(String motorResource) throws IOException {
+        RocketMotor motor = readRaspMotor(motorResource);
         double burnTime = motor.thrustCurve().getLast().timeInSecond();
         return new RocketComputationRequest(
                 new NoseCone(NoseConeShape.OGIVE, 100, 25),

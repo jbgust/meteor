@@ -517,7 +517,7 @@ export default {
         flight: {
             railLengthInMeter: 'Length of the launch rail or rod: the rocket is guided until it leaves it.',
             launchAltitudeInMeter: 'Altitude of the launch site, for the air density (ISA standard atmosphere).',
-            dragCoefficient: 'Subsonic drag coefficient of the rocket. Usually 0.4 to 0.6: OpenRocket gives it for your rocket. Above Mach 0.8, the drag rise is added automatically.',
+            dragCoefficient: 'Drag coefficient of the rocket at low speed (Mach 0.3). Usually 0.4 to 0.6: OpenRocket gives it for your rocket. Above, its variation with the Mach number is added automatically.',
             parachuteDiameter: 'Empty when there is no parachute.',
             parachuteDragCoefficient: 'About 0.8 for a round parachute.',
             ejectionDelayInSecond: 'Delay before the deployment of the parachute. Empty: deployment at apogee.',
@@ -538,7 +538,7 @@ export default {
         model: {
             stability: 'Stability: Barrowman equations for the nose cone and the fins (the body tube has no normal force), at zero angle of attack.',
             flight: 'Flight: vertical simulation with one degree of freedom, Runge-Kutta 4 integration, ISA standard atmosphere, propellant mass consumed in proportion to the impulse.',
-            drag: 'Drag: the drag coefficient entered up to Mach 0.8, then increased by the nose cone wave drag, the base drag variation and the fin pressure drag (thickness and cross section) in transonic and supersonic flight (methods of the OpenRocket documentation).',
+            drag: 'Drag: the drag coefficient entered up to Mach 0.3, then its variation with the Mach number computed as in OpenRocket: nose cone wave drag, base drag, fin pressure drag (thickness and cross section) and skin friction decrease.',
             limits: 'Not simulated: wind, angle of attack, rocket attitude, supersonic stability. Check your rocket with a dedicated tool before flying.',
             qualificationTitle: 'Comparison with OpenRocket',
             qualification: 'The algorithms are checked against an OpenRocket simulation of the Horizon rocket with the METEOR V3 F54 motor (the rocket of the demo): the results are within a few percent.',
@@ -741,7 +741,7 @@ export default {
         hints: {
             sweepLength: 'Between root and tip leading edges',
             finsMass: 'All the fins',
-            finThickness: 'Empty: fin drag above Mach 0.8 not computed',
+            finThickness: 'Empty: fin drag at high speed not computed',
             dryMass: 'Casing, nozzle, closures',
             dragCoefficient: 'Usually 0.4 to 0.6',
             parachuteDiameter: 'Empty: no parachute',

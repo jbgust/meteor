@@ -2,119 +2,102 @@ package com.rocketmotordesign.rocket.service;
 
 import com.rocketmotordesign.rocket.request.FinCrossSection;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.FinSet;
+import com.rocketmotordesign.rocket.request.RocketComputationRequest.NoseCone;
 
 /**
  * Drag coefficient of the rocket as a function of the Mach number.
  * <p>
- * The drag coefficient entered by the user is the subsonic one, nearly constant up to Mach 0.8.
- * Above Mach 0.8, the drag rise of the transonic and supersonic regions is added, with the methods of
- * the OpenRocket technical documentation (S. Niskanen, 2009, section 3.4):
+ * The drag coefficient entered by the user is the one at low speed, up to Mach 0.3 (the Cd given by OpenRocket).
+ * Above Mach 0.3, the variation of each drag component relative to Mach 0.3 is added, as computed by
+ * OpenRocket (technical documentation of S. Niskanen, 2009, section 3.4, and OpenRocket 23.09):
  * <ul>
- *     <li>nose cone pressure (wave) drag, computed for a cone with the same length and diameter
- *     (the drag of ogive and parabolic noses is close to the one of the cone with the same fineness ratio);</li>
+ *     <li>nose cone pressure (wave) drag, tabulated from OpenRocket by shape and fineness ratio
+ *     ({@link NoseConeWaveDrag});</li>
  *     <li>base drag, whose rise near Mach 1 is followed by a decrease in supersonic flight;</li>
  *     <li>fin pressure drag when the fin thickness is known: leading edge pressure drag and trailing edge
- *     base drag, which depend on the fin cross section.</li>
+ *     base drag, which depend on the fin cross section;</li>
+ *     <li>skin friction, which decreases with the Mach number (compressibility of a rough surface). The skin
+ *     friction at Mach 0.3 is the entered Cd minus the pressure and base drag computed at Mach 0.3.</li>
  * </ul>
- * Skin friction compressibility is not taken into account. When the fin thickness is unknown, the fin wave
- * drag is missing: the drag coefficient is then never lower than the subsonic one, even when the base drag
- * decreases at high Mach numbers.
+ * When the fin thickness is unknown, the fin wave drag is missing: the drag coefficient is then never lower than the
+ * entered one, to stay conservative.
  */
 public final class DragModel {
 
-    static final double SUBSONIC_LIMIT_MACH = 0.8;
-    private static final double GAMMA = 1.4;
-    private static final double TRANSONIC_END_MACH = 1.3;
+    static final double REFERENCE_MACH = 0.3;
+    private static final double FRICTION_SUBSONIC_LIMIT_MACH = 0.9;
+    private static final double FRICTION_SUPERSONIC_LIMIT_MACH = 1.1;
 
-    private final double subsonicDragCoefficient;
+    private final double enteredDragCoefficient;
     private final boolean machEffects;
-    private final double sinNoseAngle;
-    private final double noseDragAtMach0;
-    private final double noseDragAtMach1;
-    private final double noseDragSlopeAtMach1;
-    private final double noseSubsonicExponent;
+    private final NoseCone noseCone;
+    private final double finenessRatio;
     private final Fins fins;
-    private final double machEffectsAtSubsonicLimit;
+    private final double referenceFriction;
+    private final double pressureAndBaseDragAtReferenceMach;
 
-    private DragModel(double subsonicDragCoefficient, boolean machEffects, double noseLength, double diameter, Fins fins) {
-        this.subsonicDragCoefficient = subsonicDragCoefficient;
+    private DragModel(double enteredDragCoefficient, boolean machEffects, NoseCone noseCone, double diameter, Fins fins) {
+        this.enteredDragCoefficient = enteredDragCoefficient;
         this.machEffects = machEffects;
+        this.noseCone = noseCone;
+        this.finenessRatio = noseCone != null ? noseCone.length() / diameter : 0;
         this.fins = fins;
-        sinNoseAngle = Math.sin(Math.atan(diameter / 2 / noseLength));
-        noseDragAtMach0 = 0.8 * sinNoseAngle * sinNoseAngle;
-        noseDragAtMach1 = sinNoseAngle;
-        noseDragSlopeAtMach1 = 4 / (GAMMA + 1) * (1 - 0.5 * noseDragAtMach1);
-        noseSubsonicExponent = noseDragSlopeAtMach1 / (noseDragAtMach1 - noseDragAtMach0);
-        machEffectsAtSubsonicLimit = machEffects(SUBSONIC_LIMIT_MACH);
+        pressureAndBaseDragAtReferenceMach = machEffects ? pressureAndBaseDrag(REFERENCE_MACH) : 0;
+        referenceFriction = Math.max(enteredDragCoefficient - pressureAndBaseDragAtReferenceMach, 0);
     }
 
     /**
      * @return a drag coefficient that doesn't depend on the Mach number
      */
     public static DragModel constant(double dragCoefficient) {
-        return new DragModel(dragCoefficient, false, 1, 1, null);
+        return new DragModel(dragCoefficient, false, null, 1, null);
     }
 
     /**
-     * Drag rise of the nose cone and of the base only, the fin thickness being unknown.
-     *
-     * @param subsonicDragCoefficient drag coefficient below Mach 0.8
-     * @param noseLength nose cone length in mm
+     * @param enteredDragCoefficient drag coefficient up to Mach 0.3
+     * @param noseCone nose cone, length in mm
      * @param diameter body tube diameter in mm
+     * @param finSet fins in mm, null when unknown: their drag is added when their thickness is known
      */
-    public static DragModel withMachEffects(double subsonicDragCoefficient, double noseLength, double diameter) {
-        return new DragModel(subsonicDragCoefficient, true, noseLength, diameter, null);
-    }
-
-    /**
-     * @param subsonicDragCoefficient drag coefficient below Mach 0.8
-     * @param noseLength nose cone length in mm
-     * @param diameter body tube diameter in mm
-     * @param finSet fins in mm: their drag rise is added when their thickness is known
-     */
-    public static DragModel withMachEffects(double subsonicDragCoefficient, double noseLength, double diameter,
+    public static DragModel withMachEffects(double enteredDragCoefficient, NoseCone noseCone, double diameter,
                                             FinSet finSet) {
         Fins fins = finSet != null && finSet.thickness() != null ? new Fins(finSet, diameter) : null;
-        return new DragModel(subsonicDragCoefficient, true, noseLength, diameter, fins);
+        return new DragModel(enteredDragCoefficient, true, noseCone, diameter, fins);
     }
 
     public double dragCoefficient(double mach) {
-        if (!machEffects || mach <= SUBSONIC_LIMIT_MACH) {
-            return subsonicDragCoefficient;
+        if (!machEffects || mach <= REFERENCE_MACH) {
+            return enteredDragCoefficient;
         }
-        double dragRise = machEffects(mach) - machEffectsAtSubsonicLimit;
+        double variation = pressureAndBaseDrag(mach) - pressureAndBaseDragAtReferenceMach
+                + referenceFriction * (frictionFactor(mach) / frictionFactor(REFERENCE_MACH) - 1);
         if (fins == null) {
-            return subsonicDragCoefficient + Math.max(dragRise, 0);
+            return enteredDragCoefficient + Math.max(variation, 0);
         }
-        return Math.max(subsonicDragCoefficient + dragRise, 0);
+        return Math.max(enteredDragCoefficient + variation, 0);
     }
 
-    private double machEffects(double mach) {
-        return noseDrag(mach) + baseDrag(mach) + (fins != null ? fins.pressureDrag(mach) : 0);
+    private double pressureAndBaseDrag(double mach) {
+        return NoseConeWaveDrag.dragCoefficient(noseCone.shape(), finenessRatio, mach)
+                + baseDrag(mach)
+                + (fins != null ? fins.pressureDrag(mach) : 0);
     }
 
     /**
-     * Nose cone pressure drag (Niskanen 3.4.2, conical nose): power law in subsonic flight, cubic
-     * interpolation between Mach 1 and 1.3, then supersonic formula.
+     * Compressibility correction of the skin friction of a rough surface (Niskanen 3.4.1), linearly interpolated
+     * between Mach 0.9 and 1.1 as in OpenRocket.
      */
-    private double noseDrag(double mach) {
-        if (mach <= 1) {
-            return (noseDragAtMach1 - noseDragAtMach0) * Math.pow(mach, noseSubsonicExponent) + noseDragAtMach0;
+    private static double frictionFactor(double mach) {
+        if (mach <= FRICTION_SUBSONIC_LIMIT_MACH) {
+            return 1 - 0.1 * mach * mach;
         }
-        if (mach >= TRANSONIC_END_MACH) {
-            return supersonicNoseDrag(mach);
+        if (mach >= FRICTION_SUPERSONIC_LIMIT_MACH) {
+            return 1 / (1 + 0.18 * mach * mach);
         }
-        return hermite(mach, 1, TRANSONIC_END_MACH,
-                noseDragAtMach1, noseDragSlopeAtMach1,
-                supersonicNoseDrag(TRANSONIC_END_MACH), supersonicNoseDragSlope(TRANSONIC_END_MACH));
-    }
-
-    private double supersonicNoseDrag(double mach) {
-        return 2.1 * sinNoseAngle * sinNoseAngle + 0.5 * sinNoseAngle / Math.sqrt(mach * mach - 1);
-    }
-
-    private double supersonicNoseDragSlope(double mach) {
-        return -0.5 * sinNoseAngle * mach / Math.pow(mach * mach - 1, 1.5);
+        double subsonic = frictionFactor(FRICTION_SUBSONIC_LIMIT_MACH);
+        double supersonic = frictionFactor(FRICTION_SUPERSONIC_LIMIT_MACH);
+        double ratio = (mach - FRICTION_SUBSONIC_LIMIT_MACH) / (FRICTION_SUPERSONIC_LIMIT_MACH - FRICTION_SUBSONIC_LIMIT_MACH);
+        return subsonic + (supersonic - subsonic) * ratio;
     }
 
     /**
@@ -145,20 +128,6 @@ public final class DragModel {
             return 1 - 1.785 * (mach - 0.9);
         }
         return 1.214 - 0.502 / Math.pow(mach, 2) + 0.1095 / Math.pow(mach, 4);
-    }
-
-    /**
-     * Cubic Hermite interpolation between (x0, y0) with slope d0 and (x1, y1) with slope d1.
-     */
-    private static double hermite(double x, double x0, double x1, double y0, double d0, double y1, double d1) {
-        double width = x1 - x0;
-        double t = (x - x0) / width;
-        double t2 = t * t;
-        double t3 = t2 * t;
-        return (2 * t3 - 3 * t2 + 1) * y0
-                + (t3 - 2 * t2 + t) * width * d0
-                + (-2 * t3 + 3 * t2) * y1
-                + (t3 - t2) * width * d1;
     }
 
     /**

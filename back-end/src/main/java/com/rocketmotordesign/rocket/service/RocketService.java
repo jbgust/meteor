@@ -26,7 +26,7 @@ public class RocketService {
     static final double MIN_RAIL_EXIT_VELOCITY = 15;
     static final double MAX_DEPLOYMENT_VELOCITY = 20;
     static final double MAX_LANDING_VELOCITY = 7;
-    static final double MAX_SUBSONIC_MACH = DragModel.SUBSONIC_LIMIT_MACH;
+    static final double MAX_SUBSONIC_MACH = 0.8;
     static final double SONIC_MACH = 1;
     static final int MAX_THRUST_POINTS = 5000;
     private static final double MAX_LENGTH = 10000;
@@ -63,7 +63,7 @@ public class RocketService {
                 new FlightSimulator.Motor(rocket.motor().thrustCurve(), rocket.motor().propellantMassInGram() / 1000),
                 stability.liftoffMassInGram() / 1000,
                 referenceArea,
-                DragModel.withMachEffects(flight.dragCoefficient(), rocket.noseCone().length(), rocket.bodyTube().diameter(),
+                DragModel.withMachEffects(flight.dragCoefficient(), rocket.noseCone(), rocket.bodyTube().diameter(),
                         rocket.fins()),
                 flight.railLengthInMeter(),
                 flight.launchAltitudeInMeter(),

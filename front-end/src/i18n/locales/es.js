@@ -515,7 +515,7 @@ export default {
         flight: {
             railLengthInMeter: 'Longitud de la rampa o varilla de lanzamiento: el cohete va guiado hasta que la abandona.',
             launchAltitudeInMeter: 'Altitud del sitio de lanzamiento, para la densidad del aire (atmósfera estándar ISA).',
-            dragCoefficient: 'Coeficiente de arrastre subsónico del cohete. Normalmente de 0,4 a 0,6: OpenRocket lo da para tu cohete. Por encima de Mach 0,8, el aumento del arrastre se añade automáticamente.',
+            dragCoefficient: 'Coeficiente de arrastre del cohete a baja velocidad (Mach 0,3). Normalmente de 0,4 a 0,6: OpenRocket lo da para tu cohete. Por encima, su variación con el Mach se añade automáticamente.',
             parachuteDiameter: 'Vacío si no hay paracaídas.',
             parachuteDragCoefficient: 'Alrededor de 0,8 para un paracaídas redondo.',
             ejectionDelayInSecond: 'Retardo antes de la apertura del paracaídas. Vacío: apertura en el apogeo.',
@@ -536,7 +536,7 @@ export default {
         model: {
             stability: 'Estabilidad: ecuaciones de Barrowman para la ojiva y las aletas (el tubo no genera sustentación), con ángulo de ataque nulo.',
             flight: 'Vuelo: simulación vertical con un grado de libertad, integración Runge-Kutta 4, atmósfera estándar ISA, masa de propelente consumida en proporción al impulso.',
-            drag: 'Arrastre: el coeficiente de arrastre introducido hasta Mach 0,8, aumentado después por el arrastre de onda de la ojiva, la variación del arrastre de base y el arrastre de presión de las aletas (espesor y perfil) en régimen transónico y supersónico (métodos de la documentación de OpenRocket).',
+            drag: 'Arrastre: el coeficiente de arrastre introducido hasta Mach 0,3, y después su variación con el Mach calculada como en OpenRocket: arrastre de onda de la ojiva, arrastre de base, arrastre de presión de las aletas (espesor y perfil) y disminución de la fricción.',
             limits: 'No se simulan: viento, ángulo de ataque, orientación del cohete, estabilidad supersónica. Comprueba tu cohete con una herramienta específica antes de volar.',
             qualificationTitle: 'Comparación con OpenRocket',
             qualification: 'Los algoritmos se comprueban frente a una simulación de OpenRocket del cohete Horizon con el motor METEOR V3 F54 (el cohete de la demo): los resultados difieren en pocos puntos porcentuales.',
@@ -739,7 +739,7 @@ export default {
         hints: {
             sweepLength: 'Entre los bordes de ataque de raíz y punta',
             finsMass: 'Todas las aletas',
-            finThickness: 'Vacío: arrastre de las aletas por encima de Mach 0,8 no calculado',
+            finThickness: 'Vacío: arrastre de las aletas a alta velocidad no calculado',
             dryMass: 'Carcasa, tobera, cierres',
             dragCoefficient: 'Normalmente 0,4 a 0,6',
             parachuteDiameter: 'Vacío: sin paracaídas',

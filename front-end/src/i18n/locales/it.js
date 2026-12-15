@@ -515,7 +515,7 @@ export default {
         flight: {
             railLengthInMeter: 'Lunghezza della rampa o dell\'asta di lancio: il razzo è guidato finché non la lascia.',
             launchAltitudeInMeter: 'Altitudine del sito di lancio, per la densità dell\'aria (atmosfera standard ISA).',
-            dragCoefficient: 'Coefficiente di resistenza subsonico del razzo. Di solito da 0,4 a 0,6: OpenRocket lo fornisce per il tuo razzo. Oltre Mach 0,8, l\'aumento della resistenza viene aggiunto automaticamente.',
+            dragCoefficient: 'Coefficiente di resistenza del razzo a bassa velocità (Mach 0,3). Di solito da 0,4 a 0,6: OpenRocket lo fornisce per il tuo razzo. Oltre, la sua variazione con il Mach viene aggiunta automaticamente.',
             parachuteDiameter: 'Vuoto se non c\'è paracadute.',
             parachuteDragCoefficient: 'Circa 0,8 per un paracadute rotondo.',
             ejectionDelayInSecond: 'Ritardo prima dell\'apertura del paracadute. Vuoto: apertura all\'apogeo.',
@@ -536,7 +536,7 @@ export default {
         model: {
             stability: 'Stabilità: equazioni di Barrowman per l\'ogiva e le alette (il tubo non genera portanza), con angolo di attacco nullo.',
             flight: 'Volo: simulazione verticale a un grado di libertà, integrazione Runge-Kutta 4, atmosfera standard ISA, massa di propellente consumata in proporzione all\'impulso.',
-            drag: 'Resistenza: il coefficiente di resistenza inserito fino a Mach 0,8, poi aumentato dalla resistenza d\'onda dell\'ogiva, dalla variazione della resistenza di base e dalla resistenza di pressione delle alette (spessore e profilo) in regime transonico e supersonico (metodi della documentazione di OpenRocket).',
+            drag: 'Resistenza: il coefficiente di resistenza inserito fino a Mach 0,3, poi la sua variazione con il Mach calcolata come in OpenRocket: resistenza d\'onda dell\'ogiva, resistenza di base, resistenza di pressione delle alette (spessore e profilo) e diminuzione dell\'attrito.',
             limits: 'Non simulati: vento, angolo di attacco, assetto del razzo, stabilità supersonica. Verifica il razzo con uno strumento dedicato prima di volare.',
             qualificationTitle: 'Confronto con OpenRocket',
             qualification: 'Gli algoritmi sono verificati rispetto a una simulazione OpenRocket del razzo Horizon con il motore METEOR V3 F54 (il razzo della demo): i risultati differiscono di pochi punti percentuali.',
@@ -739,7 +739,7 @@ export default {
         hints: {
             sweepLength: 'Tra i bordi d\'attacco di radice ed estremità',
             finsMass: 'Tutte le alette',
-            finThickness: 'Vuoto: resistenza delle alette oltre Mach 0,8 non calcolata',
+            finThickness: 'Vuoto: resistenza delle alette ad alta velocità non calcolata',
             dryMass: 'Involucro, ugello, chiusure',
             dragCoefficient: 'Di solito da 0,4 a 0,6',
             parachuteDiameter: 'Vuoto: nessun paracadute',

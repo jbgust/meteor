@@ -515,7 +515,7 @@ export default {
         flight: {
             railLengthInMeter: 'Longueur de la rampe ou de la tige de lancement : la fusée est guidée jusqu\'à ce qu\'elle la quitte.',
             launchAltitudeInMeter: 'Altitude du site de lancement, pour la masse volumique de l\'air (atmosphère standard ISA).',
-            dragCoefficient: 'Coefficient de traînée subsonique de la fusée. Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée. Au-delà de Mach 0,8, la hausse de traînée est ajoutée automatiquement.',
+            dragCoefficient: 'Coefficient de traînée de la fusée à basse vitesse (Mach 0,3). Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée. Au-delà, sa variation avec le Mach est ajoutée automatiquement.',
             parachuteDiameter: 'Vide s\'il n\'y a pas de parachute.',
             parachuteDragCoefficient: 'Environ 0,8 pour un parachute rond.',
             ejectionDelayInSecond: 'Délai avant le déploiement du parachute. Vide : déploiement à l\'apogée.',
@@ -536,7 +536,7 @@ export default {
         model: {
             stability: 'Stabilité : équations de Barrowman pour l\'ogive et les ailerons (le tube ne crée pas de portance), à incidence nulle.',
             flight: 'Vol : simulation verticale à un degré de liberté, intégration Runge-Kutta 4, atmosphère standard ISA, masse de propergol consommée proportionnellement à l\'impulsion.',
-            drag: 'Traînée : le coefficient de traînée saisi jusqu\'à Mach 0,8, puis augmenté de la traînée d\'onde de l\'ogive, de la variation de la traînée de culot et de la traînée de pression des ailerons (épaisseur et profil) en transsonique et supersonique (méthodes de la documentation d\'OpenRocket).',
+            drag: 'Traînée : le coefficient de traînée saisi jusqu\'à Mach 0,3, puis sa variation avec le Mach calculée comme dans OpenRocket : traînée d\'onde de l\'ogive, traînée de culot, traînée de pression des ailerons (épaisseur et profil) et baisse du frottement.',
             limits: 'Non simulés : vent, incidence, orientation de la fusée, stabilité en supersonique. Vérifiez votre fusée avec un outil dédié avant de voler.',
             qualificationTitle: 'Comparaison avec OpenRocket',
             qualification: 'Les algorithmes sont vérifiés par rapport à une simulation OpenRocket de la fusée Horizon avec le moteur METEOR V3 F54 (la fusée de la démo) : les résultats sont à quelques pour cent près.',
@@ -739,7 +739,7 @@ export default {
         hints: {
             sweepLength: 'Entre les bords d\'attaque emplanture et saumon',
             finsMass: 'Tous les ailerons',
-            finThickness: 'Vide : traînée des ailerons au-delà de Mach 0,8 non calculée',
+            finThickness: 'Vide : traînée des ailerons à grande vitesse non calculée',
             dryMass: 'Corps, tuyère, bouchons',
             dragCoefficient: 'Généralement 0,4 à 0,6',
             parachuteDiameter: 'Vide : pas de parachute',
