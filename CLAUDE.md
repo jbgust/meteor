@@ -16,6 +16,16 @@
   passer l'identité avec `git -c user.name=... -c user.email=...`.
 - Terminer le message de commit par la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
+## Secrets (Terraform, Cloudflare, AWS, CI)
+
+- Les informations de déploiement et leur emplacement sont décrits dans `SERVERLESS.md` (section « Déploiement
+  S3 + CloudFront ») et `docs/DEPLOY-AWS.md`. Les secrets (jeton Cloudflare, accès AWS, état Terraform) restent dans
+  `infra/.env.local`, `~/.aws/` ou le bucket d'état, jamais dans un fichier suivi.
+- Ne jamais afficher un secret (`cat`, `echo`, `env`, `terraform output`), ni l'écrire dans un commit, une PR, une
+  issue, le wiki ou une sortie de CI. Ne jamais demander à l'utilisateur de le coller dans le chat.
+- Avant un commit touchant `infra/` ou `.circleci/` : relire `git diff --cached` et lancer
+  `git grep -nIE "AKIA|BEGIN .*PRIVATE KEY|CLOUDFLARE_API_TOKEN=."`.
+
 ## Structure
 
 - `front-end/` : l'application (Vue + Vite, ex-dépôt `meteor`), sans back-end : les données sont enregistrées

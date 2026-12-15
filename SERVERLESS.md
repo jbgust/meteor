@@ -125,10 +125,71 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   test, un tag `v*` la production. Mise en place AWS et Cloudflare : `docs/DEPLOY-AWS.md`.
 - Les skills `start-app` et `stop-app` ne lancent plus que Vite, `run-all-tests` n'a plus d'étape back-end.
 
+## Déploiement S3 + CloudFront : informations à fournir (Terraform, Cloudflare, CI)
+
+Cible : le build (`front-end/dist/`) dans un bucket S3 **privé**, servi par **CloudFront** (OAC, HTTPS, certificat
+ACM en **us-east-1**). **Cloudflare ne gère que le DNS** : un CNAME en « DNS only » (nuage gris) vers la
+distribution, et les CNAME de validation du certificat ACM. Pas de proxy, pas de R2, pas de Pages.
+
+Deux façons de créer l'infrastructure : à la main dans les consoles AWS et Cloudflare, en suivant
+`docs/DEPLOY-AWS.md`, ou en Terraform comme décrit ci-dessous (pas encore écrit). Le pipeline est le même dans les
+deux cas.
+
+L'infrastructure est décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
+local** par l'utilisateur ou par Claude. CircleCI ne fait que déposer les fichiers (`aws s3 sync`) et invalider le
+cache CloudFront : il n'a besoin d'aucun jeton Cloudflare.
+
+### Ce qu'il faut à Claude
+
+| Information | Secret ? | Où la mettre |
+|---|---|---|
+| Compte AWS (id) et région du bucket | non | `infra/terraform/env/<env>.tfvars` (commité) |
+| Domaine et sous-domaines (`ci-meteor.<domaine>`, `meteor.<domaine>`) | non | `env/<env>.tfvars` |
+| Noms des buckets du site (test, prod) | non | `env/<env>.tfvars` |
+| Bucket de l'état Terraform (versionné, privé) | non | `env/<env>.s3.tfbackend` (commité) |
+| Identifiant de la zone Cloudflare | non | `env/<env>.tfvars` |
+| Identifiants de l'organisation et du projet CircleCI (pour l'OIDC) | non | `env/<env>.tfvars` |
+| Accès AWS pour Terraform (profil SSO ou clés d'un utilisateur dédié) | **oui** | `~/.aws/` de la machine, et `AWS_PROFILE` dans `infra/.env.local` |
+| Jeton d'API Cloudflare (droit « Zone > DNS > Edit » sur cette zone seulement) | **oui** | `CLOUDFLARE_API_TOKEN` dans `infra/.env.local` |
+| État Terraform (`*.tfstate`, peut contenir des valeurs sensibles) | **oui** | bucket d'état S3 uniquement |
+
+`infra/.env.local` n'est pas suivi par git (voir `.gitignore`). Il ressemble à :
+
+```sh
+export AWS_PROFILE=meteor
+export CLOUDFLARE_API_TOKEN=...   # à remplir sur la machine, jamais dans le chat
+```
+
+Claude le charge avec `set -a; . infra/.env.local; set +a` avant `terraform plan` ou `apply`. Il ne l'affiche
+jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output` d'une valeur sensible).
+
+### CircleCI
+
+- Accès AWS par **OIDC** : un rôle IAM que seul ce projet peut assumer (`sts:AssumeRoleWithWebIdentity`, `aud` =
+  id de l'organisation, `sub` limité au projet, et aux tags `v*` pour la production). Aucune clé AWS dans CircleCI.
+- Deux contextes, `meteor-test` et `meteor-prod`, avec des valeurs non secrètes, données par `terraform output` :
+  `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`.
+- Les anciennes variables du projet (compte de test, SSH vers open-sky.fr) ne servent plus : le déploiement Ansible
+  est retiré, elles sont à supprimer.
+
+### Ne rien publier sur GitHub
+
+- Ne jamais commiter : `infra/.env.local`, `*.local.tfvars`, `*.tfstate*`, `*.tfplan`, `.terraform/`,
+  `crash.log` (tous dans `.gitignore`).
+- Ne jamais écrire une valeur secrète dans un fichier suivi, un message de commit, une PR, une issue, le wiki ou une
+  sortie de CI.
+- Avant chaque commit touchant `infra/` ou `.circleci/` : relire `git diff --cached` et lancer
+  `git grep -nIE "AKIA|BEGIN .*PRIVATE KEY|CLOUDFLARE_API_TOKEN=."`. Rien ne doit sortir.
+- Un secret publié par erreur se **révoque** (jeton Cloudflare, clé AWS), on ne se contente pas de le retirer : il
+  reste dans l'historique git.
+- `front-end/cypress.env.json` (identifiants de l'ancien compte de test) est retiré du dépôt et ignoré. Ces
+  identifiants sont dans l'historique : les changer s'ils servent encore.
+
 ## Ce qui reste à faire
 
-- **Mettre en place AWS et Cloudflare** en suivant `docs/DEPLOY-AWS.md`, puis créer les contextes CircleCI
-  `meteor-test` et `meteor-prod`. Tant qu'ils n'existent pas, les jobs de déploiement échouent.
+- **Mettre en place AWS et Cloudflare**, à la main avec `docs/DEPLOY-AWS.md` ou en Terraform (`infra/terraform/`,
+  à écrire), puis créer les contextes CircleCI `meteor-test` et `meteor-prod`. Tant qu'ils n'existent pas, les jobs
+  de déploiement échouent.
 - **`.vscode/launch.json` et `docker-claude-code/`** (travail de l'utilisateur, non modifié) : ils lancent encore
   le back-end ou sa base MySQL, et passent `VITE_METEOR_BACKEND_BASE_URL`. Sans effet sur l'application.
 

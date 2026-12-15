@@ -104,7 +104,7 @@ export default {
             propellant: { title: 'Qualsiasi propellente', text: 'Compatibile con qualsiasi propellente solido' },
             grains: { title: 'Diverse configurazioni di grano', text: 'C slot, end burner, finocyl, cilindro cavo, moon burner, rod and tube, stella' },
             easy: { title: 'Facile da usare', text: 'Compila il modulo, invia, leggi la curva di spinta.' },
-            save: { title: 'Salva il tuo lavoro', text: 'Conserva i tuoi motori e propellenti personalizzati nel tuo browser ed esportali in un file.' },
+            save: { title: 'Salva il tuo lavoro', text: 'I tuoi motori, propellenti personalizzati e razzi restano nel tuo browser: esportali in un file per conservarli.' },
             nozzle: { title: 'Ugello ottimale', text: 'Per impostazione predefinita Meteor calcola il miglior rapporto di espansione dell\'ugello' },
             advanced: { title: 'Configurazione avanzata', text: 'Regola il modello di calcolo con una configurazione avanzata' },
             dimensioning: { title: 'Dimensionamento dell\'ugello', text: 'Ottieni le lunghezze del convergente e del divergente del tuo ugello.' }
@@ -355,7 +355,6 @@ export default {
         useComplexBurnRate: 'Usa coefficienti di combustione ed esponenti di pressione per intervallo',
         burnRateCoefficient: 'Coefficiente di velocità di combustione',
         pressureExponent: 'Esponente di pressione',
-        burnRateHint: 'In unità SI: il valore è diverso in unità imperiali',
         setChamberTemperature: 'Imposta la temperatura della camera',
         cstar: 'C*',
         chamberTemperature: 'Temperatura della camera',
@@ -427,7 +426,7 @@ export default {
             builtIn: 'Propellenti forniti, con i dati di velocità di combustione di Richard Nakka:',
             customTitle: 'Propellenti personalizzati',
             custom: 'Con Gestisci i propellenti, crea il tuo propellente: densità, rapporto dei calori specifici, massa molare (prova 45 se non la conosci), temperatura di camera o C*, coefficiente di velocità di combustione ed esponente di pressione. Sono salvati in questo browser.',
-            burnRate: 'Quando la legge di velocità di combustione cambia con la pressione, usa la velocità di combustione complessa: un coefficiente e un esponente di pressione per ogni intervallo di pressione. Gli intervalli non devono sovrapporsi e devono coprire tutte le pressioni raggiunte nella camera, altrimenti il calcolo fallisce. Inserisci il coefficiente di velocità di combustione in unità SI: il suo valore è diverso in unità imperiali.'
+            burnRate: 'Quando la legge di velocità di combustione cambia con la pressione, usa la velocità di combustione complessa: un coefficiente e un esponente di pressione per ogni intervallo di pressione. Gli intervalli non devono sovrapporsi e devono coprire tutte le pressioni raggiunte nella camera, altrimenti il calcolo fallisce.'
         },
         grains: {
             intro: 'Il grano è composto da uno o più segmenti della stessa forma, posti nella camera di combustione. La loro lunghezza totale non deve superare la lunghezza della camera.',
@@ -486,8 +485,7 @@ export default {
         },
         save: {
             storage: 'I tuoi motori e i tuoi propellenti personalizzati sono salvati in questo browser. Dalla pagina Backup, esportali in un file per conservarne una copia o per aprirli su un altro computer, importandovi il file.',
-            actions: 'La barra degli strumenti crea un nuovo motore, duplica, apre e salva il motore corrente. Ripristina la configurazione precedente riporta il motore del calcolo precedente.',
-            units: 'METEOR usa solo unità metriche. Un motore salvato in unità imperiali viene convertito quando lo importi dalla pagina Backup.'
+            actions: 'La barra degli strumenti crea un nuovo motore, duplica, apre e salva il motore corrente. Ripristina la configurazione precedente riporta il motore del calcolo precedente.'
         },
         rasp: {
             intro: 'L\'esportazione RASP salva la curva di spinta del motore in un file .eng, usato da altre applicazioni come <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulatore di razzi gratuito.',

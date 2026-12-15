@@ -104,7 +104,7 @@ export default {
             propellant: { title: 'Cualquier propelente', text: 'Compatible con cualquier propelente sólido' },
             grains: { title: 'Varias configuraciones de grano', text: 'C slot, end burner, finocyl, cilindro hueco, moon burner, rod and tube, estrella' },
             easy: { title: 'Fácil de usar', text: 'Rellena el formulario, envíalo y lee la curva de empuje.' },
-            save: { title: 'Guarda tu trabajo', text: 'Conserva tus motores y propelentes personalizados en tu navegador y expórtalos a un archivo.' },
+            save: { title: 'Guarda tu trabajo', text: 'Tus motores, propelentes personalizados y cohetes se quedan en tu navegador: expórtalos a un archivo para conservarlos.' },
             nozzle: { title: 'Tobera óptima', text: 'Por defecto, Meteor calcula la mejor relación de expansión de la tobera' },
             advanced: { title: 'Configuración avanzada', text: 'Ajusta el modelo de cálculo con una configuración avanzada' },
             dimensioning: { title: 'Dimensionado de la tobera', text: 'Obtén las longitudes del convergente y del divergente de tu tobera.' }
@@ -355,7 +355,6 @@ export default {
         useComplexBurnRate: 'Usar coeficientes de combustión y exponentes de presión por intervalo',
         burnRateCoefficient: 'Coeficiente de velocidad de combustión',
         pressureExponent: 'Exponente de presión',
-        burnRateHint: 'En unidades SI: el valor es distinto en unidades imperiales',
         setChamberTemperature: 'Indicar la temperatura de la cámara',
         cstar: 'C*',
         chamberTemperature: 'Temperatura de la cámara',
@@ -427,7 +426,7 @@ export default {
             builtIn: 'Propelentes incluidos, con los datos de velocidad de combustión de Richard Nakka:',
             customTitle: 'Propelentes personalizados',
             custom: 'Con Gestionar propelentes, crea tu propio propelente: densidad, relación de calores específicos, masa molar (prueba 45 si no la conoces), temperatura de cámara o C*, coeficiente de velocidad de combustión y exponente de presión. Se guardan en este navegador.',
-            burnRate: 'Cuando la ley de velocidad de combustión cambia con la presión, usa la velocidad de combustión compleja: un coeficiente y un exponente de presión por intervalo de presión. Los intervalos no deben solaparse y deben cubrir todas las presiones alcanzadas en la cámara; si no, el cálculo falla. Introduce el coeficiente de velocidad de combustión en unidades SI: su valor es distinto en unidades imperiales.'
+            burnRate: 'Cuando la ley de velocidad de combustión cambia con la presión, usa la velocidad de combustión compleja: un coeficiente y un exponente de presión por intervalo de presión. Los intervalos no deben solaparse y deben cubrir todas las presiones alcanzadas en la cámara; si no, el cálculo falla.'
         },
         grains: {
             intro: 'El grano está formado por uno o varios segmentos de la misma forma, colocados en la cámara de combustión. Su longitud total no debe superar la longitud de la cámara.',
@@ -486,8 +485,7 @@ export default {
         },
         save: {
             storage: 'Tus motores y tus propelentes personalizados se guardan en este navegador. En la página Copia de seguridad, expórtalos a un archivo para conservar una copia o para abrirlos en otro ordenador, importando allí el archivo.',
-            actions: 'La barra de herramientas crea un motor nuevo, duplica, abre y guarda el motor actual. Restaurar la configuración anterior recupera el motor de tu cálculo anterior.',
-            units: 'METEOR solo usa unidades métricas. Un motor guardado en unidades imperiales se convierte al importarlo desde la página Copia de seguridad.'
+            actions: 'La barra de herramientas crea un motor nuevo, duplica, abre y guarda el motor actual. Restaurar la configuración anterior recupera el motor de tu cálculo anterior.'
         },
         rasp: {
             intro: 'La exportación RASP guarda la curva de empuje del motor en un archivo .eng, usado por otras aplicaciones como <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulador de cohetes gratuito.',

@@ -106,7 +106,7 @@ export default {
             propellant: { title: 'Any propellant', text: 'Compatible with any solid propellant' },
             grains: { title: 'Multiple grain configurations', text: 'C slot, end burner, finocyl, hollow cylinder, moon burner, rod and tube, star' },
             easy: { title: 'Easy to use', text: 'Fill the form, submit, read the thrust curve.' },
-            save: { title: 'Save your work', text: 'Keep your motors and custom propellants in your browser and export them to a file.' },
+            save: { title: 'Save your work', text: 'Your motors, custom propellants and rockets stay in your browser: export them to a file to keep them.' },
             nozzle: { title: 'Optimal nozzle design', text: 'By default Meteor computes the best nozzle expansion ratio' },
             advanced: { title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' },
             dimensioning: { title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' }
@@ -357,7 +357,6 @@ export default {
         useComplexBurnRate: 'Use complexe burnrate coeff and pressure exponent',
         burnRateCoefficient: 'Burn rate coefficient',
         pressureExponent: 'Pressure exponent',
-        burnRateHint: 'In SI units: the value is different in Imperial units',
         setChamberTemperature: 'Set chamber temperature',
         cstar: 'C*',
         chamberTemperature: 'Chamber temperature',
@@ -429,7 +428,7 @@ export default {
             builtIn: 'Built-in propellants, with the burn rate data of Richard Nakka:',
             customTitle: 'Custom propellants',
             custom: 'With Manage propellant, create your own propellant: density, specific heat ratio, molar mass (try 45 if you don\'t know it), chamber temperature or C*, burn rate coefficient and pressure exponent. The values are saved in this browser.',
-            burnRate: 'When the burn rate law changes with the pressure, use the complex burn rate: one burn rate coefficient and pressure exponent per pressure interval. The intervals must not overlap and must cover all the pressures reached in the chamber, otherwise the computation fails. Enter the burn rate coefficient in SI units: its value is different in Imperial units.'
+            burnRate: 'When the burn rate law changes with the pressure, use the complex burn rate: one burn rate coefficient and pressure exponent per pressure interval. The intervals must not overlap and must cover all the pressures reached in the chamber, otherwise the computation fails.'
         },
         grains: {
             intro: 'The grain is made of one or more segments of the same shape, placed in the combustion chamber. Their total length must not exceed the chamber length.',
@@ -488,8 +487,7 @@ export default {
         },
         save: {
             storage: 'Your motors and your custom propellants are saved in this browser. On the Backup page, export them to a file to keep a copy or to open them on another computer, then import the file there.',
-            actions: 'The toolbar creates a new motor, duplicates, opens and saves the current one. Restore last motor configuration brings back the motor of your previous computation.',
-            units: 'METEOR only uses metric units. A motor saved in Imperial units is converted when you import it from the Backup page.'
+            actions: 'The toolbar creates a new motor, duplicates, opens and saves the current one. Restore last motor configuration brings back the motor of your previous computation.'
         },
         rasp: {
             intro: 'The RASP export saves the thrust curve of your motor in a .eng file, used by other applications like <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, a free model rocket simulator.',

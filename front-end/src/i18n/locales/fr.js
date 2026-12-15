@@ -104,7 +104,7 @@ export default {
             propellant: { title: 'Tout propergol', text: 'Compatible avec tout propergol solide' },
             grains: { title: 'Plusieurs configurations de bloc', text: 'C slot, end burner, finocyl, cylindre creux, moon burner, rod and tube, étoile' },
             easy: { title: 'Facile à utiliser', text: 'Remplissez le formulaire, lancez le calcul, lisez la courbe de poussée.' },
-            save: { title: 'Enregistrez votre travail', text: 'Conservez vos moteurs et vos propergols personnalisés dans votre navigateur et exportez-les dans un fichier.' },
+            save: { title: 'Enregistrez votre travail', text: 'Vos moteurs, propergols personnalisés et fusées restent dans votre navigateur : exportez-les dans un fichier pour les conserver.' },
             nozzle: { title: 'Tuyère optimale', text: 'Par défaut, Meteor calcule le meilleur rapport de détente de la tuyère' },
             advanced: { title: 'Configuration avancée', text: 'Ajustez le modèle de calcul grâce à une configuration avancée' },
             dimensioning: { title: 'Dimensionnement de la tuyère', text: 'Obtenez les longueurs du convergent et du divergent de votre tuyère.' }
@@ -355,7 +355,6 @@ export default {
         useComplexBurnRate: 'Utiliser des coefficients de combustion et exposants de pression par plage',
         burnRateCoefficient: 'Coefficient de vitesse de combustion',
         pressureExponent: 'Exposant de pression',
-        burnRateHint: 'En unités SI : la valeur est différente en unités impériales',
         setChamberTemperature: 'Saisir la température de chambre',
         cstar: 'C*',
         chamberTemperature: 'Température de chambre',
@@ -427,7 +426,7 @@ export default {
             builtIn: 'Propergols fournis, avec les données de vitesse de combustion de Richard Nakka :',
             customTitle: 'Propergols personnalisés',
             custom: 'Avec Gérer les propergols, créez votre propre propergol : masse volumique, rapport des chaleurs spécifiques, masse molaire (essayez 45 si vous ne la connaissez pas), température de chambre ou C*, coefficient de vitesse de combustion et exposant de pression. Ils sont enregistrés dans ce navigateur.',
-            burnRate: 'Quand la loi de vitesse de combustion change avec la pression, utilisez la vitesse de combustion complexe : un coefficient et un exposant de pression par intervalle de pression. Les intervalles ne doivent pas se chevaucher et doivent couvrir toutes les pressions atteintes dans la chambre, sinon le calcul échoue. Saisissez le coefficient de vitesse de combustion en unités SI : sa valeur est différente en unités impériales.'
+            burnRate: 'Quand la loi de vitesse de combustion change avec la pression, utilisez la vitesse de combustion complexe : un coefficient et un exposant de pression par intervalle de pression. Les intervalles ne doivent pas se chevaucher et doivent couvrir toutes les pressions atteintes dans la chambre, sinon le calcul échoue.'
         },
         grains: {
             intro: 'Le bloc est composé d\'un ou plusieurs segments de même forme, placés dans la chambre de combustion. Leur longueur totale ne doit pas dépasser la longueur de la chambre.',
@@ -486,8 +485,7 @@ export default {
         },
         save: {
             storage: 'Vos moteurs et vos propergols personnalisés sont enregistrés dans ce navigateur. Depuis la page Sauvegarde, exportez-les dans un fichier pour en garder une copie ou pour les ouvrir sur un autre ordinateur, en y important le fichier.',
-            actions: 'La barre d\'outils crée un nouveau moteur, duplique, ouvre et enregistre le moteur en cours. Restaurer la configuration précédente ramène le moteur de votre calcul précédent.',
-            units: 'METEOR n\'utilise que les unités métriques. Un moteur enregistré en unités impériales est converti quand vous l\'importez depuis la page Sauvegarde.'
+            actions: 'La barre d\'outils crée un nouveau moteur, duplique, ouvre et enregistre le moteur en cours. Restaurer la configuration précédente ramène le moteur de votre calcul précédent.'
         },
         rasp: {
             intro: 'L\'export RASP enregistre la courbe de poussée de votre moteur dans un fichier .eng, utilisé par d\'autres applications comme <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulateur de fusées gratuit.',
