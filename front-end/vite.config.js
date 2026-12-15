@@ -5,6 +5,27 @@ import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 // Utilities
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
+import { existsSync, readdirSync } from 'node:fs'
+
+// Dependencies pre-bundled when the dev server starts. Without them, Vite discovers the Vuetify components (imported
+// by vite-plugin-vuetify while it compiles each page) and amCharts on the first visit of each page, bundles them
+// again and reloads the page: several blank seconds at each new page. All the Vuetify components are listed, so a
+// component used for the first time does not bring the reload back.
+function preBundledDependencies() {
+    const componentsDir = fileURLToPath(new URL('./node_modules/vuetify/lib/components', import.meta.url))
+    const vuetifyComponents = existsSync(componentsDir)
+        ? readdirSync(componentsDir).filter(name => existsSync(`${componentsDir}/${name}/index.js`))
+            .map(name => `vuetify/components/${name}`)
+        : []
+    return [
+        ...vuetifyComponents,
+        '@amcharts/amcharts4/core',
+        '@amcharts/amcharts4/charts',
+        '@amcharts/amcharts4/lang/fr_FR',
+        '@amcharts/amcharts4/lang/it_IT',
+        '@amcharts/amcharts4/lang/es_ES'
+    ]
+}
 
 // Content Security Policy of the built application, as a meta tag: the web server configuration is not in this
 // repository. No back-end: the application only loads its own files (fonts included) and calls no server.
@@ -65,6 +86,9 @@ export default defineConfig({
     },
     server: {
         port: 8080
+    },
+    optimizeDeps: {
+        include: preBundledDependencies()
     },
     test: {
         environment: 'jsdom'

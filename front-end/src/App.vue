@@ -39,6 +39,9 @@
 
             <locale-switcher/>
             <meteor-news/>
+            <!-- while the next page loads (its code is downloaded on its first visit) -->
+            <v-progress-linear id="routeLoading" :active="routeLoading" indeterminate absolute location="bottom"
+                               color="amber-darken-1" height="3"/>
         </v-app-bar>
         <christmas-garland v-if="isChristmasSeason"/>
 
@@ -96,6 +99,9 @@ const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
     + 'M15.3,12a1,3.2 0 1,0 2,0a1,3.2 0 1,0 -2,0Z'
     + 'M18.55,12a0.85,2.4 0 1,0 1.7,0a0.85,2.4 0 1,0 -1.7,0Z'
     + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
+// milliseconds before the loading bar appears
+const ROUTE_LOADING_DELAY = 150
+
 export default {
     name: 'app',
     components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
@@ -103,8 +109,25 @@ export default {
         nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
-        highlightNewsFct1 : !localStorage.getItem('newsFct1Shown')
+        highlightNewsFct1 : !localStorage.getItem('newsFct1Shown'),
+        routeLoading: false
     }),
+    created() {
+        // the bar appears only when the navigation lasts: a page already loaded opens without it
+        let timer = null
+        const done = () => {
+            clearTimeout(timer)
+            this.routeLoading = false
+        }
+        this.$router.beforeEach((to, from) => {
+            if (to.path !== from.path) {
+                clearTimeout(timer)
+                timer = setTimeout(() => { this.routeLoading = true }, ROUTE_LOADING_DELAY)
+            }
+        })
+        this.$router.afterEach(done)
+        this.$router.onError(done)
+    },
     methods: {
         hideBadgeFct1() {
             localStorage.setItem('newsFct1Shown', true)

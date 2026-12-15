@@ -31,7 +31,6 @@
 <script>
 import { numberRule } from '../../modules/formValidationRules.mjs'
 import { nextTick } from 'vue'
-import { object } from '@amcharts/amcharts4/core'
 export default {
     name: 'BurnDataEditor',
     emits: ['created'],
@@ -60,7 +59,7 @@ export default {
         edit(item) {
             this.createMode = false
             this.originalBurnData = item
-            this.burnData = object.clone(item)
+            this.burnData = { ...item }
             this.show()
         },
         save() {

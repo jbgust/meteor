@@ -402,7 +402,7 @@
 <script>
 import Axios from 'axios'
 import { mapGetters } from 'vuex'
-import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
+import { defineAsyncComponent } from 'vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
 import RocketMotorSelect from '@/components/rocket/RocketMotorSelect.vue'
@@ -436,6 +436,9 @@ const STORAGE_KEY = 'meteor-rocket-design'
 const COMPUTE_DELAY = 600
 
 const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
+
+// amCharts is the largest dependency: the flight chart is loaded after the form, which is displayed at once
+const RocketFlightChart = defineAsyncComponent(() => import('@/components/rocket/RocketFlightChart.vue'))
 
 export default {
     name: 'RocketDesignTool',

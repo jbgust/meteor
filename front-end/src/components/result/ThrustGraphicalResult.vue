@@ -31,17 +31,24 @@ export default {
             pressureSerie: null,
             massFluxSerie: null,
             grainMass: null,
-            chartLoader: null,
-            filePrefix: 'METEOR'
+            chartLoader: null
         }
     },
     props: {
-        units: Object
+        units: Object,
+        // name of the exported files
+        filePrefix: { type: String, default: 'METEOR' }
     },
     created() {
         // this.chart is not reactive on purpose: amCharts objects must not be proxied by Vue
         this.chart = am4core.create(this.$refs.motorParameters, am4charts.XYChart)
         this.buildChart(this.chart, this.createChartLoader(this.chart))
+    },
+    mounted() {
+        // loaded on demand: the computation may already be there (demo, result computed while it was loading)
+        if (this.currentComputation) {
+            this.addDataInChart()
+        }
     },
     beforeUnmount() {
         this.chart?.dispose()
@@ -201,6 +208,11 @@ export default {
         },
         currentComputation() {
             this.addDataInChart()
+        },
+        filePrefix(newValue) {
+            if (this.chart) {
+                this.chart.exporting.filePrefix = newValue
+            }
         },
         units(newValue) {
             this.pressureSerie.tooltipText = `{name}: [bold]{valueY}[/] ${newValue.resultPressureUnit}`

@@ -84,11 +84,13 @@ jobs:
       - checkout
       - attach_workspace:
           at: ~/meteor
+      # réseau Docker dédié : avec --network host, le Xvfb de Cypress se heurte à l'affichage de la machine
       - run:
           name: Servir le build sur le port 8080
           command: |
-            docker run -d --name preview --network host -v ~/meteor/front-end:/app -w /app cimg/node:22.23.5 \
-              npx vite preview --host 127.0.0.1 --port 8080 --strictPort
+            docker network create e2e
+            docker run -d --name preview --network e2e -p 8080:8080 -v ~/meteor/front-end:/app -w /app \
+              cimg/node:22.23.5 npx vite preview --host 0.0.0.0 --port 8080 --strictPort
             for i in $(seq 1 30); do
               curl -sf -o /dev/null --max-time 3 http://localhost:8080/ && break
               sleep 2
@@ -96,7 +98,11 @@ jobs:
             curl -sf -o /dev/null --max-time 3 http://localhost:8080/ || { docker logs preview; exit 1; }
       - run:
           name: Tests e2e Cypress
-          command: docker run --network host -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0
+          command: |
+            # adresse IP du conteneur : vite preview refuse les noms d'hôte inconnus (allowedHosts)
+            PREVIEW_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' preview)
+            docker run --network e2e -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 \
+              --config baseUrl=http://$PREVIEW_IP:8080
       - store_artifacts:
           path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
