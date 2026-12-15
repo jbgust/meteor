@@ -593,6 +593,39 @@ export default {
             select: 'Use this motor',
             computeFailed: 'Computation of the motor {name} failed'
         },
+        thrustCurve: {
+            choose: 'Commercial motor',
+            title: 'Commercial motors (thrustcurve.org)',
+            name: 'Name',
+            nameHint: 'Exact name: H128 or H128W',
+            impulseClass: 'Class',
+            manufacturer: 'Manufacturer',
+            size: 'Size',
+            search: 'Search',
+            availableOnly: 'Motors on sale only',
+            start: 'Choose a class, a diameter or a manufacturer, then search',
+            empty: 'No motor found',
+            truncated: '{value} first motors out of {max}: refine the search',
+            unavailable: 'thrustcurve.org cannot be reached, please try again later',
+            downloadFailed: 'The thrust curve of {name} could not be downloaded',
+            attribution: 'Commercial motor data (the database used by OpenRocket) provided by'
+        },
+        eng: {
+            import: 'Import a .eng file',
+            chooseTitle: 'Motors of the file',
+            imported: 'Motor {name} imported',
+            invalid: '{name} is not a valid .eng file: {detail}'
+        },
+        comparison: {
+            title: 'Compare simulations',
+            add: 'Compare',
+            addHint: 'Pin this simulation to compare it with the next ones',
+            full: '{max} simulations at most: remove one to add another',
+            current: 'Current simulation',
+            remove: 'Remove from the comparison',
+            clear: 'Clear',
+            hint: 'Best values in green. Click a name to rename it.'
+        },
         propellantMass: 'Propellant',
         addMass: 'Add a mass',
         removeMass: 'Remove the mass',

@@ -591,6 +591,39 @@ export default {
             select: 'Utiliser ce moteur',
             computeFailed: 'Le calcul du moteur {name} a échoué'
         },
+        thrustCurve: {
+            choose: 'Moteur du commerce',
+            title: 'Moteurs du commerce (thrustcurve.org)',
+            name: 'Nom',
+            nameHint: 'Nom exact : H128 ou H128W',
+            impulseClass: 'Classe',
+            manufacturer: 'Fabricant',
+            size: 'Dimensions',
+            search: 'Rechercher',
+            availableOnly: 'Moteurs en vente uniquement',
+            start: 'Choisissez une classe, un diamètre ou un fabricant, puis lancez la recherche',
+            empty: 'Aucun moteur trouvé',
+            truncated: '{value} premiers moteurs sur {max} : affinez la recherche',
+            unavailable: 'thrustcurve.org est injoignable, veuillez réessayer plus tard',
+            downloadFailed: 'La courbe de poussée de {name} n\'a pas pu être téléchargée',
+            attribution: 'Données des moteurs du commerce (la base utilisée par OpenRocket) fournies par'
+        },
+        eng: {
+            import: 'Importer un fichier .eng',
+            chooseTitle: 'Moteurs du fichier',
+            imported: 'Moteur {name} importé',
+            invalid: '{name} n\'est pas un fichier .eng valide : {detail}'
+        },
+        comparison: {
+            title: 'Comparer les simulations',
+            add: 'Comparer',
+            addHint: 'Épingler cette simulation pour la comparer avec les suivantes',
+            full: '{max} simulations au plus : supprimez-en une pour en ajouter une autre',
+            current: 'Simulation actuelle',
+            remove: 'Retirer de la comparaison',
+            clear: 'Tout effacer',
+            hint: 'Meilleures valeurs en vert. Cliquez sur un nom pour le modifier.'
+        },
         propellantMass: 'Propergol',
         addMass: 'Ajouter une masse',
         removeMass: 'Supprimer la masse',

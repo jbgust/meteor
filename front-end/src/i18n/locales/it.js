@@ -591,6 +591,39 @@ export default {
             select: 'Usa questo motore',
             computeFailed: 'Il calcolo del motore {name} non è riuscito'
         },
+        thrustCurve: {
+            choose: 'Motore commerciale',
+            title: 'Motori commerciali (thrustcurve.org)',
+            name: 'Nome',
+            nameHint: 'Nome esatto: H128 o H128W',
+            impulseClass: 'Classe',
+            manufacturer: 'Produttore',
+            size: 'Dimensioni',
+            search: 'Cerca',
+            availableOnly: 'Solo motori in vendita',
+            start: 'Scegli una classe, un diametro o un produttore, poi avvia la ricerca',
+            empty: 'Nessun motore trovato',
+            truncated: 'Primi {value} motori su {max}: affina la ricerca',
+            unavailable: 'thrustcurve.org non è raggiungibile, riprova più tardi',
+            downloadFailed: 'Impossibile scaricare la curva di spinta di {name}',
+            attribution: 'Dati dei motori commerciali (il database usato da OpenRocket) forniti da'
+        },
+        eng: {
+            import: 'Importa un file .eng',
+            chooseTitle: 'Motori del file',
+            imported: 'Motore {name} importato',
+            invalid: '{name} non è un file .eng valido: {detail}'
+        },
+        comparison: {
+            title: 'Confronta le simulazioni',
+            add: 'Confronta',
+            addHint: 'Fissa questa simulazione per confrontarla con le successive',
+            full: 'Al massimo {max} simulazioni: rimuovine una per aggiungerne un\'altra',
+            current: 'Simulazione attuale',
+            remove: 'Rimuovi dal confronto',
+            clear: 'Cancella tutto',
+            hint: 'Valori migliori in verde. Clicca su un nome per modificarlo.'
+        },
         propellantMass: 'Propellente',
         addMass: 'Aggiungi una massa',
         removeMass: 'Rimuovi la massa',

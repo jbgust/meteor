@@ -16,6 +16,12 @@
                     <v-btn id="btnChooseMotorEmpty" color="accent" variant="tonal" prepend-icon="mdi-fire" :loading="motorLoading" @click="$refs.motorSelect.show()">
                         {{ $t('rocket.chooseMotor') }}
                     </v-btn>
+                    <v-btn id="btnCommercialMotorEmpty" color="accent" variant="tonal" prepend-icon="mdi-store-search-outline" @click="$refs.thrustCurveSelect.show()">
+                        {{ $t('rocket.thrustCurve.choose') }}
+                    </v-btn>
+                    <v-btn id="btnImportEngEmpty" color="accent" variant="tonal" prepend-icon="mdi-file-upload-outline" @click="chooseEngFile">
+                        {{ $t('rocket.eng.import') }}
+                    </v-btn>
                     <v-btn id="btnGoToMotorDesign" :to="'/motorDesign'" color="accent" variant="flat" prepend-icon="mdi-rocket-launch">
                         {{ $t('rocket.goToMotorDesign') }}
                     </v-btn>
@@ -230,6 +236,12 @@
                                                 <v-btn id="btnChooseMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-format-list-bulleted" :loading="motorLoading" @click="$refs.motorSelect.show()">
                                                     {{ $t('rocket.chooseMotor') }}
                                                 </v-btn>
+                                                <v-btn id="btnCommercialMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-store-search-outline" @click="$refs.thrustCurveSelect.show()">
+                                                    {{ $t('rocket.thrustCurve.choose') }}
+                                                </v-btn>
+                                                <v-btn id="btnImportEng" size="small" variant="tonal" color="accent" prepend-icon="mdi-file-upload-outline" @click="chooseEngFile">
+                                                    {{ $t('rocket.eng.import') }}
+                                                </v-btn>
                                                 <v-btn v-if="computedMotor" id="btnUseLastMotor" size="small" variant="tonal" color="accent" prepend-icon="mdi-swap-horizontal" @click="useComputedMotor">
                                                     {{ $t('rocket.useLastMotor', { name: computedMotor.description || '-' }) }}
                                                 </v-btn>
@@ -353,6 +365,17 @@
                                     <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
                                     <h2 class="result-title">{{ $t('rocket.flight') }}</h2>
                                 </div>
+                                <v-spacer/>
+                                <v-tooltip v-if="!demo" location="bottom" :text="canCompare ? $t('rocket.comparison.addHint') : $t('rocket.comparison.full', { max: maxCompared })">
+                                    <template v-slot:activator="{ props }">
+                                        <span v-bind="props">
+                                            <v-btn id="btnAddToComparison" size="small" variant="tonal" color="primary" prepend-icon="mdi-chart-multiple"
+                                                   :disabled="!canCompare || stale || loading" @click="addCurrentToComparison">
+                                                {{ $t('rocket.comparison.add') }}
+                                            </v-btn>
+                                        </span>
+                                    </template>
+                                </v-tooltip>
                             </div>
                             <v-card-text>
                                 <v-table density="compact">
@@ -370,6 +393,64 @@
                         </div>
                     </v-col>
                 </v-row>
+
+                <v-card v-if="!demo && comparison.length" id="comparisonResult" class="mb-4">
+                    <div class="result-header">
+                        <div>
+                            <div class="meteor-eyebrow">{{ $t('tool.simulation') }}</div>
+                            <h2 class="result-title">{{ $t('rocket.comparison.title') }}</h2>
+                        </div>
+                        <v-spacer/>
+                        <v-btn id="btnClearComparison" size="small" variant="text" color="error" prepend-icon="mdi-delete-sweep-outline" @click="clearComparison">
+                            {{ $t('rocket.comparison.clear') }}
+                        </v-btn>
+                    </div>
+                    <v-card-text>
+                        <v-table density="compact" class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ $t('common.name') }}</th>
+                                    <th>{{ $t('rocket.sections.motor') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.liftoffMass') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.stabilityMargin') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.apogee') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.maxVelocity') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.railExitVelocity') }}</th>
+                                    <th class="text-right">{{ $t('rocket.results.groundHitVelocity') }}</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(entry, index) in comparisonRows" :key="entry.id" :id="`comparison-${index}`" :class="{ 'comparison-current': entry.current }">
+                                    <td class="comparison-label">
+                                        <i class="comparison-dot" :class="{ 'comparison-dot--current': entry.current }"></i>
+                                        <span v-if="entry.current">{{ $t('rocket.comparison.current') }}</span>
+                                        <input v-else :id="`comparison-label-${index}`" v-model.lazy="entry.label" class="comparison-input" maxlength="60"
+                                               :aria-label="$t('common.name')" @change="saveComparison"/>
+                                    </td>
+                                    <td>{{ entry.motorName || '-' }}</td>
+                                    <td class="text-right">{{ round(entry.liftoffMass, 0) }} g</td>
+                                    <td class="text-right">{{ entry.stabilityMargin == null ? '-' : `${round(entry.stabilityMargin)} cal` }}</td>
+                                    <td v-for="key in comparedKeys" :key="key" class="text-right" :class="{ 'comparison-best': bestComparison[key] === entry.id }">
+                                        {{ comparedValue(entry, key) }}
+                                    </td>
+                                    <td class="text-right">
+                                        <v-btn v-if="!entry.current" icon="mdi-close" size="x-small" variant="text" :aria-label="$t('rocket.comparison.remove')"
+                                               @click="removeComparison(entry.id)"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </v-table>
+                        <div class="d-flex align-center flex-wrap ga-2 mt-4">
+                            <v-btn-toggle id="comparisonField" v-model="comparisonField" mandatory divided density="compact" variant="outlined" color="primary">
+                                <v-btn value="altitude">{{ $t('rocket.chart.altitude') }}</v-btn>
+                                <v-btn value="velocity">{{ $t('rocket.chart.velocity') }}</v-btn>
+                            </v-btn-toggle>
+                            <span class="text-caption text-medium-emphasis">{{ $t('rocket.comparison.hint') }}</span>
+                        </div>
+                    </v-card-text>
+                    <rocket-comparison-chart :simulations="comparisonSeries" :field="comparisonField"/>
+                </v-card>
             </template>
 
             <!-- Save as -->
@@ -395,6 +476,27 @@
             <rocket-select ref="rocketSelect" @open="openRocket" @deleted="rocketDeleted"/>
             <rocket-motor-select ref="motorSelect" @select="chooseSavedMotor"/>
             <rocket-help-dialog ref="helpDialog"/>
+            <thrust-curve-motor-select ref="thrustCurveSelect" @select="useImportedMotor"/>
+
+            <!-- .eng file (RASP): commercial motors of thrustcurve.org, OpenRocket... -->
+            <input ref="engInput" id="engFileInput" type="file" accept=".eng,.ENG,.txt" class="d-none" @change="importEngFile"/>
+            <v-dialog v-model="engDialog" max-width="600">
+                <v-card>
+                    <v-card-title class="dialog-title">{{ $t('rocket.eng.chooseTitle') }}</v-card-title>
+                    <v-card-text>
+                        <v-list id="engMotorList" density="compact">
+                            <v-list-item v-for="(motor, index) in engMotors" :key="index" :id="`engMotor-${index}`" @click="useEngMotor(motor)"
+                                         :title="`${motor.manufacturer} ${motor.name}`"
+                                         :subtitle="`${motor.diameter} x ${motor.length} mm · ${round(motorTotalImpulse(motor), 1)} N.s`"
+                                         prepend-icon="mdi-fire"/>
+                        </v-list>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer/>
+                        <v-btn @click="engDialog = false">{{ $t('common.cancel') }}</v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
         </v-container>
     </v-layout>
 </template>
@@ -406,6 +508,19 @@ import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
 import RocketMotorSelect from '@/components/rocket/RocketMotorSelect.vue'
+import RocketComparisonChart from '@/components/rocket/RocketComparisonChart.vue'
+import ThrustCurveMotorSelect from '@/components/rocket/ThrustCurveMotorSelect.vue'
+import { motorFromEng, parseEngFile } from '@/modules/engFile.mjs'
+import {
+    addToComparison,
+    bestEntries,
+    canAddToComparison,
+    comparisonEntry,
+    MAX_COMPARED_SIMULATIONS,
+    readComparison,
+    removeFromComparison,
+    writeComparison
+} from '@/modules/simulationComparison.mjs'
 import { greaterOrEqualsThanRule, greaterThanRule, rangeRule, stringMaxLengthRule, stringRequiredMaxLengthRule } from '@/modules/formValidationRules.mjs'
 import { demoRocket, demoRocketName, demoRocketResult } from '@/modules/dataRocketDemo.mjs'
 import {
@@ -439,7 +554,7 @@ const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
 
 export default {
     name: 'RocketDesignTool',
-    components: { RocketFlightChart, RocketSelect, RocketHelpDialog, RocketMotorSelect },
+    components: { RocketFlightChart, RocketSelect, RocketHelpDialog, RocketMotorSelect, RocketComparisonChart, ThrustCurveMotorSelect },
     props: {
         // demo: Horizon and its result, read only and without the backend
         demo: {
@@ -511,7 +626,15 @@ export default {
                     { key: 'ejectionDelayInSecond', unit: 's', rules: optional, hint: 'ejectionDelay' }] }
             ],
             DEPLOYMENT_BURNOUT,
-            DEPLOYMENT_APOGEE
+            DEPLOYMENT_APOGEE,
+            // pinned simulations, kept in the browser
+            comparison: readComparison(localStorage),
+            comparisonField: 'altitude',
+            comparedKeys: ['apogee', 'maxVelocity', 'railExitVelocity', 'groundHitVelocity'],
+            maxCompared: MAX_COMPARED_SIMULATIONS,
+            // motors of the imported .eng file, chosen in a dialog when the file has several motors
+            engMotors: [],
+            engDialog: false
         }
     },
     created() {
@@ -579,6 +702,27 @@ export default {
                 { key: 'liftoffCg', value: `${round(s.liftoffCg, 1)} mm` },
                 { key: 'burnoutCg', value: `${round(s.burnoutCg, 1)} mm` }
             ]
+        },
+        canCompare() {
+            return !!this.flight && canAddToComparison(this.comparison)
+        },
+        // current simulation (not pinned) first, then the pinned ones
+        currentComparisonEntry() {
+            return this.result && !this.stale ? comparisonEntry(this.result, this.form, this.rocketName, 'current') : null
+        },
+        comparisonRows() {
+            const current = this.currentComparisonEntry
+            return current ? [{ ...current, current: true }, ...this.comparison] : this.comparison
+        },
+        bestComparison() {
+            return bestEntries(this.comparisonRows)
+        },
+        comparisonSeries() {
+            return this.comparisonRows.map(entry => ({
+                name: entry.current ? this.$t('rocket.comparison.current') : entry.label,
+                trajectory: entry.trajectory,
+                dashed: !!entry.current
+            }))
         },
         flightRows() {
             const f = this.flight
@@ -709,6 +853,65 @@ export default {
                 this.dirty = true
                 this.saveDraft()
             }
+        },
+        comparedValue(entry, key) {
+            const value = entry[key]
+            if (value == null) return '-'
+            return key === 'apogee' ? `${round(value, 0)} m` : `${round(value, 1)} m/s`
+        },
+        addCurrentToComparison() {
+            const label = [this.rocketName || this.$t('rocket.untitled'), this.form.motor.name].filter(Boolean).join(' · ')
+            this.comparison = addToComparison(this.comparison, comparisonEntry(this.result, this.form, label))
+            this.saveComparison()
+        },
+        removeComparison(id) {
+            this.comparison = removeFromComparison(this.comparison, id)
+            this.saveComparison()
+        },
+        clearComparison() {
+            this.comparison = []
+            this.saveComparison()
+        },
+        saveComparison() {
+            writeComparison(localStorage, this.comparison)
+        },
+        chooseEngFile() {
+            this.$refs.engInput.click()
+        },
+        async importEngFile(event) {
+            const file = event.target.files?.[0]
+            // the same file can be chosen again
+            event.target.value = ''
+            if (!file) return
+            try {
+                const motors = parseEngFile(await file.text())
+                if (motors.length === 1) {
+                    this.useEngMotor(motors[0])
+                } else {
+                    this.engMotors = motors
+                    this.engDialog = true
+                }
+            } catch (error) {
+                console.error(error)
+                this.notify(this.$t('rocket.eng.invalid', { name: file.name, detail: error.message }), 'error')
+            }
+        },
+        useEngMotor(engMotor) {
+            this.engDialog = false
+            this.useImportedMotor(motorFromEng(engMotor))
+        },
+        // motor of a .eng file or of thrustcurve.org
+        useImportedMotor(motor) {
+            if (this.form) {
+                applyMotor(this.form, motor)
+            } else {
+                this.loadForm(defaultRocket(motor))
+            }
+            this.tab = 'motor'
+            this.notify(this.$t('rocket.eng.imported', { name: motor.description }))
+        },
+        motorTotalImpulse(engMotor) {
+            return motorSummary(engMotor.thrustCurve)?.totalImpulse || 0
         },
         useComputedMotor() {
             applyMotor(this.form, this.computedMotor)
@@ -1161,5 +1364,47 @@ export default {
     font-size: .7rem;
     color: #94A3B8;
     margin: 36px 4px 0;
+}
+.comparison-table th {
+    white-space: nowrap;
+}
+.comparison-table td {
+    white-space: nowrap;
+}
+.comparison-label {
+    min-width: 160px;
+}
+.comparison-input {
+    width: calc(100% - 20px);
+    padding: 2px 4px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font: inherit;
+}
+.comparison-input:hover,
+.comparison-input:focus {
+    border-color: var(--meteor-border, #CBD5E1);
+    outline: none;
+}
+.comparison-current td {
+    font-style: italic;
+    color: #475569;
+}
+.comparison-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: rgb(var(--v-theme-primary));
+    vertical-align: middle;
+}
+.comparison-dot--current {
+    background: transparent;
+    border: 2px dashed rgb(var(--v-theme-primary));
+}
+.comparison-table td.comparison-best {
+    font-weight: 700;
+    color: rgb(var(--v-theme-success));
 }
 </style>

@@ -19,7 +19,8 @@ export function contentSecurityPolicy(backendBaseUrl) {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' data: https://fonts.gstatic.com",
         "img-src 'self' data: blob:",
-        `connect-src 'self' ${new URL(backendBaseUrl).origin}`,
+        // thrustcurve.org: commercial motors of the rocket design
+        `connect-src 'self' ${new URL(backendBaseUrl).origin} https://www.thrustcurve.org`,
         "worker-src 'self' blob:",
         'frame-src https://www.youtube.com',
         "object-src 'none'",
