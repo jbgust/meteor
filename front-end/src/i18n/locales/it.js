@@ -570,7 +570,9 @@ export default {
     rocket: {
         demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',
         emptyTitle: 'Progetta il tuo razzo',
-        emptyText: 'Crea un razzo, apri un razzo salvato o scegli uno dei tuoi motori salvati. La simulazione del volo usa la curva di spinta e la massa di propellente del motore.',
+        emptyText: 'Parti da un razzo o da un motore: la simulazione del volo usa la curva di spinta e la massa di propellente del motore.',
+        emptyRocket: 'Un razzo',
+        emptyMotor: 'Un motore',
         createRocket: 'Crea un razzo',
         openRocket: 'Apri un razzo',
         newRocket: 'Nuovo razzo',
@@ -614,15 +616,41 @@ export default {
             imported: 'Motore {name} importato',
             invalid: '{name} non è un file .eng valido: {detail}'
         },
+        motorMenu: {
+            change: 'Cambia motore',
+            choose: 'Scegli un motore',
+            saved: 'I miei motori salvati',
+            savedHint: 'Progettati in Progettazione motore',
+            catalog: 'Motore commerciale',
+            catalogHint: 'Catalogo thrustcurve.org: Aerotech, Cesaroni, Klima…',
+            eng: 'Importa un file .eng',
+            engHint: 'Formato RASP, esportato da OpenRocket o thrustcurve.org',
+            last: 'Ultimo motore calcolato',
+            design: 'Progetta un motore',
+            designHint: 'Apre Progettazione motore'
+        },
+        views: {
+            design: 'Progettazione',
+            comparison: 'Confronto'
+        },
         comparison: {
             title: 'Confronta le simulazioni',
-            add: 'Confronta',
+            add: 'Fissa per confrontare',
             addHint: 'Fissa questa simulazione per confrontarla con le successive',
             full: 'Al massimo {max} simulazioni: rimuovine una per aggiungerne un\'altra',
             current: 'Simulazione attuale',
             remove: 'Rimuovi dal confronto',
             clear: 'Cancella tutto',
-            hint: 'Valori migliori in verde. Clicca su un nome per modificarlo.'
+            hint: 'Valori migliori in verde. Clicca su un nome per modificarlo.',
+            noResult: 'Nessuna simulazione da fissare: scegli un motore',
+            added: 'Simulazione fissata ({count}/{max})',
+            show: 'Confronta',
+            emptyTitle: 'Confronta fino a {max} simulazioni',
+            step1: '<b>Fissa</b> la simulazione attuale',
+            step2: '<b>Modifica</b> il razzo: motore, alette, paracadute…',
+            step3: '<b>Confronta</b> qui apogei, velocità e traiettorie',
+            pinCurrent: 'Fissa la simulazione attuale',
+            backToDesign: 'Torna alla progettazione'
         },
         propellantMass: 'Propellente',
         addMass: 'Aggiungi una massa',

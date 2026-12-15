@@ -570,7 +570,9 @@ export default {
     rocket: {
         demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
         emptyTitle: 'Concevez votre fusée',
-        emptyText: 'Créez une fusée, ouvrez une fusée enregistrée ou choisissez un de vos moteurs enregistrés. La simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
+        emptyText: 'Partez d\'une fusée ou d\'un moteur : la simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
+        emptyRocket: 'Une fusée',
+        emptyMotor: 'Un moteur',
         createRocket: 'Créer une fusée',
         openRocket: 'Ouvrir une fusée',
         newRocket: 'Nouvelle fusée',
@@ -614,15 +616,41 @@ export default {
             imported: 'Moteur {name} importé',
             invalid: '{name} n\'est pas un fichier .eng valide : {detail}'
         },
+        motorMenu: {
+            change: 'Changer de moteur',
+            choose: 'Choisir un moteur',
+            saved: 'Mes moteurs enregistrés',
+            savedHint: 'Conçus dans Conception moteur',
+            catalog: 'Moteur du commerce',
+            catalogHint: 'Catalogue thrustcurve.org : Aerotech, Cesaroni, Klima…',
+            eng: 'Importer un fichier .eng',
+            engHint: 'Format RASP, exporté par OpenRocket ou thrustcurve.org',
+            last: 'Dernier moteur calculé',
+            design: 'Concevoir un moteur',
+            designHint: 'Ouvre Conception moteur'
+        },
+        views: {
+            design: 'Conception',
+            comparison: 'Comparaison'
+        },
         comparison: {
             title: 'Comparer les simulations',
-            add: 'Comparer',
+            add: 'Épingler pour comparer',
             addHint: 'Épingler cette simulation pour la comparer avec les suivantes',
             full: '{max} simulations au plus : supprimez-en une pour en ajouter une autre',
             current: 'Simulation actuelle',
             remove: 'Retirer de la comparaison',
             clear: 'Tout effacer',
-            hint: 'Meilleures valeurs en vert. Cliquez sur un nom pour le modifier.'
+            hint: 'Meilleures valeurs en vert. Cliquez sur un nom pour le modifier.',
+            noResult: 'Aucune simulation à épingler : choisissez un moteur',
+            added: 'Simulation épinglée ({count}/{max})',
+            show: 'Comparer',
+            emptyTitle: 'Comparez jusqu\'à {max} simulations',
+            step1: '<b>Épinglez</b> la simulation actuelle',
+            step2: '<b>Modifiez</b> la fusée : moteur, ailerons, parachute…',
+            step3: '<b>Comparez</b> les apogées, vitesses et trajectoires ici',
+            pinCurrent: 'Épingler la simulation actuelle',
+            backToDesign: 'Retour à la conception'
         },
         propellantMass: 'Propergol',
         addMass: 'Ajouter une masse',

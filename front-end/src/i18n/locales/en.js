@@ -572,7 +572,9 @@ export default {
     rocket: {
         demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
         emptyTitle: 'Design your rocket',
-        emptyText: 'Create a rocket, open a saved one or choose one of your saved motors. To simulate the flight, the thrust curve and propellant mass of the motor are used.',
+        emptyText: 'Start from a rocket or a motor: the flight simulation uses the thrust curve and propellant mass of the motor.',
+        emptyRocket: 'A rocket',
+        emptyMotor: 'A motor',
         createRocket: 'Create a rocket',
         openRocket: 'Open a rocket',
         newRocket: 'New rocket',
@@ -616,15 +618,41 @@ export default {
             imported: 'Motor {name} imported',
             invalid: '{name} is not a valid .eng file: {detail}'
         },
+        motorMenu: {
+            change: 'Change motor',
+            choose: 'Choose a motor',
+            saved: 'My saved motors',
+            savedHint: 'Designed in Motor design',
+            catalog: 'Commercial motor',
+            catalogHint: 'thrustcurve.org catalog: Aerotech, Cesaroni, Klima…',
+            eng: 'Import a .eng file',
+            engHint: 'RASP format, exported by OpenRocket or thrustcurve.org',
+            last: 'Last computed motor',
+            design: 'Design a motor',
+            designHint: 'Opens Motor design'
+        },
+        views: {
+            design: 'Design',
+            comparison: 'Comparison'
+        },
         comparison: {
             title: 'Compare simulations',
-            add: 'Compare',
+            add: 'Pin to compare',
             addHint: 'Pin this simulation to compare it with the next ones',
             full: '{max} simulations at most: remove one to add another',
             current: 'Current simulation',
             remove: 'Remove from the comparison',
             clear: 'Clear',
-            hint: 'Best values in green. Click a name to rename it.'
+            hint: 'Best values in green. Click a name to rename it.',
+            noResult: 'No simulation to pin: choose a motor',
+            added: 'Simulation pinned ({count}/{max})',
+            show: 'Compare',
+            emptyTitle: 'Compare up to {max} simulations',
+            step1: '<b>Pin</b> the current simulation',
+            step2: '<b>Change</b> the rocket: motor, fins, parachute…',
+            step3: '<b>Compare</b> apogees, velocities and trajectories here',
+            pinCurrent: 'Pin the current simulation',
+            backToDesign: 'Back to design'
         },
         propellantMass: 'Propellant',
         addMass: 'Add a mass',
