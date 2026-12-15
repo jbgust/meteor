@@ -119,10 +119,66 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   - la fusée Horizon s'ouvre et se calcule : apogée 282 m, marge de stabilité 2,46 ;
   - aucune erreur JavaScript.
 
+## Déploiement S3 + CloudFront : informations à fournir (Terraform, Cloudflare, CI)
+
+Cible : le build (`front-end/dist/`) dans un bucket S3 **privé**, servi par **CloudFront** (OAC, HTTPS, certificat
+ACM en **us-east-1**). **Cloudflare ne gère que le DNS** : un CNAME en « DNS only » (nuage gris) vers la
+distribution, et les CNAME de validation du certificat ACM. Pas de proxy, pas de R2, pas de Pages.
+
+L'infrastructure est décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
+local** par l'utilisateur ou par Claude. CircleCI ne fait que déposer les fichiers (`aws s3 sync`) et invalider le
+cache CloudFront : il n'a besoin d'aucun jeton Cloudflare.
+
+### Ce qu'il faut à Claude
+
+| Information | Secret ? | Où la mettre |
+|---|---|---|
+| Compte AWS (id) et région du bucket | non | `infra/terraform/env/<env>.tfvars` (commité) |
+| Domaine et sous-domaines (`ci-meteor.<domaine>`, `meteor.<domaine>`) | non | `env/<env>.tfvars` |
+| Noms des buckets du site (test, prod) | non | `env/<env>.tfvars` |
+| Bucket de l'état Terraform (versionné, privé) | non | `env/<env>.s3.tfbackend` (commité) |
+| Identifiant de la zone Cloudflare | non | `env/<env>.tfvars` |
+| Identifiants de l'organisation et du projet CircleCI (pour l'OIDC) | non | `env/<env>.tfvars` |
+| Accès AWS pour Terraform (profil SSO ou clés d'un utilisateur dédié) | **oui** | `~/.aws/` de la machine, et `AWS_PROFILE` dans `infra/.env.local` |
+| Jeton d'API Cloudflare (droit « Zone > DNS > Edit » sur cette zone seulement) | **oui** | `CLOUDFLARE_API_TOKEN` dans `infra/.env.local` |
+| État Terraform (`*.tfstate`, peut contenir des valeurs sensibles) | **oui** | bucket d'état S3 uniquement |
+
+`infra/.env.local` n'est pas suivi par git (voir `.gitignore`). Il ressemble à :
+
+```sh
+export AWS_PROFILE=meteor
+export CLOUDFLARE_API_TOKEN=...   # à remplir sur la machine, jamais dans le chat
+```
+
+Claude le charge avec `set -a; . infra/.env.local; set +a` avant `terraform plan` ou `apply`. Il ne l'affiche
+jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output` d'une valeur sensible).
+
+### CircleCI
+
+- Accès AWS par **OIDC** : un rôle IAM que seul ce projet peut assumer (`sts:AssumeRoleWithWebIdentity`, `aud` =
+  id de l'organisation, `sub` limité au projet, et aux tags `v*` pour la production). Aucune clé AWS dans CircleCI.
+- Deux contextes, `meteor-test` et `meteor-prod`, avec des valeurs non secrètes, données par `terraform output` :
+  `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`.
+- Les anciennes variables du projet (compte de test, SSH vers open-sky.fr) ne servent plus. Elles seront à
+  supprimer quand le déploiement Ansible sera retiré.
+
+### Ne rien publier sur GitHub
+
+- Ne jamais commiter : `infra/.env.local`, `*.local.tfvars`, `*.tfstate*`, `*.tfplan`, `.terraform/`,
+  `crash.log` (tous dans `.gitignore`).
+- Ne jamais écrire une valeur secrète dans un fichier suivi, un message de commit, une PR, une issue, le wiki ou une
+  sortie de CI.
+- Avant chaque commit touchant `infra/` ou `.circleci/` : relire `git diff --cached` et lancer
+  `git grep -nIE "AKIA|BEGIN .*PRIVATE KEY|CLOUDFLARE_API_TOKEN=."`. Rien ne doit sortir.
+- Un secret publié par erreur se **révoque** (jeton Cloudflare, clé AWS), on ne se contente pas de le retirer : il
+  reste dans l'historique git.
+- `front-end/cypress.env.json` (identifiants de l'ancien compte de test) est retiré du dépôt et ignoré. Ces
+  identifiants sont dans l'historique : les changer s'ils servent encore.
+
 ## Ce qui reste à faire
 
-- **Déploiement statique :** le front est encore déployé par Ansible sur open-sky.fr. On peut le déployer sur S3
-  avec CloudFront : il faudra le bucket, la distribution et les accès AWS.
+- **Déploiement statique :** le front est encore déployé par Ansible sur open-sky.fr. Le déployer sur S3 avec
+  CloudFront, selon la section précédente : il faudra le Terraform et les informations listées.
 - **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
 - **Premier passage CircleCI :** vérifier le job Cypress au premier push de la branche.
 - **Serveur occupé :** le message « Server busy » (erreur 503) ne peut plus arriver, son affichage et ses

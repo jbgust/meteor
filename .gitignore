@@ -2,3 +2,13 @@
 .claude/*
 !.claude/skills/
 node_modules/
+
+# Terraform et secrets de déploiement (voir SERVERLESS.md)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.local.tfvars
+infra/.env*
+!infra/.env.example
