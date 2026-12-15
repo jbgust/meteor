@@ -20,8 +20,11 @@
 
 - Monorepo : `front-end/` (Vue + Vite, ex-dépôt `meteor`) et `back-end/` (Spring Boot, ex-dépôt
   `rocket-motor-design`, importé avec son historique). Les règles de code du back-end sont dans `back-end/CLAUDE.md`.
-- Un seul pipeline CircleCI (`.circleci/config.yml`) : le back-end est déployé avant le front-end, et la
-  production ne se déploie que par tag `v*` (aucun job manuel vers la production).
+- Branche `serverless` : le front-end calcule et enregistre tout dans le navigateur, sans back-end ni connexion
+  (voir `SERVERLESS.md`). Le dossier `back-end/` y est conservé mais n'est plus ni testé ni déployé.
+- Un seul pipeline CircleCI (`.circleci/config.yml`), front-end seul : lint, Vitest, build, puis Cypress sur le
+  build servi dans le job, avant tout déploiement. La production ne se déploie que par tag `v*` (aucun job manuel
+  vers la production).
 
 ## Tests
 

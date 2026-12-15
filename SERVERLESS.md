@@ -31,8 +31,8 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   navigateur.
 - Un adaptateur Axios (`front-end/src/modules/storage/localApi.mjs`) répond à la place du serveur, avec les
   mêmes réponses. Les écrans n'ont pas changé.
-- Toute autre adresse renvoie une erreur 404 : aucun appel ne part vers un serveur. Seules les polices Google
-  sont encore chargées depuis Internet.
+- Toute autre adresse renvoie une erreur 404 : aucun appel ne part vers un serveur. Les polices (Inter, Space
+  Grotesk) sont servies avec l'application.
 
 ### Page Sauvegarde (`/backup`)
 
@@ -62,6 +62,38 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   l'éditeur de propergol.
 - Rien n'a été repris de Stripe ni des dons.
 
+### Nettoyage
+
+- **Configuration :** plus de `VITE_METEOR_BACKEND_BASE_URL` ni de fichiers `.env`. La CSP n'autorise que
+  l'origine de l'application.
+- **Traductions :** celles de la connexion, de la session et des unités impériales sont supprimées dans les
+  4 langues, ainsi que le lien d'inscription de l'accueil. Les textes qui parlaient du compte parlent du
+  navigateur et de la page Sauvegarde.
+- **Polices :** paquets `@fontsource` au lieu de Google Fonts.
+- **Node :** `engines` de `front-end/package.json` demande Node 22.12 ou plus.
+
+### Tests e2e Cypress
+
+- Ils n'ont besoin que de l'application : plus de connexion, d'URL du back-end ni d'identifiants.
+- `cy.mockApi` remplace `cy.intercept` dans les tests mock. L'application n'appelle aucun serveur : sous Cypress
+  uniquement, l'adaptateur local consulte les réponses simulées (`window.__meteorApiMocks`).
+- Tests retirés : connexion, unités impériales, unité par défaut, serveur occupé.
+- Valeurs attendues alignées sur le calcul du navigateur :
+  - écarts au centième avec Java, par exemple sur la poussée max du finocyl et de l'end burner ;
+  - export RASP à 1 point sur 3, comme en production, au lieu de 1 sur 4 sur l'ancienne CI.
+- À lancer sur le build (`npm run build` puis `npm run preview`) : le serveur de dev compile chaque page à sa
+  première visite, ce qui peut dépasser les délais de Cypress.
+
+### Pipeline CircleCI
+
+- Front seul : lint, Vitest, build, puis Cypress sur le build servi dans le job (`serve`), avant tout
+  déploiement. Les jobs back-end et le démarrage ou l'arrêt de l'environnement de CI sont retirés.
+- master déploie l'environnement de CI si Cypress passe ; les autres branches après validation (`hold-deploy-ci`).
+- Un tag `v*` teste le build de production avec Cypress, puis le déploie. Le déploiement reste celui d'avant
+  (Ansible sur open-sky.fr).
+- Le service du build par `npx serve` dans le conteneur Cypress n'a pas pu être essayé en local : le premier
+  passage se fera sur CircleCI.
+
 ### Présentation de la migration
 
 - Dans `presentation/`, une présentation de 11 diapositives sur le thème d'un lancement de fusée, de T-10 à T-00 :
@@ -76,6 +108,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 ## Vérifications
 
 - **Lint et build :** ils passent.
+- **Cypress :** les 73 tests passent sur le build, en local.
 - **Vitest :** les tests passent. Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
   - le grain creux donne les mêmes performances (L1672, 3603,07 Ns…) ;
   - le fichier RASP est identique à celui du serveur ;
@@ -88,18 +121,13 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 
 ## Ce qui reste à faire
 
-- **Tests e2e Cypress :** ceux qui passent par la connexion ou par le back-end vont échouer. Il faut les
-  réécrire.
-- **Pipeline CircleCI et dossier `back-end/` :** le pipeline compile et déploie toujours le back-end. Il faut
-  retirer le back-end, puis déployer le front en statique, par exemple sur S3 avec CloudFront.
-- **Configuration :** `VITE_METEOR_BACKEND_BASE_URL` ne sert plus.
-- **Traductions :** celles de la connexion, de la session et des unités impériales ne servent plus. Elles
-  peuvent être supprimées.
-- **Polices :** elles sont chargées depuis Google Fonts. On peut les servir avec l'application.
-
-- **Node :** Vite 8 et Rolldown demandent Node 20.19, ou 22.12 et plus. Avec une version plus ancienne, le
-  front ne démarre pas (« Cannot find native binding »). On pourrait ajouter `engines` dans
-  `front-end/package.json`.
+- **Déploiement statique :** le front est encore déployé par Ansible sur open-sky.fr. On peut le déployer sur S3
+  avec CloudFront : il faudra le bucket, la distribution et les accès AWS.
+- **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
+- **Premier passage CircleCI :** vérifier le job Cypress au premier push de la branche.
+- **Serveur occupé :** le message « Server busy » (erreur 503) ne peut plus arriver, son affichage et ses
+  traductions peuvent être retirés.
+- **Skill `run-all-tests` :** il lance encore les tests du back-end et Cypress contre le back-end.
 
 ## Limites connues
 
