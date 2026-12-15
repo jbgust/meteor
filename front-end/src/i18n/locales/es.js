@@ -731,14 +731,6 @@ export default {
         greaterThan: 'El valor debe ser > {min}',
         greaterOrEqual: 'El valor debe ser >= {min}',
         range: 'El valor debe estar en [{min};{max}]',
-        maxSize: 'Máximo {max} caracteres',
-        emailRequired: 'El correo electrónico es obligatorio',
-        emailInvalid: 'El correo electrónico debe ser válido',
-        passwordLength: 'La contraseña debe tener entre 8 y 30 caracteres',
-        passwordNumber: 'Al menos un número',
-        passwordLowercase: 'Al menos una letra minúscula',
-        passwordUppercase: 'Al menos una letra mayúscula',
-        passwordSpecial: 'Al menos un carácter especial',
-        passwordWhitespace: 'Sin espacios'
+        maxSize: 'Máximo {max} caracteres'
     }
 }

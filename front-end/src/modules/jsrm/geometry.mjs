@@ -339,13 +339,6 @@ export function difference(region, ...regions) {
     return isEmpty(removed) ? union(region) : booleanOp(ClipType.Difference, region, removed)
 }
 
-export function intersection(region, other) {
-    if (isEmpty(region) || isEmpty(other)) {
-        return EMPTY
-    }
-    return booleanOp(ClipType.Intersection, region, other)
-}
-
 /** Arêtes d'une région (mm) rangées par tranches horizontales, pour les tests d'intersection et d'appartenance. */
 class EdgeIndex {
     constructor(region) {
@@ -482,19 +475,6 @@ export function area(region) {
         }
     }
     return Math.abs(sum / 2.0) / (SCALE * SCALE)
-}
-
-/** Périmètre (ShapeUtil.perimeter) : longueur cumulée de tous les contours. */
-export function perimeter(region) {
-    let length = 0
-    for (const path of region) {
-        let previous = path[path.length - 1]
-        for (const point of path) {
-            length += Math.sqrt(Math.pow(previous.x - point.x, 2) + Math.pow(previous.y - point.y, 2))
-            previous = point
-        }
-    }
-    return length / SCALE
 }
 
 /** Bornes entières d'une région, comme Area.getBounds() (plancher et plafond). */

@@ -121,4 +121,11 @@ describe('Anciens exports d\'un moteur seul', () => {
         await importBackup(text(legacy))
         expect((await getAll(MOTORS))[0].name).toBe('Ancien moteur')
     })
+
+    it('refuse les anciens formats v1 et v2', async () => {
+        const motor = { ...meteorV3.motors[0].motor, name: 'Ancien moteur' }
+        await expectImportError({ ...motor, version: 1 }, 'unknownFormat')
+        await expectImportError({ version: 2, measureUnit: 'SI', configs: [motor] }, 'unknownFormat')
+        expect(await countStoredItems()).toEqual({ motors: 0, propellants: 0, rockets: 0 })
+    })
 })

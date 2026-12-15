@@ -7,12 +7,9 @@
 //   motors: [{ id, name, description, motor }],      // motor : format moteur v3 (importValidator.mjs)
 //   rockets: [{ id, name, description, rocket }]     // rocket.motor.motorId : id d'un moteur
 // }
-// L'import accepte aussi un moteur seul aux formats v1, v2 et v3 des anciens exports METEOR.
+// L'import accepte aussi un moteur seul au format v3 des anciens exports METEOR (les formats v1 et v2 ne sont plus lus).
 // Les moteurs et propergols en unités impériales sont convertis en unités métriques à l'import.
-import {
-    convertFromVersion1ToVersion2, convertFromVersion2ToVersion3, LAST_VERSION, validateImportVersion1,
-    validateImportVersion2, validateImportVersion3
-} from '../importValidator.mjs'
+import { LAST_VERSION, validateImportVersion3 } from '../importValidator.mjs'
 import { isCustomPropellant, validatePropellant } from '../customPropellant.mjs'
 import { sortByName } from './localApi.mjs'
 import { getAll, MOTORS, newId, PROPELLANTS, putAll, ROCKETS } from './localDatabase.mjs'
@@ -67,34 +64,13 @@ export async function countStoredItems() {
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isName = value => typeof value === 'string' && value.trim().length > 0
 
-/** Ancien export d'un moteur seul (v1, v2 ou v3) → contenu au format meteor-export. */
+/** Ancien export d'un moteur seul (v3) → contenu au format meteor-export. */
 function legacyMotorToBackup(content) {
-    let config = structuredClone(content)
-    let propellants = []
-    if (config.version === 1) {
-        if (!validateImportVersion1(config)) {
-            throw new ImportError('invalidMotor', { name: config.configs?.[0]?.name })
-        }
-        convertFromVersion1ToVersion2(config)
-    }
-    if (config.version === 2) {
-        if (!validateImportVersion2(config)) {
-            throw new ImportError('invalidMotor', { name: config.configs?.[0]?.name })
-        }
-        const { motor, customPropellant, name } = convertFromVersion2ToVersion3(config)
-        if (customPropellant) {
-            const { unit, name: propellantName, description, ...propellant } = customPropellant
-            const id = newId()
-            motor.propellantId = id
-            propellants = [{ id, name: propellantName || name, description: description || '', unit, propellant }]
-        }
-        config = { ...motor, name }
-    }
-    const { name, description, id, ...motor } = config
+    const { name, description, id, ...motor } = structuredClone(content)
     return {
         format: EXPORT_FORMAT,
         version: EXPORT_VERSION,
-        propellants,
+        propellants: [],
         motors: [{ id: id || newId(), name: name || 'METEOR', description: description || '', motor }],
         rockets: []
     }
@@ -112,7 +88,7 @@ export function parseImport(text) {
         throw new ImportError('unknownFormat')
     }
     if (content.format !== EXPORT_FORMAT) {
-        if (![1, 2, LAST_VERSION].includes(content.version)) {
+        if (content.version !== LAST_VERSION) {
             throw new ImportError('unknownFormat')
         }
         content = legacyMotorToBackup(content)

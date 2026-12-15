@@ -46,7 +46,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   - un élément de même identifiant est remplacé ;
   - un nouvel élément dont le nom est déjà pris est renommé, par exemple « Meteor V3 (2) » ;
   - il signale un moteur dont le propergol personnalisé est introuvable ;
-  - il accepte les anciens fichiers contenant un seul moteur (formats v1, v2 et v3) ;
+  - il accepte les anciens fichiers contenant un seul moteur au format v3 (les formats v1 et v2 ne sont plus lus) ;
   - il convertit en métrique les données en unités impériales.
 - **Fichiers d'exemple** à importer, dans `export/` :
   - `meteor-v3.json` : le moteur Meteor V3 ;
@@ -103,11 +103,11 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 ## Vérifications
 
 - **Lint et build :** ils passent.
-- **Vitest :** les 351 tests passent. Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
+- **Vitest :** les 289 tests passent, dont ceux du client du Web Worker (plantage, rejet des calculs en attente). Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
   - le grain creux donne les mêmes performances (L1672, 3603,07 Ns…) ;
   - le fichier RASP est identique à celui du serveur ;
   - la fusée de test du back-end a la même stabilité et le même vol.
-- **Cypress :** les 73 tests e2e passent (22 specs), avec le seul serveur Vite.
+- **Cypress :** les 80 tests e2e passent (23 specs), avec Vite ou sur le build servi par `vite preview` comme en CI, dont la page Sauvegarde (import, rechargement, export, suppression, ré-import).
 - **Chromium, sans serveur :**
   - la conception moteur s'ouvre sans connexion ;
   - les moteurs de `export/` se calculent : Meteor V3 en F54, Meteor V3 KNDX en F79 et Finocyl K en K969 ;

@@ -16,24 +16,8 @@ export function numberValidator(valueIfFalse = false) {
     return fieldValue => !isNaN(fieldValue) || resolveMessage(valueIfFalse)
 }
 
-// Password: 8 to 30 characters, no whitespace, at least one digit, lowercase, uppercase and special character.
-const SPECIAL_CHARACTER = /[*.!@$%^&(){}[\]:;<>,?/~_+\-=|]/
-const PASSWORD = new RegExp(`^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*${SPECIAL_CHARACTER.source})(?!.*\\s).{8,30}$`)
-
-export function emailValidator(valueIfFalse = false) {
-    return fieldValue => /.+@.+\..+/.test(fieldValue) || resolveMessage(valueIfFalse)
-}
-
-export function passwordValidator(valueIfFalse = false) {
-    return fieldValue => PASSWORD.test(fieldValue) || resolveMessage(valueIfFalse)
-}
-
 function isFieldEmpty(fieldValue) {
     return fieldValue == null || fieldValue === ''
-}
-
-export function numberValidatorNotRequired(valueIfFalse = false) {
-    return fieldValue => isFieldEmpty(fieldValue) || !isNaN(fieldValue) || resolveMessage(valueIfFalse)
 }
 
 export function integerValidator(valueIfFalse = false) {
@@ -61,13 +45,6 @@ export function greaterOrEqualsThanValidator(minValue, valueIfFalse = false) {
 
 // Form Rules
 export const requiredRule = [requiredValidator(msg('validation.required'))]
-
-export function greaterThanRuleNotRequired(minValueExcluded) {
-    return [
-        numberValidatorNotRequired(msg('validation.notNumber')),
-        greaterThanValidatorNotRequired(minValueExcluded, msg('validation.greaterThan', { min: minValueExcluded }))
-    ]
-}
 
 export function regexValidator(regex, valueIfFalse = false) {
     return fieldValue => (fieldValue && fieldValue.match(regex) !== null) || resolveMessage(valueIfFalse)
@@ -103,25 +80,6 @@ export function integerGreaterThanRule(minValueExcluded) {
         requiredValidator(msg('validation.required')),
         integerValidator(msg('validation.notInteger')),
         greaterThanValidator(minValueExcluded, msg('validation.greaterThan', { min: minValueExcluded }))
-    ]
-}
-
-export function emailRule() {
-    return [
-        requiredValidator(msg('validation.emailRequired')),
-        emailValidator(msg('validation.emailInvalid'))
-    ]
-}
-
-export function passwordRule() {
-    return [
-        requiredValidator(msg('validation.required')),
-        fieldValue => /^.{8,30}$/.test(fieldValue) || t('validation.passwordLength'),
-        fieldValue => /^(?=.*[0-9])/.test(fieldValue) || t('validation.passwordNumber'),
-        fieldValue => /^(?=.*[a-z])/.test(fieldValue) || t('validation.passwordLowercase'),
-        fieldValue => /^(?=.*[A-Z])/.test(fieldValue) || t('validation.passwordUppercase'),
-        fieldValue => SPECIAL_CHARACTER.test(fieldValue) || t('validation.passwordSpecial'),
-        fieldValue => /^(?!.*[\s])/.test(fieldValue) || t('validation.passwordWhitespace')
     ]
 }
 
