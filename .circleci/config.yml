@@ -1,242 +1,171 @@
 version: 2.1
 
-# Monorepo METEOR : back-end (Spring, back-end/) et front-end (Vue, front-end/).
-# - master : déploiement automatique sur l'environnement de CI, back-end puis front-end, puis tests Cypress.
-# - autres branches : même chose, après validation manuelle (hold-deploy-ci).
-# - tag v* : déploiement en production, back-end puis front-end. Aucun autre chemin vers la production.
+# METEOR sans back-end : le front-end (Vue, front-end/) est construit en fichiers statiques, servis par
+# CloudFront depuis un bucket S3 privé. Mise en place AWS et Cloudflare : docs/DEPLOY-AWS.md.
+# - toutes les branches : lint, Vitest, build, puis e2e Cypress sur le build servi en local.
+# - master : déploiement automatique sur l'environnement de test (contexte meteor-test).
+# - autres branches : même chose, après validation manuelle (hold-deploy-test).
+# - tag v* : build de production, e2e, puis déploiement en production (contexte meteor-prod).
+#   Aucun autre chemin vers la production.
+# Accès à AWS sans clé : jeton OIDC de CircleCI échangé contre le rôle AWS_ROLE_ARN du contexte.
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:22.23.5
+    working_directory: ~/meteor
 
 jobs:
-  back-build-and-test:
-    working_directory: ~/meteor
-    resource_class: large
-    docker:
-      - image: cimg/openjdk:25.0
-    steps:
-      - run: java -version
-      - checkout
-      - restore_cache:
-          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "back-end/pom.xml" }}
-      - run:
-          working_directory: back-end
-          command: mvn dependency:go-offline
-      - save_cache:
-          paths:
-            - ~/.m2
-          key: rocketMotorDesign-v1-{{ .Branch }}-{{ checksum "back-end/pom.xml" }}
-      - run:
-          working_directory: back-end
-          command: mvn verify
-      - store_test_results:
-          path: back-end/target/surefire-reports
-      - persist_to_workspace:
-          root: ~/
-          paths:
-            - .m2
-  back-package:
-    working_directory: ~/meteor
-    docker:
-      - image: cimg/openjdk:25.0
-    steps:
-      - checkout
-      - attach_workspace:
-          at: ~/
-      - run:
-          working_directory: back-end
-          command: mvn package -DskipTests
-      - store_artifacts:
-          path: back-end/target/RocketMotorDesign.jar
-      - persist_to_workspace:
-          root: ~/meteor
-          paths:
-            - back-end/target/RocketMotorDesign.jar
-            - back-end/ansible
-  back-deploy:
-    working_directory: ~/meteor
-    docker:
-      - image: quay.io/ansible/ansible-runner:stable-2.12-latest
-    environment:
-      ANSIBLE_HOST_KEY_CHECKING: 'false'
-    parameters:
-      serviceName:
-        type: string
-        default: "meteor-ci"
-    steps:
-      - add_ssh_keys:
-          fingerprints:
-            - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
-      - attach_workspace:
-          at: ~/meteor
-      # SSH-KEYSCAN permet d'autoriser la clé du server distant (open-sky)
-      - run: |
-          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
-      - run:
-          name: Deploy back-end to <<parameters.serviceName>>
-          command: |
-            cd ~/meteor/back-end/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars serviceName=<<parameters.serviceName>>
-  front-install:
-    working_directory: ~/meteor
-    docker:
-      - image: cimg/node:22.23.5
+  install:
+    executor: node
     steps:
       - checkout
       - restore_cache:
-          key: npm-cache-v1-{{ .Branch }}-{{ checksum "front-end/package-lock.json" }}
+          key: meteor-front-v2-{{ checksum "front-end/package-lock.json" }}
       - run:
-          name: Install Dependencies
           working_directory: front-end
-          command: |
-            npm --version
-            node --version
-            npm ci
+          command: npm ci
       - save_cache:
-          key: npm-cache-v1-{{ .Branch }}-{{ checksum "front-end/package-lock.json" }}
+          key: meteor-front-v2-{{ checksum "front-end/package-lock.json" }}
           paths:
-            - front-end/node_modules
+            - ~/.npm
       - persist_to_workspace:
           root: ~/meteor
           paths:
             - front-end/node_modules
-  front-unit-test:
-    working_directory: ~/meteor
-    docker:
-      - image: cimg/node:22.23.5
+
+  unit-test:
+    executor: node
     steps:
       - checkout
       - attach_workspace:
           at: ~/meteor
       - run:
-          name: Linter
+          name: Lint
           working_directory: front-end
           command: npm run lint
       - run:
-          name: Run Tests
+          name: Tests unitaires (Vitest)
           working_directory: front-end
           command: npx vitest run
-  front-package:
-    working_directory: ~/meteor
-    resource_class: large
-    docker:
-      - image: cimg/node:22.23.5
+
+  build:
+    executor: node
     parameters:
-      build-command:
-        type: string
-        default: "npm run build -- --mode ci"
+      mode:
+        description: mode Vite (ci pour l'environnement de test, production pour la production)
+        type: enum
+        enum: ["ci", "production"]
     steps:
       - checkout
       - attach_workspace:
           at: ~/meteor
       - run:
-          name: Build
+          name: Build (mode << parameters.mode >>)
           working_directory: front-end
-          command: <<parameters.build-command>>
+          command: npm run build -- --mode << parameters.mode >>
       - run:
-          name: zip dist
+          name: Marquage de la version
+          working_directory: front-end
           command: |
-            cd front-end/dist
-            zip -r meteor-dist.zip ./
-      - store_artifacts:
-          path: front-end/dist/meteor-dist.zip
+            printf '{"version": "%s", "tag": "%s"}\n' "$CIRCLE_SHA1" "${CIRCLE_TAG:-}" > dist/version.json
       - persist_to_workspace:
           root: ~/meteor
           paths:
             - front-end/dist
-            - front-end/ansible
-  front-deploy:
-    working_directory: ~/meteor
-    docker:
-      - image: quay.io/ansible/ansible-runner:stable-2.12-latest
-    environment:
-      ANSIBLE_HOST_KEY_CHECKING: 'false'
-    parameters:
-      front-folder:
-        type: string
-        default: "meteor-ci"
-    steps:
-      - add_ssh_keys:
-          fingerprints:
-            - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
-      - attach_workspace:
-          # Must be absolute path or relative path from working_directory
-          at: ~/meteor
-      - run: |
-          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
-      - run:
-          name: Deploy front-end to <<parameters.front-folder>>
-          command: |
-            cd ~/meteor/front-end/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars frontFolder=<<parameters.front-folder>>
-  cypress:
+
+  # e2e sur le build qui sera déployé, servi par vite preview (même retour vers index.html qu'en production)
+  e2e:
     working_directory: ~/meteor
     machine:
       image: ubuntu-2204:current
     resource_class: large
     steps:
       - checkout
+      - attach_workspace:
+          at: ~/meteor
       - run:
-          name: Start CI
-          command: ssh ssh.open-sky.fr "~/env-ci.sh start"
-      # Sans cette étape, les premiers tests tombent sur un serveur encore occupé par le démarrage du back-end
-      # (jusqu'à 45 s) et sur un cache Cloudflare vide quand les noms des chunks ont changé : un chunk qui ne
-      # répond pas à temps laisse la page blanche.
-      - run:
-          name: Attendre l'environnement de CI et préchauffer le cache Cloudflare
+          name: Servir le build sur le port 8080
           command: |
-            SITE=https://ci-meteor.open-sky.fr
-            for i in $(seq 1 36); do
-              curl -sf -o /dev/null --max-time 10 "$SITE/jsrm/actuator/info" && break
-              echo "back-end pas encore prêt ($i)"
-              sleep 5
+            docker run -d --name preview --network host -v ~/meteor/front-end:/app -w /app cimg/node:22.23.5 \
+              npx vite preview --host 127.0.0.1 --port 8080 --strictPort
+            for i in $(seq 1 30); do
+              curl -sf -o /dev/null --max-time 3 http://localhost:8080/ && break
+              sleep 2
             done
-            curl -sf -o /dev/null --max-time 10 "$SITE/jsrm/actuator/info" || { echo "back-end injoignable"; exit 1; }
-            # fichiers de l'index, puis, de proche en proche, les chunks référencés par chaque fichier JS
-            todo=$(curl -sf --max-time 30 "$SITE/" | grep -oE '/assets/[^"]+' | sort -u)
-            seen=""
-            while [ -n "$todo" ]; do
-              next=""
-              for asset in $todo; do
-                seen="$seen $asset"
-                curl -sf -o /tmp/asset --retry 5 --retry-delay 3 --retry-all-errors --max-time 30 "$SITE$asset" \
-                  && echo "préchauffé $asset" || { echo "échec du préchauffage de $asset"; continue; }
-                # || true : un chunk sans référence ne doit pas arrêter l'étape (bash -eo pipefail)
-                case "$asset" in *.js) next="$next $(grep -oE '[A-Za-z0-9_]+-[A-Za-z0-9_-]{8}\.(js|css)' /tmp/asset | sed 's|^|/assets/|' || true)";; esac
-              done
-              todo=$(for a in $next; do case " $seen " in *" $a "*) ;; *) echo "$a";; esac; done | sort -u)
-            done
+            curl -sf -o /dev/null --max-time 3 http://localhost:8080/ || { docker logs preview; exit 1; }
       - run:
-          name: Run cypress tests
-          command: |
-            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://ci-meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://ci-meteor.open-sky.fr,defaultCommandTimeout=8000
+          name: Tests e2e Cypress
+          command: docker run --network host -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0
       - store_artifacts:
           path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
           path: ~/meteor/front-end/cypress/screenshots
       - store_artifacts:
           path: ~/meteor/front-end/cypress/downloads
-  stop-ci:
-    machine:
-      image: ubuntu-2204:current
+
+  # Variables du contexte : AWS_ROLE_ARN, S3_BUCKET, CLOUDFRONT_DISTRIBUTION_ID, SITE_URL
+  deploy:
+    executor: node
+    environment:
+      AWS_REGION: us-east-1
+      AWS_DEFAULT_REGION: us-east-1
     steps:
+      - attach_workspace:
+          at: ~/meteor
       - run:
-          name: Stop CI
-          command: ssh ssh.open-sky.fr "~/env-ci.sh stop"
-  cypress-check-prod:
+          name: Installer AWS CLI v2
+          command: |
+            curl -sSfL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+            unzip -q /tmp/awscliv2.zip -d /tmp
+            sudo /tmp/aws/install
+            aws --version
+      - run:
+          name: Rôle AWS par OIDC
+          command: |
+            echo "$CIRCLE_OIDC_TOKEN_V2" > /tmp/oidc-token
+            echo 'export AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/oidc-token' >> "$BASH_ENV"
+            echo "export AWS_ROLE_SESSION_NAME=circleci-$CIRCLE_BUILD_NUM" >> "$BASH_ENV"
+      - run:
+          name: Envoi sur S3
+          working_directory: front-end/dist
+          command: |
+            # 1. les fichiers versionnés (nom avec empreinte) : cache d'un an
+            aws s3 sync assets "s3://$S3_BUCKET/assets" --cache-control "public, max-age=31536000, immutable"
+            # 2. le reste (index.html, favicon, version.json) : toujours revalidé, envoyé après les assets
+            aws s3 sync . "s3://$S3_BUCKET" --exclude "assets/*" --cache-control "no-cache" --delete
+            # 3. les assets des versions précédentes ; un onglet resté ouvert recharge la page (chunkLoadError)
+            aws s3 sync assets "s3://$S3_BUCKET/assets" --delete
+      - run:
+          name: Invalidation CloudFront
+          command: aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths "/*"
+      - run:
+          name: Vérifier la version en ligne
+          command: |
+            for i in $(seq 1 30); do
+              curl -sf --max-time 10 "$SITE_URL/version.json?$(date +%s)" | grep -q "$CIRCLE_SHA1" && { echo "en ligne : $CIRCLE_SHA1"; exit 0; }
+              sleep 10
+            done
+            echo "$SITE_URL/version.json ne donne pas $CIRCLE_SHA1"; exit 1
+
+  # Contrôle régulier de la production (contexte meteor-prod, pour SITE_URL)
+  e2e-check-prod:
     working_directory: ~/meteor
     machine:
       image: ubuntu-2204:current
     steps:
       - checkout
       - run:
-          name: Run cypress tests
+          name: Test e2e sur la production
           command: |
-            docker run -it -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --env user=ci@open-sky.fr,password=${USER_METEOR_PASSWORD} --expose urlAuth=https://www.meteor.open-sky.fr/jsrm/auth/signin,prefixProxy=/jsrm/ --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
+            docker run -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 \
+              --config "baseUrl=$SITE_URL" --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
       - store_artifacts:
           path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
           path: ~/meteor/front-end/cypress/screenshots
 
 workflows:
-  version: 2
   check-production:
     triggers:
       - schedule:
@@ -246,166 +175,96 @@ workflows:
               only:
                 - master
     jobs:
-      - cypress-check-prod
+      - e2e-check-prod:
+          context: meteor-prod
+
   build-test-and-deploy:
     jobs:
-      # Build et tests (branches et tags v*)
-      - back-build-and-test:
+      - install:
           filters:
             tags:
               only: /^v.*/
-      - back-package:
+      - unit-test:
           requires:
-            - back-build-and-test
+            - install
           filters:
             tags:
               only: /^v.*/
-      - front-install:
-          filters:
-            tags:
-              only: /^v.*/
-      - front-unit-test:
+      - build:
+          name: build-test
+          mode: ci
           requires:
-            - front-install
-          filters:
-            tags:
-              only: /^v.*/
-      - front-package:
-          name: front-package-ci
-          requires:
-            - front-unit-test
+            - install
           filters:
             tags:
               ignore: /.*/
-      - front-package:
-          name: front-package-prod
-          build-command: "npm run build"
+      - build:
+          name: build-prod
+          mode: production
           requires:
-            - front-unit-test
+            - install
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /^v.*/
+      - e2e:
+          name: e2e-test
+          requires:
+            - build-test
+          filters:
+            tags:
+              ignore: /.*/
+      - e2e:
+          name: e2e-prod
+          requires:
+            - build-prod
           filters:
             branches:
               ignore: /.*/
             tags:
               only: /^v.*/
 
-      # Environnement de CI : automatique sur master, après validation sur les autres branches
-      - hold-deploy-ci:
+      # Environnement de test : automatique sur master, après validation sur les autres branches
+      - deploy:
+          name: deploy-test
+          context: meteor-test
+          requires:
+            - unit-test
+            - e2e-test
+          filters:
+            branches:
+              only: master
+            tags:
+              ignore: /.*/
+      - hold-deploy-test:
           type: approval
           requires:
-            - back-package
-            - front-package-ci
+            - unit-test
+            - e2e-test
           filters:
             branches:
               ignore: master
             tags:
               ignore: /.*/
-      - back-deploy:
-          name: back-deploy-ci
+      - deploy:
+          name: deploy-test-branch
+          context: meteor-test
           requires:
-            - back-package
-            - front-package-ci
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - back-deploy:
-          name: back-deploy-ci-branch
-          requires:
-            - hold-deploy-ci
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
-      - front-deploy:
-          name: front-deploy-ci
-          requires:
-            - back-deploy-ci
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - front-deploy:
-          name: front-deploy-ci-branch
-          requires:
-            - back-deploy-ci-branch
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
-      - cypress:
-          requires:
-            - front-deploy-ci
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - cypress:
-          name: cypress-branch
-          requires:
-            - front-deploy-ci-branch
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
-      - approve-stop-ci:
-          type: approval
-          requires:
-            - cypress: [success, failed]
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - approve-stop-ci-branch:
-          type: approval
-          requires:
-            - cypress-branch: [success, failed]
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
-      - stop-ci:
-          requires:
-            - approve-stop-ci
-          filters:
-            branches:
-              only: master
-            tags:
-              ignore: /.*/
-      - stop-ci:
-          name: stop-ci-branch
-          requires:
-            - approve-stop-ci-branch
+            - hold-deploy-test
           filters:
             branches:
               ignore: master
             tags:
               ignore: /.*/
 
-      # Production : uniquement sur tag v*, back-end puis front-end
-      - back-deploy:
-          name: back-deploy-prod
-          serviceName: "meteor"
+      # Production : uniquement sur tag v*
+      - deploy:
+          name: deploy-prod
+          context: meteor-prod
           requires:
-            - back-package
-            - front-package-prod
-          filters:
-            branches:
-              ignore: /.*/
-            tags:
-              only: /^v.*/
-      - front-deploy:
-          name: front-deploy-prod
-          front-folder: "meteor"
-          requires:
-            - back-deploy-prod
+            - unit-test
+            - e2e-prod
           filters:
             branches:
               ignore: /.*/

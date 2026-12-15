@@ -1,25 +1,22 @@
 #!/usr/bin/env bash
-# Lance tous les tests de METEOR : backend (unitaires + IT), frontend (lint, unitaires, build) et e2e Cypress.
-# Usage : run-all-tests.sh [--skip-backend] [--skip-frontend] [--skip-e2e] [--spec <motif cypress>]
+# Lance tous les tests de METEOR : frontend (lint, unitaires, build) et e2e Cypress.
+# Usage : run-all-tests.sh [--skip-frontend] [--skip-e2e] [--spec <motif cypress>]
 # Variables :
 #   FRONTEND_URL frontend testé par Cypress (défaut http://localhost:8080, baseUrl de cypress.config.js)
-#   BACKEND_DIR  dossier du backend (défaut : back-end/ du monorepo)
 #   LOG_DIR      dossier des journaux (défaut : un dossier temporaire)
 # Code de sortie : 0 si aucune étape n'échoue (une étape SAUTÉE n'est pas un échec, elle est signalée).
 
 set -u
-# Le script est dans <monorepo>/.claude/skills/run-all-tests ; front-end/ et back-end/ sont à la racine du monorepo.
+# Le script est dans <dépôt>/.claude/skills/run-all-tests ; front-end/ est à la racine du dépôt.
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 FRONTEND_DIR="$REPO_DIR/front-end"
-BACKEND_DIR="${BACKEND_DIR:-$REPO_DIR/back-end}"
 FRONTEND_URL="${FRONTEND_URL:-http://localhost:8080}"
 LOG_DIR="${LOG_DIR:-$(mktemp -d -t meteor-tests-XXXXXX)}"
 mkdir -p "$LOG_DIR"
 
-RUN_BACKEND=1 RUN_FRONTEND=1 RUN_E2E=1 SPEC=""
+RUN_FRONTEND=1 RUN_E2E=1 SPEC=""
 while [ $# -gt 0 ]; do
     case "$1" in
-        --skip-backend) RUN_BACKEND=0 ;;
         --skip-frontend) RUN_FRONTEND=0 ;;
         --skip-e2e) RUN_E2E=0 ;;
         --spec) SPEC="$2"; shift ;;
@@ -41,24 +38,6 @@ step() { # step <étape> <journal> <commande...> : lance la commande dans le dos
     if "$@" > "$log" 2>&1; then return 0; else return 1; fi
 }
 reachable() { curl -s -o /dev/null --max-time 5 "$1"; }
-
-# ---------- Backend : surefire (*Test) + failsafe (*IT) ----------
-if [ "$RUN_BACKEND" = 1 ]; then
-    cd "$BACKEND_DIR"
-    if ! java -version 2>&1 | grep -q 'version "25'; then
-        record "backend" "ÉCHEC" "Java 25 requis (JAVA_HOME=${JAVA_HOME:-non défini})"
-    else
-        rm -rf target/surefire-reports
-        step "backend mvn verify" backend.log ./mvnw -B verify; status=$?
-        counts=$(cat target/surefire-reports/TEST-*.xml 2>/dev/null | grep -o '<testsuite [^>]*>' | awk '
-            { for (i = 1; i <= NF; i++) { split($i, kv, "="); gsub(/"/, "", kv[2]);
-                if (kv[1] == "tests") t += kv[2]; else if (kv[1] == "failures") f += kv[2];
-                else if (kv[1] == "errors") e += kv[2]; else if (kv[1] == "skipped") s += kv[2] } }
-            END { printf "%d tests, %d échecs, %d erreurs, %d ignorés", t, f, e, s }')
-        if [ $status = 0 ]; then record "backend test + IT" "OK" "$counts"
-        else record "backend test + IT" "ÉCHEC" "$counts, voir $LOG_DIR/backend.log"; fi
-    fi
-fi
 
 # ---------- Frontend : lint, Vitest, build ----------
 if [ "$RUN_FRONTEND" = 1 ]; then

@@ -114,15 +114,23 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   - la fusée Horizon s'ouvre et se calcule : apogée 282 m, marge de stabilité 2,46 ;
   - aucune erreur JavaScript.
 
+## Déploiement statique
+
+- Le dossier `back-end/` (avec son playbook), `front-end/ansible/` et `docker/` (Prometheus, Grafana, MySQL du
+  back-end) sont retirés des sources ; ils restent dans l'historique git. L'ancien serveur est arrêté et nettoyé
+  à part, hors du dépôt.
+- Le pipeline CircleCI ne construit plus que le front : lint, Vitest, build, puis e2e Cypress sur le build servi
+  par `vite preview` dans le job (sans `--env`, `--expose` ni `defaultCommandTimeout` forcé). Le déploiement envoie
+  le build sur S3 et invalide CloudFront avec un rôle IAM obtenu par OIDC : `master` déploie l'environnement de
+  test, un tag `v*` la production. Mise en place AWS et Cloudflare : `docs/DEPLOY-AWS.md`.
+- Les skills `start-app` et `stop-app` ne lancent plus que Vite, `run-all-tests` n'a plus d'étape back-end.
+
 ## Ce qui reste à faire
 
-- **Pipeline CircleCI et dossier `back-end/` :** le pipeline compile et déploie toujours le back-end. Il faut
-  retirer le back-end, puis déployer le front en statique, par exemple sur S3 avec CloudFront. Le job `cypress`
-  passe encore `--env user/password`, `--expose urlAuth` et `defaultCommandTimeout=8000` : les deux premiers ne
-  servent plus, et le dernier écrase les 15 s de `cypress.config.js`, à retirer.
-- **Skill `start-app` et `.vscode/launch.json` :** ils lancent encore le back-end et passent
-  `VITE_METEOR_BACKEND_BASE_URL` ou `--mode cypress`. Sans effet sur l'application, à simplifier avec le retrait
-  du back-end.
+- **Mettre en place AWS et Cloudflare** en suivant `docs/DEPLOY-AWS.md`, puis créer les contextes CircleCI
+  `meteor-test` et `meteor-prod`. Tant qu'ils n'existent pas, les jobs de déploiement échouent.
+- **`.vscode/launch.json` et `docker-claude-code/`** (travail de l'utilisateur, non modifié) : ils lancent encore
+  le back-end ou sa base MySQL, et passent `VITE_METEOR_BACKEND_BASE_URL`. Sans effet sur l'application.
 
 ## Limites connues
 

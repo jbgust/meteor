@@ -18,14 +18,16 @@
 
 ## Structure
 
-- Monorepo : `front-end/` (Vue + Vite, ex-dépôt `meteor`) et `back-end/` (Spring Boot, ex-dépôt
-  `rocket-motor-design`, importé avec son historique). Les règles de code du back-end sont dans `back-end/CLAUDE.md`.
-- Un seul pipeline CircleCI (`.circleci/config.yml`) : le back-end est déployé avant le front-end, et la
-  production ne se déploie que par tag `v*` (aucun job manuel vers la production).
+- `front-end/` : l'application (Vue + Vite, ex-dépôt `meteor`), sans back-end : les données sont enregistrées
+  dans le navigateur et les calculs JSRM tournent en JavaScript (voir `SERVERLESS.md`). L'ancien back-end
+  Spring (`back-end/`, ex-dépôt `rocket-motor-design`) a été retiré des sources ; il reste dans l'historique git.
+- Un seul pipeline CircleCI (`.circleci/config.yml`) : build statique déposé sur S3 et servi par CloudFront
+  (mise en place : `docs/DEPLOY-AWS.md`). `master` déploie l'environnement de test, la production ne se déploie
+  que par tag `v*` (aucun job manuel vers la production).
 
 ## Tests
 
 - Lancer les tests en local n'est pas obligatoire avant un commit ou un push : le pipeline CircleCI les passe
   tous. Proposer néanmoins de les lancer (toute la suite ou les tests concernés) quand une modification le justifie.
-- Pour lancer toute la suite (backend tests + IT, frontend lint, Vitest, build, e2e Cypress), utiliser le skill
-  `run-all-tests` (`.claude/skills/run-all-tests/`). Il prend le back-end dans `back-end/`.
+- Pour lancer toute la suite (lint, Vitest, build, e2e Cypress), utiliser le skill `run-all-tests`
+  (`.claude/skills/run-all-tests/`).
