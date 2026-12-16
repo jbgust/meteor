@@ -11,15 +11,19 @@ resource "aws_acm_certificate" "site" {
   }
 }
 
+# ACM demande le même CNAME de validation pour rocketry.open-sky.fr (prod) et *.rocketry.open-sky.fr (pr) : il n'est
+# créé qu'une fois, par prod. pr s'appuie dessus sans le gérer (transfert de pr vers prod : infra/README.md).
+locals {
+  certificate_validation = one(aws_acm_certificate.site.domain_validation_options)
+}
+
 resource "cloudflare_dns_record" "certificate_validation" {
-  for_each = {
-    for option in aws_acm_certificate.site.domain_validation_options : option.domain_name => option
-  }
+  for_each = toset(local.is_pr ? [] : [var.domain_name])
 
   zone_id = var.cloudflare_zone_id
-  name    = trimsuffix(each.value.resource_record_name, ".")
-  type    = each.value.resource_record_type
-  content = trimsuffix(each.value.resource_record_value, ".")
+  name    = trimsuffix(local.certificate_validation.resource_record_name, ".")
+  type    = local.certificate_validation.resource_record_type
+  content = trimsuffix(local.certificate_validation.resource_record_value, ".")
   ttl     = 1 # automatique
   proxied = false
   comment = "Validation ACM ${var.domain_name} (Terraform, ${local.name})"
@@ -28,5 +32,6 @@ resource "cloudflare_dns_record" "certificate_validation" {
 resource "aws_acm_certificate_validation" "site" {
   provider                = aws.us_east_1
   certificate_arn         = aws_acm_certificate.site.arn
-  validation_record_fqdns = [for record in cloudflare_dns_record.certificate_validation : record.name]
+  validation_record_fqdns = [trimsuffix(local.certificate_validation.resource_record_name, ".")]
+  depends_on              = [cloudflare_dns_record.certificate_validation]
 }

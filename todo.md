@@ -11,7 +11,7 @@ section « Déploiement S3 + CloudFront » de `SERVERLESS.md`.
 
 ## 0. Récupérer le travail
 
-- [ ] Récupérer la branche `serverless` dans l'IDE.
+- [x] Récupérer la branche `serverless` dans l'IDE.
 - [ ] Remettre la GitHub Action à sa place (le jeton de dev-factory-ia n'a pas le droit `workflow`) :
       `mkdir -p .github/workflows && git mv infra/github/cleanup-pr-environment.yml .github/workflows/`, commiter et
       pousser avec ses propres identifiants.
@@ -19,25 +19,29 @@ section « Déploiement S3 + CloudFront » de `SERVERLESS.md`.
 ## 1. Préparer (valeurs non secrètes, à commiter)
 
 - [ ] Créer le bucket des états Terraform (versionné, privé) : commandes dans `infra/README.md`, étape 1.
-- [ ] Remplacer les `CHANGE-ME` :
-  - [ ] nom du bucket des états : `infra/terraform/shared/shared.s3.tfbackend`, `infra/terraform/env/*.s3.tfbackend` ;
-  - [ ] identifiant de la zone Cloudflare `open-sky.fr` : `infra/terraform/env/common.tfvars` ;
-  - [ ] identifiant de l'organisation CircleCI (Organization Settings > Overview) : `env/common.tfvars` et
+- [x] Remplacer les `CHANGE-ME` :
+  - [x] nom du bucket des états : `infra/terraform/shared/shared.s3.tfbackend`, `infra/terraform/env/*.s3.tfbackend` ;
+  - [x] identifiant de la zone Cloudflare `open-sky.fr` : `infra/terraform/env/common.tfvars` ;
+  - [x] identifiant de l'organisation CircleCI (Organization Settings > Overview) : `env/common.tfvars` et
         `shared/shared.tfvars`.
 - [ ] Vérifier `circleci_project_id` dans `env/common.tfvars` (`5a3dad23-…`, Project Settings > Overview).
 
 ## 2. Secrets (jamais commités)
 
-- [ ] `infra/.env.local` : `AWS_PROFILE=…` et `CLOUDFLARE_API_TOKEN=…`.
+- [x] `infra/.env.local` : `AWS_PROFILE=…` et `CLOUDFLARE_API_TOKEN=…`.
 - [ ] Jeton Cloudflare limité à « Zone > DNS > Edit » sur `open-sky.fr`.
 - [ ] Facultatif : `infra/terraform/shared/shared.local.tfvars` avec `budget_alert_email`, passé en plus de
       `-var-file=shared.tfvars`.
 
 ## 3. Appliquer le Terraform
 
-- [ ] `shared` : fournisseurs OIDC CircleCI et GitHub. Si le compte a déjà `token.actions.githubusercontent.com` :
+- [x] `shared` : fournisseurs OIDC CircleCI et GitHub. Si le compte a déjà `token.actions.githubusercontent.com` :
       `create_github_oidc_provider = false`.
-- [ ] `pr` en premier (pour essayer sans toucher à la préproduction ni à la prod), puis `preprod`, puis `prod`.
+- [x] `pr` en premier (pour essayer sans toucher à la préproduction ni à la prod).
+- [x] Transférer le CNAME de validation de `pr` vers `prod`, avant tout autre `apply` de `pr` : `infra/README.md`,
+      « CNAME de validation commun à `prod` et `pr` ».
+- [ ] `preprod`.
+- [ ] `prod` (après le transfert du CNAME).
 - [ ] Vérifier que les certificats sont validés (quelques minutes) et que les CNAME sont en « DNS only » (gris).
 - [ ] Noter les sorties (`terraform output`) de chaque environnement.
 

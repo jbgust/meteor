@@ -77,6 +77,29 @@ Cloudflare, identifiant de l'organisation CircleCI.
    GitHub Action de nettoyage : `AWS_CLEANUP_ROLE_ARN` (`github_cleanup_role_arn` de `pr`), `AWS_REGION`,
    `PR_S3_BUCKET` (`s3_bucket` de `pr`).
 
+## CNAME de validation commun à `prod` et `pr`
+
+ACM demande le même CNAME de validation pour `rocketry.open-sky.fr` et `*.rocketry.open-sky.fr` : `prod` seul le gère.
+Il doit rester en place, même sans `prod` : le certificat de `pr` en dépend pour se renouveler.
+
+`pr` ayant été créé en premier, transférer l'enregistrement **avant tout autre `apply` de `pr`** (qui le supprimerait
+de Cloudflare), une seule fois, depuis `infra/terraform`, variables de `infra/.env.local` chargées :
+
+```
+terraform init -reconfigure -backend-config=env/pr.s3.tfbackend
+RECORD_ID=$(terraform state show -no-color 'cloudflare_dns_record.certificate_validation["*.rocketry.open-sky.fr"]' | awk '$1 == "id" { gsub(/"/, "", $3); print $3 }')
+echo "$RECORD_ID"   # 32 caractères hexadécimaux, sinon s'arrêter là
+ZONE_ID=$(awk -F'"' '/^cloudflare_zone_id/ { print $2 }' env/common.tfvars)
+
+terraform init -reconfigure -backend-config=env/prod.s3.tfbackend
+terraform import -var-file=env/common.tfvars -var-file=env/prod.tfvars 'cloudflare_dns_record.certificate_validation["rocketry.open-sky.fr"]' "$ZONE_ID/$RECORD_ID"
+
+# seulement si l'import a réussi
+terraform init -reconfigure -backend-config=env/pr.s3.tfbackend
+terraform state rm 'cloudflare_dns_record.certificate_validation["*.rocketry.open-sky.fr"]'
+terraform plan -var-file=env/common.tfvars -var-file=env/pr.tfvars   # rien à détruire
+```
+
 ## Accès des pipelines
 
 - **CircleCI** : le job doit utiliser le jeton **`$CIRCLE_OIDC_TOKEN_V3`**. Le rôle vérifie l'organisation, le projet,
