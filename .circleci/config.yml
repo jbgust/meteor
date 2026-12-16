@@ -98,7 +98,6 @@ jobs:
           command: |
             set -euo pipefail
             PREFIX=""
-            SITE="$SITE_URL"
             if [ "<<parameters.target>>" = "pr" ]; then
               # PR : dossier pr-<numéro>/ du bucket commun, servi sur pr-<numéro>.rocketry.open-sky.fr
               if [ -z "${CIRCLE_PULL_REQUEST:-}" ]; then
@@ -112,7 +111,18 @@ jobs:
                 ''|*[!0-9]*) echo "Numéro de PR illisible dans CIRCLE_PULL_REQUEST : $CIRCLE_PULL_REQUEST"; exit 1 ;;
               esac
               PREFIX="pr-$PR_NUMBER/"
-              SITE="https://pr-$PR_NUMBER.${SITE_URL#https://\*.}"
+            fi
+
+            # Valeurs du contexte meteor-<<parameters.target>> (sorties Terraform)
+            for VARIABLE in AWS_ROLE_ARN AWS_REGION S3_BUCKET CLOUDFRONT_DISTRIBUTION_ID SITE_URL; do
+              if [ -z "${!VARIABLE:-}" ]; then
+                echo "$VARIABLE manque : créer le contexte meteor-<<parameters.target>> (infra/README.md, étape 4)."
+                exit 1
+              fi
+            done
+            SITE="$SITE_URL"
+            if [ -n "$PREFIX" ]; then
+              SITE="https://${PREFIX%/}.${SITE_URL#https://\*.}"
             fi
 
             # OIDC : le jeton V3 (organisation, projet, dépôt, branche ou tag) est échangé contre le rôle IAM

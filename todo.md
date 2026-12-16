@@ -82,4 +82,4 @@ du back-end.
 - [ ] Retirer le dossier `ansible/` et l'ancien site sur open-sky.fr.
 - [ ] Autres points de `SERVERLESS.md` (« Ce qui reste à faire ») : `back-end/`, `docker/`, MySQL de
       `docker-claude-code/`, tâches back-end de `.vscode/`.
-- [ ] Importer `docs/installation.md` dans Wiki.js.
+- [x] Importer `docs/installation.md` dans Wiki.js (`/fr/claude/meteor/serverless/installation`).
