@@ -191,3 +191,6 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
   navigateur.
 - Les moteurs enregistrés sur l'ancien serveur ne sont pas repris automatiquement. Il faut les exporter puis les
   importer.
+- La recherche des moteurs du commerce (conception fusée) interroge thrustcurve.org : c'est la seule fonction qui
+  a besoin du réseau (autorisée dans la CSP). Sans connexion, elle affiche une erreur ; l'import d'un fichier `.eng`
+  reste possible.

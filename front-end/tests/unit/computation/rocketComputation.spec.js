@@ -16,6 +16,7 @@ const defaultRocket = (changes = {}) => ({
 })
 
 describe('Calcul fusée (/rocket/compute)', () => {
+    // valeurs de RocketControllerIT (back-end de master, traînée fonction du Mach)
     it('donne la stabilité et le vol du back-end', () => {
         const { stability, flight, warnings } = computeRocket(defaultRocket())
 
@@ -26,19 +27,19 @@ describe('Calcul fusée (/rocket/compute)', () => {
         expect(stability.stabilityMargin).toBeCloseTo(1.949, 3)
         expect(stability.burnoutStabilityMargin).toBeCloseTo(2.541, 3)
 
-        expect(flight.apogee).toBeCloseTo(828.8, 1)
-        expect(flight.timeToApogee).toBeCloseTo(11.77, 2)
-        expect(flight.maxVelocity).toBeCloseTo(180.86, 2)
-        expect(flight.maxMach).toBeCloseTo(0.532, 3)
+        expect(flight.apogee).toBeCloseTo(823.5, 1)
+        expect(flight.timeToApogee).toBeCloseTo(11.74, 2)
+        expect(flight.maxVelocity).toBeCloseTo(180.61, 2)
+        expect(flight.maxMach).toBeCloseTo(0.531, 3)
         expect(flight.maxAcceleration).toBeCloseTo(235.55, 2)
         expect(flight.railExitVelocity).toBeCloseTo(26.30, 2)
         expect(flight.burnoutTime).toBe(1.0)
-        expect(flight.burnoutAltitude).toBeCloseTo(102.51, 2)
-        expect(flight.optimalEjectionDelay).toBeCloseTo(10.77, 2)
-        expect(flight.ejectionDelay).toBeCloseTo(10.77, 2)
-        expect(flight.deploymentAltitude).toBeCloseTo(828.8, 1)
+        expect(flight.burnoutAltitude).toBeCloseTo(102.46, 2)
+        expect(flight.optimalEjectionDelay).toBeCloseTo(10.74, 2)
+        expect(flight.ejectionDelay).toBeCloseTo(10.74, 2)
+        expect(flight.deploymentAltitude).toBeCloseTo(823.5, 1)
         expect(flight.groundHitVelocity).toBeCloseTo(6.08, 2)
-        expect(flight.flightTime).toBeCloseTo(145.7, 1)
+        expect(flight.flightTime).toBeCloseTo(144.9, 1)
         expect(flight.trajectory).toHaveLength(500)
         expect(flight.trajectory[0].time).toBe(0)
         expect(warnings).toEqual([])

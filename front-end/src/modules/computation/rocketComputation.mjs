@@ -2,6 +2,8 @@
 // Atmosphere du back-end, avec la même réponse (stability, flight, warnings).
 // Longueurs en mm, masses en g, positions depuis la pointe de l'ogive ; le vol est en unités SI.
 
+import { constantDrag, dragWithMachEffects, FIN_CROSS_SECTIONS } from './dragModel.mjs'
+
 export const ROCKET_COMPUTATION_ERROR = 'METEOR can\'t run this rocket computation due to the following error:'
 export const ROCKET_UNKNOWN_ERROR = 'Rocket computation failed due to unknown error.'
 
@@ -9,6 +11,8 @@ const MIN_RAIL_EXIT_VELOCITY = 15
 const MAX_DEPLOYMENT_VELOCITY = 20
 const MAX_LANDING_VELOCITY = 7
 const MAX_SUBSONIC_MACH = 0.8
+const SONIC_MACH = 1
+const MAX_FIN_THICKNESS = 50
 const MAX_THRUST_POINTS = 5000
 const MAX_LENGTH = 10000
 const MAX_MASS = 100000
@@ -217,14 +221,16 @@ function reduceTrajectory(trajectory) {
 const flightPoint = (time, altitude, velocity, acceleration) => ({ time, altitude, velocity, acceleration })
 
 /**
+ * @param {number} [dragCoefficient] Cx constant, ignoré si dragModel est donné
+ * @param {(mach: number) => number} [dragModel] Cx en fonction du Mach (voir dragModel.mjs)
  * @param {number} parachuteDragArea Cx du parachute × surface (m²), 0 sans parachute
  * @param {number|null} ejectionDelay délai après l'événement de déploiement, null pour déployer à l'apogée
  * @param {string} deploymentEvent 'BURNOUT' ou 'APOGEE'
  * @return {Object|null} le vol, null si la fusée ne décolle pas
  */
-export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoefficient, railLength, launchAltitude,
+export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoefficient, dragModel, railLength, launchAltitude,
     parachuteDragArea, ejectionDelay, deploymentEvent }) {
-    const rocketDragArea = referenceArea * dragCoefficient
+    const rocketDragCoefficient = dragModel || constantDrag(dragCoefficient)
     let liftoff = false
     let deployed = false
 
@@ -235,7 +241,8 @@ export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoeffici
         if (!liftoff) {
             return 0
         }
-        const dragArea = rocketDragArea + (deployed ? parachuteDragArea : 0)
+        const mach = Math.abs(velocity) / Atmosphere.speedOfSound(launchAltitude + altitude)
+        const dragArea = referenceArea * rocketDragCoefficient(mach) + (deployed ? parachuteDragArea : 0)
         const drag = 0.5 * Atmosphere.density(launchAltitude + altitude) * velocity * Math.abs(velocity) * dragArea
         return (thrust - drag) / currentMass - GRAVITY
     }
@@ -379,7 +386,10 @@ function normalizeRocket(request) {
             span: num(fins.span),
             sweepLength: num(fins.sweepLength),
             distanceFromAftEnd: num(fins.distanceFromAftEnd),
-            massInGram: num(fins.massInGram)
+            massInGram: num(fins.massInGram),
+            // épaisseur inconnue (fusées déjà enregistrées) : pas de traînée d'onde des ailerons
+            thickness: optional(fins.thickness),
+            crossSection: fins.crossSection || 'SQUARE'
         },
         masses: Array.isArray(request.masses)
             ? request.masses.map(mass => ({ name: mass.name, massInGram: num(mass.massInGram), position: num(mass.position) }))
@@ -463,6 +473,12 @@ function validate(rocket) {
     checkPositive(fins.sweepLength, 'Fin sweep length')
     checkPositive(fins.distanceFromAftEnd, 'Fin distance from aft end')
     checkMass(fins.massInGram, 'Fins mass')
+    if (fins.thickness !== null && !(fins.thickness > 0 && fins.thickness <= MAX_FIN_THICKNESS)) {
+        throw new InvalidRocketDesignError(`Fin thickness should be between 0 and ${MAX_FIN_THICKNESS} mm`)
+    }
+    if (!FIN_CROSS_SECTIONS.includes(fins.crossSection)) {
+        throw new InvalidRocketDesignError('Fin cross section is unknown')
+    }
     if (fins.rootChord + fins.distanceFromAftEnd > bodyTube.length) {
         throw new InvalidRocketDesignError('Fins should be on the body tube (root chord + distance from aft end <= body tube length)')
     }
@@ -524,6 +540,9 @@ function flightWarnings(flight, hasParachute) {
     if (flight.maxMach > MAX_SUBSONIC_MACH) {
         warnings.push('TRANSONIC')
     }
+    if (flight.maxMach > SONIC_MACH) {
+        warnings.push('SUPERSONIC')
+    }
     return warnings
 }
 
@@ -555,7 +574,7 @@ export function computeRocket(request) {
         motor: createFlightMotor(rocket.motor.thrustCurve, rocket.motor.propellantMassInGram / 1000),
         liftoffMass: stability.liftoffMassInGram / 1000,
         referenceArea,
-        dragCoefficient: flight.dragCoefficient,
+        dragModel: dragWithMachEffects(flight.dragCoefficient, rocket.noseCone, rocket.bodyTube.diameter, rocket.fins),
         railLength: flight.railLengthInMeter,
         launchAltitude: flight.launchAltitudeInMeter,
         parachuteDragArea,
