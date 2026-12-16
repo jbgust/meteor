@@ -124,24 +124,77 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 
 ## Déploiement S3 + CloudFront : informations à fournir (Terraform, Cloudflare, CI)
 
-Cible : le build (`front-end/dist/`) dans un bucket S3 **privé**, servi par **CloudFront** (OAC, HTTPS, certificat
-ACM en **us-east-1**). **Cloudflare ne gère que le DNS** : un CNAME en « DNS only » (nuage gris) vers la
-distribution, et les CNAME de validation du certificat ACM. Pas de proxy, pas de R2, pas de Pages.
+Cible : le build (`front-end/dist/`) dans des buckets S3 **privés**, servis par **CloudFront** (OAC, HTTPS,
+certificats ACM en **us-east-1**, gratuits). **Cloudflare ne gère que le DNS**, dans la zone `open-sky.fr` : des CNAME
+en « DNS only » (nuage gris) vers les distributions, et les CNAME de validation des certificats ACM. Pas de proxy,
+pas de R2, pas de Pages.
 
-L'infrastructure est décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
-local** par l'utilisateur ou par Claude. CircleCI ne fait que déposer les fichiers (`aws s3 sync`) et invalider le
-cache CloudFront : il n'a besoin d'aucun jeton Cloudflare.
+**Rien n'est encore écrit** (ni Terraform, ni job de déploiement, ni GitHub Action) : cette section décrit la cible.
+L'infrastructure sera décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
+local** par l'utilisateur ou par Claude, une fois pour toutes : aucun Terraform par PR. CircleCI ne fait que déposer
+les fichiers (`aws s3 sync`) et invalider le cache CloudFront : il n'a besoin d'aucun jeton Cloudflare.
+
+### Environnements
+
+| Déclencheur | Adresse | Distribution CloudFront | Certificat ACM | DNS (zone `open-sky.fr`) |
+|---|---|---|---|---|
+| Tag `v*` (production) | `rocketry.open-sky.fr` | dédiée, bucket dédié | `rocketry.open-sky.fr` | CNAME `rocketry` |
+| Push sur `master` (préproduction) | `preprod.rocketry.open-sky.fr` | dédiée, bucket dédié | wildcard des PR, ou dédié | CNAME `preprod.rocketry` |
+| Push sur une branche avec PR | `pr-<numéro>.rocketry.open-sky.fr` | **une seule pour toutes les PR** | `*.rocketry.open-sky.fr` | CNAME `*.rocketry`, créé une fois |
+
+- **Numéro de PR :** la fin de `CIRCLE_PULL_REQUEST`, par exemple `pr-1635`. Le nom de branche n'est pas utilisé : il
+  contient souvent des caractères invalides dans un nom d'hôte (`_`, `/`, `.`, majuscules) ou dépasse 63 caractères.
+- **Pas d'environnement sans PR :** le job le signale et s'arrête en succès (`circleci-agent step halt`).
+  `CIRCLE_PULL_REQUEST` est vide au premier push d'une branche, avant l'ouverture de la PR : ouvrir la PR ne relance
+  pas le pipeline, il faut un nouveau push ou relancer le pipeline.
+- **Pas d'environnement pour les PR Dependabot** (branches `dependabot/*`).
+- Le certificat `*.rocketry.open-sky.fr` couvre un seul niveau : `preprod.rocketry` et les PR, pas
+  `rocketry.open-sky.fr`.
+
+```sh
+case "$CIRCLE_BRANCH" in
+  master) HOST=preprod.rocketry.open-sky.fr ;;
+  dependabot/*) echo "PR Dependabot : pas d'environnement."; circleci-agent step halt; exit 0 ;;
+  *) [ -z "$CIRCLE_PULL_REQUEST" ] && { echo "Pas de PR ouverte : pas d'environnement."; circleci-agent step halt; exit 0; }
+     HOST="pr-${CIRCLE_PULL_REQUEST##*/}.rocketry.open-sky.fr" ;;
+esac
+```
+
+### Environnements de PR : une seule distribution
+
+- Un bucket commun, un dossier par PR : `pr-<numéro>/`.
+- Une distribution CloudFront avec l'alias `*.rocketry.open-sky.fr` et le certificat wildcard.
+- Une **CloudFront Function** (viewer request) lit l'hôte et réécrit le chemin vers le dossier de la PR :
+  - un vrai fichier (`/assets/...`, `/favicon.ico`…) → `/pr-<numéro>/<chemin>` ;
+  - une route de l'application (`/motorDesign`, `/backup`…) → `/pr-<numéro>/index.html`. La réponse d'erreur
+    personnalisée de CloudFront est commune à la distribution et ne connaît pas le dossier : c'est la fonction qui fait
+    ce repli.
+- **Déployer une PR :** `aws s3 sync front-end/dist s3://<bucket-pr>/pr-<numéro>/ --delete`, sans Terraform ni
+  création de distribution.
+- **Cache :** la fonction réécrit le chemin avant la lecture du cache, chaque PR a donc ses propres entrées. Chemin à
+  invalider (`/pr-<numéro>/*` ou `/*`) à vérifier au premier déploiement ; sinon s'en passer avec `Cache-Control` :
+  `index.html` jamais en cache, fichiers hachés de `/assets/` en cache longtemps.
+- Le `base` de Vite reste `/` : chaque PR est servie à la racine de son adresse.
+
+### Nettoyage à la fermeture d'une PR
+
+- Une **GitHub Action** sur `pull_request: closed` (fusionnée ou non) supprime le dossier de la PR :
+  `aws s3 rm s3://<bucket-pr>/pr-<numéro>/ --recursive`.
+- Accès AWS par **OIDC GitHub** : un rôle IAM que seul ce dépôt peut assumer, limité à la suppression dans le bucket
+  des PR. Aucune clé AWS ni jeton Cloudflare dans GitHub : le DNS et la distribution sont communs et ne bougent pas.
+- Pas de nettoyage pour les PR Dependabot, qui n'ont pas d'environnement.
 
 ### Ce qu'il faut à Claude
 
 | Information | Secret ? | Où la mettre |
 |---|---|---|
 | Compte AWS (id) et région du bucket | non | `infra/terraform/env/<env>.tfvars` (commité) |
-| Domaine et sous-domaines (`ci-meteor.<domaine>`, `meteor.<domaine>`) | non | `env/<env>.tfvars` |
-| Noms des buckets du site (test, prod) | non | `env/<env>.tfvars` |
+| Domaine et sous-domaines (`rocketry.open-sky.fr`, `preprod.rocketry`, `*.rocketry`) | non | `env/<env>.tfvars` |
+| Noms des buckets du site (prod, préproduction, PR) | non | `env/<env>.tfvars` |
 | Bucket de l'état Terraform (versionné, privé) | non | `env/<env>.s3.tfbackend` (commité) |
 | Identifiant de la zone Cloudflare | non | `env/<env>.tfvars` |
 | Identifiants de l'organisation et du projet CircleCI (pour l'OIDC) | non | `env/<env>.tfvars` |
+| Dépôt GitHub autorisé pour l'OIDC de la GitHub Action de nettoyage | non | `env/<env>.tfvars` |
 | Accès AWS pour Terraform (profil SSO ou clés d'un utilisateur dédié) | **oui** | `~/.aws/` de la machine, et `AWS_PROFILE` dans `infra/.env.local` |
 | Jeton d'API Cloudflare (droit « Zone > DNS > Edit » sur cette zone seulement) | **oui** | `CLOUDFLARE_API_TOKEN` dans `infra/.env.local` |
 | État Terraform (`*.tfstate`, peut contenir des valeurs sensibles) | **oui** | bucket d'état S3 uniquement |
@@ -160,8 +213,11 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
 
 - Accès AWS par **OIDC** : un rôle IAM que seul ce projet peut assumer (`sts:AssumeRoleWithWebIdentity`, `aud` =
   id de l'organisation, `sub` limité au projet, et aux tags `v*` pour la production). Aucune clé AWS dans CircleCI.
-- Deux contextes, `meteor-test` et `meteor-prod`, avec des valeurs non secrètes, données par `terraform output` :
-  `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL`.
+- Trois contextes, `meteor-prod`, `meteor-preprod` et `meteor-pr`, avec des valeurs non secrètes, données par
+  `terraform output` : `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL` (pour les
+  PR, le domaine, l'adresse étant calculée dans le job).
+- Cypress tourne avant tout déploiement sur le build servi dans le job ; pour la production (tag `v*`), sur le build
+  de production.
 - Les anciennes variables du projet (compte de test, SSH vers open-sky.fr) ne servent plus. Elles seront à
   supprimer quand le déploiement Ansible sera retiré.
 
@@ -181,7 +237,8 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
 ## Ce qui reste à faire
 
 - **Déploiement statique :** le front est encore déployé par Ansible sur open-sky.fr. Le déployer sur S3 avec
-  CloudFront, selon la section précédente : il faudra le Terraform et les informations listées.
+  CloudFront, selon la section précédente, en pair avec l'utilisateur : Terraform (prod, préproduction, distribution
+  des PR et sa CloudFront Function, rôles OIDC), jobs CircleCI et GitHub Action de nettoyage.
 - **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
 - **Premier passage CircleCI :** vérifier le job Cypress au premier push de la branche.
 - **Serveur occupé :** le message « Server busy » (erreur 503) ne peut plus arriver, son affichage et ses
