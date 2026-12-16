@@ -1,30 +1,26 @@
 #!/usr/bin/env bash
-# Lance tous les tests de METEOR : backend (unitaires + IT), frontend (lint, unitaires, build) et e2e Cypress.
-# Usage : run-all-tests.sh [--skip-backend] [--skip-frontend] [--skip-e2e] [--spec <motif cypress>]
+# Lance tous les tests de METEOR sans serveur : lint, Vitest, build, puis e2e Cypress sur le build.
+# Usage : run-all-tests.sh [--skip-frontend] [--skip-e2e] [--spec <motif cypress>]
 # Variables :
-#   BACKEND_URL  backend utilisé par les e2e (défaut http://172.17.0.1:8090, comme .env.cypress)
-#   FRONTEND_URL frontend testé par Cypress (défaut http://localhost:8080, baseUrl de cypress.config.js)
-#   BACKEND_DIR  dossier du backend (défaut : back-end/ du monorepo)
+#   FRONTEND_URL application déjà lancée à tester avec Cypress (défaut : le build, servi par ce script)
+#   E2E_PORT     port du build servi par ce script (défaut 4173 : ne gêne pas start-app, sur 8080)
 #   LOG_DIR      dossier des journaux (défaut : un dossier temporaire)
 # Code de sortie : 0 si aucune étape n'échoue (une étape SAUTÉE n'est pas un échec, elle est signalée).
 
 set -u
-# Le script est dans <monorepo>/.claude/skills/run-all-tests ; front-end/ et back-end/ sont à la racine du monorepo.
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-FRONTEND_DIR="$REPO_DIR/front-end"
-BACKEND_DIR="${BACKEND_DIR:-$REPO_DIR/back-end}"
-BACKEND_URL="${BACKEND_URL:-http://172.17.0.1:8090}"
-FRONTEND_URL="${FRONTEND_URL:-http://localhost:8080}"
+# Le script est dans <dépôt>/.claude/skills/run-all-tests ; front-end/ est à la racine du dépôt.
+FRONTEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/front-end"
+FRONTEND_URL="${FRONTEND_URL:-}"
+E2E_PORT="${E2E_PORT:-4173}"
 LOG_DIR="${LOG_DIR:-$(mktemp -d -t meteor-tests-XXXXXX)}"
 mkdir -p "$LOG_DIR"
 
-RUN_BACKEND=1 RUN_FRONTEND=1 RUN_E2E=1 SPEC=""
+RUN_FRONTEND=1 RUN_E2E=1 SPEC=""
 while [ $# -gt 0 ]; do
     case "$1" in
-        --skip-backend) RUN_BACKEND=0 ;;
         --skip-frontend) RUN_FRONTEND=0 ;;
         --skip-e2e) RUN_E2E=0 ;;
-        --spec) SPEC="$2"; shift ;;
+        --spec) [ $# -ge 2 ] || { echo "--spec : motif manquant" >&2; exit 2; }; SPEC="$2"; shift ;;
         *) echo "Option inconnue : $1" >&2; exit 2 ;;
     esac
     shift
@@ -44,77 +40,64 @@ step() { # step <étape> <journal> <commande...> : lance la commande dans le dos
 }
 reachable() { curl -s -o /dev/null --max-time 5 "$1"; }
 
-# ---------- Backend : surefire (*Test) + failsafe (*IT) ----------
-if [ "$RUN_BACKEND" = 1 ]; then
-    cd "$BACKEND_DIR"
-    if ! java -version 2>&1 | grep -q 'version "25'; then
-        record "backend" "ÉCHEC" "Java 25 requis (JAVA_HOME=${JAVA_HOME:-non défini})"
-    else
-        rm -rf target/surefire-reports
-        step "backend mvn verify" backend.log ./mvnw -B verify; status=$?
-        counts=$(cat target/surefire-reports/TEST-*.xml 2>/dev/null | grep -o '<testsuite [^>]*>' | awk '
-            { for (i = 1; i <= NF; i++) { split($i, kv, "="); gsub(/"/, "", kv[2]);
-                if (kv[1] == "tests") t += kv[2]; else if (kv[1] == "failures") f += kv[2];
-                else if (kv[1] == "errors") e += kv[2]; else if (kv[1] == "skipped") s += kv[2] } }
-            END { printf "%d tests, %d échecs, %d erreurs, %d ignorés", t, f, e, s }')
-        if [ $status = 0 ]; then record "backend test + IT" "OK" "$counts"
-        else record "backend test + IT" "ÉCHEC" "$counts, voir $LOG_DIR/backend.log"; fi
-    fi
-fi
+BUILD_OK=""
+build() { # dist/ est le dossier de build : Vite le vide puis le remplit
+    if step "build" build.log npm run build; then BUILD_OK=1; record "build" "OK" ""
+    else BUILD_OK=0; record "build" "ÉCHEC" "voir $LOG_DIR/build.log"; fi
+}
 
-# ---------- Frontend : lint, Vitest, build ----------
+cd "$FRONTEND_DIR" || exit 1
+[ -d node_modules ] || step "npm ci" npm-ci.log npm ci
+
+# ---------- Lint, Vitest, build ----------
 if [ "$RUN_FRONTEND" = 1 ]; then
-    cd "$FRONTEND_DIR"
-    [ -d node_modules ] || step "npm ci" npm-ci.log npm ci
+    if step "lint" lint.log npm run lint; then record "lint" "OK" ""
+    else record "lint" "ÉCHEC" "voir $LOG_DIR/lint.log"; fi
 
-    if step "frontend lint" lint.log npm run lint; then record "frontend lint" "OK" ""
-    else record "frontend lint" "ÉCHEC" "voir $LOG_DIR/lint.log"; fi
+    step "tests unitaires" vitest.log npm run test-unit; status=$?
+    summary=$(sed 's/\x1b\[[0-9;]*m//g; s/^ *//' "$LOG_DIR/vitest.log" | grep -E '^Tests\s' | tail -1)
+    if [ $status = 0 ]; then record "tests unitaires" "OK" "$summary"
+    else record "tests unitaires" "ÉCHEC" "$summary, voir $LOG_DIR/vitest.log"; fi
 
-    step "frontend vitest" vitest.log npx vitest run; status=$?
-    summary=$(grep -E '^\s+Tests\s' "$LOG_DIR/vitest.log" | sed 's/\x1b\[[0-9;]*m//g; s/^ *//' | tail -1)
-    if [ $status = 0 ]; then record "frontend unitaires" "OK" "$summary"
-    else record "frontend unitaires" "ÉCHEC" "$summary, voir $LOG_DIR/vitest.log"; fi
-
-    # dist/ est le dossier de build : Vite le vide puis le remplit
-    if step "frontend build" build.log npx vite build; then
-        record "frontend build" "OK" ""
-    else record "frontend build" "ÉCHEC" "voir $LOG_DIR/build.log"; fi
+    build
 fi
 
-# ---------- E2E Cypress (cypress/e2e/IT + cypress/e2e/mock) ----------
+# ---------- E2E Cypress (cypress/e2e/IT + cypress/e2e/mock), sur le build ----------
 if [ "$RUN_E2E" = 1 ]; then
-    cd "$FRONTEND_DIR"
-    VITE_PID=""
-    if [ ! -f cypress.env.json ]; then
-        record "e2e cypress" "SAUTÉ" "cypress.env.json absent (identifiants du compte de test)"
-    elif ! reachable "$BACKEND_URL"; then
-        record "e2e cypress" "SAUTÉ" "backend injoignable sur $BACKEND_URL (profil dev à lancer)"
-    elif ! npx cypress verify > "$LOG_DIR/cypress-verify.log" 2>&1; then
+    PREVIEW_PID=""
+    trap '[ -n "$PREVIEW_PID" ] && kill -- "-$PREVIEW_PID" 2>/dev/null' EXIT
+    url="${FRONTEND_URL:-http://localhost:$E2E_PORT}"
+    if ! npx cypress verify > "$LOG_DIR/cypress-verify.log" 2>&1; then
         record "e2e cypress" "SAUTÉ" "Cypress ne peut pas démarrer (Xvfb ou binaire manquant), voir $LOG_DIR/cypress-verify.log"
     else
-        if ! reachable "$FRONTEND_URL"; then
-            port="${FRONTEND_URL##*:}"
-            echo ">>> démarrage de Vite sur le port $port (backend $BACKEND_URL)"
-            VITE_METEOR_BACKEND_BASE_URL="$BACKEND_URL" setsid npx vite --port "$port" --strictPort \
-                > "$LOG_DIR/vite.log" 2>&1 &
-            VITE_PID=$!
-            for _ in $(seq 1 60); do reachable "$FRONTEND_URL" && break; sleep 1; done
+        ready=1
+        if [ -z "$FRONTEND_URL" ]; then
+            # toujours un build à jour : jamais celui d'un lancement précédent
+            [ -n "$BUILD_OK" ] || build
+            if [ "$BUILD_OK" = 0 ]; then
+                record "e2e cypress" "SAUTÉ" "pas de build à tester"; ready=0
+            elif reachable "$url"; then
+                record "e2e cypress" "ÉCHEC" "port $E2E_PORT déjà pris : changer E2E_PORT"; ready=0
+            else
+                setsid npx vite preview --port "$E2E_PORT" --strictPort > "$LOG_DIR/preview.log" 2>&1 &
+                PREVIEW_PID=$!
+                for _ in $(seq 1 30); do reachable "$url" && break; sleep 1; done
+            fi
         fi
-        if ! reachable "$FRONTEND_URL"; then
-            record "e2e cypress" "ÉCHEC" "frontend injoignable sur $FRONTEND_URL, voir $LOG_DIR/vite.log"
-        else
-            args=(run --expose "urlAuth=$BACKEND_URL/auth/signin" --config "baseUrl=$FRONTEND_URL")
+        if [ $ready = 1 ] && ! reachable "$url"; then
+            record "e2e cypress" "ÉCHEC" "application injoignable sur $url, voir $LOG_DIR/preview.log"
+        elif [ $ready = 1 ]; then
+            args=(run --config "baseUrl=$url")
             [ -n "$SPEC" ] && args+=(--spec "$SPEC")
             step "e2e cypress" cypress.log npx cypress "${args[@]}"; status=$?
             summary=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG_DIR/cypress.log" | grep -E '(✔|✖)\s+(All specs passed|[0-9]+ of [0-9]+ failed)' | tail -1 | sed 's/^ *//')
             if [ $status = 0 ]; then record "e2e cypress" "OK" "$summary"
             else record "e2e cypress" "ÉCHEC" "$summary, voir $LOG_DIR/cypress.log"; fi
         fi
-        [ -n "$VITE_PID" ] && kill -- "-$VITE_PID" 2>/dev/null
     fi
 fi
 
 echo
 echo "===== Bilan (journaux : $LOG_DIR) ====="
-printf '%s\n' "${RESULTS[@]}"
+[ ${#RESULTS[@]} -gt 0 ] && printf '%s\n' "${RESULTS[@]}"
 exit $FAILED

@@ -74,7 +74,7 @@ prod. Pour chacune, choisir avant de commencer :
 | Comptes Stripe et Donately | paiements, dons | mot de passe, 2FA ; clés API non utilisées par METEOR : à révoquer |
 | Sonatype Central + clé GPG (publication de jsrm) | publier une fausse version de jsrm | nouveau jeton (`~/.m2/settings.xml`), révoquer la clé GPG si elle a pu fuiter |
 | Jeton Coveralls (`COVERALLS_REPO_TOKEN`, CircleCI jsrm) | fausser la couverture | régénérer |
-| Compte `ci@open-sky.fr` (`USER_METEOR_PASSWORD` de CircleCI, e2e en CI) | se connecter à ci-meteor | nouveau mot de passe en base ci et dans CircleCI |
+| Compte `ci@open-sky.fr` (`USER_METEOR_PASSWORD` de CircleCI, e2e en CI) | se connecter à ci-meteor | nouveau mot de passe en base ci et dans CircleCI ; après la fusion de `serverless` dans `master` : supprimer la variable et le compte, plus rien ne s'en sert |
 | Compte `dev@meteor.fr` (admin, mot de passe dans `cypress.env.json` et `data-mysql.sql`) | **admin sur ci-meteor** : le profil ci exécute `data-mysql.sql` | voir phase D |
 
 Sur le serveur, repérer tout fichier qui contient un des secrets de l'application :

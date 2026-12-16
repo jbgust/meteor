@@ -278,9 +278,6 @@ export default {
         readDocumentation: 'Read documentation',
         inProgress: 'Computation in progress ...',
         unknownError: 'Computation failed due to unknown error',
-        serverBusyTitle: 'Server busy',
-        serverBusy: 'METEOR is busy: many motors are being computed right now.',
-        serverBusyDetail: 'Star, finocyl, C-slot, moon burner and end burner grains are computed one after the other to protect the server, and the waiting queue is full. Your motor is fine: please try again in a few moments.',
         dimensionsError: 'The \'combustion chamber length\' should be >= \'grain segment length\' times \'number of segment\'. Otherwise your grain configuration will not fit into your motor. Increase your combustion chamber length and/or decrease : grain segment length, number of segment.'
     },
     advanced: {
@@ -802,14 +799,6 @@ export default {
         greaterThan: 'Value must be > {min}',
         greaterOrEqual: 'Value must be >= {min}',
         range: 'Value must be in range [{min};{max}]',
-        maxSize: 'Max size {max} char.',
-        emailRequired: 'E-mail is required',
-        emailInvalid: 'E-mail must be valid',
-        passwordLength: 'Password should have between 8 and 30 characters',
-        passwordNumber: 'At least one number',
-        passwordLowercase: 'At least one lowercase letter',
-        passwordUppercase: 'At least one uppercase letter',
-        passwordSpecial: 'At least one special character',
-        passwordWhitespace: 'No whitespace'
+        maxSize: 'Max size {max} char.'
     }
 }

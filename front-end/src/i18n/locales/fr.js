@@ -276,9 +276,6 @@ export default {
         readDocumentation: 'Lire la documentation',
         inProgress: 'Calcul en cours ...',
         unknownError: 'Le calcul a échoué pour une raison inconnue',
-        serverBusyTitle: 'Serveur occupé',
-        serverBusy: 'METEOR est très sollicité : beaucoup de moteurs sont en cours de calcul.',
-        serverBusyDetail: 'Les grains étoile, finocyl, C-slot, moon burner et end burner sont calculés les uns après les autres pour protéger le serveur, et la file d\'attente est pleine. Votre moteur n\'est pas en cause : réessayez dans quelques instants.',
         dimensionsError: 'La « longueur de la chambre de combustion » doit être >= « longueur d\'un segment » multipliée par le « nombre de segments ». Sinon votre bloc ne rentrera pas dans votre moteur. Augmentez la longueur de la chambre et/ou diminuez la longueur ou le nombre de segments.'
     },
     advanced: {
@@ -800,14 +797,6 @@ export default {
         greaterThan: 'La valeur doit être > {min}',
         greaterOrEqual: 'La valeur doit être >= {min}',
         range: 'La valeur doit être comprise dans [{min};{max}]',
-        maxSize: '{max} caractères max.',
-        emailRequired: 'L\'e-mail est obligatoire',
-        emailInvalid: 'L\'e-mail doit être valide',
-        passwordLength: 'Le mot de passe doit contenir entre 8 et 30 caractères',
-        passwordNumber: 'Au moins un chiffre',
-        passwordLowercase: 'Au moins une lettre minuscule',
-        passwordUppercase: 'Au moins une lettre majuscule',
-        passwordSpecial: 'Au moins un caractère spécial',
-        passwordWhitespace: 'Pas d\'espace'
+        maxSize: '{max} caractères max.'
     }
 }

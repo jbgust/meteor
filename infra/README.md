@@ -49,6 +49,8 @@ Cloudflare, identifiant de l'organisation CircleCI.
 
 ## Mise en place (une fois)
 
+Faite le 16 décembre 2026. Procédure complète, avec les vérifications et le dépannage : `docs/installation.md`.
+
 1. **Bucket des états** (versionné, privé), puis reporter son nom dans `shared/shared.s3.tfbackend` et
    `env/*.s3.tfbackend` :
    ```
@@ -63,7 +65,7 @@ Cloudflare, identifiant de l'organisation CircleCI.
    terraform apply -var-file=shared.tfvars
    ```
    Si le compte a déjà un fournisseur OIDC `token.actions.githubusercontent.com` : `create_github_oidc_provider = false`.
-3. **Chaque environnement** (`prod`, `preprod`, `pr`), depuis `infra/terraform` :
+3. **Chaque environnement, dans l'ordre `prod`, `preprod`, `pr`** (raisons : « À savoir »), depuis `infra/terraform` :
    ```
    terraform init -reconfigure -backend-config=env/<env>.s3.tfbackend
    terraform plan  -var-file=env/common.tfvars -var-file=env/<env>.tfvars -out=<env>.tfplan
@@ -79,26 +81,9 @@ Cloudflare, identifiant de l'organisation CircleCI.
 
 ## CNAME de validation commun à `prod` et `pr`
 
-ACM demande le même CNAME de validation pour `rocketry.open-sky.fr` et `*.rocketry.open-sky.fr` : `prod` seul le gère.
-Il doit rester en place, même sans `prod` : le certificat de `pr` en dépend pour se renouveler.
-
-`pr` ayant été créé en premier, transférer l'enregistrement **avant tout autre `apply` de `pr`** (qui le supprimerait
-de Cloudflare), une seule fois, depuis `infra/terraform`, variables de `infra/.env.local` chargées :
-
-```
-terraform init -reconfigure -backend-config=env/pr.s3.tfbackend
-RECORD_ID=$(terraform state show -no-color 'cloudflare_dns_record.certificate_validation["*.rocketry.open-sky.fr"]' | awk '$1 == "id" { gsub(/"/, "", $3); print $3 }')
-echo "$RECORD_ID"   # 32 caractères hexadécimaux, sinon s'arrêter là
-ZONE_ID=$(awk -F'"' '/^cloudflare_zone_id/ { print $2 }' env/common.tfvars)
-
-terraform init -reconfigure -backend-config=env/prod.s3.tfbackend
-terraform import -var-file=env/common.tfvars -var-file=env/prod.tfvars 'cloudflare_dns_record.certificate_validation["rocketry.open-sky.fr"]' "$ZONE_ID/$RECORD_ID"
-
-# seulement si l'import a réussi
-terraform init -reconfigure -backend-config=env/pr.s3.tfbackend
-terraform state rm 'cloudflare_dns_record.certificate_validation["*.rocketry.open-sky.fr"]'
-terraform plan -var-file=env/common.tfvars -var-file=env/pr.tfvars   # rien à détruire
-```
+ACM demande le même CNAME de validation pour `rocketry.open-sky.fr` et `*.rocketry.open-sky.fr` : seul `prod` le gère
+(`certificate.tf`). Il doit rester en place, même sans `prod` : le certificat de `pr` en dépend pour se renouveler.
+Pour une nouvelle installation, créer donc `prod` avant `pr`.
 
 ## Accès des pipelines
 
@@ -110,7 +95,7 @@ terraform plan -var-file=env/common.tfvars -var-file=env/pr.tfvars   # rien à d
 - **GitHub Actions** : le rôle de nettoyage n'accepte que les workflows `pull_request` de `jbgust/meteor`
   (`sub = repo:jbgust/meteor:pull_request`) et ne peut que lister et supprimer les dossiers `pr-*`.
 
-## Déposer le site (jobs CircleCI, à écrire)
+## Déposer le site (job CircleCI `front-deploy`)
 
 Les fichiers de `assets/` ont un nom haché par Vite : en cache un an. Les autres (`index.html`…) sont revérifiés à
 chaque visite : une nouvelle version est visible sans attendre l'invalidation.
@@ -122,8 +107,8 @@ aws s3 sync front-end/dist "s3://$S3_BUCKET/${PREFIX}" --delete --exclude "asset
 aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths "/${PREFIX}*"   # prod, preprod : "/*"
 ```
 
-Le chemin d'invalidation d'une PR (`/pr-<n>/*`, chemin réécrit par la fonction, ou `/*`) est à vérifier au premier
-déploiement ; avec les en-têtes ci-dessus, elle est de toute façon facultative.
+Le chemin d'invalidation d'une PR (`/pr-<n>/*`, chemin réécrit par la fonction, ou `/*`) reste à
+vérifier ; avec les en-têtes ci-dessus, elle est de toute façon facultative.
 
 ## À savoir
 
@@ -131,5 +116,10 @@ déploiement ; avec les en-têtes ci-dessus, elle est de toute façon facultativ
   déployée, ou nettoyée) reçoit une erreur 403 de S3.
 - `preprod.rocketry.open-sky.fr` a sa propre distribution : CloudFront et le DNS donnent la priorité au nom exact sur
   le wildcard.
+- Création de `preprod` quand `pr` existe déjà : le CNAME `*.rocketry` fait pointer `preprod.rocketry` vers la
+  distribution de `pr`, et CloudFront refuse l'alias (`CNAMEAlreadyExists`). Créer à la main chez Cloudflare un CNAME
+  provisoire `preprod.rocketry` → `open-sky.fr` (« DNS only »), attendre 5 minutes, appliquer avec
+  `-target=aws_cloudfront_distribution.site`, supprimer le CNAME provisoire, puis refaire un `plan` et un `apply`
+  complets.
 - Préproduction et PR envoient `X-Robots-Tag: noindex` : elles ne sont pas indexées.
 - HSTS n'inclut pas les sous-domaines (`include_subdomains = false`).

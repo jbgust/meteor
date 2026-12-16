@@ -276,9 +276,6 @@ export default {
         readDocumentation: 'Leggi la documentazione',
         inProgress: 'Calcolo in corso ...',
         unknownError: 'Calcolo non riuscito per un errore sconosciuto',
-        serverBusyTitle: 'Server occupato',
-        serverBusy: 'METEOR è molto occupato: molti motori sono in fase di calcolo.',
-        serverBusyDetail: 'I grani a stella, finocyl, C-slot, moon burner e end burner vengono calcolati uno dopo l\'altro per proteggere il server, e la coda di attesa è piena. Il tuo motore non è il problema: riprova tra qualche istante.',
         dimensionsError: 'La "lunghezza della camera di combustione" deve essere >= "lunghezza del segmento" per il "numero di segmenti". Altrimenti il grano non entrerà nel motore. Aumenta la lunghezza della camera e/o riduci la lunghezza o il numero dei segmenti.'
     },
     advanced: {
@@ -800,14 +797,6 @@ export default {
         greaterThan: 'Il valore deve essere > {min}',
         greaterOrEqual: 'Il valore deve essere >= {min}',
         range: 'Il valore deve essere compreso in [{min};{max}]',
-        maxSize: 'Massimo {max} caratteri',
-        emailRequired: 'L\'e-mail è obbligatoria',
-        emailInvalid: 'L\'e-mail deve essere valida',
-        passwordLength: 'La password deve avere tra 8 e 30 caratteri',
-        passwordNumber: 'Almeno un numero',
-        passwordLowercase: 'Almeno una lettera minuscola',
-        passwordUppercase: 'Almeno una lettera maiuscola',
-        passwordSpecial: 'Almeno un carattere speciale',
-        passwordWhitespace: 'Nessuno spazio'
+        maxSize: 'Massimo {max} caratteri'
     }
 }
