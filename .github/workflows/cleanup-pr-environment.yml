@@ -1,0 +1,40 @@
+# Supprime l'environnement d'une PR (dossier pr-<numéro>/ du bucket des PR) quand elle est fermée, fusionnée ou non.
+# La distribution CloudFront, le certificat et le DNS *.rocketry.open-sky.fr sont communs à toutes les PR : rien
+# d'autre à supprimer. Accès AWS par OIDC (rôle meteor-pr-github-cleanup, infra/terraform/iam.tf) : aucun secret.
+# Variables du dépôt (Settings > Secrets and variables > Actions > Variables), sorties Terraform de l'environnement pr :
+# AWS_CLEANUP_ROLE_ARN, AWS_REGION, PR_S3_BUCKET.
+name: Nettoyage de l'environnement de PR
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  id-token: write # jeton OIDC pour AWS
+  contents: read
+
+jobs:
+  cleanup:
+    # Pas d'environnement pour les PR Dependabot, ni pour les PR de forks (pas de jeton OIDC) ; rien à faire tant
+    # que l'infrastructure n'est pas en place (variables absentes)
+    if: >-
+      !startsWith(github.head_ref, 'dependabot/') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.AWS_CLEANUP_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Accès AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_CLEANUP_ROLE_ARN }}
+          role-session-name: github-cleanup-pr-${{ github.event.pull_request.number }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Supprimer pr-${{ github.event.pull_request.number }}/
+        env:
+          BUCKET: ${{ vars.PR_S3_BUCKET }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          aws s3 rm "s3://$BUCKET/pr-$PR_NUMBER/" --recursive
+          echo "Environnement https://pr-$PR_NUMBER.rocketry.open-sky.fr supprimé."

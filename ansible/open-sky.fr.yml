@@ -1,54 +1,22 @@
-# Déploiement du back-end et du front-end de METEOR dans une seule fenêtre de maintenance.
-# target : meteor (production) ou meteor-ci. C'est à la fois le nom du service systemd, du home du service
-# (/home/<target>), du dossier du front-end (/var/www/<target>) et l'argument de meteor-maintenance.sh.
-#
-# Pour réduire au plus court la page de maintenance :
-# - les livrables sont copiés sur le serveur avant de l'activer ;
-# - le front-end est installé pendant le démarrage du back-end (de 30 s à plus de 45 s) ;
-# - la maintenance n'est levée qu'une fois les deux en place, sans passage par un état mixte
-#   (nouveau back-end avec l'ancien front-end).
+# Déploiement du front-end de METEOR (version sans back-end : site statique).
+# target : meteor (production) ou meteor-ci. C'est à la fois le dossier du front-end (/var/www/<target>) et
+# l'argument de meteor-maintenance.sh.
 - hosts: ssh.open-sky.fr
   remote_user: "{{ansible_user}}"
   become: yes
-  name: DEPLOIEMENT DE METEOR {{target}}
+  name: DEPLOIEMENT DU FRONT-END DE METEOR {{target}}
   vars:
-    jar: "/home/{{target}}/RocketMotorDesign.jar"
     # Un zip temporaire par cible : les déploiements CI et prod tournent en parallèle (push d'un commit et
     # de son tag) et ne doivent pas s'écraser le livrable l'un l'autre.
     frontZip: "/tmp/{{target}}-dist.zip"
-    # server.port des profils production, ci et beta
-    backendPorts:
-      meteor: 8090
-      meteor-ci: 8091
-      meteor-beta: 8092
   tasks:
-    - name: Copie du jar à déployer
-      copy:
-        src: "{{ playbook_dir }}/../back-end/target/RocketMotorDesign.jar"
-        dest: "{{jar}}.new"
-
     - name: Copie du front-end à déployer
       copy:
         src: "{{ playbook_dir }}/../front-end/dist/meteor-dist.zip"
         dest: "{{frontZip}}"
 
     - name: Activation page maintenance
-      shell: |
-        /root/scripts/meteor-maintenance.sh {{target}} stopBack
-        /root/scripts/meteor-maintenance.sh {{target}} stopFront
-
-    - name: Stop METEOR {{target}}
-      service:
-        name: "{{target}}"
-        state: stopped
-
-    - name: Remplacement du jar
-      command: mv -f {{jar}}.new {{jar}}
-
-    - name: Start METEOR {{target}}
-      service:
-        name: "{{target}}"
-        state: started
+      shell: "/root/scripts/meteor-maintenance.sh {{target}} stopFront"
 
     - name: Suppression de l'ancien front-end
       shell: |
@@ -70,18 +38,5 @@
         content: "{\"version\": \"{{ lookup('env','CIRCLE_SHA1') }}\", \"tag\": \"{{ lookup('env','CIRCLE_TAG') }}\"}"
         dest: /var/www/{{target}}/version.json
 
-    # On interroge le back-end en direct (sans Apache ni Cloudflare) jusqu'à ce qu'il réponde. S'il ne répond
-    # pas au bout de 3 minutes, le déploiement échoue et la page de maintenance reste affichée.
-    - name: Attente du démarrage de METEOR {{target}}
-      uri:
-        url: "http://localhost:{{ backendPorts[target] }}/actuator/info"
-        status_code: 200
-      register: actuatorInfo
-      until: actuatorInfo.status == 200
-      retries: 36
-      delay: 5
-
     - name: Desactivation page maintenance
-      shell: |
-        /root/scripts/meteor-maintenance.sh {{target}} startBack
-        /root/scripts/meteor-maintenance.sh {{target}} startFront
+      shell: "/root/scripts/meteor-maintenance.sh {{target}} startFront"

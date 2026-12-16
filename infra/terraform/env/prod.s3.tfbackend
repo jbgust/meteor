@@ -1,0 +1,6 @@
+# Bucket des états Terraform (créé une fois, voir infra/README.md)
+bucket       = "rocketry-open-sky-state"
+key          = "meteor/prod.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

@@ -43,9 +43,6 @@ function getDensityUnit(units) {
 function getCstarUnit(units) {
     return units === 'METRIC' ? 'm/s' : 'feet/sec'
 }
-function getUnitLabel(units) {
-    return units === 'METRIC' ? 'Metric' : 'Imperial'
-}
 
 export function generateId(maxInt = 1000) {
     return Number(Math.random() * maxInt).toFixed(0)
@@ -55,6 +52,7 @@ export function generateId(maxInt = 1000) {
 // with it. Each of them creates it (once per database) instead of relying on the order of the specs.
 export const CUSTOM_KNSU = 'custom KNSU (reference)'
 
+// Saved in the browser database of the application (src/modules/storage/localDatabase.mjs), once per browser.
 Cypress.Commands.add('createCustomKnsu', () => {
     const propellant = {
         burnRateCoefficient: '8.26',
@@ -67,25 +65,34 @@ Cypress.Commands.add('createCustomKnsu', () => {
         cstar: null,
         burnRateDataSet: null
     }
-    cy.request({
-        method: 'POST',
-        url: Cypress.expose('urlAuth').replace(/\/auth\/signin$/, '/propellants'),
-        headers: { Authorization: `Bearer ${localStorage.getItem('accessToken-1')}` },
-        body: { name: CUSTOM_KNSU, description: null, unit: 'SI', json: JSON.stringify(propellant) },
-        // 409: already created by another spec
-        failOnStatusCode: false
-    }).its('status').should('be.oneOf', [201, 409])
+    cy.window().then(win => new Cypress.Promise((resolve, reject) => {
+        const request = win.indexedDB.open('meteor', 1)
+        request.onupgradeneeded = () => ['propellants', 'motors', 'rockets']
+            .forEach(store => request.result.createObjectStore(store, { keyPath: 'id' }))
+        request.onerror = () => reject(request.error)
+        request.onsuccess = () => {
+            const database = request.result
+            const tx = database.transaction('propellants', 'readwrite')
+            const store = tx.objectStore('propellants')
+            store.getAll().onsuccess = event => {
+                if (!event.target.result.some(item => item.name === CUSTOM_KNSU)) {
+                    store.put({ id: 'cypress-custom-knsu', name: CUSTOM_KNSU, description: null, unit: 'SI',
+                        json: JSON.stringify(propellant) })
+                }
+            }
+            tx.oncomplete = () => {
+                database.close()
+                resolve()
+            }
+            tx.onerror = () => reject(tx.error)
+        }
+    }))
 })
-
-export function buildUrlIntercep(url) {
-    return Cypress.expose('prefixProxy') + url
-}
 
 function applyCommonCheck(formValues, units) {
     if (!formValues.name) {
         formValues.name = `Motor-${Number(Math.random() * 1000).toFixed(0)}`
     }
-    cy.contains(units).click()
     cy.get('#throatDiameter').click()
     cy.get('#throatDiameter').parent().contains(getLengthUnit(units))
 
@@ -695,12 +702,6 @@ Cypress.Commands.add('checkPerformanceResults', (expectedResults, units) => {
 Cypress.Commands.add("addPropellant", (propellant, unit, closeForm = true) => {
 
     cy.get('.v-dialog--fullscreen > .v-overlay__content > .v-card > .v-card-title').contains('Custom propellant')
-
-    cy.get('.v-select--single')
-        .eq(3)
-        .click()
-    cy.get('.v-overlay__content .v-list')
-        .contains(getUnitLabel(unit)).click()
 
     cy.get('input#propellantName')
         .type(propellant.name)

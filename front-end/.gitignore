@@ -29,3 +29,6 @@ junit.xml
 /cypress/videos
 /cypress/downloads/*
 
+
+# Ancien identifiant du compte de test (plus utilisé)
+cypress.env.json

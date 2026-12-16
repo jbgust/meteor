@@ -13,9 +13,6 @@ export default {
         actions: 'Acciones',
         name: 'Nombre',
         description: 'Descripción',
-        signIn: 'Iniciar sesión',
-        signUp: 'Registrarse',
-        signOut: 'Cerrar sesión',
         contact: 'Contacto',
         areYouSure: '¿Estás seguro?',
         newBadge: 'nuevo',
@@ -32,15 +29,50 @@ export default {
         demo: 'Demo',
         learn: 'Aprender cohetería',
         subtitle: 'Diseño de motores cohete de propelente sólido',
-        rocketDesign: 'Diseño de cohete'
+        rocketDesign: 'Diseño de cohete',
+        backup: 'Copia de seguridad'
+    },
+    backup: {
+        eyebrow: 'Tus datos',
+        title: 'Copia de seguridad',
+        subtitle: 'Tus motores, propergoles y cohetes se guardan en este navegador. Expórtalos a un archivo para conservarlos o usarlos en otro dispositivo.',
+        storedTitle: 'En este navegador',
+        storedText: 'Estos datos se quedan en este dispositivo: borrar los datos del sitio en el navegador los elimina.',
+        motors: 'motor | motores',
+        propellants: 'propergol | propergoles',
+        rockets: 'cohete | cohetes',
+        exportTitle: 'Exportar',
+        exportText: 'Descarga un archivo JSON con todos tus motores, propergoles y cohetes.',
+        export: 'Exportar',
+        importTitle: 'Importar',
+        importText: 'Añade el contenido de un archivo exportado por METEOR. Un elemento ya presente se reemplaza; un elemento nuevo cuyo nombre ya existe se renombra.',
+        import: 'Elegir un archivo',
+        imported: 'Importación terminada: {motors}, {propellants} y {rockets}.',
+        renamed: '{type} «{from}» renombrado como «{to}».',
+        missingPropellants: 'Propergol personalizado no encontrado para: {names}.',
+        types: {
+            motor: 'Motor',
+            propellant: 'Propergol',
+            rocket: 'Cohete'
+        },
+        clear: 'Borrar todo',
+        clearTitle: '¿Borrar los datos del navegador?',
+        clearText: 'Se eliminarán todos los motores, propergoles y cohetes guardados en este navegador. Recuerda exportarlos antes.',
+        errors: {
+            notJson: 'Este archivo no es un archivo JSON.',
+            unknownFormat: 'Este archivo no es una copia de seguridad de METEOR.',
+            unsupportedVersion: 'Esta copia de seguridad (versión {version}) viene de una versión más reciente de METEOR.',
+            invalidMotor: 'El motor «{name}» no es válido: no se ha importado nada.',
+            invalidPropellant: 'El propergol «{name}» no es válido: no se ha importado nada.',
+            invalidRocket: 'El cohete «{name}» no es válido: no se ha importado nada.',
+            importFailed: 'La importación ha fallado.',
+            exportFailed: 'La exportación ha fallado.',
+            storageUnavailable: 'El almacenamiento del navegador no está disponible (¿navegación privada?).'
+        }
     },
     footer: {
         tagline: 'Meteor · diseño gratuito de motores cohete de propelente sólido, impulsado por {jsrm}',
         openSource: 'Código abierto'
-    },
-    session: {
-        expiredTitle: 'Sesión caducada',
-        expiredText: 'Para seguir usando METEOR, inicia sesión.'
     },
     home: {
         chip: 'Gratis · Código abierto · Basado en JSRM',
@@ -49,8 +81,6 @@ export default {
         subtitle: 'Meteor es una aplicación moderna y gratuita que te ayuda a diseñar tu motor: elige un propelente y un grano, obtén el empuje, la presión y la tobera óptima en segundos.',
         tryIt: '¡Pruébalo!',
         viewDemo: 'Ver la demo',
-        signup: '¿Aún no tienes cuenta? {link} para guardar tus motores y propelentes.',
-        signupLink: 'Regístrate en METEOR',
         grainCaption: 'Grano finocyl · simulación de combustión',
         stats: {
             grains: 'configuraciones de grano',
@@ -72,7 +102,7 @@ export default {
             propellant: { title: 'Cualquier propelente', text: 'Compatible con cualquier propelente sólido' },
             grains: { title: 'Varias configuraciones de grano', text: 'C slot, end burner, finocyl, cilindro hueco, moon burner, rod and tube, estrella' },
             easy: { title: 'Fácil de usar', text: 'Rellena el formulario, envíalo y lee la curva de empuje.' },
-            save: { title: 'Guarda tu trabajo', text: 'Conserva tus motores y propelentes personalizados en tu cuenta.' },
+            save: { title: 'Guarda tu trabajo', text: 'Tus motores, propelentes personalizados y cohetes se quedan en tu navegador: expórtalos a un archivo para conservarlos.' },
             nozzle: { title: 'Tobera óptima', text: 'Por defecto, Meteor calcula la mejor relación de expansión de la tobera' },
             advanced: { title: 'Configuración avanzada', text: 'Ajusta el modelo de cálculo con una configuración avanzada' },
             dimensioning: { title: 'Dimensionado de la tobera', text: 'Obtén las longitudes del convergente y del divergente de tu tobera.' }
@@ -128,11 +158,7 @@ export default {
         newMotor: 'Nuevo motor',
         duplicate: 'Duplicar el motor',
         openMotor: 'Abrir un motor',
-        metric: 'MÉTRICO',
-        imperial: 'IMPERIAL',
         documentation: 'Documentación',
-        defaultUnitInfo: 'Por defecto usas unidades métricas. Puedes cambiarlas arriba.',
-        unitChangeInfo: 'Cambiar de unidad <b>no convierte los valores</b> del formulario. Revisa tus valores, también en los <b>ajustes avanzados</b> y en tu <b>propelente personalizado</b>.',
         demoBanner: 'Motor de demostración, solo lectura',
         tryIt: '¡Pruébalo!',
         results: 'Resultados',
@@ -150,6 +176,7 @@ export default {
         propellantDeleted: 'Has eliminado el propelente de este motor, elige uno nuevo',
         motorNotFound: 'Este motor ya no existe',
         motorInvalid: 'Tu motor "{name}" no es válido',
+        imperialNotSupported: 'El motor "{name}" usa unidades imperiales: METEOR solo usa unidades métricas. Impórtalo desde la página Copia de seguridad para convertirlo.',
         motorSaved: 'Motor guardado',
         saveFailed: '¡No se pudo guardar por un motivo desconocido! Contacta con el soporte.',
         duplicateName: 'Dos motores no pueden tener el mismo nombre, cámbialo antes de guardar el nuevo motor'
@@ -321,9 +348,6 @@ export default {
     },
     propellantEditor: {
         title: 'Propelente personalizado',
-        unit: 'Unidad',
-        metric: 'Métrico',
-        imperial: 'Imperial',
         name: 'Nombre del propelente',
         specificHeatRatio: 'Relación de calores específicos',
         density: 'Densidad',
@@ -332,7 +356,6 @@ export default {
         useComplexBurnRate: 'Usar coeficientes de combustión y exponentes de presión por intervalo',
         burnRateCoefficient: 'Coeficiente de velocidad de combustión',
         pressureExponent: 'Exponente de presión',
-        burnRateHint: 'El valor es distinto entre SI e imperial',
         setChamberTemperature: 'Indicar la temperatura de la cámara',
         cstar: 'C*',
         chamberTemperature: 'Temperatura de la cámara',
@@ -385,7 +408,7 @@ export default {
             results: 'Resultados',
             nozzle: 'Tobera',
             advanced: 'Configuración avanzada',
-            save: 'Guardar, abrir y unidades',
+            save: 'Guardar y abrir',
             rasp: 'Exportación RASP y OpenRocket'
         },
         start: {
@@ -396,15 +419,15 @@ export default {
                 grain: 'Elige la <b>configuración del grano</b> y sus dimensiones: la vista previa dibuja el grano mientras escribes.',
                 compute: 'Haz clic en <b>Calcular</b> para calcular el motor.',
                 results: 'Lee los <b>resultados</b>: clase del motor, curva de empuje, presión, avisos y dimensiones de la tobera.',
-                save: '<b>Guarda</b> el motor en tu cuenta, compáralo con el anterior o expórtalo en formato RASP.'
+                save: '<b>Guarda</b> el motor en tu navegador, compáralo con el anterior o expórtalo en formato RASP.'
             },
             rocket: 'Una vez calculado el motor, la pantalla Diseño de cohete usa su curva de empuje y su masa de propelente para comprobar la estabilidad del cohete y simular su vuelo.'
         },
         propellant: {
             builtIn: 'Propelentes incluidos, con los datos de velocidad de combustión de Richard Nakka:',
             customTitle: 'Propelentes personalizados',
-            custom: 'Con Gestionar propelentes, crea tu propio propelente: densidad, relación de calores específicos, masa molar (prueba 45 si no la conoces), temperatura de cámara o C*, coeficiente de velocidad de combustión y exponente de presión. Se guardan en tu cuenta.',
-            burnRate: 'Cuando la ley de velocidad de combustión cambia con la presión, usa la velocidad de combustión compleja: un coeficiente y un exponente de presión por intervalo de presión. Los intervalos no deben solaparse y deben cubrir todas las presiones alcanzadas en la cámara; si no, el cálculo falla. El coeficiente de velocidad de combustión no es el mismo en unidades SI e imperiales.'
+            custom: 'Con Gestionar propelentes, crea tu propio propelente: densidad, relación de calores específicos, masa molar (prueba 45 si no la conoces), temperatura de cámara o C*, coeficiente de velocidad de combustión y exponente de presión. Se guardan en tu navegador.',
+            burnRate: 'Cuando la ley de velocidad de combustión cambia con la presión, usa la velocidad de combustión compleja: un coeficiente y un exponente de presión por intervalo de presión. Los intervalos no deben solaparse y deben cubrir todas las presiones alcanzadas en la cámara; si no, el cálculo falla.'
         },
         grains: {
             intro: 'El grano está formado por uno o varios segmentos de la misma forma, colocados en la cámara de combustión. Su longitud total no debe superar la longitud de la cámara.',
@@ -462,9 +485,8 @@ export default {
             }
         },
         save: {
-            account: 'Regístrate para guardar tus motores y tus propelentes personalizados en tu cuenta y abrirlos desde cualquier ordenador.',
-            actions: 'La barra de herramientas crea un motor nuevo, duplica, abre y guarda el motor actual. Restaurar la configuración anterior recupera el motor de tu cálculo anterior.',
-            units: 'Elige las unidades MÉTRICO o IMPERIAL encima del formulario. Cambiar de unidad <b>no convierte los valores</b> ya introducidos: compruébalos, también en la configuración avanzada y en tus propelentes personalizados.'
+            account: 'Tus motores y propelentes personalizados se guardan solo en este navegador. Para conservarlos o usarlos en otro ordenador, expórtalos desde la página Copia de seguridad e importa el archivo.',
+            actions: 'La barra de herramientas crea un motor nuevo, duplica, abre y guarda el motor actual. Restaurar la configuración anterior recupera el motor de tu cálculo anterior.'
         },
         rasp: {
             intro: 'La exportación RASP guarda la curva de empuje del motor en un archivo .eng, usado por otras aplicaciones como <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulador de cohetes gratuito.',
@@ -492,7 +514,7 @@ export default {
                 masses: 'Añade las <b>otras masas</b> (paracaídas, electrónica, carga útil) en su posición.',
                 flight: 'Ajusta el <b>vuelo</b>: rampa de lanzamiento, coeficiente de arrastre, paracaídas y su apertura.',
                 results: 'Los <b>resultados</b> se calculan automáticamente tras cada cambio: estabilidad, apogeo, velocidades y avisos.',
-                save: '<b>Guarda</b> el cohete en tu cuenta para abrirlo más tarde.'
+                save: '<b>Guarda</b> el cohete en tu navegador para abrirlo más tarde.'
             }
         },
         conventions: {
@@ -542,30 +564,6 @@ export default {
             qualification: 'Los algoritmos se comprueban frente a una simulación de OpenRocket del cohete Horizon con el motor METEOR V3 F54 (el cohete de la demo): los resultados difieren en pocos puntos porcentuales.',
             descent: 'Antes de la apertura, OpenRocket simula el cohete cayendo con un ángulo de ataque, lo que lo frena: la velocidad en la apertura calculada por Meteor es algo mayor (20,6 m/s frente a 19,3 m/s).'
         }
-    },
-    auth: {
-        email: 'Correo electrónico',
-        password: 'Contraseña',
-        confirmPassword: 'Confirmar la contraseña',
-        signinTitle: 'Iniciar sesión en METEOR',
-        createAccountLink: 'Crear una cuenta',
-        forgotPassword: '¿Olvidaste tu contraseña?',
-        authenticationFailed: 'Error de autenticación',
-        tooManyRequests: 'Demasiados intentos, espera unos minutos antes de volver a intentarlo.',
-        signupTitle: 'Crear una cuenta',
-        createAccount: 'Crear la cuenta',
-        activationSent: 'Se ha enviado un enlace de activación a tu dirección. Revisa también la carpeta de spam.',
-        resetTitle: 'Restablecer la contraseña',
-        resetSent: 'Si existe una cuenta con esta dirección, se le ha enviado un enlace para restablecer la contraseña. Revisa también la carpeta de spam.',
-        resetFailed: 'No se pudo enviar el enlace, comprueba tu correo electrónico. Si el problema persiste, contáctanos.',
-        accountValidated: 'Tu cuenta ha sido validada',
-        tokenNotFound: 'Enlace no encontrado',
-        passwordChanged: 'Tu contraseña ha sido cambiada',
-        newLinkSent: 'Se ha enviado un nuevo enlace de activación a tu dirección. Revisa también la carpeta de spam.',
-        newLinkFailed: 'No se pudo enviar un nuevo enlace de activación. Si el problema persiste, contáctanos.',
-        newLinkButton: 'Haz clic aquí para recibir un nuevo enlace',
-        changePassword: 'Cambiar la contraseña',
-        passwordMismatch: 'Las contraseñas no coinciden'
     },
     rocket: {
         demoBanner: 'Cohete de demostración, solo lectura: el diseño de cohetes estará disponible próximamente.',

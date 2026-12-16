@@ -1,0 +1,48 @@
+{
+  "format": "meteor-export",
+  "version": 1,
+  "exportedAt": "2026-12-14T17:00:00Z",
+  "propellants": [],
+  "motors": [
+    {
+      "id": "7d3c2a91-4b8e-4f6a-9c1d-5e2f8a0b3c64",
+      "name": "Finocyl K",
+      "description": "Grain finocyl 5 ailettes en KNDX, classe K : grain à forme, calcul géométrique de plusieurs secondes",
+      "motor": {
+        "version": 3,
+        "measureUnit": "SI",
+        "propellantId": "KNDX",
+        "throatDiameter": 20,
+        "chamberInnerDiameter": 75,
+        "chamberLength": 400,
+        "grainType": "FINOCYL",
+        "grainConfig": {
+          "segmentLength": 115,
+          "numberOfSegment": 3,
+          "outerDiameter": 69,
+          "innerDiameter": 20,
+          "finWidth": 3,
+          "finDiameter": 50,
+          "finCount": 5,
+          "endsSurface": "INHIBITED"
+        },
+        "extraConfig": {
+          "densityRatio": 0.95,
+          "nozzleErosionInMillimeter": 0,
+          "combustionEfficiencyRatio": 0.95,
+          "ambiantPressureInMPa": 0.101,
+          "erosiveBurningAreaRatioThreshold": 6,
+          "erosiveBurningVelocityCoefficient": 0,
+          "nozzleEfficiency": 0.85,
+          "nozzleExpansionRatio": null,
+          "optimalNozzleDesign": true
+        },
+        "nozzleDesign": {
+          "divergenceAngle": 12,
+          "convergenceAngle": 30
+        }
+      }
+    }
+  ],
+  "rockets": []
+}

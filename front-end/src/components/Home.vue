@@ -21,9 +21,6 @@
                             {{ $t('home.viewDemo') }}
                         </v-btn>
                     </div>
-                    <i18n-t scope="global" keypath="home.signup" tag="div" class="hero-signup">
-                        <template v-slot:link><router-link to="/signup">{{ $t('home.signupLink') }}</router-link></template>
-                    </i18n-t>
                 </div>
                 <div class="hero-visual" aria-hidden="true">
                     <div class="hero-visual-glow"></div>
@@ -278,15 +275,6 @@ export default {
     .hero-btn-ghost {
         color: #fff !important;
         border-color: rgba(255, 255, 255, .35) !important;
-    }
-    .hero-signup {
-        margin-top: 18px;
-        font-size: .9rem;
-        color: rgba(255, 255, 255, .65);
-    }
-    .hero-signup a {
-        color: #FFB547;
-        font-weight: 600;
     }
     .hero-visual {
         position: relative;

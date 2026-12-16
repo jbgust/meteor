@@ -17,26 +17,7 @@
 import './commands.js'
 import './mockCommands.js'
 
-const TOKEN_STORAGE_KEY = 'accessToken-1'
-
-// JWT of the test user, fetched once per spec
-let jwtToken = null
-
 beforeEach(function() {
-    localStorage.setItem(TOKEN_STORAGE_KEY, jwtToken)
-
-    // Do not show registration info
-    localStorage.setItem('authenticationInfoRead', '1')
-    localStorage.setItem('unitSelected', 'SI_UNITS')
     // the tests check English texts, whatever the language of the browser
     localStorage.setItem('meteor-locale', 'en')
-})
-
-before(() => {
-    cy.env(['user', 'password']).then(({ user, password }) => {
-        cy.request('POST', Cypress.expose('urlAuth'), { username: user, password })
-            .then((response) => {
-                jwtToken = response.body.accessToken
-            })
-    })
 })

@@ -18,18 +18,6 @@
                         <v-form ref="formCustomPropellant">
                             <v-col lg="6">
                                 <v-row no-gutters>
-                                        <v-select
-                                            v-model="propellant.unit"
-                                            :items="unitList"
-                                            :readonly="!!propellant.id"
-                                            :rules="requiredRules"
-                                            item-title="text"
-                                            @update:model-value="unitChanged"
-                                            variant="filled"
-:label="$t('propellantEditor.unit')"
-                                            class="mr-4"
-                                        >
-                                        </v-select>
                                         <v-text-field variant="filled" id="propellantName" :label="$t('propellantEditor.name')"
                                                       v-model="propellant.name" :rules="nameRule"/>
                                 </v-row>
@@ -63,7 +51,6 @@
                                     </v-row>
                                         <v-row>
                                             <v-text-field id="burnRateCoefficient" v-if="!useComplexBurnRate"
-                                                          :hint="$t('propellantEditor.burnRateHint')" persistent-hint
                                                           :label="$t('propellantEditor.burnRateCoefficient')"
                                                           v-model="propellant.burnRateCoefficient"
                                                           :rules="numericGreater0Rules" step="0.01"
@@ -157,7 +144,7 @@ import {
 import ComplexBurnRateDatas from '../propellant/ComplexBurnRateDatas.vue'
 import { nextTick } from 'vue'
 import Axios from 'axios'
-import { getUnit, IMPERIAL_UNITS, SI_UNITS } from '@/modules/computationUtils.mjs'
+import { getUnit, SI_UNITS } from '@/modules/computationUtils.mjs'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -181,15 +168,7 @@ export default {
             units: getUnit(SI_UNITS)
         }
     },
-    computed: {
-        unitList() {
-            return [{ value: SI_UNITS, text: this.$t('propellantEditor.metric') }, { value: IMPERIAL_UNITS, text: this.$t('propellantEditor.imperial') }]
-        }
-    },
     methods: {
-        unitChanged() {
-            this.units = getUnit(this.propellant.unit)
-        },
         checkNamesExists(fieldValue) {
             if (fieldValue) {
                 const length = this.customPropellants()
@@ -202,8 +181,8 @@ export default {
         ...mapGetters('customPropellants', ['customPropellants']),
         show(customPropellant, show = true) {
             this.loading = false
-            this.propellant = customPropellant || { unit: SI_UNITS }
-            this.unitChanged()
+            // METEOR n'utilise plus que les unités métriques
+            this.propellant = { ...(customPropellant || {}), unit: SI_UNITS }
 
             this.useK2ph = !!this.propellant.k2ph
             this.useChamberTemperature = !!this.propellant.chamberTemperature

@@ -1,6 +1,6 @@
 // Commercial motors of thrustcurve.org (the database used by OpenRocket), through its public API.
-// fetch is used instead of Axios on purpose: the global Axios instance sends the METEOR token (Authorization header),
-// which must not be sent to another site.
+// fetch is used instead of Axios on purpose: the global Axios instance is bound to the local adapter (browser storage
+// and computation), it cannot reach another site. This is the only feature that needs the network.
 
 import { motorFromEng, parseEngFile } from './engFile.mjs'
 

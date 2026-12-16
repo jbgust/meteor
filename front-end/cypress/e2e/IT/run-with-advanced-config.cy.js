@@ -5,7 +5,6 @@ describe('Run computation with advanced settings', function() {
         cy.visit('/motorDesign')
 
         cy.url().should('include', '/motorDesign')
-        cy.contains('METRIC').click()
         cy.get('input#name').should('have.value', '')
 
         cy.get('#btnAdvancedSettings').click()

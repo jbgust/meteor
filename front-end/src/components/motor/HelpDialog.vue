@@ -86,7 +86,6 @@
         <help-section id="save" :title="$t('help.sections.save')" icon="mdi-content-save-outline">
             <p>{{ $t('help.save.account') }}</p>
             <p>{{ $t('help.save.actions') }}</p>
-            <p v-html="$t('help.save.units')"></p>
         </help-section>
 
         <help-section id="rasp" :title="$t('help.sections.rasp')" icon="mdi-export">

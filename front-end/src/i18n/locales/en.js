@@ -15,9 +15,6 @@ export default {
         actions: 'Actions',
         name: 'Name',
         description: 'Description',
-        signIn: 'Sign in',
-        signUp: 'Sign up',
-        signOut: 'Sign out',
         contact: 'Contact',
         areYouSure: 'Are you sure ?',
         newBadge: 'new',
@@ -34,15 +31,50 @@ export default {
         demo: 'Demo',
         learn: 'Learn rocketry',
         subtitle: 'Solid rocket motor design',
-        rocketDesign: 'Rocket design'
+        rocketDesign: 'Rocket design',
+        backup: 'Backup'
+    },
+    backup: {
+        eyebrow: 'Your data',
+        title: 'Backup',
+        subtitle: 'Your motors, propellants and rockets are saved in this browser. Export them to a file to keep them safe or to use them on another device.',
+        storedTitle: 'In this browser',
+        storedText: 'This data stays on this device: clearing the site data in the browser deletes it.',
+        motors: 'motor | motors',
+        propellants: 'propellant | propellants',
+        rockets: 'rocket | rockets',
+        exportTitle: 'Export',
+        exportText: 'Downloads a JSON file with all your motors, propellants and rockets.',
+        export: 'Export',
+        importTitle: 'Import',
+        importText: 'Adds the content of a file exported by METEOR. An item already present is replaced; a new item whose name is already taken is renamed.',
+        import: 'Choose a file',
+        imported: 'Import done: {motors}, {propellants} and {rockets}.',
+        renamed: '{type} "{from}" renamed to "{to}".',
+        missingPropellants: 'Custom propellant not found for: {names}.',
+        types: {
+            motor: 'Motor',
+            propellant: 'Propellant',
+            rocket: 'Rocket'
+        },
+        clear: 'Delete all',
+        clearTitle: 'Delete the browser data?',
+        clearText: 'All the motors, propellants and rockets saved in this browser will be deleted. Remember to export them first.',
+        errors: {
+            notJson: 'This file is not a JSON file.',
+            unknownFormat: 'This file is not a METEOR backup.',
+            unsupportedVersion: 'This backup (version {version}) comes from a newer version of METEOR.',
+            invalidMotor: 'The motor "{name}" is invalid: nothing was imported.',
+            invalidPropellant: 'The propellant "{name}" is invalid: nothing was imported.',
+            invalidRocket: 'The rocket "{name}" is invalid: nothing was imported.',
+            importFailed: 'The import failed.',
+            exportFailed: 'The export failed.',
+            storageUnavailable: 'The browser storage is not available (private browsing?).'
+        }
     },
     footer: {
         tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',
         openSource: 'Open source'
-    },
-    session: {
-        expiredTitle: 'Token expired',
-        expiredText: 'To continue using METEOR, please sign in.'
     },
     home: {
         chip: 'Free · Open source · Based on JSRM',
@@ -51,8 +83,6 @@ export default {
         subtitle: 'Meteor is a modern and free application that helps you to design your motor: pick a propellant and a grain, get thrust, pressure and the optimal nozzle in seconds.',
         tryIt: 'Try it!',
         viewDemo: 'View demo',
-        signup: 'No account yet? {link} to save your motors and propellants.',
-        signupLink: 'Sign up for METEOR',
         grainCaption: 'Finocyl grain · burn simulation',
         stats: {
             grains: 'grain configurations',
@@ -74,7 +104,7 @@ export default {
             propellant: { title: 'Any propellant', text: 'Compatible with any solid propellant' },
             grains: { title: 'Multiple grain configurations', text: 'C slot, end burner, finocyl, hollow cylinder, moon burner, rod and tube, star' },
             easy: { title: 'Easy to use', text: 'Fill the form, submit, read the thrust curve.' },
-            save: { title: 'Save your work', text: 'Keep your motors and custom propellants in your account.' },
+            save: { title: 'Save your work', text: 'Your motors, custom propellants and rockets stay in your browser: export them to a file to keep them.' },
             nozzle: { title: 'Optimal nozzle design', text: 'By default Meteor computes the best nozzle expansion ratio' },
             advanced: { title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' },
             dimensioning: { title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' }
@@ -130,11 +160,7 @@ export default {
         newMotor: 'New motor',
         duplicate: 'Duplicate current motor',
         openMotor: 'Open motor',
-        metric: 'METRIC',
-        imperial: 'IMPERIAL',
         documentation: 'Documentation',
-        defaultUnitInfo: 'By default you are on metric units. You can change it above.',
-        unitChangeInfo: 'Changing unit <b>doesn\'t convert values</b> in the form. Please check your values even in <b>advanced settings</b> and your <b>custom propellant</b>.',
         demoBanner: 'Demo motor, read only',
         tryIt: 'Try it !',
         results: 'Results',
@@ -152,6 +178,7 @@ export default {
         propellantDeleted: 'You have deleted the propellant for this motor, please choose a new one',
         motorNotFound: 'This motor no longer exists',
         motorInvalid: 'Your motor "{name}" is invalid',
+        imperialNotSupported: 'The motor "{name}" uses imperial units: METEOR now only uses metric units. Import it from the Backup page to convert it.',
         motorSaved: 'Motor saved',
         saveFailed: 'Saving failed due to unkonw reason! Please contact the support.',
         duplicateName: 'You can\'t have two motors with the same name, please change it to before save as new motor'
@@ -323,9 +350,6 @@ export default {
     },
     propellantEditor: {
         title: 'Custom propellant',
-        unit: 'Unit',
-        metric: 'Metric',
-        imperial: 'Imperial',
         name: 'Propellant name',
         specificHeatRatio: 'Specific heat ratio',
         density: 'Density',
@@ -334,7 +358,6 @@ export default {
         useComplexBurnRate: 'Use complexe burnrate coeff and pressure exponent',
         burnRateCoefficient: 'Burn rate coefficient',
         pressureExponent: 'Pressure exponent',
-        burnRateHint: 'Value is different between SI and Imperial',
         setChamberTemperature: 'Set chamber temperature',
         cstar: 'C*',
         chamberTemperature: 'Chamber temperature',
@@ -387,7 +410,7 @@ export default {
             results: 'Results',
             nozzle: 'Nozzle',
             advanced: 'Advanced settings',
-            save: 'Save, open and units',
+            save: 'Save and open',
             rasp: 'RASP export and OpenRocket'
         },
         start: {
@@ -398,15 +421,15 @@ export default {
                 grain: 'Choose the <b>grain configuration</b> and fill its dimensions: the preview draws the grain as you type.',
                 compute: 'Click <b>Submit</b> to compute the motor.',
                 results: 'Read the <b>results</b>: motor class, thrust curve, pressure, warnings and nozzle dimensions.',
-                save: '<b>Save</b> your motor in your account, compare it with the previous one or export it to RASP.'
+                save: '<b>Save</b> your motor in your browser, compare it with the previous one or export it to RASP.'
             },
             rocket: 'Once your motor is computed, the Rocket design screen uses its thrust curve and propellant mass to check the stability of your rocket and simulate its flight.'
         },
         propellant: {
             builtIn: 'Built-in propellants, with the burn rate data of Richard Nakka:',
             customTitle: 'Custom propellants',
-            custom: 'With Manage propellant, create your own propellant: density, specific heat ratio, molar mass (try 45 if you don\'t know it), chamber temperature or C*, burn rate coefficient and pressure exponent. The values are saved in your account.',
-            burnRate: 'When the burn rate law changes with the pressure, use the complex burn rate: one burn rate coefficient and pressure exponent per pressure interval. The intervals must not overlap and must cover all the pressures reached in the chamber, otherwise the computation fails. The burn rate coefficient is not the same in SI and in Imperial units.'
+            custom: 'With Manage propellant, create your own propellant: density, specific heat ratio, molar mass (try 45 if you don\'t know it), chamber temperature or C*, burn rate coefficient and pressure exponent. The values are saved in your browser.',
+            burnRate: 'When the burn rate law changes with the pressure, use the complex burn rate: one burn rate coefficient and pressure exponent per pressure interval. The intervals must not overlap and must cover all the pressures reached in the chamber, otherwise the computation fails.'
         },
         grains: {
             intro: 'The grain is made of one or more segments of the same shape, placed in the combustion chamber. Their total length must not exceed the chamber length.',
@@ -464,9 +487,8 @@ export default {
             }
         },
         save: {
-            account: 'Sign up to save your motors and your custom propellants in your account and open them from any computer.',
-            actions: 'The toolbar creates a new motor, duplicates, opens and saves the current one. Restore last motor configuration brings back the motor of your previous computation.',
-            units: 'Choose METRIC or IMPERIAL units above the form. Changing the unit <b>doesn\'t convert the values</b> already entered: check them, in the advanced settings and in your custom propellants too.'
+            account: 'Your motors and custom propellants are saved in this browser only. To keep them or use them on another computer, export them from the Backup page and import the file there.',
+            actions: 'The toolbar creates a new motor, duplicates, opens and saves the current one. Restore last motor configuration brings back the motor of your previous computation.'
         },
         rasp: {
             intro: 'The RASP export saves the thrust curve of your motor in a .eng file, used by other applications like <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, a free model rocket simulator.',
@@ -494,7 +516,7 @@ export default {
                 masses: 'Add the <b>other masses</b> (parachute, electronics, payload) at their position.',
                 flight: 'Set the <b>flight</b>: launch rail, drag coefficient, parachute and its deployment.',
                 results: 'The <b>results</b> are computed automatically after each change: stability, apogee, velocities and warnings.',
-                save: '<b>Save</b> the rocket in your account to open it again later.'
+                save: '<b>Save</b> the rocket in your browser to open it again later.'
             }
         },
         conventions: {
@@ -544,30 +566,6 @@ export default {
             qualification: 'The algorithms are checked against an OpenRocket simulation of the Horizon rocket with the METEOR V3 F54 motor (the rocket of the demo): the results are within a few percent.',
             descent: 'Before the deployment, OpenRocket simulates the rocket falling with an angle of attack, which slows it down: the deployment velocity computed by Meteor is a bit higher (20.6 m/s against 19.3 m/s).'
         }
-    },
-    auth: {
-        email: 'E-mail',
-        password: 'Password',
-        confirmPassword: 'Confirm password',
-        signinTitle: 'Sign in to METEOR',
-        createAccountLink: 'Create an account',
-        forgotPassword: 'Forgot password?',
-        authenticationFailed: 'Authentication failed',
-        tooManyRequests: 'Too many attempts, please wait a few minutes before trying again.',
-        signupTitle: 'Create an account',
-        createAccount: 'Create account',
-        activationSent: 'An activation link has been sent to your address. Also please check the Spam folder in your mailbox.',
-        resetTitle: 'Reset your password',
-        resetSent: 'If an account exists for this address, a reset link has been sent to it. Also please check the Spam folder in your mailbox.',
-        resetFailed: 'Failed to send reset link, please double check your email. If the problem persist please contact us.',
-        accountValidated: 'Your account has been validated',
-        tokenNotFound: 'Token not found',
-        passwordChanged: 'Your password has been changed',
-        newLinkSent: 'A new activation link has been sent to your address. Also please check the Spam folder in your mailbox.',
-        newLinkFailed: 'Failed to send new activation link. If the problem persist please contact us.',
-        newLinkButton: 'Click here to get a new link',
-        changePassword: 'Change password',
-        passwordMismatch: 'Password don\'t match'
     },
     rocket: {
         demoBanner: 'Demo rocket, read only: rocket design will be available soon.',

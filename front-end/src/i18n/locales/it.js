@@ -13,9 +13,6 @@ export default {
         actions: 'Azioni',
         name: 'Nome',
         description: 'Descrizione',
-        signIn: 'Accedi',
-        signUp: 'Registrati',
-        signOut: 'Esci',
         contact: 'Contatti',
         areYouSure: 'Sei sicuro?',
         newBadge: 'nuovo',
@@ -32,15 +29,50 @@ export default {
         demo: 'Demo',
         learn: 'Impara la missilistica',
         subtitle: 'Progettazione di motori a razzo a propellente solido',
-        rocketDesign: 'Progettazione razzo'
+        rocketDesign: 'Progettazione razzo',
+        backup: 'Backup'
+    },
+    backup: {
+        eyebrow: 'I tuoi dati',
+        title: 'Backup',
+        subtitle: 'I tuoi motori, propellenti e razzi sono salvati in questo browser. Esportali in un file per conservarli o usarli su un altro dispositivo.',
+        storedTitle: 'In questo browser',
+        storedText: 'Questi dati restano su questo dispositivo: cancellare i dati del sito nel browser li elimina.',
+        motors: 'motore | motori',
+        propellants: 'propellente | propellenti',
+        rockets: 'razzo | razzi',
+        exportTitle: 'Esporta',
+        exportText: 'Scarica un file JSON con tutti i tuoi motori, propellenti e razzi.',
+        export: 'Esporta',
+        importTitle: 'Importa',
+        importText: 'Aggiunge il contenuto di un file esportato da METEOR. Un elemento già presente viene sostituito; un nuovo elemento con un nome già usato viene rinominato.',
+        import: 'Scegli un file',
+        imported: 'Importazione completata: {motors}, {propellants} e {rockets}.',
+        renamed: '{type} «{from}» rinominato in «{to}».',
+        missingPropellants: 'Propellente personalizzato non trovato per: {names}.',
+        types: {
+            motor: 'Motore',
+            propellant: 'Propellente',
+            rocket: 'Razzo'
+        },
+        clear: 'Cancella tutto',
+        clearTitle: 'Cancellare i dati del browser?',
+        clearText: 'Tutti i motori, propellenti e razzi salvati in questo browser saranno eliminati. Ricordati di esportarli prima.',
+        errors: {
+            notJson: 'Questo file non è un file JSON.',
+            unknownFormat: 'Questo file non è un backup di METEOR.',
+            unsupportedVersion: 'Questo backup (versione {version}) proviene da una versione più recente di METEOR.',
+            invalidMotor: 'Il motore «{name}» non è valido: non è stato importato nulla.',
+            invalidPropellant: 'Il propellente «{name}» non è valido: non è stato importato nulla.',
+            invalidRocket: 'Il razzo «{name}» non è valido: non è stato importato nulla.',
+            importFailed: 'L\'importazione non è riuscita.',
+            exportFailed: 'L\'esportazione non è riuscita.',
+            storageUnavailable: 'L\'archiviazione del browser non è disponibile (navigazione privata?).'
+        }
     },
     footer: {
         tagline: 'Meteor · progettazione gratuita di motori a razzo a propellente solido, basata su {jsrm}',
         openSource: 'Open source'
-    },
-    session: {
-        expiredTitle: 'Sessione scaduta',
-        expiredText: 'Per continuare a usare METEOR, effettua l\'accesso.'
     },
     home: {
         chip: 'Gratuito · Open source · Basato su JSRM',
@@ -49,8 +81,6 @@ export default {
         subtitle: 'Meteor è un\'applicazione moderna e gratuita che ti aiuta a progettare il tuo motore: scegli un propellente e un grano, ottieni spinta, pressione e l\'ugello ottimale in pochi secondi.',
         tryIt: 'Provalo!',
         viewDemo: 'Guarda la demo',
-        signup: 'Non hai ancora un account? {link} per salvare i tuoi motori e propellenti.',
-        signupLink: 'Registrati su METEOR',
         grainCaption: 'Grano finocyl · simulazione di combustione',
         stats: {
             grains: 'configurazioni di grano',
@@ -72,7 +102,7 @@ export default {
             propellant: { title: 'Qualsiasi propellente', text: 'Compatibile con qualsiasi propellente solido' },
             grains: { title: 'Diverse configurazioni di grano', text: 'C slot, end burner, finocyl, cilindro cavo, moon burner, rod and tube, stella' },
             easy: { title: 'Facile da usare', text: 'Compila il modulo, invia, leggi la curva di spinta.' },
-            save: { title: 'Salva il tuo lavoro', text: 'Conserva i tuoi motori e propellenti personalizzati nel tuo account.' },
+            save: { title: 'Salva il tuo lavoro', text: 'I tuoi motori, propellenti personalizzati e razzi restano nel tuo browser: esportali in un file per conservarli.' },
             nozzle: { title: 'Ugello ottimale', text: 'Per impostazione predefinita Meteor calcola il miglior rapporto di espansione dell\'ugello' },
             advanced: { title: 'Configurazione avanzata', text: 'Regola il modello di calcolo con una configurazione avanzata' },
             dimensioning: { title: 'Dimensionamento dell\'ugello', text: 'Ottieni le lunghezze del convergente e del divergente del tuo ugello.' }
@@ -128,11 +158,7 @@ export default {
         newMotor: 'Nuovo motore',
         duplicate: 'Duplica il motore',
         openMotor: 'Apri un motore',
-        metric: 'METRICO',
-        imperial: 'IMPERIALE',
         documentation: 'Documentazione',
-        defaultUnitInfo: 'Per impostazione predefinita usi le unità metriche. Puoi cambiarle qui sopra.',
-        unitChangeInfo: 'Cambiare unità <b>non converte i valori</b> del modulo. Controlla i tuoi valori, anche nelle <b>impostazioni avanzate</b> e nel tuo <b>propellente personalizzato</b>.',
         demoBanner: 'Motore demo, sola lettura',
         tryIt: 'Provalo!',
         results: 'Risultati',
@@ -150,6 +176,7 @@ export default {
         propellantDeleted: 'Hai eliminato il propellente di questo motore, scegline uno nuovo',
         motorNotFound: 'Questo motore non esiste più',
         motorInvalid: 'Il tuo motore "{name}" non è valido',
+        imperialNotSupported: 'Il motore "{name}" usa unità imperiali: METEOR usa solo unità metriche. Importalo dalla pagina Backup per convertirlo.',
         motorSaved: 'Motore salvato',
         saveFailed: 'Salvataggio non riuscito per un motivo sconosciuto! Contatta il supporto.',
         duplicateName: 'Due motori non possono avere lo stesso nome, cambialo prima di salvare il nuovo motore'
@@ -321,9 +348,6 @@ export default {
     },
     propellantEditor: {
         title: 'Propellente personalizzato',
-        unit: 'Unità',
-        metric: 'Metrico',
-        imperial: 'Imperiale',
         name: 'Nome del propellente',
         specificHeatRatio: 'Rapporto dei calori specifici',
         density: 'Densità',
@@ -332,7 +356,6 @@ export default {
         useComplexBurnRate: 'Usa coefficienti di combustione ed esponenti di pressione per intervallo',
         burnRateCoefficient: 'Coefficiente di velocità di combustione',
         pressureExponent: 'Esponente di pressione',
-        burnRateHint: 'Il valore è diverso tra SI e imperiale',
         setChamberTemperature: 'Imposta la temperatura della camera',
         cstar: 'C*',
         chamberTemperature: 'Temperatura della camera',
@@ -385,7 +408,7 @@ export default {
             results: 'Risultati',
             nozzle: 'Ugello',
             advanced: 'Impostazioni avanzate',
-            save: 'Salvare, aprire e unità',
+            save: 'Salvare e aprire',
             rasp: 'Esportazione RASP e OpenRocket'
         },
         start: {
@@ -396,15 +419,15 @@ export default {
                 grain: 'Scegli la <b>configurazione del grano</b> e le sue dimensioni: l\'anteprima disegna il grano mentre scrivi.',
                 compute: 'Clicca su <b>Calcola</b> per calcolare il motore.',
                 results: 'Leggi i <b>risultati</b>: classe del motore, curva di spinta, pressione, avvisi e dimensioni dell\'ugello.',
-                save: '<b>Salva</b> il motore nel tuo account, confrontalo con il precedente o esportalo in formato RASP.'
+                save: '<b>Salva</b> il motore nel tuo browser, confrontalo con il precedente o esportalo in formato RASP.'
             },
             rocket: 'Una volta calcolato il motore, la schermata Progettazione razzo usa la sua curva di spinta e la sua massa di propellente per verificare la stabilità del razzo e simularne il volo.'
         },
         propellant: {
             builtIn: 'Propellenti forniti, con i dati di velocità di combustione di Richard Nakka:',
             customTitle: 'Propellenti personalizzati',
-            custom: 'Con Gestisci i propellenti, crea il tuo propellente: densità, rapporto dei calori specifici, massa molare (prova 45 se non la conosci), temperatura di camera o C*, coefficiente di velocità di combustione ed esponente di pressione. Sono salvati nel tuo account.',
-            burnRate: 'Quando la legge di velocità di combustione cambia con la pressione, usa la velocità di combustione complessa: un coefficiente e un esponente di pressione per ogni intervallo di pressione. Gli intervalli non devono sovrapporsi e devono coprire tutte le pressioni raggiunte nella camera, altrimenti il calcolo fallisce. Il coefficiente di velocità di combustione non è lo stesso in unità SI e imperiali.'
+            custom: 'Con Gestisci i propellenti, crea il tuo propellente: densità, rapporto dei calori specifici, massa molare (prova 45 se non la conosci), temperatura di camera o C*, coefficiente di velocità di combustione ed esponente di pressione. Sono salvati nel tuo browser.',
+            burnRate: 'Quando la legge di velocità di combustione cambia con la pressione, usa la velocità di combustione complessa: un coefficiente e un esponente di pressione per ogni intervallo di pressione. Gli intervalli non devono sovrapporsi e devono coprire tutte le pressioni raggiunte nella camera, altrimenti il calcolo fallisce.'
         },
         grains: {
             intro: 'Il grano è composto da uno o più segmenti della stessa forma, posti nella camera di combustione. La loro lunghezza totale non deve superare la lunghezza della camera.',
@@ -462,9 +485,8 @@ export default {
             }
         },
         save: {
-            account: 'Registrati per salvare i tuoi motori e i tuoi propellenti personalizzati nel tuo account e aprirli da qualsiasi computer.',
-            actions: 'La barra degli strumenti crea un nuovo motore, duplica, apre e salva il motore corrente. Ripristina la configurazione precedente riporta il motore del calcolo precedente.',
-            units: 'Scegli le unità METRICO o IMPERIALE sopra il modulo. Cambiare unità <b>non converte i valori</b> già inseriti: controllali, anche nelle impostazioni avanzate e nei propellenti personalizzati.'
+            account: 'I tuoi motori e propellenti personalizzati sono salvati solo in questo browser. Per conservarli o usarli su un altro computer, esportali dalla pagina Backup e importa il file.',
+            actions: 'La barra degli strumenti crea un nuovo motore, duplica, apre e salva il motore corrente. Ripristina la configurazione precedente riporta il motore del calcolo precedente.'
         },
         rasp: {
             intro: 'L\'esportazione RASP salva la curva di spinta del motore in un file .eng, usato da altre applicazioni come <a href="https://openrocket.info/" target="_blank">OpenRocket</a>, un simulatore di razzi gratuito.',
@@ -492,7 +514,7 @@ export default {
                 masses: 'Aggiungi le <b>altre masse</b> (paracadute, elettronica, carico utile) nella loro posizione.',
                 flight: 'Imposta il <b>volo</b>: rampa di lancio, coefficiente di resistenza, paracadute e la sua apertura.',
                 results: 'I <b>risultati</b> sono calcolati automaticamente dopo ogni modifica: stabilità, apogeo, velocità e avvisi.',
-                save: '<b>Salva</b> il razzo nel tuo account per riaprirlo più tardi.'
+                save: '<b>Salva</b> il razzo nel tuo browser per riaprirlo più tardi.'
             }
         },
         conventions: {
@@ -542,30 +564,6 @@ export default {
             qualification: 'Gli algoritmi sono verificati rispetto a una simulazione OpenRocket del razzo Horizon con il motore METEOR V3 F54 (il razzo della demo): i risultati differiscono di pochi punti percentuali.',
             descent: 'Prima dell\'apertura, OpenRocket simula il razzo che ricade con un angolo di attacco, che lo frena: la velocità all\'apertura calcolata da Meteor è un po\' più alta (20,6 m/s contro 19,3 m/s).'
         }
-    },
-    auth: {
-        email: 'E-mail',
-        password: 'Password',
-        confirmPassword: 'Conferma la password',
-        signinTitle: 'Accedi a METEOR',
-        createAccountLink: 'Crea un account',
-        forgotPassword: 'Password dimenticata?',
-        authenticationFailed: 'Autenticazione non riuscita',
-        tooManyRequests: 'Troppi tentativi, attendi qualche minuto prima di riprovare.',
-        signupTitle: 'Crea un account',
-        createAccount: 'Crea l\'account',
-        activationSent: 'Un link di attivazione è stato inviato al tuo indirizzo. Controlla anche la cartella spam.',
-        resetTitle: 'Reimposta la password',
-        resetSent: 'Se esiste un account per questo indirizzo, gli è stato inviato un link per reimpostare la password. Controlla anche la cartella spam.',
-        resetFailed: 'Impossibile inviare il link, controlla il tuo indirizzo e-mail. Se il problema persiste, contattaci.',
-        accountValidated: 'Il tuo account è stato convalidato',
-        tokenNotFound: 'Link non trovato',
-        passwordChanged: 'La tua password è stata modificata',
-        newLinkSent: 'Un nuovo link di attivazione è stato inviato al tuo indirizzo. Controlla anche la cartella spam.',
-        newLinkFailed: 'Impossibile inviare un nuovo link di attivazione. Se il problema persiste, contattaci.',
-        newLinkButton: 'Clicca qui per ricevere un nuovo link',
-        changePassword: 'Cambia la password',
-        passwordMismatch: 'Le password non corrispondono'
     },
     rocket: {
         demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',

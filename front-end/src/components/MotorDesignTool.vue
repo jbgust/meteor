@@ -35,22 +35,6 @@
                                 <span>{{ $t('tool.openMotor') }}</span>
                             </v-tooltip>
                         </div>
-                        <v-btn-toggle
-                            v-model="unitSelected"
-                            density="compact"
-                            divided
-                            variant="outlined"
-                            class="unit-toggle"
-                            color="primary"
-                            mandatory>
-                            <v-btn :value="siUnits" size="x-small">
-                                {{ $t('tool.metric') }}
-                            </v-btn>
-                            <v-btn :value="imperialUnits" size="x-small">
-                                {{ $t('tool.imperial') }}
-                            </v-btn>
-                        </v-btn-toggle>
-
                         <v-spacer></v-spacer>
 
                         <v-tooltip location="bottom">
@@ -80,25 +64,6 @@
                         border="start"
                         icon="mdi-alert-box-outline">
                         {{ successMessage }}
-                    </v-alert>
-
-                    <v-alert
-                        :model-value="displayDefaultUnitInfo"
-                        color="info"
-                        class="mx-4 mt-3"
-                        border="start"
-                        closable
-                        icon="mdi-alert-box-outline">
-                        {{ $t('tool.defaultUnitInfo') }}
-                    </v-alert>
-
-                    <v-alert
-                        class="mx-4 mt-3"
-                        border="start"
-                        :model-value="displayUnitInfo"
-                        type="info"
-                    >
-                        <span v-html="$t('tool.unitChangeInfo')"></span>
                     </v-alert>
 
                     <div v-if="demo" class="demo-banner">
@@ -207,14 +172,7 @@ import {
     LAST_VERSION
 } from '../modules/importValidator.mjs'
 import NozzleDesign from './result/NozzleDesign.vue'
-import {
-    cloneMotor,
-    getSelectedUnit,
-    getSelectedUnitOrSI, getUnit,
-    hasSelectedUnits, IMPERIAL_UNITS,
-    setSelectedUnits,
-    SI_UNITS
-} from '../modules/computationUtils.mjs'
+import { cloneMotor, getUnit, SI_UNITS } from '../modules/computationUtils.mjs'
 import ExportRasp from './result/ExportRASPForm.vue'
 import MotorSelect from '@/components/motor/MotorSelect.vue'
 import Axios from 'axios'
@@ -237,14 +195,11 @@ export default {
             demoForm: Object.assign({}, demoForm),
             demoResultData: Object.assign({}, demoResultData),
             displayImportError: false,
-            displayUnitInfo: false,
-            displayDefaultUnitInfo: !hasSelectedUnits(),
             nozzleDesignValue: { convergenceAngle: 60, divergenceAngle: 24 },
             showPerformanceInfo: true,
-            unitSelected: getSelectedUnitOrSI(),
+            // METEOR n'utilise plus que les unités métriques
+            unitSelected: SI_UNITS,
             importInProgress: false,
-            siUnits: SI_UNITS,
-            imperialUnits: IMPERIAL_UNITS,
             motorId: null,
             saveLoading: false,
             displaySuccess: false,
@@ -260,7 +215,6 @@ export default {
             this.setCurrentComputation(this.demoResultData)
             this.loadResult()
         } else {
-            this.unitSelected = getSelectedUnitOrSI()
             this.openMotorFromUrl()
         }
     },
@@ -311,7 +265,10 @@ export default {
             setTimeout(() => { this.$refs.form.showLoadingOverlay(false) }, 500)
         },
         loadMotor(loadedConfig, missingPropellant = false, scope = this) {
-            if (validateImportVersion3(loadedConfig)) {
+            if (loadedConfig.measureUnit && loadedConfig.measureUnit !== SI_UNITS) {
+                scope.errorMessage = scope.$t('tool.imperialNotSupported', { name: loadedConfig.name })
+                scope.displayImportError = true
+            } else if (validateImportVersion3(loadedConfig)) {
                 this.motorId = loadedConfig.id
                 scope.importInProgress = true
                 scope.displayImportError = false
@@ -323,7 +280,6 @@ export default {
                 scope.hasResult = false
                 scope.$refs.form.loadForm(loadedConfig, loadedConfig.extraConfig)
                 scope.nozzleDesignValue = loadedConfig.nozzleDesign
-                scope.unitSelected = loadedConfig.measureUnit
                 // If nextTick is not here, the form will not be valid when call runComputation()
                 nextTick(() => {
                     scope.$refs.form.runComputation()
@@ -335,9 +291,7 @@ export default {
             }
         },
         loadResult(request) {
-            // save defaultUnit
             if (!this.demo) {
-                setSelectedUnits(this.unitSelected)
                 this.$refs.rasp.setComputationRequest(this.$refs.form.getGrainType(), request)
             } else {
                 const demoRequest = demoFormRequest
@@ -345,10 +299,7 @@ export default {
                 this.$refs.rasp.setComputationRequest(this.$refs.form.getGrainType(), demoRequest)
             }
 
-            this.displayDefaultUnitInfo = false
-
             this.displayImportError = false
-            this.displayUnitInfo = false
             this.$refs.thrustGraphicalResult.filePrefix = this.$refs.form.getMotorName()
             this.hasResult = true
             nextTick(() => {
@@ -446,26 +397,10 @@ export default {
                 this.$refs.form.loadForm()
                 this.$refs.form.disabledControls(false)
 
-                // reset the default unit when exit demo
-                if (hasSelectedUnits()) {
-                    this.unitSelected = getSelectedUnit()
-                } else {
-                    this.displayDefaultUnitInfo = true
-                }
-
                 this.importInProgress = true
                 nextTick(() => {
                     this.importInProgress = false
                 })
-            }
-        },
-        unitSelected(newValue, oldValue) {
-            if (newValue !== oldValue && !this.demo) {
-                setSelectedUnits(newValue)
-                this.displayDefaultUnitInfo = false
-                if (!this.importInProgress) {
-                    this.displayUnitInfo = true
-                }
             }
         }
     },
@@ -506,9 +441,6 @@ export default {
     .form-toolbar__group {
         display: flex;
         gap: 2px;
-    }
-    .unit-toggle {
-        height: 32px !important;
     }
     .demo-banner {
         padding: 16px 16px 0;

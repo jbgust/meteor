@@ -16,13 +16,25 @@
   passer l'identité avec `git -c user.name=... -c user.email=...`.
 - Terminer le message de commit par la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
+## Secrets (Terraform, Cloudflare, AWS, CI)
+
+- Les informations de déploiement et leur emplacement sont décrits dans `SERVERLESS.md` (section « Déploiement
+  S3 + CloudFront »). Les secrets (jeton Cloudflare, accès AWS, état Terraform) restent dans `infra/.env.local`,
+  `~/.aws/` ou le bucket d'état, jamais dans un fichier suivi.
+- Ne jamais afficher un secret (`cat`, `echo`, `env`, `terraform output`), ni l'écrire dans un commit, une PR, une
+  issue, le wiki ou une sortie de CI. Ne jamais demander à l'utilisateur de le coller dans le chat.
+- Avant un commit touchant `infra/` ou `.circleci/` : relire `git diff --cached` et lancer
+  `git grep -nIE "AKIA|BEGIN .*PRIVATE KEY|CLOUDFLARE_API_TOKEN=."`.
+
 ## Structure
 
 - Monorepo : `front-end/` (Vue + Vite, ex-dépôt `meteor`) et `back-end/` (Spring Boot, ex-dépôt
   `rocket-motor-design`, importé avec son historique). Les règles de code du back-end sont dans `back-end/CLAUDE.md`.
-- Un seul pipeline CircleCI (`.circleci/config.yml`) : le back-end et le front-end sont déployés ensemble par un
-  seul job (`deploy`) et un seul playbook (`ansible/`), dans une seule fenêtre de maintenance, et la production ne
-  se déploie que par tag `v*` (aucun job manuel vers la production).
+- Branche `serverless` : le front-end calcule et enregistre tout dans le navigateur, sans back-end ni connexion
+  (voir `SERVERLESS.md`). Le dossier `back-end/` y est conservé mais n'est plus ni testé ni déployé.
+- Un seul pipeline CircleCI (`.circleci/config.yml`), front-end seul : lint, Vitest, build, puis Cypress sur le
+  build servi dans le job, avant tout déploiement. La production ne se déploie que par tag `v*` (aucun job manuel
+  vers la production).
 
 ## Tests
 
