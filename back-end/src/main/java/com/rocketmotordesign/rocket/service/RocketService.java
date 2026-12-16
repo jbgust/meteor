@@ -27,9 +27,11 @@ public class RocketService {
     static final double MAX_DEPLOYMENT_VELOCITY = 20;
     static final double MAX_LANDING_VELOCITY = 7;
     static final double MAX_SUBSONIC_MACH = 0.8;
+    static final double SONIC_MACH = 1;
     static final int MAX_THRUST_POINTS = 5000;
     private static final double MAX_LENGTH = 10000;
     private static final double MAX_MASS = 100000;
+    private static final double MAX_FIN_THICKNESS = 50;
 
     private final StabilityCalculator stabilityCalculator;
     private final FlightSimulator flightSimulator;
@@ -61,7 +63,8 @@ public class RocketService {
                 new FlightSimulator.Motor(rocket.motor().thrustCurve(), rocket.motor().propellantMassInGram() / 1000),
                 stability.liftoffMassInGram() / 1000,
                 referenceArea,
-                flight.dragCoefficient(),
+                DragModel.withMachEffects(flight.dragCoefficient(), rocket.noseCone(), rocket.bodyTube().diameter(),
+                        rocket.fins()),
                 flight.railLengthInMeter(),
                 flight.launchAltitudeInMeter(),
                 parachuteDragArea,
@@ -94,6 +97,9 @@ public class RocketService {
         if (flight.maxMach() > MAX_SUBSONIC_MACH) {
             warnings.add(RocketWarning.TRANSONIC);
         }
+        if (flight.maxMach() > SONIC_MACH) {
+            warnings.add(RocketWarning.SUPERSONIC);
+        }
     }
 
     private static void validate(RocketComputationRequest rocket) {
@@ -120,6 +126,9 @@ public class RocketService {
         checkPositive(fins.sweepLength(), "Fin sweep length");
         checkPositive(fins.distanceFromAftEnd(), "Fin distance from aft end");
         checkMass(fins.massInGram(), "Fins mass");
+        if (fins.thickness() != null && !(fins.thickness() > 0 && fins.thickness() <= MAX_FIN_THICKNESS)) {
+            throw new InvalidRocketDesignException("Fin thickness should be between 0 and " + (int) MAX_FIN_THICKNESS + " mm");
+        }
         if (fins.rootChord() + fins.distanceFromAftEnd() > bodyTube.length()) {
             throw new InvalidRocketDesignException("Fins should be on the body tube (root chord + distance from aft end <= body tube length)");
         }

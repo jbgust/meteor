@@ -8,6 +8,10 @@ export const OGIVE = 'OGIVE'
 export const PARABOLIC = 'PARABOLIC'
 export const NOSE_CONE_SHAPES = [OGIVE, CONICAL, PARABOLIC]
 
+// fin cross sections, as in OpenRocket: they set the fin drag rise above Mach 0.8
+export const FIN_SQUARE = 'SQUARE'
+export const FIN_CROSS_SECTIONS = [FIN_SQUARE, 'ROUNDED', 'AIRFOIL']
+
 const INCH_IN_MM = 25.4
 const POUND_IN_GRAM = 453.59237
 // casing wall and closures around the chamber, used to propose the motor dimensions
@@ -117,7 +121,9 @@ export function defaultRocket(motor) {
             span: round(diameter * 1.25, 0),
             sweepLength: diameter,
             distanceFromAftEnd: 0,
-            massInGram: round(diameter * 1.1, 0)
+            massInGram: round(diameter * 1.1, 0),
+            thickness: 3,
+            crossSection: FIN_SQUARE
         },
         masses: [{ name: 'Recovery', massInGram: round(diameter * 1.5, 0), position: diameter * 4 }],
         motor: motorPart(motor, motorLength, motorDiameter),
@@ -139,14 +145,15 @@ function motorPart(motor, length, diameter) {
         motorId: motor?.motorId || null,
         length,
         diameter,
-        dryMassInGram: round(length * diameter * 0.02, 0),
+        dryMassInGram: motor?.dryMassInGram ?? round(length * diameter * 0.02, 0),
         propellantMassInGram: motor?.propellantMassInGram ?? null,
         thrustCurve: motor?.thrustCurve || []
     }
 }
 
 /**
- * Replaces the motor of the rocket by the one of a METEOR computation, the dry mass is kept.
+ * Replaces the motor of the rocket by the one of a METEOR computation or of a RASP file (.eng).
+ * The dry mass is kept, unless the motor gives it (.eng file).
  */
 export function applyMotor(form, motor) {
     form.motor = {
@@ -155,6 +162,7 @@ export function applyMotor(form, motor) {
         motorId: motor.motorId || null,
         length: motor.length ?? form.motor.length,
         diameter: motor.diameter ?? form.motor.diameter,
+        dryMassInGram: motor.dryMassInGram ?? form.motor.dryMassInGram,
         propellantMassInGram: motor.propellantMassInGram,
         thrustCurve: motor.thrustCurve
     }
@@ -175,7 +183,11 @@ export function buildRocketRequest(form) {
     return {
         noseCone: { shape: form.noseCone.shape, ...pick(form.noseCone, ['length', 'massInGram']) },
         bodyTube: pick(form.bodyTube, ['length', 'diameter', 'massInGram']),
-        fins: pick(form.fins, ['count', 'rootChord', 'tipChord', 'span', 'sweepLength', 'distanceFromAftEnd', 'massInGram']),
+        fins: {
+            ...pick(form.fins, ['count', 'rootChord', 'tipChord', 'span', 'sweepLength', 'distanceFromAftEnd', 'massInGram']),
+            thickness: numberOrNull(form.fins.thickness),
+            crossSection: FIN_CROSS_SECTIONS.includes(form.fins.crossSection) ? form.fins.crossSection : FIN_SQUARE
+        },
         masses: (form.masses || []).map(mass => ({ name: mass.name || '', ...pick(mass, ['massInGram', 'position']) })),
         motor: {
             ...pick(form.motor, ['length', 'diameter', 'dryMassInGram', 'propellantMassInGram']),
@@ -207,7 +219,8 @@ export function formFromSavedRocket(rocket) {
     return {
         noseCone: { ...defaults.noseCone, ...rocket.noseCone },
         bodyTube: { ...defaults.bodyTube, ...rocket.bodyTube },
-        fins: { ...defaults.fins, ...rocket.fins },
+        // fin thickness unknown for the rockets saved before it was asked: no fin drag rise
+        fins: { ...defaults.fins, thickness: '', ...rocket.fins },
         masses: Array.isArray(rocket.masses) ? rocket.masses.map(mass => ({ ...mass })) : [],
         motor: { ...defaults.motor, ...rocket.motor },
         flight: { ...defaults.flight, ...rocket.flight }

@@ -1,2 +1,0 @@
-- name: Installation backend meteor 
-  import_tasks: meteor-backend.yml

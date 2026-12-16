@@ -17,7 +17,8 @@ export function contentSecurityPolicy() {
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self' data:",
         "img-src 'self' data: blob:",
-        "connect-src 'self'",
+        // thrustcurve.org: commercial motors of the rocket design
+        "connect-src 'self' https://www.thrustcurve.org",
         "worker-src 'self' blob:",
         'frame-src https://www.youtube.com',
         "object-src 'none'",

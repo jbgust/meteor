@@ -1,6 +1,8 @@
 package com.rocketmotordesign.rocket.service;
 
 import com.rocketmotordesign.rocket.request.DeploymentEvent;
+import com.rocketmotordesign.rocket.request.NoseConeShape;
+import com.rocketmotordesign.rocket.request.RocketComputationRequest.NoseCone;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.ThrustPoint;
 import com.rocketmotordesign.rocket.response.FlightPoint;
 import com.rocketmotordesign.rocket.response.FlightResult;
@@ -145,6 +147,29 @@ class FlightSimulatorTest {
         double liftoffTime = GRAVITY / 40;
         assertThat(result.trajectory().stream().filter(point -> point.time() < liftoffTime))
                 .allSatisfy(point -> assertThat(point.altitude()).isZero());
+    }
+
+    @Test
+    void shouldSlowDownASupersonicRocketWithTheDragRiseNearMach1() {
+        Motor motor = new Motor(constantThrust(1000, 1.5), 0.3);
+
+        FlightResult constantDrag = flightSimulator.simulate(motor, 1.5, 0.002, DragModel.constant(0.5), 1, 0, NO_PARACHUTE, null, DeploymentEvent.BURNOUT);
+        FlightResult machDependentDrag = flightSimulator.simulate(motor, 1.5, 0.002, DragModel.withMachEffects(0.5, new NoseCone(NoseConeShape.OGIVE, 150, 50), 50, null), 1, 0, NO_PARACHUTE, null, DeploymentEvent.BURNOUT);
+
+        assertThat(constantDrag.maxMach()).isGreaterThan(1);
+        assertThat(machDependentDrag.maxVelocity()).isLessThan(constantDrag.maxVelocity());
+        assertThat(machDependentDrag.apogee()).isLessThan(constantDrag.apogee());
+    }
+
+    @Test
+    void shouldNotChangeASlowFlightWithMachEffects() {
+        Motor motor = new Motor(constantThrust(30, 2), 0.1);
+
+        FlightResult constantDrag = flightSimulator.simulate(motor, 1, 0.002, 0.5, 1, 0, NO_PARACHUTE, null);
+        FlightResult machDependentDrag = flightSimulator.simulate(motor, 1, 0.002, DragModel.withMachEffects(0.5, new NoseCone(NoseConeShape.OGIVE, 150, 50), 50, null), 1, 0, NO_PARACHUTE, null, DeploymentEvent.BURNOUT);
+
+        assertThat(constantDrag.maxMach()).isLessThan(0.3);
+        assertThat(machDependentDrag.apogee()).isEqualTo(constantDrag.apogee());
     }
 
     @Test

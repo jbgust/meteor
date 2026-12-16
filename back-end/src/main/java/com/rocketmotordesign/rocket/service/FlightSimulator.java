@@ -14,7 +14,7 @@ import static com.rocketmotordesign.rocket.service.Atmosphere.GRAVITY;
 /**
  * Vertical flight simulation (1 degree of freedom, no wind), integrated with Runge-Kutta 4:
  * thrust from the motor thrust curve, propellant mass consumed proportionally to the delivered impulse,
- * drag with the ISA air density, parachute deployed at burnout or apogee + ejection delay (or at apogee).
+ * drag with the ISA air density and a drag coefficient depending on the Mach number, parachute deployed at burnout or apogee + ejection delay (or at apogee).
  * SI units: seconds, meters, kilograms, newtons.
  */
 @Component
@@ -26,7 +26,7 @@ public class FlightSimulator {
     private static final int MAX_TRAJECTORY_POINTS = 500;
 
     /**
-     * Simulation with the ejection delay counted from burnout (motor delay).
+     * Simulation with a constant drag coefficient and the ejection delay counted from burnout (motor delay).
      */
     public FlightResult simulate(Motor motor, double liftoffMass, double referenceArea, double dragCoefficient,
                                  double railLength, double launchAltitude,
@@ -36,15 +36,26 @@ public class FlightSimulator {
     }
 
     /**
+     * Simulation with a constant drag coefficient.
+     */
+    public FlightResult simulate(Motor motor, double liftoffMass, double referenceArea, double dragCoefficient,
+                                 double railLength, double launchAltitude,
+                                 double parachuteDragArea, Double ejectionDelay, DeploymentEvent deploymentEvent) {
+        return simulate(motor, liftoffMass, referenceArea, DragModel.constant(dragCoefficient), railLength, launchAltitude,
+                parachuteDragArea, ejectionDelay, deploymentEvent);
+    }
+
+    /**
+     * @param dragModel drag coefficient of the rocket as a function of the Mach number
      * @param parachuteDragArea parachute drag coefficient x area (m2), 0 when there is no parachute
      * @param ejectionDelay delay between the deployment event and deployment, null to deploy at apogee
      * @param deploymentEvent event from which the ejection delay is counted
      * @return the flight result, null if the rocket can't lift off
      */
-    public FlightResult simulate(Motor motor, double liftoffMass, double referenceArea, double dragCoefficient,
+    public FlightResult simulate(Motor motor, double liftoffMass, double referenceArea, DragModel dragModel,
                                  double railLength, double launchAltitude,
                                  double parachuteDragArea, Double ejectionDelay, DeploymentEvent deploymentEvent) {
-        Flight flight = new Flight(motor, liftoffMass, referenceArea * dragCoefficient, launchAltitude, parachuteDragArea);
+        Flight flight = new Flight(motor, liftoffMass, referenceArea, dragModel, launchAltitude, parachuteDragArea);
         return flight.run(railLength, ejectionDelay, deploymentEvent);
     }
 
@@ -110,17 +121,20 @@ public class FlightSimulator {
     private static class Flight {
         private final Motor motor;
         private final double liftoffMass;
-        private final double rocketDragArea;
+        private final double referenceArea;
+        private final DragModel dragModel;
         private final double launchAltitude;
         private final double parachuteDragArea;
 
         private boolean liftoff;
         private boolean deployed;
 
-        Flight(Motor motor, double liftoffMass, double rocketDragArea, double launchAltitude, double parachuteDragArea) {
+        Flight(Motor motor, double liftoffMass, double referenceArea, DragModel dragModel, double launchAltitude,
+               double parachuteDragArea) {
             this.motor = motor;
             this.liftoffMass = liftoffMass;
-            this.rocketDragArea = rocketDragArea;
+            this.referenceArea = referenceArea;
+            this.dragModel = dragModel;
             this.launchAltitude = launchAltitude;
             this.parachuteDragArea = parachuteDragArea;
         }
@@ -136,7 +150,8 @@ public class FlightSimulator {
                 // on the launch pad until the thrust exceeds the weight
                 return 0;
             }
-            double dragArea = rocketDragArea + (deployed ? parachuteDragArea : 0);
+            double mach = Math.abs(velocity) / Atmosphere.speedOfSound(launchAltitude + altitude);
+            double dragArea = referenceArea * dragModel.dragCoefficient(mach) + (deployed ? parachuteDragArea : 0);
             double drag = 0.5 * Atmosphere.density(launchAltitude + altitude) * velocity * Math.abs(velocity) * dragArea;
             return (thrust - drag) / mass - GRAVITY;
         }

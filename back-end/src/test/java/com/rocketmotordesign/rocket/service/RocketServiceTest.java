@@ -1,10 +1,13 @@
 package com.rocketmotordesign.rocket.service;
 
 import com.rocketmotordesign.rocket.request.DeploymentEvent;
+import com.rocketmotordesign.rocket.request.FinCrossSection;
+import com.rocketmotordesign.rocket.request.NoseConeShape;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.FinSet;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.Flight;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.MassComponent;
+import com.rocketmotordesign.rocket.request.RocketComputationRequest.NoseCone;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.RocketMotor;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.ThrustPoint;
 import com.rocketmotordesign.rocket.response.FlightResult;
@@ -123,6 +126,61 @@ class RocketServiceTest {
 
         assertThat(response.flight().maxMach()).isGreaterThan(0.8);
         assertThat(response.warnings()).contains(RocketWarning.TRANSONIC);
+    }
+
+    @Test
+    void shouldNotWarnASubsonicRocketAboutSupersonicFlight() {
+        assertThat(rocketService.compute(getDefaultRocket()).warnings())
+                .doesNotContain(RocketWarning.TRANSONIC, RocketWarning.SUPERSONIC);
+    }
+
+    @Test
+    void shouldWarnWhenRocketIsSupersonic() {
+        RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 40, 250, 400,
+                List.of(new ThrustPoint(0, 0), new ThrustPoint(0.05, 1200), new ThrustPoint(1.0, 1000), new ThrustPoint(1.2, 0))));
+
+        RocketComputationResponse response = rocketService.compute(rocket);
+
+        assertThat(response.flight().maxMach()).isGreaterThan(1);
+        assertThat(response.warnings()).contains(RocketWarning.TRANSONIC, RocketWarning.SUPERSONIC);
+    }
+
+    @Test
+    void shouldTakeTheDragRiseNearMach1IntoAccount() {
+        RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 40, 250, 400,
+                List.of(new ThrustPoint(0, 0), new ThrustPoint(0.05, 1200), new ThrustPoint(1.0, 1000), new ThrustPoint(1.2, 0))));
+        RocketComputationRequest bluntNose = new RocketComputationRequest(
+                new NoseCone(NoseConeShape.CONICAL, 40, rocket.noseCone().massInGram()),
+                rocket.bodyTube(), rocket.fins(), rocket.masses(), rocket.motor(), rocket.flight());
+
+        // same entered Cd: the blunt conical nose cone adds more wave drag in transonic and supersonic flight
+        assertThat(rocketService.compute(bluntNose).flight().maxVelocity())
+                .isLessThan(rocketService.compute(rocket).flight().maxVelocity());
+    }
+
+    @Test
+    void shouldSlowDownASupersonicRocketWithThickFins() {
+        RocketComputationRequest rocket = withMotor(getDefaultRocket(), new RocketMotor(250, 40, 250, 400,
+                List.of(new ThrustPoint(0, 0), new ThrustPoint(0.05, 1200), new ThrustPoint(1.0, 1000), new ThrustPoint(1.2, 0))));
+        FinSet fins = rocket.fins();
+        RocketComputationRequest thinFins = withFins(rocket, new FinSet(fins.count(), fins.rootChord(), fins.tipChord(),
+                fins.span(), fins.sweepLength(), fins.distanceFromAftEnd(), fins.massInGram(), 1d, FinCrossSection.AIRFOIL));
+        RocketComputationRequest thickFins = withFins(rocket, new FinSet(fins.count(), fins.rootChord(), fins.tipChord(),
+                fins.span(), fins.sweepLength(), fins.distanceFromAftEnd(), fins.massInGram(), 6d, FinCrossSection.SQUARE));
+
+        assertThat(rocketService.compute(thickFins).flight().maxVelocity())
+                .isLessThan(rocketService.compute(thinFins).flight().maxVelocity());
+    }
+
+    @Test
+    void shouldRejectInvalidFinThickness() {
+        FinSet fins = getDefaultRocket().fins();
+        RocketComputationRequest rocket = withFins(getDefaultRocket(), new FinSet(fins.count(), fins.rootChord(),
+                fins.tipChord(), fins.span(), fins.sweepLength(), fins.distanceFromAftEnd(), fins.massInGram(), 0d, null));
+
+        assertThatThrownBy(() -> rocketService.compute(rocket))
+                .isInstanceOf(InvalidRocketDesignException.class)
+                .hasMessage("Fin thickness should be between 0 and 50 mm");
     }
 
     @Test

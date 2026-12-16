@@ -76,7 +76,7 @@ jobs:
           root: ~/meteor
           paths:
             - front-end/dist
-            - front-end/ansible
+            - ansible
   front-deploy:
     working_directory: ~/meteor
     docker:
@@ -99,8 +99,8 @@ jobs:
       - run:
           name: Deploy front-end to <<parameters.front-folder>>
           command: |
-            cd ~/meteor/front-end/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars frontFolder=<<parameters.front-folder>>
+            cd ~/meteor/ansible
+            ansible-playbook -i inventory open-sky.fr.yml --extra-vars target=<<parameters.front-folder>>
   cypress:
     working_directory: ~/meteor
     machine:

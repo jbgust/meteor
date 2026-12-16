@@ -1,6 +1,7 @@
 package com.rocketmotordesign.rocket.service;
 
 import com.rocketmotordesign.rocket.request.DeploymentEvent;
+import com.rocketmotordesign.rocket.request.FinCrossSection;
 import com.rocketmotordesign.rocket.request.NoseConeShape;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest;
 import com.rocketmotordesign.rocket.request.RocketComputationRequest.BodyTube;
@@ -33,7 +34,7 @@ import static org.assertj.core.api.Assertions.withinPercentage;
  * data export (CP at zero angle of attack, 2 s after liftoff). The thrust curve is the RASP export of the motor
  * used by OpenRocket ({@code openrocket/meteor-v3-f54.eng}).
  * <p>
- * Our model is simpler than OpenRocket (1 DOF, no wind, constant Cd, Barrowman CP at zero angle of attack),
+ * Our model is simpler than OpenRocket (1 DOF, no wind, Cd constant below Mach 0.8, Barrowman CP at zero angle of attack),
  * so values are compared with a tolerance, not for equality. Known differences of the input mapping:
  * <ul>
  *     <li>the motor sticks out 30 mm from the aft end in OpenRocket, it is flush with the aft end here;</li>
@@ -71,7 +72,7 @@ class OpenRocketQualificationTest {
     @BeforeAll
     static void computeHorizon() throws IOException {
         RocketService rocketService = new RocketService(new StabilityCalculator(), new FlightSimulator());
-        response = rocketService.compute(horizonMeteorF54());
+        response = rocketService.compute(horizon("/openrocket/meteor-v3-f54.eng"));
     }
 
     @Test
@@ -117,17 +118,17 @@ class OpenRocketQualificationTest {
     }
 
     /**
-     * Horizon as described in the .ork file. The two OpenRocket body tubes (carbon tube 700 mm, 291 g and
-     * fin can 110 mm, 87 g) are one 810 mm tube here: their masses are point masses at their own CG
+     * Horizon as described in the .ork file, with the motor of a RASP file of the test resources.
+     * The two OpenRocket body tubes (carbon tube 700 mm, 291 g and fin can 110 mm, 87 g) are one 810 mm tube here: their masses are point masses at their own CG
      * so that the CG is the same as in OpenRocket.
      */
-    private static RocketComputationRequest horizonMeteorF54() throws IOException {
-        RocketMotor motor = readRaspMotor("/openrocket/meteor-v3-f54.eng");
+    static RocketComputationRequest horizon(String motorResource) throws IOException {
+        RocketMotor motor = readRaspMotor(motorResource);
         double burnTime = motor.thrustCurve().getLast().timeInSecond();
         return new RocketComputationRequest(
                 new NoseCone(NoseConeShape.OGIVE, 100, 25),
                 new BodyTube(810, 50, 0),
-                new FinSet(3, 94.5, 45, 49.5, 49.5, 0, 0),
+                new FinSet(3, 94.5, 45, 49.5, 49.5, 0, 0, 3d, FinCrossSection.ROUNDED),
                 List.of(
                         new MassComponent("Corps carbone", 291, 100 + 700 / 2d),
                         new MassComponent("Bloc ailerons", 87, 100 + 700 + 110 / 2d),

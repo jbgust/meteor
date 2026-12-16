@@ -36,12 +36,12 @@ Origine des valeurs de référence :
 |---|---|---|
 | Ogive | ogive, 100 mm, masse forcée à 25 g | `OGIVE`, 100 mm, 25 g |
 | Corps | corps carbone 700 mm / 291 g + bloc ailerons 110 mm / 87 g, Ø 50 mm | tube 810 mm, Ø 50 mm, 0 g, plus deux masses ponctuelles : 291 g à 450 mm et 87 g à 855 mm |
-| Ailerons | 3 trapézoïdaux, emplanture 94,5, saumon 45, flèche 49,5, envergure 49,5 mm, au ras de l'arrière, masse forcée à 0 g | identique |
+| Ailerons | 3 trapézoïdaux, emplanture 94,5, saumon 45, flèche 49,5, envergure 49,5 mm, épaisseur 3 mm, profil arrondi, au ras de l'arrière, masse forcée à 0 g | identique |
 | Parachute (masse) | 86 g, 80 mm sous le haut du corps, longueur pliée 170 mm | 86 g à 265 mm |
 | Support parachute | 26,6 g, 250 mm sous le haut du corps, longueur 25 mm | 26,6 g à 362,5 mm |
 | SEP | 92 g, à 20 mm du bas du corps carbone, longueur 120 mm | 92 g à 720 mm |
 | Moteur | F54, Ø 32 × 155 mm, 155 g plein, 62 g de propergol, dépasse de 30 mm | lu dans le `.eng` : Ø 32 × 155 mm, 93 g à vide, 62 g de propergol, au ras de l'arrière |
-| Traînée | Cd calculé de 0,575 à 0,583 pendant la montée | Cd constant de 0,58, la moyenne OpenRocket pendant la montée |
+| Traînée | Cd calculé de 0,575 à 0,583 pendant la montée | Cd de 0,58, la moyenne OpenRocket pendant la montée (le vol reste sous Mach 0,3 : le Cd est constant) |
 | Parachute | Ø 600 mm, Cd « auto » (0,8), ouvert 10 s après le lancement | Ø 600 mm, Cd 0,8, délai de 10 s moins la durée de combustion, compté depuis la fin de combustion |
 
 Les positions sont mesurées depuis la pointe de l'ogive. Notre modèle n'accepte qu'un seul tube. Si on
@@ -90,23 +90,115 @@ Mesures prises le 8 décembre 2026.
 ## Limites du modèle METEOR mises en évidence
 
 - simulation verticale à un degré de liberté, sans vent ni incidence ;
-- Cd constant pendant tout le vol, à saisir par l'utilisateur (ici repris d'OpenRocket) ;
+- Cd à basse vitesse à saisir par l'utilisateur (ici repris d'OpenRocket), constant jusqu'à Mach 0,3 ; au-delà,
+  il varie avec le Mach comme dans OpenRocket (voir ci-dessous) ;
+- pas d'effet du nombre de Reynolds sur la traînée de frottement, notamment au décollage ;
 - CP de Barrowman à incidence nulle : le CP réel recule quand l'incidence est faible et avance quand elle
   est forte (641 mm à 3,9° dans OpenRocket) ;
 - moteur toujours au ras de l'arrière du tube ;
 - un seul tube de corps.
 
+## Vitesses transsoniques et supersoniques
+
+Le Cd saisi est celui d'OpenRocket à basse vitesse (Mach 0,3). Il reste constant jusqu'à Mach 0,3, ce qui couvre
+le vol de référence (Mach 0,225). Au-delà, `DragModel` ajoute la variation de chaque terme par rapport à
+Mach 0,3, comme OpenRocket (documentation technique de S. Niskanen, 2009, section 3.4, et OpenRocket 23.09) :
+
+| Terme | Modèle | Données de la fusée |
+|---|---|---|
+| Traînée d'onde de l'ogive | table relevée dans OpenRocket (`NoseConeWaveDrag`) par forme, finesse (1 à 10) et Mach (0,3 à 4), interpolée linéairement | forme et longueur de l'ogive, diamètre du tube |
+| Traînée de culot | `0,12 + 0,13 M²` en subsonique, `0,25 / M` en supersonique, rapportée à la section du tube | — |
+| Bord d'attaque des ailerons | carré : `0,85 × q_stag / q` ; arrondi ou aérodynamique : formule du bord arrondi ; × cos² de l'angle de flèche | nombre, envergure, flèche, épaisseur, profil |
+| Bord de fuite des ailerons | traînée de culot : entière (carré), moitié (arrondi), nulle (aérodynamique) | épaisseur, profil |
+| Frottement | Cd saisi moins les termes ci-dessus à Mach 0,3, × `1 − 0,1 M²` jusqu'à Mach 0,9, × `1 / (1 + 0,18 M²)` à partir de Mach 1,1 (surface rugueuse), interpolé entre les deux | — |
+
+Seule la variation au-delà de Mach 0,3 est ajoutée, car le Cd saisi contient déjà la traînée de chaque élément
+à basse vitesse. Un bord carré a donc une hausse plus faible qu'un bord arrondi : sa forte traînée à basse
+vitesse est déjà dans le Cd.
+
+Quand l'épaisseur des ailerons n'est pas connue (fusées enregistrées avant l'ajout du champ, ou champ vide),
+leur traînée de pression n'est pas calculée. Le Cd ne descend alors jamais sous le Cd saisi, par prudence,
+même quand le frottement et la traînée de culot baissent.
+
+La table des ogives est générée par `docs/openrocket/NoseDrag.java`. Selon OpenRocket, **l'ogive tangente n'a
+presque pas de traînée d'onde** : une bosse de 0,06 à 0,08 entre Mach 1 et 1,2, puis moins de 0,002 en
+supersonique, quelle que soit sa finesse. C'est probablement optimiste par rapport aux mesures en soufflerie
+(environ 0,08 pour une ogive tangente de finesse 3 à Mach 2), mais METEOR reprend volontairement les valeurs
+d'OpenRocket, qui sert de référence. L'ogive conique suit les formules de Niskanen. L'ogive parabolique a
+moins de traînée que le cône près de Mach 1, mais autant ou plus en supersonique.
+
+Ce qui reste hors du modèle : l'effet du nombre de Reynolds sur le frottement (OpenRocket le calcule, mais il
+reste faible pour une surface rugueuse), et la stabilité en supersonique (CP de Barrowman). Au-delà de Mach 1,
+METEOR affiche l'alerte `SUPERSONIC`.
+
+### Cd de Horizon par élément
+
+`DragModelTest` compare le Cd de METEOR à l'analyse par élément d'OpenRocket pour Horizon
+(`docs/openrocket/HorizonDrag.java`, incidence nulle), avec le Cd d'OpenRocket à Mach 0,3 (0,5888) comme Cd
+saisi. L'écart reste sous 2 % de Mach 0,5 à Mach 3 :
+
+| Mach | 0,5 | 0,8 | 0,9 | 1,0 | 1,1 | 1,5 | 1,87 | 2,5 | 3,0 |
+|---|---|---|---|---|---|---|---|---|---|
+| OpenRocket | 0,615 | 0,700 | 0,770 | 0,756 | 0,789 | 0,614 | 0,542 | 0,448 | 0,392 |
+
+### Comparaison supersonique avec OpenRocket
+
+Le test `OpenRocketSupersonicQualificationTest` reprend Horizon avec un moteur de test assez puissant pour
+dépasser Mach 1 : `src/test/resources/openrocket/meteor-test-i600.eng` (I600, Ø 32 × 300 mm, 400 g de
+propergol, environ 800 N·s). La simulation OpenRocket est la « Simulation 3 » du `.ork`, avec ce moteur et
+sans vent. Elle a été lancée sans interface avec `docs/openrocket/RunOR.java` (voir plus bas). Dans METEOR,
+le Cd saisi reste 0,58.
+
+| Grandeur | OpenRocket | METEOR | Écart | 1re version (Cd constant jusqu'à Mach 0,8) | Cd constant |
+|---|---|---|---|---|---|
+| Apogée | 2 327,8 m | 2 345,2 m | +0,7 % | 2 229,8 m (−4,2 %) | 2 481,6 m (+6,6 %) |
+| Temps jusqu'à l'apogée | 11,14 s | 11,27 s | +1,1 % | 11,26 s (+1,0 %) | |
+| Vitesse max | 632,2 m/s | 636,2 m/s | +0,6 % | 610,7 m/s (−3,4 %) | 640,4 m/s (+1,3 %) |
+| Mach max | 1,868 | 1,879 | +0,6 % | 1,804 (−3,4 %) | 1,892 (+1,3 %) |
+| Accélération max | 544,0 m/s² | 544,2 m/s² | 0,0 % | | |
+| Vitesse en sortie de rampe | 32,8 m/s | 32,3 m/s | −1,5 % | | |
+| Vitesse au déploiement (10 s) | 78,9 m/s | 80,1 m/s | +1,5 % | | |
+
+Tolérance : ±5 %. Mesures prises le 15 décembre 2026.
+
+Cd pendant la montée :
+
+| Mach | 0,33 | 0,81 | 0,96 | 1,10 | 1,38 | 1,65 | 1,87 |
+|---|---|---|---|---|---|---|---|
+| OpenRocket (vol) | 0,592 | 0,705 | 0,761 | 0,787 | 0,641 | 0,584 | 0,542 |
+| METEOR | 0,583 | 0,697 | 0,754 | 0,782 | 0,635 | 0,577 | 0,536 |
+
+L'écart restant (environ 1 %) vient du Cd saisi (0,58 au lieu de 0,5888 à Mach 0,3) et de l'effet du nombre
+de Reynolds, que METEOR ne calcule pas. Avec un Cd saisi de 0,5888, l'apogée est à 0,1 % de celle
+d'OpenRocket.
+
 ## Lancer le test
 
 ```
-./mvnw test -Dtest=OpenRocketQualificationTest
+./mvnw test -Dtest='OpenRocket*'
 ```
 
 ## Mettre à jour la référence
 
+Les programmes de `docs/openrocket/` lancent OpenRocket sans interface : `RunOR.java` (simulation de vol),
+`NoseDrag.java` (table des ogives) et `HorizonDrag.java` (Cd par élément d'un `.ork`). Par exemple, pour le
+cas supersonique :
+
+```
+java -Djava.awt.headless=true -cp OpenRocket-23.09.jar docs/openrocket/RunOR.java \
+    src/test/resources/openrocket/horizon-meteor-f54.ork src/test/resources/openrocket/meteor-test-i600.eng 0
+```
+
+Le programme charge le `.ork`, remplace le moteur par celui du `.eng`, lance la première simulation avec le
+vent donné (m/s), puis affiche les valeurs de vol et le Cd (frottement, pression, culot) pendant la montée.
+Il attend 8 s le chargement des bases d'OpenRocket : sans cela, OpenRocket tente d'ouvrir une fenêtre
+d'attente et échoue en mode sans interface.
+
+Pour le cas de référence subsonique :
+
 1. Exporter depuis OpenRocket le `.ork` (simulation à jour), le `.eng` du moteur et l'export CSV, dans
    `openrocket/`.
 2. Copier le `.ork` et le `.eng` dans `src/test/resources/openrocket/`.
-3. Reprendre dans le test la description de la fusée (`horizonMeteorF54()`) et les constantes `OR_*` :
+3. Reprendre dans le test la description de la fusée (`horizon(...)`) et les constantes `OR_*` :
    valeurs de vol dans `flightdata`, CP et CG relevés dans le CSV.
 4. Mettre à jour les tableaux de ce document.

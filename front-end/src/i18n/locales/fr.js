@@ -537,7 +537,7 @@ export default {
         flight: {
             railLengthInMeter: 'Longueur de la rampe ou de la tige de lancement : la fusée est guidée jusqu\'à ce qu\'elle la quitte.',
             launchAltitudeInMeter: 'Altitude du site de lancement, pour la masse volumique de l\'air (atmosphère standard ISA).',
-            dragCoefficient: 'Coefficient de traînée de la fusée, constant pendant le vol. Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée.',
+            dragCoefficient: 'Coefficient de traînée de la fusée à basse vitesse (Mach 0,3). Généralement 0,4 à 0,6 : OpenRocket le donne pour votre fusée. Au-delà, sa variation avec le Mach est ajoutée automatiquement.',
             parachuteDiameter: 'Vide s\'il n\'y a pas de parachute.',
             parachuteDragCoefficient: 'Environ 0,8 pour un parachute rond.',
             ejectionDelayInSecond: 'Délai avant le déploiement du parachute. Vide : déploiement à l\'apogée.',
@@ -549,7 +549,7 @@ export default {
             cp: 'Centre de poussée aérodynamique, calculé avec les équations de Barrowman (ogive et ailerons).',
             liftoffCg: 'Centre de gravité avec le moteur plein. Il avance pendant la combustion.',
             apogee: 'Altitude la plus haute au-dessus du site de lancement, et le temps pour l\'atteindre.',
-            maxVelocity: 'Vitesse et nombre de Mach les plus élevés. Au-delà de Mach 0,8 les résultats sont moins précis.',
+            maxVelocity: 'Vitesse et nombre de Mach les plus élevés. Au-delà de Mach 0,8 la hausse de traînée est estimée : les résultats sont moins précis.',
             railExitVelocity: 'Vitesse en sortie de rampe : au moins 15 m/s pour un vol stable.',
             optimalEjectionDelay: 'Délai entre la fin de combustion et l\'apogée : le meilleur retard moteur. Le parachute doit s\'ouvrir sous 20 m/s.',
             groundHitVelocity: 'Vitesse de descente sous parachute : 7 m/s au maximum.',
@@ -558,8 +558,8 @@ export default {
         model: {
             stability: 'Stabilité : équations de Barrowman pour l\'ogive et les ailerons (le tube ne crée pas de portance), à incidence nulle.',
             flight: 'Vol : simulation verticale à un degré de liberté, intégration Runge-Kutta 4, atmosphère standard ISA, masse de propergol consommée proportionnellement à l\'impulsion.',
-            drag: 'Traînée : le coefficient de traînée saisi, constant pendant tout le vol.',
-            limits: 'Non simulés : vent, incidence, orientation de la fusée, hausse de traînée près de Mach 1. Vérifiez votre fusée avec un outil dédié avant de voler.',
+            drag: 'Traînée : le coefficient de traînée saisi jusqu\'à Mach 0,3, puis sa variation avec le Mach calculée comme dans OpenRocket : traînée d\'onde de l\'ogive, traînée de culot, traînée de pression des ailerons (épaisseur et profil) et baisse du frottement.',
+            limits: 'Non simulés : vent, incidence, orientation de la fusée, stabilité en supersonique. Vérifiez votre fusée avec un outil dédié avant de voler.',
             qualificationTitle: 'Comparaison avec OpenRocket',
             qualification: 'Les algorithmes sont vérifiés par rapport à une simulation OpenRocket de la fusée Horizon avec le moteur METEOR V3 F54 (la fusée de la démo) : les résultats sont à quelques pour cent près.',
             descent: 'Avant le déploiement, OpenRocket simule la fusée qui retombe avec une incidence, ce qui la freine : la vitesse au déploiement calculée par Meteor est un peu plus élevée (20,6 m/s contre 19,3 m/s).'
@@ -568,7 +568,9 @@ export default {
     rocket: {
         demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
         emptyTitle: 'Concevez votre fusée',
-        emptyText: 'Créez une fusée, ouvrez une fusée enregistrée ou choisissez un de vos moteurs enregistrés. La simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
+        emptyText: 'Partez d\'une fusée ou d\'un moteur : la simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
+        emptyRocket: 'Une fusée',
+        emptyMotor: 'Un moteur',
         createRocket: 'Créer une fusée',
         openRocket: 'Ouvrir une fusée',
         newRocket: 'Nouvelle fusée',
@@ -588,6 +590,65 @@ export default {
             empty: 'Aucun moteur enregistré : enregistrez d\'abord un moteur dans Conception moteur.',
             select: 'Utiliser ce moteur',
             computeFailed: 'Le calcul du moteur {name} a échoué'
+        },
+        thrustCurve: {
+            choose: 'Moteur du commerce',
+            title: 'Moteurs du commerce (thrustcurve.org)',
+            name: 'Nom',
+            nameHint: 'Nom exact : H128 ou H128W',
+            impulseClass: 'Classe',
+            manufacturer: 'Fabricant',
+            size: 'Dimensions',
+            search: 'Rechercher',
+            availableOnly: 'Moteurs en vente uniquement',
+            start: 'Choisissez une classe, un diamètre ou un fabricant, puis lancez la recherche',
+            empty: 'Aucun moteur trouvé',
+            truncated: '{value} premiers moteurs sur {max} : affinez la recherche',
+            unavailable: 'thrustcurve.org est injoignable, veuillez réessayer plus tard',
+            downloadFailed: 'La courbe de poussée de {name} n\'a pas pu être téléchargée',
+            attribution: 'Données des moteurs du commerce (la base utilisée par OpenRocket) fournies par'
+        },
+        eng: {
+            import: 'Importer un fichier .eng',
+            chooseTitle: 'Moteurs du fichier',
+            imported: 'Moteur {name} importé',
+            invalid: '{name} n\'est pas un fichier .eng valide : {detail}'
+        },
+        motorMenu: {
+            change: 'Changer de moteur',
+            choose: 'Choisir un moteur',
+            saved: 'Mes moteurs enregistrés',
+            savedHint: 'Conçus dans Conception moteur',
+            catalog: 'Moteur du commerce',
+            catalogHint: 'Catalogue thrustcurve.org : Aerotech, Cesaroni, Klima…',
+            eng: 'Importer un fichier .eng',
+            engHint: 'Format RASP, exporté par OpenRocket ou thrustcurve.org',
+            last: 'Dernier moteur calculé',
+            design: 'Concevoir un moteur',
+            designHint: 'Ouvre Conception moteur'
+        },
+        views: {
+            design: 'Conception',
+            comparison: 'Comparaison'
+        },
+        comparison: {
+            title: 'Comparer les simulations',
+            add: 'Épingler pour comparer',
+            addHint: 'Épingler cette simulation pour la comparer avec les suivantes',
+            full: '{max} simulations au plus : supprimez-en une pour en ajouter une autre',
+            current: 'Simulation actuelle',
+            remove: 'Retirer de la comparaison',
+            clear: 'Tout effacer',
+            hint: 'Meilleures valeurs en vert. Cliquez sur un nom pour le modifier.',
+            noResult: 'Aucune simulation à épingler : choisissez un moteur',
+            added: 'Simulation épinglée ({count}/{max})',
+            show: 'Comparer',
+            emptyTitle: 'Comparez jusqu\'à {max} simulations',
+            step1: '<b>Épinglez</b> la simulation actuelle',
+            step2: '<b>Modifiez</b> la fusée : moteur, ailerons, parachute…',
+            step3: '<b>Comparez</b> les apogées, vitesses et trajectoires ici',
+            pinCurrent: 'Épingler la simulation actuelle',
+            backToDesign: 'Retour à la conception'
         },
         propellantMass: 'Propergol',
         addMass: 'Ajouter une masse',
@@ -640,6 +701,11 @@ export default {
             CONICAL: 'Conique',
             PARABOLIC: 'Parabolique'
         },
+        finCrossSections: {
+            SQUARE: 'Carré',
+            ROUNDED: 'Arrondi',
+            AIRFOIL: 'Aérodynamique'
+        },
         fields: {
             shape: 'Forme',
             length: 'Longueur',
@@ -651,6 +717,8 @@ export default {
             span: 'Envergure',
             sweepLength: 'Flèche',
             distanceFromAftEnd: 'Distance au culot',
+            thickness: 'Épaisseur',
+            crossSection: 'Profil',
             dryMassInGram: 'Masse à vide',
             railLengthInMeter: 'Longueur de rampe',
             launchAltitudeInMeter: 'Altitude du site',
@@ -669,6 +737,7 @@ export default {
         hints: {
             sweepLength: 'Entre les bords d\'attaque emplanture et saumon',
             finsMass: 'Tous les ailerons',
+            finThickness: 'Vide : traînée des ailerons à grande vitesse non calculée',
             dryMass: 'Corps, tuyère, bouchons',
             dragCoefficient: 'Généralement 0,4 à 0,6',
             parachuteDiameter: 'Vide : pas de parachute',
@@ -708,7 +777,8 @@ export default {
             DEPLOYMENT_AFTER_LANDING: 'Le retard d\'éjection est trop long : la fusée atterrit avant l\'ouverture du parachute.',
             HIGH_DEPLOYMENT_VELOCITY: 'Le parachute s\'ouvre à plus de 20 m/s : réglez le retard d\'éjection sur la valeur optimale.',
             HIGH_LANDING_VELOCITY: 'La vitesse à l\'atterrissage dépasse 7 m/s : utilisez un parachute plus grand.',
-            TRANSONIC: 'La fusée dépasse Mach 0,8 : la hausse de traînée près de Mach 1 n\'est pas simulée, les résultats sont moins précis.'
+            TRANSONIC: 'La fusée dépasse Mach 0,8 : la hausse de traînée près de Mach 1 est estimée, les résultats sont moins précis.',
+            SUPERSONIC: 'La fusée dépasse Mach 1 : la stabilité calculée n\'est valable qu\'en subsonique et les ailerons doivent résister au flottement. Vérifiez votre fusée avec un outil dédié.'
         },
         list: {
             title: 'Mes fusées',

@@ -29,7 +29,7 @@ const meteorV3AdvancedConfig = {
 const horizon = {
     noseCone: { length: 100, massInGram: 25 },
     bodyTube: { length: 810, diameter: 50, massInGram: 378 },
-    fins: { count: 3, rootChord: 94.5, tipChord: 45, span: 49.5, sweepLength: 49.5, distanceFromAftEnd: 0, massInGram: 0 },
+    fins: { count: 3, rootChord: 94.5, tipChord: 45, span: 49.5, sweepLength: 49.5, distanceFromAftEnd: 0, massInGram: 0, thickness: 3 },
     masses: [
         { name: 'Parachute', massInGram: 86, position: 265 },
         { name: 'Support parachute', massInGram: 26.6, position: 362.5 },
@@ -116,7 +116,8 @@ describe('Rocket Horizon with the Meteor V3 motor', () => {
             const body = lastCompute.body
             expect(body.noseCone).to.deep.equal({ shape: 'OGIVE', ...horizon.noseCone })
             expect(body.bodyTube).to.deep.equal(horizon.bodyTube)
-            expect(body.fins).to.deep.equal(horizon.fins)
+            // cross section left to its default value
+            expect(body.fins).to.deep.equal({ ...horizon.fins, crossSection: 'SQUARE' })
             expect(body.masses).to.deep.equal(horizon.masses)
             expect(body.motor).to.include(horizon.motor)
             expect(body.motor.thrustCurve).to.have.length.greaterThan(2)

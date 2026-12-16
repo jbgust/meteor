@@ -537,7 +537,7 @@ export default {
         flight: {
             railLengthInMeter: 'Lunghezza della rampa o dell\'asta di lancio: il razzo è guidato finché non la lascia.',
             launchAltitudeInMeter: 'Altitudine del sito di lancio, per la densità dell\'aria (atmosfera standard ISA).',
-            dragCoefficient: 'Coefficiente di resistenza del razzo, costante durante il volo. Di solito da 0,4 a 0,6: OpenRocket lo fornisce per il tuo razzo.',
+            dragCoefficient: 'Coefficiente di resistenza del razzo a bassa velocità (Mach 0,3). Di solito da 0,4 a 0,6: OpenRocket lo fornisce per il tuo razzo. Oltre, la sua variazione con il Mach viene aggiunta automaticamente.',
             parachuteDiameter: 'Vuoto se non c\'è paracadute.',
             parachuteDragCoefficient: 'Circa 0,8 per un paracadute rotondo.',
             ejectionDelayInSecond: 'Ritardo prima dell\'apertura del paracadute. Vuoto: apertura all\'apogeo.',
@@ -549,7 +549,7 @@ export default {
             cp: 'Centro di pressione, calcolato con le equazioni di Barrowman (ogiva e alette).',
             liftoffCg: 'Centro di gravità con il motore pieno. Avanza durante la combustione.',
             apogee: 'Altitudine più alta sopra il sito di lancio, e il tempo per raggiungerla.',
-            maxVelocity: 'Velocità e numero di Mach più alti. Oltre Mach 0,8 i risultati sono meno precisi.',
+            maxVelocity: 'Velocità e numero di Mach più alti. Oltre Mach 0,8 l\'aumento della resistenza è stimato: i risultati sono meno precisi.',
             railExitVelocity: 'Velocità all\'uscita dalla rampa: almeno 15 m/s per un volo stabile.',
             optimalEjectionDelay: 'Ritardo tra la fine della combustione e l\'apogeo: il miglior ritardo del motore. Il paracadute dovrebbe aprirsi sotto i 20 m/s.',
             groundHitVelocity: 'Velocità di discesa sotto paracadute: al massimo 7 m/s.',
@@ -558,8 +558,8 @@ export default {
         model: {
             stability: 'Stabilità: equazioni di Barrowman per l\'ogiva e le alette (il tubo non genera portanza), con angolo di attacco nullo.',
             flight: 'Volo: simulazione verticale a un grado di libertà, integrazione Runge-Kutta 4, atmosfera standard ISA, massa di propellente consumata in proporzione all\'impulso.',
-            drag: 'Resistenza: il coefficiente di resistenza inserito, costante per tutto il volo.',
-            limits: 'Non simulati: vento, angolo di attacco, assetto del razzo, aumento di resistenza vicino a Mach 1. Verifica il razzo con uno strumento dedicato prima di volare.',
+            drag: 'Resistenza: il coefficiente di resistenza inserito fino a Mach 0,3, poi la sua variazione con il Mach calcolata come in OpenRocket: resistenza d\'onda dell\'ogiva, resistenza di base, resistenza di pressione delle alette (spessore e profilo) e diminuzione dell\'attrito.',
+            limits: 'Non simulati: vento, angolo di attacco, assetto del razzo, stabilità supersonica. Verifica il razzo con uno strumento dedicato prima di volare.',
             qualificationTitle: 'Confronto con OpenRocket',
             qualification: 'Gli algoritmi sono verificati rispetto a una simulazione OpenRocket del razzo Horizon con il motore METEOR V3 F54 (il razzo della demo): i risultati differiscono di pochi punti percentuali.',
             descent: 'Prima dell\'apertura, OpenRocket simula il razzo che ricade con un angolo di attacco, che lo frena: la velocità all\'apertura calcolata da Meteor è un po\' più alta (20,6 m/s contro 19,3 m/s).'
@@ -568,7 +568,9 @@ export default {
     rocket: {
         demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',
         emptyTitle: 'Progetta il tuo razzo',
-        emptyText: 'Crea un razzo, apri un razzo salvato o scegli uno dei tuoi motori salvati. La simulazione del volo usa la curva di spinta e la massa di propellente del motore.',
+        emptyText: 'Parti da un razzo o da un motore: la simulazione del volo usa la curva di spinta e la massa di propellente del motore.',
+        emptyRocket: 'Un razzo',
+        emptyMotor: 'Un motore',
         createRocket: 'Crea un razzo',
         openRocket: 'Apri un razzo',
         newRocket: 'Nuovo razzo',
@@ -588,6 +590,65 @@ export default {
             empty: 'Nessun motore salvato: salva prima un motore in Progettazione motore.',
             select: 'Usa questo motore',
             computeFailed: 'Il calcolo del motore {name} non è riuscito'
+        },
+        thrustCurve: {
+            choose: 'Motore commerciale',
+            title: 'Motori commerciali (thrustcurve.org)',
+            name: 'Nome',
+            nameHint: 'Nome esatto: H128 o H128W',
+            impulseClass: 'Classe',
+            manufacturer: 'Produttore',
+            size: 'Dimensioni',
+            search: 'Cerca',
+            availableOnly: 'Solo motori in vendita',
+            start: 'Scegli una classe, un diametro o un produttore, poi avvia la ricerca',
+            empty: 'Nessun motore trovato',
+            truncated: 'Primi {value} motori su {max}: affina la ricerca',
+            unavailable: 'thrustcurve.org non è raggiungibile, riprova più tardi',
+            downloadFailed: 'Impossibile scaricare la curva di spinta di {name}',
+            attribution: 'Dati dei motori commerciali (il database usato da OpenRocket) forniti da'
+        },
+        eng: {
+            import: 'Importa un file .eng',
+            chooseTitle: 'Motori del file',
+            imported: 'Motore {name} importato',
+            invalid: '{name} non è un file .eng valido: {detail}'
+        },
+        motorMenu: {
+            change: 'Cambia motore',
+            choose: 'Scegli un motore',
+            saved: 'I miei motori salvati',
+            savedHint: 'Progettati in Progettazione motore',
+            catalog: 'Motore commerciale',
+            catalogHint: 'Catalogo thrustcurve.org: Aerotech, Cesaroni, Klima…',
+            eng: 'Importa un file .eng',
+            engHint: 'Formato RASP, esportato da OpenRocket o thrustcurve.org',
+            last: 'Ultimo motore calcolato',
+            design: 'Progetta un motore',
+            designHint: 'Apre Progettazione motore'
+        },
+        views: {
+            design: 'Progettazione',
+            comparison: 'Confronto'
+        },
+        comparison: {
+            title: 'Confronta le simulazioni',
+            add: 'Fissa per confrontare',
+            addHint: 'Fissa questa simulazione per confrontarla con le successive',
+            full: 'Al massimo {max} simulazioni: rimuovine una per aggiungerne un\'altra',
+            current: 'Simulazione attuale',
+            remove: 'Rimuovi dal confronto',
+            clear: 'Cancella tutto',
+            hint: 'Valori migliori in verde. Clicca su un nome per modificarlo.',
+            noResult: 'Nessuna simulazione da fissare: scegli un motore',
+            added: 'Simulazione fissata ({count}/{max})',
+            show: 'Confronta',
+            emptyTitle: 'Confronta fino a {max} simulazioni',
+            step1: '<b>Fissa</b> la simulazione attuale',
+            step2: '<b>Modifica</b> il razzo: motore, alette, paracadute…',
+            step3: '<b>Confronta</b> qui apogei, velocità e traiettorie',
+            pinCurrent: 'Fissa la simulazione attuale',
+            backToDesign: 'Torna alla progettazione'
         },
         propellantMass: 'Propellente',
         addMass: 'Aggiungi una massa',
@@ -640,6 +701,11 @@ export default {
             CONICAL: 'Conica',
             PARABOLIC: 'Parabolica'
         },
+        finCrossSections: {
+            SQUARE: 'Squadrato',
+            ROUNDED: 'Arrotondato',
+            AIRFOIL: 'Aerodinamico'
+        },
         fields: {
             shape: 'Forma',
             length: 'Lunghezza',
@@ -651,6 +717,8 @@ export default {
             span: 'Apertura',
             sweepLength: 'Freccia',
             distanceFromAftEnd: 'Distanza dalla coda',
+            thickness: 'Spessore',
+            crossSection: 'Profilo',
             dryMassInGram: 'Massa a vuoto',
             railLengthInMeter: 'Lunghezza rampa',
             launchAltitudeInMeter: 'Altitudine del sito',
@@ -669,6 +737,7 @@ export default {
         hints: {
             sweepLength: 'Tra i bordi d\'attacco di radice ed estremità',
             finsMass: 'Tutte le alette',
+            finThickness: 'Vuoto: resistenza delle alette ad alta velocità non calcolata',
             dryMass: 'Involucro, ugello, chiusure',
             dragCoefficient: 'Di solito da 0,4 a 0,6',
             parachuteDiameter: 'Vuoto: nessun paracadute',
@@ -708,7 +777,8 @@ export default {
             DEPLOYMENT_AFTER_LANDING: 'Il ritardo di espulsione è troppo lungo: il razzo atterra prima dell\'apertura del paracadute.',
             HIGH_DEPLOYMENT_VELOCITY: 'Il paracadute si apre oltre 20 m/s: imposta il ritardo di espulsione sul valore ottimale.',
             HIGH_LANDING_VELOCITY: 'La velocità di atterraggio supera 7 m/s: usa un paracadute più grande.',
-            TRANSONIC: 'Il razzo supera Mach 0,8: l\'aumento della resistenza vicino a Mach 1 non è simulato, i risultati sono meno precisi.'
+            TRANSONIC: 'Il razzo supera Mach 0,8: l\'aumento della resistenza vicino a Mach 1 è stimato, i risultati sono meno precisi.',
+            SUPERSONIC: 'Il razzo supera Mach 1: la stabilità calcolata è valida solo in regime subsonico e le alette devono resistere al flutter. Verifica il razzo con uno strumento dedicato.'
         },
         list: {
             title: 'I miei razzi',
