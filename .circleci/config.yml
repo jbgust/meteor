@@ -3,10 +3,13 @@ version: 2.1
 # METEOR sans back-end : le front-end (Vue, front-end/) calcule et enregistre tout dans le navigateur.
 # Le dossier back-end/ n'est plus ni testé ni déployé.
 # - toutes les branches : lint, Vitest, build, puis tests Cypress sur le build servi dans le job.
-# - master : déploiement automatique sur l'environnement de CI si les tests Cypress passent.
-# - autres branches : même chose, après validation manuelle (hold-deploy-ci).
-# - tag v* : tests Cypress sur le build de production, puis déploiement en production. Aucun autre chemin vers
-#   la production.
+# - master : déploiement sur la préproduction (https://preprod.rocketry.open-sky.fr) si Cypress passe.
+# - autres branches avec une PR ouverte : déploiement sur https://pr-<numéro>.rocketry.open-sky.fr si Cypress passe.
+#   Pas d'environnement sans PR, ni pour les branches dependabot/*.
+# - tag v* : tests Cypress sur le build de production, puis déploiement en production (https://rocketry.open-sky.fr).
+#   Aucun autre chemin vers la production.
+# Déploiement : S3 + CloudFront (infra/terraform, infra/README.md). Accès AWS par OIDC ($CIRCLE_OIDC_TOKEN_V3) avec
+# les contextes meteor-prod, meteor-preprod et meteor-pr : aucune clé AWS dans CircleCI.
 
 jobs:
   front-install:
@@ -76,31 +79,63 @@ jobs:
           root: ~/meteor
           paths:
             - front-end/dist
-            - ansible
+  # Dépose le build dans le bucket de l'environnement et invalide le cache CloudFront. Le contexte fournit
+  # AWS_ROLE_ARN, AWS_REGION, S3_BUCKET, CLOUDFRONT_DISTRIBUTION_ID et SITE_URL (sorties Terraform).
   front-deploy:
     working_directory: ~/meteor
     docker:
-      - image: quay.io/ansible/ansible-runner:stable-2.12-latest
-    environment:
-      ANSIBLE_HOST_KEY_CHECKING: 'false'
+      - image: cimg/aws:2026.11.1
     parameters:
-      front-folder:
-        type: string
-        default: "meteor-ci"
+      target:
+        description: Environnement déployé (infra/terraform/env)
+        type: enum
+        enum: ["prod", "preprod", "pr"]
     steps:
-      - add_ssh_keys:
-          fingerprints:
-            - "5f:7e:ed:8d:47:13:0a:7e:8e:c4:72:b5:18:75:17:71"
       - attach_workspace:
-          # Must be absolute path or relative path from working_directory
           at: ~/meteor
-      - run: |
-          ssh-keyscan -H ssh.open-sky.fr >> ~/.ssh/known_hosts
       - run:
-          name: Deploy front-end to <<parameters.front-folder>>
+          name: Déployer sur <<parameters.target>>
           command: |
-            cd ~/meteor/ansible
-            ansible-playbook -i inventory open-sky.fr.yml --extra-vars target=<<parameters.front-folder>>
+            set -euo pipefail
+            PREFIX=""
+            SITE="$SITE_URL"
+            if [ "<<parameters.target>>" = "pr" ]; then
+              # PR : dossier pr-<numéro>/ du bucket commun, servi sur pr-<numéro>.rocketry.open-sky.fr
+              if [ -z "${CIRCLE_PULL_REQUEST:-}" ]; then
+                echo "Pas de PR ouverte pour la branche $CIRCLE_BRANCH : pas d'environnement."
+                echo "Ouvrir la PR, puis pousser à nouveau ou relancer le pipeline."
+                circleci-agent step halt
+                exit 0
+              fi
+              PR_NUMBER="${CIRCLE_PULL_REQUEST##*/}"
+              case "$PR_NUMBER" in
+                ''|*[!0-9]*) echo "Numéro de PR illisible dans CIRCLE_PULL_REQUEST : $CIRCLE_PULL_REQUEST"; exit 1 ;;
+              esac
+              PREFIX="pr-$PR_NUMBER/"
+              SITE="https://pr-$PR_NUMBER.${SITE_URL#https://\*.}"
+            fi
+
+            # OIDC : le jeton V3 (organisation, projet, dépôt, branche ou tag) est échangé contre le rôle IAM
+            if [ -z "${CIRCLE_OIDC_TOKEN_V3:-}" ]; then
+              echo "Pas de jeton OIDC : le job doit utiliser un contexte (meteor-<environnement>)."
+              exit 1
+            fi
+            umask 077
+            printf '%s' "$CIRCLE_OIDC_TOKEN_V3" > /tmp/oidc-token
+            export AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/oidc-token
+            export AWS_ROLE_SESSION_NAME="circleci-${CIRCLE_BUILD_NUM}"
+            export AWS_ROLE_ARN AWS_REGION
+
+            # assets/ : noms hachés par Vite, en cache un an ; le reste (index.html...) revérifié à chaque visite
+            aws s3 sync front-end/dist/assets "s3://$S3_BUCKET/${PREFIX}assets" --delete \
+              --cache-control "public, max-age=31536000, immutable"
+            aws s3 sync front-end/dist "s3://$S3_BUCKET/${PREFIX}" --delete --exclude "assets/*" \
+              --cache-control "no-cache"
+            aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+              --paths "/${PREFIX}*" --query 'Invalidation.Id' --output text
+
+            echo "Déployé : $SITE"
+            rm -f /tmp/oidc-token
   cypress:
     working_directory: ~/meteor
     machine:
@@ -139,7 +174,7 @@ jobs:
       - run:
           name: Run cypress tests
           command: |
-            docker run -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --config baseUrl=https://meteor.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
+            docker run -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --config baseUrl=https://rocketry.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
       - store_artifacts:
           path: ~/meteor/front-end/cypress/videos
       - store_artifacts:
@@ -203,18 +238,11 @@ workflows:
             tags:
               only: /^v.*/
 
-      # Environnement de CI : automatique sur master, après validation sur les autres branches
-      - hold-deploy-ci:
-          type: approval
-          requires:
-            - cypress
-          filters:
-            branches:
-              ignore: master
-            tags:
-              ignore: /.*/
+      # Préproduction : chaque push sur master, si Cypress passe
       - front-deploy:
-          name: front-deploy-ci
+          name: front-deploy-preprod
+          target: preprod
+          context: meteor-preprod
           requires:
             - cypress
           filters:
@@ -222,20 +250,27 @@ workflows:
               only: master
             tags:
               ignore: /.*/
+
+      # PR : les autres branches, sauf dependabot/* ; le job s'arrête sans déployer quand aucune PR n'est ouverte
       - front-deploy:
-          name: front-deploy-ci-branch
+          name: front-deploy-pr
+          target: pr
+          context: meteor-pr
           requires:
-            - hold-deploy-ci
+            - cypress
           filters:
             branches:
-              ignore: master
+              ignore:
+                - master
+                - /^dependabot\/.*/
             tags:
               ignore: /.*/
 
       # Production : uniquement sur tag v*, après les tests Cypress du build de production
       - front-deploy:
           name: front-deploy-prod
-          front-folder: "meteor"
+          target: prod
+          context: meteor-prod
           requires:
             - cypress-prod
           filters:

@@ -91,9 +91,10 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 
 - Front seul : lint, Vitest, build, puis Cypress sur le build servi dans le job (`serve`), avant tout
   déploiement. Les jobs back-end et le démarrage ou l'arrêt de l'environnement de CI sont retirés.
-- master déploie l'environnement de CI si Cypress passe ; les autres branches après validation (`hold-deploy-ci`).
-- Un tag `v*` teste le build de production avec Cypress, puis le déploie. Le déploiement reste celui d'avant
-  (Ansible sur open-sky.fr).
+- Déploiement sur S3 + CloudFront (job `front-deploy`, voir « Déploiement S3 + CloudFront ») si Cypress passe :
+  master sur la préproduction, une branche avec PR sur `pr-<numéro>`, un tag `v*` en production après Cypress sur le
+  build de production. Le déploiement Ansible sur open-sky.fr et la validation `hold-deploy-ci` sont retirés.
+- La vérification planifiée de la production (`cypress-check-prod`) vise `https://rocketry.open-sky.fr`.
 - Le service du build par `npx serve` dans le conteneur Cypress n'a pas pu être essayé en local : le premier
   passage se fera sur CircleCI.
 
@@ -129,8 +130,10 @@ certificats ACM en **us-east-1**, gratuits). **Cloudflare ne gère que le DNS**,
 en « DNS only » (nuage gris) vers les distributions, et les CNAME de validation des certificats ACM. Pas de proxy,
 pas de R2, pas de Pages.
 
-**Le Terraform est écrit** (`infra/terraform/`, mode d'emploi dans `infra/README.md`) mais **pas encore appliqué**.
-Les jobs de déploiement CircleCI et la GitHub Action de nettoyage ne sont pas encore écrits.
+**Tout est écrit, rien n'est encore en place** : le Terraform (`infra/terraform/`, mode d'emploi dans
+`infra/README.md`) n'est pas appliqué, les contextes CircleCI et les variables GitHub ne sont pas créés. Jobs :
+`front-deploy` dans `.circleci/config.yml` ; nettoyage : `.github/workflows/cleanup-pr-environment.yml` (en attente dans `infra/github/`, voir `todo.md`). Reste à
+faire : `todo.md`.
 L'infrastructure sera décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
 local** par l'utilisateur ou par Claude, une fois pour toutes : aucun Terraform par PR. CircleCI ne fait que déposer
 les fichiers (`aws s3 sync`) et invalider le cache CloudFront : il n'a besoin d'aucun jeton Cloudflare.
@@ -219,8 +222,7 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
   PR, le domaine, l'adresse étant calculée dans le job).
 - Cypress tourne avant tout déploiement sur le build servi dans le job ; pour la production (tag `v*`), sur le build
   de production.
-- Les anciennes variables du projet (compte de test, SSH vers open-sky.fr) ne servent plus. Elles seront à
-  supprimer quand le déploiement Ansible sera retiré.
+- Les anciennes variables du projet (compte de test, clé SSH vers open-sky.fr) ne servent plus : à supprimer.
 
 ### Ne rien publier sur GitHub
 
@@ -237,9 +239,8 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
 
 ## Ce qui reste à faire
 
-- **Déploiement statique :** le front est encore déployé par Ansible sur open-sky.fr. Le déployer sur S3 avec
-  CloudFront, selon la section précédente, en pair avec l'utilisateur : Terraform (prod, préproduction, distribution
-  des PR et sa CloudFront Function, rôles OIDC), jobs CircleCI et GitHub Action de nettoyage.
+- **Déploiement statique :** Terraform, jobs CircleCI et GitHub Action écrits ; mise en place détaillée dans
+  `todo.md`.
 - **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
 - **Premier passage CircleCI :** vérifier le job Cypress au premier push de la branche.
 - **Serveur occupé :** le message « Server busy » (erreur 503) ne peut plus arriver, son affichage et ses
