@@ -13,6 +13,9 @@ navigateur ──HTTPS──▶ CloudFront ──OAC──▶ S3 privé (front-e
 | `pr` | push sur une branche avec PR (sauf `dependabot/*`) | `pr-<numéro>.rocketry.open-sky.fr` | `meteor/pr.tfstate` |
 | `shared` | une fois | fournisseurs OIDC CircleCI et GitHub, budget | `meteor/shared.tfstate` |
 
+Toutes les ressources régionales (buckets, état Terraform) sont en **us-east-1**, la région imposée par CloudFront
+pour les certificats ACM.
+
 Chaque environnement a son bucket S3 privé, sa distribution CloudFront, son certificat ACM (gratuit, en
 us-east-1) et son enregistrement DNS. L'environnement `pr` sert **toutes les PR** avec une seule distribution
 (certificat et CNAME `*.rocketry.open-sky.fr`) : une CloudFront Function sert `pr-1635.rocketry.open-sky.fr` depuis
@@ -49,7 +52,7 @@ Cloudflare, identifiant de l'organisation CircleCI.
 1. **Bucket des états** (versionné, privé), puis reporter son nom dans `shared/shared.s3.tfbackend` et
    `env/*.s3.tfbackend` :
    ```
-   aws s3api create-bucket --bucket <bucket> --region eu-west-3 --create-bucket-configuration LocationConstraint=eu-west-3
+   aws s3api create-bucket --bucket <bucket> --region us-east-1   # pas de LocationConstraint en us-east-1
    aws s3api put-bucket-versioning --bucket <bucket> --versioning-configuration Status=Enabled
    aws s3api put-public-access-block --bucket <bucket> --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
    ```

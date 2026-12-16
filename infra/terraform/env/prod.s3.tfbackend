@@ -1,6 +1,6 @@
 # Bucket des états Terraform (créé une fois, voir infra/README.md)
 bucket       = "CHANGE-ME-meteor-terraform-state"
 key          = "meteor/prod.tfstate"
-region       = "eu-west-3"
+region       = "us-east-1"
 encrypt      = true
 use_lockfile = true

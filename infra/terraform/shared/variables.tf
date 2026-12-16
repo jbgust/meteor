@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Région par défaut (les fournisseurs OIDC et les budgets sont globaux)."
   type        = string
-  default     = "eu-west-3"
+  default     = "us-east-1"
 }
 
 variable "circleci_org_id" {

@@ -15,9 +15,9 @@ variable "environment" {
 }
 
 variable "aws_region" {
-  description = "Région du bucket du site."
+  description = "Région du bucket du site et des autres ressources régionales (us-east-1, comme le certificat ACM)."
   type        = string
-  default     = "eu-west-3"
+  default     = "us-east-1"
 }
 
 variable "domain_name" {
