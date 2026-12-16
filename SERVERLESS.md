@@ -39,6 +39,9 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 - **Compteurs :** nombre de moteurs, propergols et fusées enregistrés.
 - **Tout effacer :** supprime toutes les données du navigateur, après confirmation.
 - **Exporter :** télécharge `meteor-sauvegarde-AAAA-MM-JJ.json`, au format `meteor-export` version 1.
+- **Format :** décrit par le contrat d'interface [`contrat/CONTRAT-EXPORT.md`](contrat/CONTRAT-EXPORT.md), avec son
+  schéma JSON et un fichier de référence. Le serveur (branche `master`) doit produire ce format, pour que chaque
+  utilisateur récupère ses données avant l'arrêt du back-end.
 - **Importer :**
   - il vérifie tout le fichier avant d'enregistrer quoi que ce soit : un seul élément invalide et rien n'est
     importé ;
