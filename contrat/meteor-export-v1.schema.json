@@ -1,0 +1,346 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://meteor.rocketmotordesign.com/contrat/meteor-export-v1.schema.json",
+  "title": "METEOR - fichier d'export « meteor-export » version 1",
+  "description": "Contrat entre l'export du back-end (branche master) et l'import du navigateur (branche serverless). Voir contrat/CONTRAT-EXPORT.md.",
+  "type": "object",
+  "required": ["format", "version", "exportedAt", "propellants", "motors", "rockets"],
+  "properties": {
+    "format": { "const": "meteor-export" },
+    "version": { "const": 1 },
+    "exportedAt": { "description": "Date et heure ISO 8601 en UTC, par exemple 2026-12-16T09:30:00.000Z", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$" },
+    "source": {
+      "description": "Facultatif : application qui a produit le fichier (« meteor-server », « meteor-browser »). Ignoré à l'import.",
+      "type": "string"
+    },
+    "skipped": {
+      "description": "Facultatif : éléments que le serveur n'a pas pu exporter (JSON illisible ou non conforme). Ignoré à l'import.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": { "enum": ["propellant", "motor", "rocket"] },
+          "id": { "type": "string" },
+          "name": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "propellants": { "type": "array", "items": { "$ref": "#/definitions/propellantItem" } },
+    "motors": { "type": "array", "items": { "$ref": "#/definitions/motorItem" } },
+    "rockets": { "type": "array", "items": { "$ref": "#/definitions/rocketItem" } }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+    "description": { "type": ["string", "null"], "maxLength": 1000 },
+    "unit": { "enum": ["SI", "IMPERIAL"] },
+    "positiveNumber": { "type": "number", "exclusiveMinimum": 0 },
+    "positiveNumberOrNull": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "number": { "type": "number" },
+    "surface": { "enum": ["INHIBITED", "EXPOSED"] },
+
+    "propellantItem": {
+      "type": "object",
+      "required": ["id", "name", "unit", "propellant"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "$ref": "#/definitions/name" },
+        "description": { "$ref": "#/definitions/description" },
+        "unit": { "$ref": "#/definitions/unit" },
+        "propellant": { "$ref": "#/definitions/propellant" }
+      }
+    },
+    "propellant": {
+      "description": "Colonne json_propellant, désérialisée. Unités de « unit » : SI = m/s, g/cm³, mm/s/MPa^n, MPa ; IMPERIAL = ft/s, lb/in³, in/s/psi^n, psi.",
+      "type": "object",
+      "required": ["k", "density", "molarMass"],
+      "properties": {
+        "name": { "type": ["string", "null"] },
+        "burnRateCoefficient": { "type": ["number", "null"] },
+        "pressureExponent": { "type": ["number", "null"] },
+        "cstar": { "$ref": "#/definitions/positiveNumberOrNull" },
+        "chamberTemperature": { "$ref": "#/definitions/positiveNumberOrNull" },
+        "density": { "$ref": "#/definitions/positiveNumber" },
+        "k": { "$ref": "#/definitions/positiveNumber" },
+        "k2ph": { "$ref": "#/definitions/positiveNumberOrNull" },
+        "molarMass": { "$ref": "#/definitions/positiveNumber" },
+        "burnRateDataSet": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["fromPressureIncluded", "toPressureExcluded", "burnRateCoefficient", "pressureExponent"],
+            "properties": {
+              "fromPressureIncluded": { "type": "number" },
+              "toPressureExcluded": { "type": "number" },
+              "burnRateCoefficient": { "type": "number" },
+              "pressureExponent": { "type": "number" }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "cstar ou chamberTemperature",
+          "anyOf": [
+            { "required": ["cstar"], "properties": { "cstar": { "type": "number" } } },
+            { "required": ["chamberTemperature"], "properties": { "chamberTemperature": { "type": "number" } } }
+          ]
+        },
+        {
+          "description": "loi de combustion simple (a, n) ou par plages de pression",
+          "anyOf": [
+            {
+              "required": ["burnRateCoefficient", "pressureExponent"],
+              "properties": {
+                "burnRateCoefficient": { "type": "number", "exclusiveMinimum": 0 },
+                "pressureExponent": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            },
+            { "required": ["burnRateDataSet"], "properties": { "burnRateDataSet": { "type": "array", "minItems": 1 } } }
+          ]
+        }
+      ]
+    },
+
+    "motorItem": {
+      "type": "object",
+      "required": ["id", "name", "motor"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "$ref": "#/definitions/name" },
+        "description": { "$ref": "#/definitions/description" },
+        "motor": { "$ref": "#/definitions/motor" }
+      }
+    },
+    "motor": {
+      "description": "Colonne json_motor, désérialisée : format moteur version 3 (front-end/src/modules/importValidator.mjs). Longueurs en mm (SI) ou en pouces (IMPERIAL).",
+      "type": "object",
+      "required": ["version", "throatDiameter", "chamberInnerDiameter", "chamberLength", "propellantId", "extraConfig", "grainType", "grainConfig"],
+      "properties": {
+        "version": { "const": 3 },
+        "measureUnit": { "$ref": "#/definitions/unit" },
+        "throatDiameter": { "type": "number" },
+        "chamberInnerDiameter": { "type": "number" },
+        "chamberLength": { "type": "number" },
+        "propellantId": {
+          "description": "Code d'un propergol du catalogue, ou id d'un élément de « propellants » (UUID nu, sans préfixe CUSTOM_).",
+          "anyOf": [
+            { "enum": ["KNSB_FINE", "KNSB_COARSE", "KNSU", "KNDX", "KNER_COARSE", "KNMN_COARSE", "KNXY", "KNFR", "KNPSB"] },
+            { "$ref": "#/definitions/id" }
+          ]
+        },
+        "extraConfig": {
+          "type": "object",
+          "required": ["densityRatio", "nozzleErosionInMillimeter", "combustionEfficiencyRatio", "ambiantPressureInMPa",
+            "erosiveBurningAreaRatioThreshold", "erosiveBurningVelocityCoefficient", "nozzleEfficiency",
+            "nozzleExpansionRatio", "optimalNozzleDesign"],
+          "properties": {
+            "densityRatio": { "type": "number" },
+            "nozzleErosionInMillimeter": { "type": "number" },
+            "combustionEfficiencyRatio": { "type": "number" },
+            "ambiantPressureInMPa": { "type": "number" },
+            "erosiveBurningAreaRatioThreshold": { "type": "number" },
+            "erosiveBurningVelocityCoefficient": { "type": "number" },
+            "nozzleEfficiency": { "type": "number" },
+            "nozzleExpansionRatio": { "type": ["number", "null"] },
+            "optimalNozzleDesign": { "type": "boolean" }
+          }
+        },
+        "nozzleDesign": {
+          "type": ["object", "null"],
+          "required": ["divergenceAngle", "convergenceAngle"],
+          "properties": {
+            "divergenceAngle": { "type": "number", "minimum": 1, "maximum": 90 },
+            "convergenceAngle": { "type": "number", "minimum": 1, "maximum": 90 }
+          }
+        },
+        "grainType": { "enum": ["HOLLOW", "FINOCYL", "STAR", "END_BURNER", "MOON_BURNER", "C_SLOT", "ROD_TUBE"] },
+        "grainConfig": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "grainType": { "const": "HOLLOW" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/HOLLOW" } } } },
+        { "if": { "properties": { "grainType": { "const": "FINOCYL" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/FINOCYL" } } } },
+        { "if": { "properties": { "grainType": { "const": "STAR" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/STAR" } } } },
+        { "if": { "properties": { "grainType": { "const": "END_BURNER" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/END_BURNER" } } } },
+        { "if": { "properties": { "grainType": { "const": "MOON_BURNER" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/MOON_BURNER" } } } },
+        { "if": { "properties": { "grainType": { "const": "C_SLOT" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/C_SLOT" } } } },
+        { "if": { "properties": { "grainType": { "const": "ROD_TUBE" } } },
+          "then": { "properties": { "grainConfig": { "$ref": "#/definitions/grains/ROD_TUBE" } } } }
+      ]
+    },
+    "grains": {
+      "HOLLOW": {
+        "type": "object",
+        "required": ["outerDiameter", "coreDiameter", "segmentLength", "numberOfSegment", "outerSurface", "endsSurface", "coreSurface"],
+        "properties": {
+          "outerDiameter": { "type": "number" }, "coreDiameter": { "type": "number" },
+          "segmentLength": { "type": "number" }, "numberOfSegment": { "type": "number" },
+          "outerSurface": { "$ref": "#/definitions/surface" }, "endsSurface": { "$ref": "#/definitions/surface" },
+          "coreSurface": { "$ref": "#/definitions/surface" }
+        }
+      },
+      "FINOCYL": {
+        "type": "object",
+        "required": ["segmentLength", "numberOfSegment", "outerDiameter", "innerDiameter", "finWidth", "finDiameter", "finCount", "endsSurface"],
+        "properties": {
+          "segmentLength": { "type": "number" }, "numberOfSegment": { "type": "number" },
+          "outerDiameter": { "type": "number" }, "innerDiameter": { "type": "number" },
+          "finWidth": { "type": "number" }, "finDiameter": { "type": "number" }, "finCount": { "type": "number" },
+          "endsSurface": { "$ref": "#/definitions/surface" }
+        }
+      },
+      "STAR": {
+        "type": "object",
+        "required": ["segmentLength", "numberOfSegment", "outerDiameter", "innerDiameter", "pointDiameter", "pointCount", "endsSurface"],
+        "properties": {
+          "segmentLength": { "type": "number" }, "numberOfSegment": { "type": "number" },
+          "outerDiameter": { "type": "number" }, "innerDiameter": { "type": "number" },
+          "pointDiameter": { "type": "number" }, "pointCount": { "type": "number" },
+          "endsSurface": { "$ref": "#/definitions/surface" }
+        }
+      },
+      "END_BURNER": {
+        "type": "object",
+        "required": ["segmentLength", "outerDiameter", "holeDiameter", "holeDepth"],
+        "properties": {
+          "segmentLength": { "type": "number" }, "outerDiameter": { "type": "number" },
+          "holeDiameter": { "type": "number" }, "holeDepth": { "type": "number" }
+        }
+      },
+      "MOON_BURNER": {
+        "type": "object",
+        "required": ["segmentLength", "numberOfSegment", "outerDiameter", "coreDiameter", "coreOffset", "endsSurface"],
+        "properties": {
+          "segmentLength": { "type": "number" }, "numberOfSegment": { "type": "number" },
+          "outerDiameter": { "type": "number" }, "coreDiameter": { "type": "number" }, "coreOffset": { "type": "number" },
+          "endsSurface": { "$ref": "#/definitions/surface" }
+        }
+      },
+      "C_SLOT": {
+        "type": "object",
+        "required": ["segmentLength", "numberOfSegment", "outerDiameter", "coreDiameter", "slotWidth", "slotDepth", "slotOffset", "endsSurface"],
+        "properties": {
+          "segmentLength": { "type": "number" }, "numberOfSegment": { "type": "number" },
+          "outerDiameter": { "type": "number" }, "coreDiameter": { "type": "number" },
+          "slotWidth": { "type": "number" }, "slotDepth": { "type": "number" }, "slotOffset": { "type": "number" },
+          "endsSurface": { "$ref": "#/definitions/surface" }
+        }
+      },
+      "ROD_TUBE": {
+        "type": "object",
+        "required": ["segmentLength", "numberOfSegment", "rodDiameter", "tubeOuterDiameter", "tubeInnerDiameter", "endsSurface"],
+        "properties": {
+          "segmentLength": { "type": "number" }, "numberOfSegment": { "type": "number" },
+          "rodDiameter": { "type": "number" }, "tubeOuterDiameter": { "type": "number" },
+          "tubeInnerDiameter": { "type": "number" }, "endsSurface": { "$ref": "#/definitions/surface" }
+        }
+      }
+    },
+
+    "rocketItem": {
+      "type": "object",
+      "required": ["id", "name", "rocket"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "$ref": "#/definitions/name" },
+        "description": { "$ref": "#/definitions/description" },
+        "rocket": { "$ref": "#/definitions/rocket" }
+      }
+    },
+    "rocket": {
+      "description": "Colonne json_rocket, désérialisée : RocketComputationRequest + motor.name et motor.motorId. Toujours en métrique (mm, g, s, N, m).",
+      "type": "object",
+      "required": ["noseCone", "bodyTube", "fins", "masses", "motor", "flight"],
+      "properties": {
+        "noseCone": {
+          "type": "object",
+          "required": ["shape", "length", "massInGram"],
+          "properties": {
+            "shape": { "enum": ["OGIVE", "CONICAL", "PARABOLIC"] },
+            "length": { "type": "number" },
+            "massInGram": { "type": "number" }
+          }
+        },
+        "bodyTube": {
+          "type": "object",
+          "required": ["length", "diameter", "massInGram"],
+          "properties": {
+            "length": { "type": "number" }, "diameter": { "type": "number" }, "massInGram": { "type": "number" }
+          }
+        },
+        "fins": {
+          "type": "object",
+          "required": ["count", "rootChord", "tipChord", "span", "sweepLength", "distanceFromAftEnd", "massInGram"],
+          "properties": {
+            "count": { "type": "integer" },
+            "rootChord": { "type": "number" }, "tipChord": { "type": "number" }, "span": { "type": "number" },
+            "sweepLength": { "type": "number" }, "distanceFromAftEnd": { "type": "number" },
+            "massInGram": { "type": "number" },
+            "thickness": {
+              "description": "Épaisseur en mm. Absente ou null pour les fusées enregistrées avant son ajout : pas de traînée d'onde des ailerons.",
+              "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 50
+            },
+            "crossSection": {
+              "description": "Profil des ailerons, SQUARE si absent ou null.",
+              "enum": ["SQUARE", "ROUNDED", "AIRFOIL", null]
+            }
+          }
+        },
+        "masses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["massInGram", "position"],
+            "properties": {
+              "name": { "type": ["string", "null"] },
+              "massInGram": { "type": "number" },
+              "position": { "type": "number" }
+            }
+          }
+        },
+        "motor": {
+          "type": "object",
+          "required": ["length", "diameter", "dryMassInGram", "propellantMassInGram", "thrustCurve"],
+          "properties": {
+            "name": { "type": ["string", "null"] },
+            "motorId": {
+              "description": "id d'un moteur de « motors », ou null (moteur importé d'un fichier .eng ou de thrustcurve.org).",
+              "anyOf": [{ "$ref": "#/definitions/id" }, { "type": "null" }]
+            },
+            "length": { "type": "number" }, "diameter": { "type": "number" },
+            "dryMassInGram": { "type": "number" }, "propellantMassInGram": { "type": "number" },
+            "thrustCurve": {
+              "type": "array",
+              "maxItems": 5000,
+              "items": {
+                "type": "object",
+                "required": ["timeInSecond", "thrustInNewton"],
+                "properties": { "timeInSecond": { "type": "number" }, "thrustInNewton": { "type": "number" } }
+              }
+            }
+          }
+        },
+        "flight": {
+          "type": "object",
+          "required": ["railLengthInMeter", "launchAltitudeInMeter", "dragCoefficient", "parachuteDragCoefficient"],
+          "properties": {
+            "railLengthInMeter": { "type": "number" },
+            "launchAltitudeInMeter": { "type": "number" },
+            "dragCoefficient": { "type": "number" },
+            "parachuteDiameter": { "type": ["number", "null"] },
+            "parachuteDragCoefficient": { "type": "number" },
+            "ejectionDelayInSecond": { "type": ["number", "null"] },
+            "deploymentEvent": { "enum": ["BURNOUT", "APOGEE", null] }
+          }
+        }
+      }
+    }
+  }
+}
