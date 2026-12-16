@@ -129,7 +129,8 @@ certificats ACM en **us-east-1**, gratuits). **Cloudflare ne gère que le DNS**,
 en « DNS only » (nuage gris) vers les distributions, et les CNAME de validation des certificats ACM. Pas de proxy,
 pas de R2, pas de Pages.
 
-**Rien n'est encore écrit** (ni Terraform, ni job de déploiement, ni GitHub Action) : cette section décrit la cible.
+**Le Terraform est écrit** (`infra/terraform/`, mode d'emploi dans `infra/README.md`) mais **pas encore appliqué**.
+Les jobs de déploiement CircleCI et la GitHub Action de nettoyage ne sont pas encore écrits.
 L'infrastructure sera décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
 local** par l'utilisateur ou par Claude, une fois pour toutes : aucun Terraform par PR. CircleCI ne fait que déposer
 les fichiers (`aws s3 sync`) et invalider le cache CloudFront : il n'a besoin d'aucun jeton Cloudflare.
