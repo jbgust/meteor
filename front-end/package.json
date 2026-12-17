@@ -12,18 +12,18 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@amcharts/amcharts4": "^4.10.40",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/space-grotesk": "^5.3.1",
     "@mdi/font": "^7.4.47",
     "ajv": "^8.20.0",
     "axios": "^1.22.0",
     "clipper2-js": "^1.2.4",
+    "echarts": "^6.1.0",
+    "pinia": "^4.1.1",
     "vue": "^3.5.47",
     "vue-i18n": "^11.4.25",
     "vue-router": "^5.6.1",
-    "vuetify": "^4.3.6",
-    "vuex": "^4.1.0"
+    "vuetify": "^4.3.6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

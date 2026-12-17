@@ -1,5 +1,5 @@
-// Calcul moteur dans le navigateur : mêmes réponses que /compute et /export/rasp du back-end
-// (valeurs de ComputationControllerIT et ExportControllerIT, avec computation.response.limit.size=1).
+// Motor computation in the browser: same responses as /compute and /export/rasp of the back-end
+// (values of ComputationControllerIT and ExportControllerIT, with computation.response.limit.size=1).
 import { describe, expect, it } from 'vitest'
 import { computeMotor, exportRASP, javaDoubleToString } from '../../../src/modules/computation/motorComputation.mjs'
 
@@ -9,7 +9,7 @@ const extraConfig = {
     optimalNozzleDesign: true
 }
 
-// KNDX de SRM 2014 (TestHelper.buildKNDXFromSRM2014 du back-end), enregistré comme un propergol personnalisé
+// KNDX of SRM 2014 (TestHelper.buildKNDXFromSRM2014 of the back-end), saved as a custom propellant
 const kndxSrm2014 = {
     unit: 'SI',
     json: JSON.stringify({
@@ -67,7 +67,7 @@ describe('Calcul moteur (/compute)', () => {
             extraConfig: { ...extraConfig, optimalNozzleDesign: false, nozzleExpansionRatio: 8, numberOfCalculationLine: 883 }
         }
         const { motorParameters } = computeMotor(request)
-        // la courbe s'arrête à la fin de la combustion : 96 % des lignes
+        // the curve stops at the end of the combustion: 96 % of the lines
         expect(motorParameters).toHaveLength(847)
     })
 

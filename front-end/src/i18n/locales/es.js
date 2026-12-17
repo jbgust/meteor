@@ -390,8 +390,8 @@ export default {
         grainMass: 'Masa del grano',
         thrust: 'Empuje',
         previous: '{name} (anterior)',
-        loading: 'Cargando el resultado...',
-        exportChart: 'Exportar el gráfico'
+        exportImage: 'Descargar el gráfico (PNG)',
+        exportData: 'Descargar los datos (CSV)'
     },
     help: {
         eyebrow: 'Documentación',

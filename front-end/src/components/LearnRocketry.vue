@@ -7,52 +7,55 @@
             <p>{{ $t('learn.subtitle') }}</p>
         </div>
         <div class="learn-grid">
-        <v-card class="learn-card">
-            <iframe width="100%" height="315" src="https://www.youtube.com/embed/r3zaIF-FGHU?si=8FfpwPefjiLq87wB" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <v-card class="learn-card">
+                <iframe width="100%" height="315" src="https://www.youtube.com/embed/r3zaIF-FGHU?si=8FfpwPefjiLq87wB" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen />
 
-            <v-card-title class="pt-4">
-                {{ $t('learn.rocketeerTitle') }}
-            </v-card-title>
+                <v-card-title class="pt-4">
+                    {{ $t('learn.rocketeerTitle') }}
+                </v-card-title>
 
-            <v-card-text>
-                <div style="text-align: justify;" v-html="$t('learn.rocketeerText')"></div>
-            </v-card-text>
+                <v-card-text>
+                    <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                    <div style="text-align: justify;" v-html="$t('learn.rocketeerText')" />
+                </v-card-text>
 
-            <v-card-actions class="mt-auto">
-                <v-btn color="accent" :text="$t('learn.explore')" href="https://www.youtube.com/@TheRocketeer"  target="_blank"></v-btn>
-            </v-card-actions>
-        </v-card>
+                <v-card-actions class="mt-auto">
+                    <v-btn color="accent" :text="$t('learn.explore')" href="https://www.youtube.com/@TheRocketeer" target="_blank" />
+                </v-card-actions>
+            </v-card>
 
-        <v-card class="learn-card">
-            <v-img :src="nakkaImage" height="315" />
+            <v-card class="learn-card">
+                <v-img :src="nakkaImage" height="315" />
 
-            <v-card-title class="pt-4">
-                {{ $t('learn.nakkaTitle') }}
-            </v-card-title>
+                <v-card-title class="pt-4">
+                    {{ $t('learn.nakkaTitle') }}
+                </v-card-title>
 
-            <v-card-text>
-                <div style="text-align: justify" v-html="$t('learn.nakkaText')"></div>
-            </v-card-text>
-            <v-card-actions class="mt-auto">
-                <v-btn color="accent" :text="$t('learn.explore')" href="https://nakka-rocketry.net/" target="_blank"></v-btn>
-                <v-btn color="accent" :text="$t('learn.youtube')" href="https://www.youtube.com/@richardnakka7434" target="_blank"></v-btn>
-            </v-card-actions>
-        </v-card>
+                <v-card-text>
+                    <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                    <div style="text-align: justify" v-html="$t('learn.nakkaText')" />
+                </v-card-text>
+                <v-card-actions class="mt-auto">
+                    <v-btn color="accent" :text="$t('learn.explore')" href="https://nakka-rocketry.net/" target="_blank" />
+                    <v-btn color="accent" :text="$t('learn.youtube')" href="https://www.youtube.com/@richardnakka7434" target="_blank" />
+                </v-card-actions>
+            </v-card>
 
-        <v-card class="learn-card">
-            <v-img :src="zephyrImage" height="315" cover position="center 35%" />
+            <v-card class="learn-card">
+                <v-img :src="zephyrImage" height="315" cover position="center 35%" />
 
-            <v-card-title class="pt-4">
-                {{ $t('learn.openSkyTitle') }}
-            </v-card-title>
+                <v-card-title class="pt-4">
+                    {{ $t('learn.openSkyTitle') }}
+                </v-card-title>
 
-            <v-card-text>
-                <div style="text-align: justify" v-html="$t('learn.openSkyText')"></div>
-            </v-card-text>
-            <v-card-actions class="mt-auto">
-                <v-btn color="accent" :text="$t('learn.explore')" href="https://astro-modelisme.open-sky.fr/" target="_blank"></v-btn>
-            </v-card-actions>
-        </v-card>
+                <v-card-text>
+                    <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                    <div style="text-align: justify" v-html="$t('learn.openSkyText')" />
+                </v-card-text>
+                <v-card-actions class="mt-auto">
+                    <v-btn color="accent" :text="$t('learn.explore')" href="https://astro-modelisme.open-sky.fr/" target="_blank" />
+                </v-card-actions>
+            </v-card>
         </div>
     </div>
 </template>
@@ -63,7 +66,7 @@ import nakka from '@/assets/nakka.png'
 import zephyr from '@/assets/zephyr-vol15-ascension.jpg'
 
 export default {
-    name: 'learn-rocketry',
+    name: 'LearnRocketry',
     data() {
         return {
             nakkaImage: nakka,

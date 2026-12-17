@@ -1,6 +1,6 @@
-// Portage de OpenRocketQualificationTest et OpenRocketSupersonicQualificationTest (back-end de master) : la fusée
-// Horizon calculée dans le navigateur, comparée au vol simulé par OpenRocket 23.09
-// (détails : back-end/docs/qualification-openrocket.md).
+// Port of OpenRocketQualificationTest and OpenRocketSupersonicQualificationTest (back-end of master): the Horizon
+// rocket computed in the browser, compared with the flight simulated by OpenRocket 23.09
+// (details: back-end/docs/qualification-openrocket.md).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,8 +9,8 @@ import { computeRocket } from '../../../src/modules/computation/rocketComputatio
 const expectWithinPercent = (actual, expected, percent) =>
     expect(Math.abs(actual - expected)).toBeLessThanOrEqual(Math.abs(expected) * percent / 100)
 
-// Format RASP : en-tête « nom diamètre(mm) longueur(mm) délais masseProp(kg) masseTotale(kg) fabricant », puis
-// « temps(s) poussée(N) ».
+// RASP format: header "name diameter(mm) length(mm) delays propMass(kg) totalMass(kg) manufacturer", then
+// "time(s) thrust(N)".
 function readRaspMotor(fileName) {
     const lines = readFileSync(resolve('tests/unit/computation/openrocket', fileName), 'ascii').split(/\r?\n/)
         .map(line => line.trim())
@@ -28,8 +28,8 @@ function readRaspMotor(fileName) {
     }
 }
 
-// Horizon comme dans le fichier .ork ; les deux tubes OpenRocket sont un seul tube de 810 mm, leurs masses sont
-// des masses ponctuelles à leur propre centre de gravité.
+// Horizon as in the .ork file; the two OpenRocket tubes are a single 810 mm tube, their masses are point
+// masses at their own center of gravity.
 function horizon(motorFile) {
     const motor = readRaspMotor(motorFile)
     const burnTime = motor.thrustCurve[motor.thrustCurve.length - 1].timeInSecond
@@ -45,7 +45,7 @@ function horizon(motorFile) {
             { name: 'SEP', massInGram: 92, position: 100 + 700 - 20 - 120 / 2 }
         ],
         motor,
-        // parachute de 600 mm, Cx 0,8, déployé 10 s après le décollage
+        // 600 mm parachute, Cd 0.8, deployed 10 s after liftoff
         flight: { railLengthInMeter: 1, launchAltitudeInMeter: 0, dragCoefficient: 0.58, parachuteDiameter: 600, parachuteDragCoefficient: 0.8, ejectionDelayInSecond: 10 - burnTime, deploymentEvent: 'BURNOUT' }
     }
 }

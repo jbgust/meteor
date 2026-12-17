@@ -1,9 +1,8 @@
 <template>
     <v-app id="inspire">
         <v-app-bar color="navy" flat height="64" class="meteor-appbar">
-            <christmas-decor v-if="isChristmasSeason"/>
-            <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer">
-            </v-app-bar-nav-icon>
+            <christmas-decor v-if="isChristmasSeason" />
+            <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer" />
             <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
                 <span class="brand-name">{{ appName }}</span>
@@ -11,36 +10,36 @@
 
             <nav class="main-nav hidden-sm-and-down">
                 <v-btn variant="text" :to="'/motorDesign'" :title="$t('nav.motorDesign')">
-                    <v-icon start id="btnMeteor" :icon="nozzleIcon"/>
+                    <v-icon id="btnMeteor" start :icon="nozzleIcon" />
                     <span class="nav-label">{{ $t('nav.motorDesign') }}</span>
                 </v-btn>
                 <v-btn variant="text" :to="'/rocketDesign'" :title="$t('nav.rocketDesign')">
-                    <v-icon start id="btnRocket">mdi-rocket-outline</v-icon>
+                    <v-icon id="btnRocket" start>mdi-rocket-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.rocketDesign') }}</span>
                 </v-btn>
                 <v-btn variant="text" :to="'/backup'" :title="$t('nav.backup')">
-                    <v-icon start id="btnBackup">mdi-content-save-outline</v-icon>
+                    <v-icon id="btnBackup" start>mdi-content-save-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.backup') }}</span>
                 </v-btn>
-                <v-btn variant="text" :to="'/learn'" @click="hideBadgeFct1" :title="$t('nav.learn')">
-                    <v-icon start id="btnLearn">mdi-school-outline</v-icon>
+                <v-btn variant="text" :to="'/learn'" :title="$t('nav.learn')" @click="hideBadgeFct1">
+                    <v-icon id="btnLearn" start>mdi-school-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.learn') }}</span>
-                    <template v-slot:append v-if="highlightNewsFct1">
-                        <v-badge color="accent" inline :content="$t('common.newBadge')"/>
+                    <template v-if="highlightNewsFct1" #append>
+                        <v-badge color="accent" inline :content="$t('common.newBadge')" />
                     </template>
                 </v-btn>
                 <v-btn variant="text" href="mailto:meteor@open-sky.fr?subject=METEOR" :title="$t('common.contact')">
-                    <v-icon start id="contactMain">mdi-email-edit-outline</v-icon>
+                    <v-icon id="contactMain" start>mdi-email-edit-outline</v-icon>
                     <span class="nav-label">{{ $t('common.contact') }}</span>
                 </v-btn>
             </nav>
 
-            <v-spacer></v-spacer>
+            <v-spacer />
 
-            <locale-switcher/>
-            <meteor-news/>
+            <locale-switcher />
+            <meteor-news />
         </v-app-bar>
-        <christmas-garland v-if="isChristmasSeason"/>
+        <christmas-garland v-if="isChristmasSeason" />
 
         <v-navigation-drawer v-model="drawer" temporary width="290" class="meteor-drawer">
             <div class="drawer-header">
@@ -51,28 +50,28 @@
                 </div>
             </div>
             <v-list nav density="comfortable" color="primary">
-                <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" :title="$t('nav.home')"/>
-                <v-list-item :to="'/motorDesign'" :prepend-icon="nozzleIcon" :title="$t('nav.motorDesign')"/>
-                <v-list-item :to="'/rocketDesign'" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')"/>
-                <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')"/>
-                <v-list-item :to="'/backup'" prepend-icon="mdi-content-save-outline" :title="$t('nav.backup')"/>
-                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" @click="hideBadgeFct1" :title="$t('nav.learn')">
-                    <template v-slot:append v-if="highlightNewsFct1">
-                        <v-badge color="accent" inline :content="$t('common.newBadge')"/>
+                <v-list-item :to="'/home'" prepend-icon="mdi-home-outline" :title="$t('nav.home')" />
+                <v-list-item :to="'/motorDesign'" :prepend-icon="nozzleIcon" :title="$t('nav.motorDesign')" />
+                <v-list-item :to="'/rocketDesign'" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')" />
+                <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')" />
+                <v-list-item :to="'/backup'" prepend-icon="mdi-content-save-outline" :title="$t('nav.backup')" />
+                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" :title="$t('nav.learn')" @click="hideBadgeFct1">
+                    <template v-if="highlightNewsFct1" #append>
+                        <v-badge color="accent" inline :content="$t('common.newBadge')" />
                     </template>
                 </v-list-item>
-                <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" :title="$t('common.contact')"/>
+                <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" :title="$t('common.contact')" />
             </v-list>
         </v-navigation-drawer>
 
         <v-main>
-            <router-view></router-view>
+            <router-view />
             <footer class="meteor-footer">
                 <div class="footer-inner">
                     <div class="footer-brand">
                         <v-icon size="18">mdi-meteor</v-icon>
                         <i18n-t scope="global" keypath="footer.tagline" tag="span">
-                            <template v-slot:jsrm><a href="https://github.com/jbgust/jsrm" target="_blank">JSRM</a></template>
+                            <template #jsrm><a href="https://github.com/jbgust/jsrm" target="_blank">JSRM</a></template>
                         </i18n-t>
                     </div>
                     <a class="footer-link" href="https://github.com/jbgust/meteor" target="_blank">
@@ -98,7 +97,7 @@ const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
     + 'M18.55,12a0.85,2.4 0 1,0 1.7,0a0.85,2.4 0 1,0 -1.7,0Z'
     + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
 export default {
-    name: 'app',
+    name: 'App',
     components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
     data: () => ({
         nozzleIcon: NOZZLE_ICON,
@@ -106,12 +105,6 @@ export default {
         group: null,
         highlightNewsFct1 : !localStorage.getItem('newsFct1Shown')
     }),
-    methods: {
-        hideBadgeFct1() {
-            localStorage.setItem('newsFct1Shown', true)
-            this.highlightNewsFct1 = false
-        }
-    },
     computed: {
         // "Meteor" in production, "Meteor PR-<number>" or "Meteor pré-prod" on the test environments
         appName() {
@@ -126,6 +119,12 @@ export default {
     watch: {
         group() {
             this.drawer = false
+        }
+    },
+    methods: {
+        hideBadgeFct1() {
+            localStorage.setItem('newsFct1Shown', true)
+            this.highlightNewsFct1 = false
         }
     }
 }

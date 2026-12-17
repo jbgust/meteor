@@ -1,41 +1,41 @@
 <template>
     <!-- Christmas decoration of the app bar: falling snow, Santa, two elves and, from time to time, the reindeer pulling the sleigh across the bar (purely decorative) -->
     <div class="xmas" aria-hidden="true">
-        <span v-for="flake in flakes" :key="`flake-${flake.id}`" class="xmas-flake" :style="flake.style"></span>
+        <span v-for="flake in flakes" :key="`flake-${flake.id}`" class="xmas-flake" :style="flake.style" />
         <!-- Santa peeking from the bottom of the bar from time to time, at a random free spot -->
-        <svg class="xmas-santa" viewBox="0 0 64 64" ref="santa" :style="santaStyle" @animationiteration="onSantaLoop">
-            <path d="M14 30 C16 14 30 6 44 10 C50 12 54 18 54 24 L48 22 C46 26 46 28 46 30 Z" fill="#E53935"/>
-            <circle cx="54" cy="25" r="5" fill="#FFFFFF"/>
-            <circle cx="32" cy="38" r="15" fill="#FFD7B5"/>
-            <rect x="11" y="27" width="42" height="8" rx="4" fill="#FFFFFF"/>
-            <path d="M15 40 C15 56 24 63 32 63 C40 63 49 56 49 40 C46 46 42 48 38 47 C36 50 28 50 26 47 C22 48 18 46 15 40 Z" fill="#FFFFFF"/>
-            <path d="M24 46 C27 43 30 44 32 45 C34 44 37 43 40 46 C37 47 34 47 32 46 C30 47 27 47 24 46 Z" fill="#F1F1F1" stroke="#DADADA" stroke-width=".6"/>
+        <svg ref="santa" class="xmas-santa" viewBox="0 0 64 64" :style="santaStyle" @animationiteration="onSantaLoop">
+            <path d="M14 30 C16 14 30 6 44 10 C50 12 54 18 54 24 L48 22 C46 26 46 28 46 30 Z" fill="#E53935" />
+            <circle cx="54" cy="25" r="5" fill="#FFFFFF" />
+            <circle cx="32" cy="38" r="15" fill="#FFD7B5" />
+            <rect x="11" y="27" width="42" height="8" rx="4" fill="#FFFFFF" />
+            <path d="M15 40 C15 56 24 63 32 63 C40 63 49 56 49 40 C46 46 42 48 38 47 C36 50 28 50 26 47 C22 48 18 46 15 40 Z" fill="#FFFFFF" />
+            <path d="M24 46 C27 43 30 44 32 45 C34 44 37 43 40 46 C37 47 34 47 32 46 C30 47 27 47 24 46 Z" fill="#F1F1F1" stroke="#DADADA" stroke-width=".6" />
             <g class="xmas-santa__eyes">
-                <ellipse cx="26.5" cy="38.5" rx="1.8" ry="2.2" fill="#2B2B2B"/>
-                <ellipse cx="37.5" cy="38.5" rx="1.8" ry="2.2" fill="#2B2B2B"/>
+                <ellipse cx="26.5" cy="38.5" rx="1.8" ry="2.2" fill="#2B2B2B" />
+                <ellipse cx="37.5" cy="38.5" rx="1.8" ry="2.2" fill="#2B2B2B" />
             </g>
-            <circle cx="22.5" cy="43" r="2.6" fill="#FF8A80" opacity=".7"/>
-            <circle cx="41.5" cy="43" r="2.6" fill="#FF8A80" opacity=".7"/>
-            <circle cx="32" cy="43" r="2.6" fill="#F28B82"/>
+            <circle cx="22.5" cy="43" r="2.6" fill="#FF8A80" opacity=".7" />
+            <circle cx="41.5" cy="43" r="2.6" fill="#FF8A80" opacity=".7" />
+            <circle cx="32" cy="43" r="2.6" fill="#F28B82" />
         </svg>
         <!-- two elves with their own random timers: from the bottom like Santa, or hanging from the top -->
         <svg v-for="elf in elves" :key="`elf-${elf.id}`" viewBox="0 0 64 64"
              :class="['xmas-elf', `xmas-elf--${elf.from}`, { 'is-peeking': elf.peeking }]"
              :style="{ left: `${elf.left}px`, '--elf-duration': `${elf.duration}s` }"
              @animationend="onElfEnd(elf, $event)">
-            <path d="M19 41 L7 33 L18 48 Z" fill="#FFD7B5"/>
-            <path d="M45 41 L57 33 L46 48 Z" fill="#FFD7B5"/>
-            <circle cx="32" cy="42" r="13" fill="#FFD7B5"/>
-            <path d="M12 34 C14 18 24 8 39 4 C36 12 40 21 51 34 Z" :fill="elf.hat"/>
-            <rect x="10" y="30" width="44" height="7" rx="3.5" :fill="elf.band"/>
-            <circle cx="39" cy="4" r="3.5" fill="#FFD54F"/>
+            <path d="M19 41 L7 33 L18 48 Z" fill="#FFD7B5" />
+            <path d="M45 41 L57 33 L46 48 Z" fill="#FFD7B5" />
+            <circle cx="32" cy="42" r="13" fill="#FFD7B5" />
+            <path d="M12 34 C14 18 24 8 39 4 C36 12 40 21 51 34 Z" :fill="elf.hat" />
+            <rect x="10" y="30" width="44" height="7" rx="3.5" :fill="elf.band" />
+            <circle cx="39" cy="4" r="3.5" fill="#FFD54F" />
             <g class="xmas-elf__eyes">
-                <ellipse cx="27" cy="42" rx="1.6" ry="2" fill="#2B2B2B"/>
-                <ellipse cx="37" cy="42" rx="1.6" ry="2" fill="#2B2B2B"/>
+                <ellipse cx="27" cy="42" rx="1.6" ry="2" fill="#2B2B2B" />
+                <ellipse cx="37" cy="42" rx="1.6" ry="2" fill="#2B2B2B" />
             </g>
-            <circle cx="23" cy="46.5" r="2.4" fill="#FF8A80" opacity=".7"/>
-            <circle cx="41" cy="46.5" r="2.4" fill="#FF8A80" opacity=".7"/>
-            <path d="M27 48.5 Q32 53 37 48.5" fill="none" stroke="#8D4B3A" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="23" cy="46.5" r="2.4" fill="#FF8A80" opacity=".7" />
+            <circle cx="41" cy="46.5" r="2.4" fill="#FF8A80" opacity=".7" />
+            <path d="M27 48.5 Q32 53 37 48.5" fill="none" stroke="#8D4B3A" stroke-width="1.6" stroke-linecap="round" />
         </svg>
         <!-- the sleigh and its reindeer flying across the bar now and then, in a random direction -->
         <div v-if="sleigh.flying" class="xmas-sleigh" :style="sleighStyle" @animationend="onSleighEnd">
@@ -43,44 +43,44 @@
                 <g class="xmas-sleigh__bob">
                     <!-- sparkles left behind -->
                     <circle v-for="(spark, index) in sparkles" :key="`spark-${index}`" class="xmas-spark"
-                            :cx="spark.x" :cy="spark.y" :r="spark.r" :style="{ animationDelay: `${spark.delay}s` }"/>
+                            :cx="spark.x" :cy="spark.y" :r="spark.r" :style="{ animationDelay: `${spark.delay}s` }" />
                     <!-- reins -->
-                    <path d="M60 17 Q85 27 109 24 L157 24" fill="none" stroke="#5D4037" stroke-width="1"/>
+                    <path d="M60 17 Q85 27 109 24 L157 24" fill="none" stroke="#5D4037" stroke-width="1" />
                     <!-- Santa and his sack, behind the sleigh -->
-                    <circle cx="40" cy="17" r="8" fill="#8D6E63"/>
-                    <path d="M37 10 Q40 7 43 10" fill="none" stroke="#5D4037" stroke-width="1.4"/>
-                    <circle cx="24" cy="21" r="8" fill="#E53935"/>
-                    <circle cx="24" cy="12" r="5.5" fill="#FFD7B5"/>
-                    <path d="M18.5 15 Q24 24 29.5 15 Q24 17 18.5 15 Z" fill="#FFFFFF"/>
-                    <path d="M18 10 Q20 2 28 3 Q31 4 32 8 L29.5 9 Z" fill="#E53935"/>
-                    <circle cx="32" cy="8.5" r="1.8" fill="#FFFFFF"/>
-                    <rect x="17.5" y="8.5" width="12.5" height="3" rx="1.5" fill="#FFFFFF"/>
-                    <circle cx="25.5" cy="12.5" r=".8" fill="#2B2B2B"/>
+                    <circle cx="40" cy="17" r="8" fill="#8D6E63" />
+                    <path d="M37 10 Q40 7 43 10" fill="none" stroke="#5D4037" stroke-width="1.4" />
+                    <circle cx="24" cy="21" r="8" fill="#E53935" />
+                    <circle cx="24" cy="12" r="5.5" fill="#FFD7B5" />
+                    <path d="M18.5 15 Q24 24 29.5 15 Q24 17 18.5 15 Z" fill="#FFFFFF" />
+                    <path d="M18 10 Q20 2 28 3 Q31 4 32 8 L29.5 9 Z" fill="#E53935" />
+                    <circle cx="32" cy="8.5" r="1.8" fill="#FFFFFF" />
+                    <rect x="17.5" y="8.5" width="12.5" height="3" rx="1.5" fill="#FFFFFF" />
+                    <circle cx="25.5" cy="12.5" r=".8" fill="#2B2B2B" />
                     <!-- sleigh -->
-                    <path d="M4 40 L56 40 Q64 40 65 33" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M16 34 L16 40 M46 34 L46 40" stroke="#D4AF37" stroke-width="1.6"/>
+                    <path d="M4 40 L56 40 Q64 40 65 33" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" />
+                    <path d="M16 34 L16 40 M46 34 L46 40" stroke="#D4AF37" stroke-width="1.6" />
                     <path d="M6 20 L52 20 Q59 20 61 14 L64 14 Q64 34 50 34 L14 34 Q4 34 6 20 Z"
-                          fill="#C62828" stroke="#D4AF37" stroke-width="1.2"/>
-                    <path d="M12 27 Q30 31 50 27" fill="none" stroke="#D4AF37" stroke-width="1"/>
+                          fill="#C62828" stroke="#D4AF37" stroke-width="1.2" />
+                    <path d="M12 27 Q30 31 50 27" fill="none" stroke="#D4AF37" stroke-width="1" />
                     <!-- two reindeer, Rudolph leading -->
                     <g v-for="deer in reindeer" :key="`deer-${deer.x}`" :transform="`translate(${deer.x} 0)`">
                         <g class="xmas-deer__legs xmas-deer__legs--back">
-                            <path d="M12 30 L5 38 M15 30 L9 40" stroke="#6D4128" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M12 30 L5 38 M15 30 L9 40" stroke="#6D4128" stroke-width="2.2" stroke-linecap="round" />
                         </g>
                         <g class="xmas-deer__legs xmas-deer__legs--front">
-                            <path d="M28 30 L34 39 M31 30 L37 38" stroke="#6D4128" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M28 30 L34 39 M31 30 L37 38" stroke="#6D4128" stroke-width="2.2" stroke-linecap="round" />
                         </g>
-                        <circle cx="9" cy="24" r="2" fill="#F5E6D3"/>
-                        <ellipse cx="21" cy="27" rx="12" ry="6" fill="#8D5A3B"/>
-                        <path d="M27 25 L32 15 L37 17 L33 28 Z" fill="#8D5A3B"/>
+                        <circle cx="9" cy="24" r="2" fill="#F5E6D3" />
+                        <ellipse cx="21" cy="27" rx="12" ry="6" fill="#8D5A3B" />
+                        <path d="M27 25 L32 15 L37 17 L33 28 Z" fill="#8D5A3B" />
                         <path d="M35 10 L33 3 M34 6.5 L31 4.5 M38 10 L40 3 M39.3 6.5 L42 4.5"
-                              fill="none" stroke="#C8A27A" stroke-width="1.4" stroke-linecap="round"/>
-                        <path d="M33.5 11.5 L29.5 9.5 L33 13.5 Z" fill="#6D4128"/>
-                        <ellipse cx="37.5" cy="14" rx="5.5" ry="3.6" fill="#8D5A3B" transform="rotate(12 37.5 14)"/>
-                        <circle cx="37" cy="12.6" r=".9" fill="#2B2B2B"/>
-                        <circle v-if="deer.rudolph" class="xmas-deer__nose--red" cx="42.5" cy="15.6" r="2.2" fill="#FF3B30"/>
-                        <circle v-else cx="42.5" cy="15.6" r="1.6" fill="#3E2A1E"/>
-                        <path d="M28 23 L32 29" stroke="#C62828" stroke-width="2"/>
+                              fill="none" stroke="#C8A27A" stroke-width="1.4" stroke-linecap="round" />
+                        <path d="M33.5 11.5 L29.5 9.5 L33 13.5 Z" fill="#6D4128" />
+                        <ellipse cx="37.5" cy="14" rx="5.5" ry="3.6" fill="#8D5A3B" transform="rotate(12 37.5 14)" />
+                        <circle cx="37" cy="12.6" r=".9" fill="#2B2B2B" />
+                        <circle v-if="deer.rudolph" class="xmas-deer__nose--red" cx="42.5" cy="15.6" r="2.2" fill="#FF3B30" />
+                        <circle v-else cx="42.5" cy="15.6" r="1.6" fill="#3E2A1E" />
+                        <path d="M28 23 L32 29" stroke="#C62828" stroke-width="2" />
                     </g>
                 </g>
             </svg>

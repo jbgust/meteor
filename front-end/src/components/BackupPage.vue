@@ -13,7 +13,7 @@
                 </v-card-title>
                 <v-card-text>
                     <p class="mb-4">{{ $t('backup.storedText') }}</p>
-                    <div class="backup-counts" id="backupCounts">
+                    <div id="backupCounts" class="backup-counts">
                         <div><strong>{{ counts.motors }}</strong> {{ $t('backup.motors', counts.motors) }}</div>
                         <div><strong>{{ counts.propellants }}</strong> {{ $t('backup.propellants', counts.propellants) }}</div>
                         <div><strong>{{ counts.rockets }}</strong> {{ $t('backup.rockets', counts.rockets) }}</div>
@@ -44,7 +44,7 @@
                 </v-card-title>
                 <v-card-text>{{ $t('backup.importText') }}</v-card-text>
                 <v-card-actions class="mt-auto px-4 pb-4">
-                    <input ref="fileInput" id="importFile" type="file" accept=".json,application/json" hidden @change="importFile">
+                    <input id="importFile" ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile">
                     <v-btn id="btnImport" color="accent" variant="flat" :loading="importing" @click="$refs.fileInput.click()">
                         <v-icon start>mdi-upload</v-icon>{{ $t('backup.import') }}
                     </v-btn>
@@ -72,7 +72,7 @@
                 <v-card-title class="dialog-title">{{ $t('backup.clearTitle') }}</v-card-title>
                 <v-card-text class="pt-5">{{ $t('backup.clearText') }}</v-card-text>
                 <v-card-actions class="px-4 pb-4">
-                    <v-spacer></v-spacer>
+                    <v-spacer />
                     <v-btn variant="text" @click="confirmClear = false">{{ $t('common.cancel') }}</v-btn>
                     <v-btn id="btnConfirmClear" color="error" variant="flat" @click="clearData">{{ $t('backup.clear') }}</v-btn>
                 </v-card-actions>
@@ -84,9 +84,11 @@
 <script>
 import { backupFileName, buildBackup, countStoredItems, ImportError, importBackup } from '@/modules/storage/backup.mjs'
 import { clearAll } from '@/modules/storage/localDatabase.mjs'
+import { useMotorsStore } from '@/stores/motors.js'
+import { useCustomPropellantsStore } from '@/stores/customPropellants.js'
 
 export default {
-    name: 'backup-page',
+    name: 'BackupPage',
     data: () => ({
         counts: { propellants: 0, motors: 0, rockets: 0 },
         exporting: false,
@@ -143,7 +145,7 @@ export default {
         },
         async importFile(event) {
             const file = event.target.files[0]
-            // le même fichier doit pouvoir être choisi à nouveau
+            // the same file must be selectable again
             event.target.value = ''
             if (!file) {
                 return
@@ -177,8 +179,8 @@ export default {
             this.refresh()
         },
         reloadStores() {
-            this.$store.dispatch('motors/loadMotors')
-            this.$store.dispatch('customPropellants/loadCustomPropellants')
+            useMotorsStore().loadMotors()
+            useCustomPropellantsStore().loadCustomPropellants()
         }
     }
 }

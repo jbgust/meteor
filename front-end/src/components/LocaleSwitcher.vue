@@ -1,7 +1,7 @@
 <template>
     <!-- Language choice: each language is shown in its own language -->
     <v-menu location="bottom end">
-        <template v-slot:activator="{ props }">
+        <template #activator="{ props }">
             <v-btn v-bind="props" id="btnLocale" variant="text" class="locale-btn ml-3" :aria-label="$t('language.label')" prepend-icon="mdi-translate">
                 {{ $i18n.locale.toUpperCase() }}
             </v-btn>
@@ -9,12 +9,12 @@
         <v-list density="compact" color="primary" :aria-label="$t('language.label')">
             <v-list-item
                 v-for="locale in locales"
-                :key="locale.code"
                 :id="`locale-${locale.code}`"
+                :key="locale.code"
                 :active="locale.code === $i18n.locale"
                 :lang="locale.code"
                 :title="locale.label"
-                @click="select(locale.code)"/>
+                @click="select(locale.code)" />
         </v-list>
     </v-menu>
 </template>

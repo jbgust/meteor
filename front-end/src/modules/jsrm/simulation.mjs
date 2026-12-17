@@ -1,4 +1,4 @@
-// Simulation d'un moteur (portage de application/JSRMSimulation, infra/ConstantsExtractor et application/result).
+// Simulation of a motor (port of application/JSRMSimulation, infra/ConstantsExtractor and application/result).
 import { createConfig } from './config.mjs'
 import { MotorClassificationOutOfBoundError, SimulationFailedError } from './errors.mjs'
 import { compileExpression } from './expression.mjs'
@@ -11,7 +11,7 @@ export const UNIVERSAL_GAS_CONSTANT = 8314
 export const GRAVITATIONAL_ACCELERATION = 9.806
 const PBD = 0.0
 
-// Bornes de classe [min, max] en N.s, min exclu et max inclus (Range.openClosed)
+// Class bounds [min, max] in N.s, min excluded and max included (Range.openClosed)
 const MOTOR_CLASSIFICATIONS = [
     ['A', 1.25, 2.50], ['B', 2.50, 5.00], ['C', 5.00, 10.0], ['D', 10.0, 20.0], ['E', 20.0, 40.0],
     ['F', 40.0, 80.0], ['G', 80.0, 160.0], ['H', 160.0, 320.0], ['I', 320.0, 640.0], ['J', 640.0, 1280.0],
@@ -29,7 +29,7 @@ export function getMotorClassification(totalImpulseInNewtonSecond) {
     return classification[0]
 }
 
-/** Bornes [classe, min exclu, max inclus] en N.s d'une classe de moteur (« A » à « V »). */
+/** Bounds [class, min excluded, max included] in N.s of a motor class ("A" to "V"). */
 export function getMotorClassificationRange(motorClassification) {
     const classification = MOTOR_CLASSIFICATIONS.find(([name]) => name === motorClassification)
     if (!classification) {
@@ -65,7 +65,7 @@ function extractConstants(motor, config) {
         pbd: PBD,
         rat: UNIVERSAL_GAS_CONSTANT / propellant.effectiveMolecularWeight,
         k: propellant.k,
-        // identifiant du propergol dans le registre JSRM ; ici BurnRateCharacteristic est liée au propergol
+        // id of the propellant in the JSRM registry; here BurnRateCharacteristic is bound to the propellant
         propellantId: 0
     }
     constants.cstar = CSTAR_EXPRESSION.evaluate(constants)
@@ -143,12 +143,12 @@ function buildResult(motor, config, constants, pressure, performance) {
 }
 
 /**
- * Lance la simulation d'un moteur, comme new JSRMSimulation(motor).run(config).
+ * Runs the simulation of a motor, like new JSRMSimulation(motor).run(config).
  *
  * @param {Object} motor createSolidRocketMotor
- * @param {Object} [config] createConfig ; configuration par défaut si absente
- * @throws {InvalidMotorDesignError} si le moteur est incohérent (non encapsulée, comme en Java)
- * @throws {SimulationFailedError} si le calcul échoue ; la cause d'origine est dans error.cause
+ * @param {Object} [config] createConfig; default configuration when missing
+ * @throws {InvalidMotorDesignError} if the motor is inconsistent (not wrapped, as in Java)
+ * @throws {SimulationFailedError} if the computation fails; the original cause is in error.cause
  */
 export function runSimulation(motor, config = createConfig()) {
     motor.propellantGrain.grainConfiguration.checkConfiguration(motor)

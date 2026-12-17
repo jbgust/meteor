@@ -1,4 +1,4 @@
-// Calcul fusée dans le navigateur : mêmes réponses que /rocket/compute du back-end (valeurs de RocketControllerIT).
+// Rocket computation in the browser: same responses as /rocket/compute of the back-end (values of RocketControllerIT).
 import { describe, expect, it } from 'vitest'
 import { computeRocket, InvalidRocketDesignError } from '../../../src/modules/computation/rocketComputation.mjs'
 
@@ -16,7 +16,7 @@ const defaultRocket = (changes = {}) => ({
 })
 
 describe('Calcul fusée (/rocket/compute)', () => {
-    // valeurs de RocketControllerIT (back-end de master, traînée fonction du Mach)
+    // values of RocketControllerIT (back-end of master, drag according to the Mach number)
     it('donne la stabilité et le vol du back-end', () => {
         const { stability, flight, warnings } = computeRocket(defaultRocket())
 

@@ -2,25 +2,25 @@
     <svg viewBox="-50 -50 100 100" class="hero-grain" role="img" aria-label="Finocyl grain burning, cross-section">
         <defs>
             <radialGradient id="heroGrainFill" cx="0" cy="0" r="0.5">
-                <stop offset="0%" stop-color="#FFB547"/>
-                <stop offset="100%" stop-color="#F26B1D"/>
+                <stop offset="0%" stop-color="#FFB547" />
+                <stop offset="100%" stop-color="#F26B1D" />
             </radialGradient>
             <clipPath id="heroGrainClip">
-                <circle cx="0" cy="0" :r="frame.grainRadius"/>
+                <circle cx="0" cy="0" :r="frame.grainRadius" />
             </clipPath>
         </defs>
-        <circle class="hero-grain__casing" cx="0" cy="0" :r="section.outerRadius + 4"/>
-        <circle class="hero-grain__chamber" cx="0" cy="0" :r="section.outerRadius"/>
+        <circle class="hero-grain__casing" cx="0" cy="0" :r="section.outerRadius + 4" />
+        <circle class="hero-grain__chamber" cx="0" cy="0" :r="section.outerRadius" />
         <g clip-path="url(#heroGrainClip)">
-            <circle fill="url(#heroGrainFill)" cx="0" cy="0" :r="section.outerRadius"/>
+            <circle fill="url(#heroGrainFill)" cx="0" cy="0" :r="section.outerRadius" />
             <!-- flame front: the port a little wider, drawn below the port itself -->
             <template v-for="(port, index) in front.ports" :key="`front-${index}`">
-                <circle v-if="port.circle" class="hero-grain__front" :cx="port.circle.cx" :cy="port.circle.cy" :r="port.circle.r"/>
-                <path v-else class="hero-grain__front" :d="port.path" :style="{ strokeWidth: port.strokeWidth }"/>
+                <circle v-if="port.circle" class="hero-grain__front" :cx="port.circle.cx" :cy="port.circle.cy" :r="port.circle.r" />
+                <path v-else class="hero-grain__front" :d="port.path" :style="{ strokeWidth: port.strokeWidth }" />
             </template>
             <template v-for="(port, index) in frame.ports" :key="index">
-                <circle v-if="port.circle" class="hero-grain__port" :cx="port.circle.cx" :cy="port.circle.cy" :r="port.circle.r"/>
-                <path v-else class="hero-grain__port" :d="port.path" :style="{ strokeWidth: port.strokeWidth }"/>
+                <circle v-if="port.circle" class="hero-grain__port" :cx="port.circle.cx" :cy="port.circle.cy" :r="port.circle.r" />
+                <path v-else class="hero-grain__port" :d="port.path" :style="{ strokeWidth: port.strokeWidth }" />
             </template>
         </g>
     </svg>

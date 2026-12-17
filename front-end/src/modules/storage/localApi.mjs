@@ -1,6 +1,6 @@
-// Adaptateur Axios qui remplace le back-end : /motors, /propellants et /rockets sont servis depuis le navigateur
-// (IndexedDB), /compute, /export/rasp et /rocket/compute par les calculs JavaScript, avec les mêmes réponses que le
-// back-end : les écrans n'ont pas à changer. Aucun appel ne part vers un serveur.
+// Axios adapter that replaces the back-end: /motors, /propellants and /rockets are served from the browser
+// (IndexedDB), /compute, /export/rasp and /rocket/compute by the JavaScript computations, with the same responses as
+// the back-end: the screens don't have to change. No call goes to a server.
 import { AxiosError } from 'axios'
 import { get, getAll, MOTORS, newId, PROPELLANTS, put, remove, ROCKETS } from './localDatabase.mjs'
 import { MOTOR, RASP, ROCKET } from '../computation/computationHandlers.mjs'
@@ -10,7 +10,7 @@ const RESOURCE_PATTERN = /^\/?(motors|propellants|rockets)(?:\/([^/?#]+))?\/?(?:
 const MAX_ROCKET_NAME_LENGTH = 256
 const MAX_ROCKET_DESCRIPTION_LENGTH = 1000
 
-/** Ressource visée par une requête Axios, ou null si elle ne relève pas du stockage local. */
+/** Resource targeted by an Axios request, or null when it isn't handled by the local storage. */
 export function localResource(url = '') {
     if (/^https?:\/\//.test(url)) {
         return null
@@ -23,12 +23,12 @@ const sameName = (a, b) => (a || '').trim().toLowerCase() === (b || '').trim().t
 
 export const sortByName = items => [...items].sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }))
 
-/** Représentation HAL d'un moteur ou d'un propergol, comme Spring Data REST. */
+/** HAL representation of a motor or a propellant, like Spring Data REST. */
 const withLinks = (store, item) => ({ ...item, _links: { self: { href: `/${store}/${item.id}` } } })
 
 const HAL_COLLECTION = { [MOTORS]: 'motors', [PROPELLANTS]: 'meteorPropellants' }
 
-/** Champs enregistrés pour chaque ressource, à partir du corps d'une requête POST ou PUT. */
+/** Fields saved for each resource, from the body of a POST or PUT request. */
 const FIELDS = {
     [MOTORS]: body => ({ name: body.name, description: body.description, json: body.json }),
     [PROPELLANTS]: body => ({ name: body.name, description: body.description, unit: body.unit, json: body.json }),
@@ -65,14 +65,14 @@ async function checkUniqueName(store, name, id) {
             const detail = 'A rocket with this name already exists'
             throw new LocalApiError(400, { message: detail, detail })
         }
-        // contrainte d'unicité de la base : le back-end renvoie 409
+        // uniqueness constraint of the database: the back-end returns 409
         throw new LocalApiError(409)
     }
 }
 
 const COMPUTATION_PATTERN = /^\/?(compute(?:\/[a-z]+)?|export\/rasp|rocket\/compute)\/?(?:[?#].*)?$/
 
-// grain calculé par chaque URL du back-end, le grain creux utilise /compute
+// grain computed by each URL of the back-end, the hollow grain uses /compute
 const GRAIN_TYPES = {
     compute: 'HOLLOW',
     'compute/finocyl': 'FINOCYL',
@@ -83,7 +83,7 @@ const GRAIN_TYPES = {
     'compute/rodtube': 'ROD_TUBE'
 }
 
-/** Calcul visé par une requête Axios ({ kind, grainType }), ou null. */
+/** Computation targeted by an Axios request ({ kind, grainType }), or null. */
 export function localComputation(url = '') {
     const match = COMPUTATION_PATTERN.exec(url)
     if (!match) {
@@ -99,7 +99,7 @@ export function localComputation(url = '') {
     return GRAIN_TYPES[path] ? { kind: MOTOR, grainType: GRAIN_TYPES[path] } : null
 }
 
-/** Propergol personnalisé enregistré dans le navigateur ({ unit, json }), ou null pour un propergol du catalogue. */
+/** Custom propellant saved in the browser ({ unit, json }), or null for a propellant of the catalog. */
 async function findCustomPropellant(propellantId) {
     if (!propellantId) {
         return null
@@ -123,7 +123,7 @@ async function handleComputationRequest({ kind, grainType }, body) {
 
 const parseBody = data => typeof data === 'string' && data ? JSON.parse(data) : (data || {})
 
-/** Traite une requête sur le stockage local : { status, data }. */
+/** Handles a request on the local storage: { status, data }. */
 export async function handleLocalRequest(method, { store, id }, body) {
     const verb = method.toUpperCase()
     if (verb === 'GET' && !id) {
@@ -169,8 +169,8 @@ export async function handleLocalRequest(method, { store, id }, body) {
 }
 
 /**
- * Réponse simulée par les tests e2e (commande cy.mockApi), uniquement sous Cypress : les appels ne passent plus par
- * le réseau, cy.intercept ne les voit pas. undefined quand aucune simulation ne répond.
+ * Response mocked by the e2e tests (cy.mockApi command), only under Cypress: the calls no longer go through the
+ * network, cy.intercept doesn't see them. undefined when no mock answers.
  */
 function mockedResponse(method, url, body) {
     const mocks = typeof window !== 'undefined' && window.Cypress && window.__meteorApiMocks
@@ -199,7 +199,7 @@ async function handleRequest(config) {
     throw new LocalApiError(404)
 }
 
-/** Adaptateur Axios : stockage local et calculs dans le navigateur, une erreur 404 pour toute autre URL. */
+/** Axios adapter: local storage and computations in the browser, a 404 error for any other URL. */
 export function createLocalAdapter() {
     return async config => {
         let result
@@ -222,7 +222,7 @@ export function createLocalAdapter() {
     }
 }
 
-/** Fait passer tous les appels d'une instance Axios par le navigateur (stockage et calculs). */
+/** Routes all the calls of an Axios instance through the browser (storage and computations). */
 export function installLocalApi(axios) {
     axios.defaults.adapter = createLocalAdapter()
 }

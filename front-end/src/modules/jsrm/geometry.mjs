@@ -1,12 +1,12 @@
-// Géométrie 2D des grains à forme (remplace java.awt.geom utilisé par JSRM).
+// 2D geometry of the shaped grains (replaces java.awt.geom used by JSRM).
 //
-// Les formes sont décrites comme en Java2D (mêmes courbes de Bézier pour les ellipses et les rectangles
-// arrondis), aplaties avec l'algorithme de FlatteningPathIterator, puis combinées avec Clipper2.
-// Java combine les courbes avant de les aplatir : les résultats diffèrent donc au plus de l'ordre de la
-// tolérance d'aplatissement (0,001 mm par défaut).
+// Shapes are described as in Java2D (same Bézier curves for ellipses and rounded rectangles), flattened
+// with the FlatteningPathIterator algorithm, then combined with Clipper2.
+// Java combines the curves before flattening them: results therefore differ by at most the order of the
+// flattening tolerance (0.001 mm by default).
 import { Clipper64, ClipType, FillRule, Path64, Paths64, Point64 } from 'clipper2-js'
 
-// Constantes de java.awt.geom.EllipseIterator
+// Constants of java.awt.geom.EllipseIterator
 const CTRL_VAL = 0.5522847498307933
 const PCV = 0.5 + CTRL_VAL * 0.5
 const NCV = 0.5 - CTRL_VAL * 0.5
@@ -17,7 +17,7 @@ const ELLIPSE_CTRL_POINTS = [
     [PCV, 0.0, 1.0, NCV, 1.0, 0.5]
 ]
 
-// Constantes de java.awt.geom.RoundRectIterator
+// Constants of java.awt.geom.RoundRectIterator
 const ANGLE = Math.PI / 4.0
 const RR_A = 1.0 - Math.cos(ANGLE)
 const RR_B = Math.tan(ANGLE)
@@ -37,7 +37,7 @@ const ROUND_RECT_SEGMENTS = [
 ]
 
 /**
- * Un chemin est une liste de segments, comme un PathIterator Java :
+ * A path is a list of segments, like a Java PathIterator:
  * { type: 'M' | 'L' | 'C' | 'Z', points: [x1, y1, ...] }.
  */
 export function ellipsePath(x, y, w, h) {
@@ -89,7 +89,7 @@ export function polygonPath(points) {
     ]
 }
 
-/** Rotation autour de l'origine, comme AffineTransform.getRotateInstance (quarts de tour exacts). */
+/** Rotation around the origin, like AffineTransform.getRotateInstance (exact quarter turns). */
 export function rotatePath(path, theta) {
     let sin = Math.sin(theta)
     let cos
@@ -133,7 +133,7 @@ function cubicFlatnessSq(c) {
     return Math.max(ptSegDistSq(c[0], c[1], c[6], c[7], c[2], c[3]), ptSegDistSq(c[0], c[1], c[6], c[7], c[4], c[5]))
 }
 
-/** Découpe une cubique en t = 0,5 (CubicCurve2D.subdivide, mêmes calculs). */
+/** Splits a cubic curve at t = 0.5 (CubicCurve2D.subdivide, same computations). */
 function subdivideCubic(c) {
     let [x1, y1, ctrlx1, ctrly1, ctrlx2, ctrly2, x2, y2] = c
     const left = [x1, y1]
@@ -157,8 +157,8 @@ function subdivideCubic(c) {
 }
 
 /**
- * Aplatit un chemin en anneaux de points (FlatteningPathIterator, limite de 10 niveaux de découpe).
- * @returns {number[][][]} anneaux fermés [[x, y], ...]
+ * Flattens a path into rings of points (FlatteningPathIterator, limit of 10 subdivision levels).
+ * @returns {number[][][]} closed rings [[x, y], ...]
  */
 export function flattenPath(path, flatness, limit = 10) {
     const squareFlat = flatness * flatness
@@ -197,17 +197,17 @@ export function flattenPath(path, flatness, limit = 10) {
     return rings
 }
 
-// Une région est un ensemble de contours Clipper2 (Paths64) en coordonnées entières (SCALE unités par mm),
-// lu avec la règle non nulle. Les formes de base sont des contours simples orientés dans le sens positif :
-// les juxtaposer revient à en faire l'union, sans appel à Clipper. Les résultats d'opérations booléennes
-// sont normalisés (contours extérieurs d'aire positive, trous d'aire négative).
+// A region is a set of Clipper2 contours (Paths64) in integer coordinates (SCALE units per mm), read with the
+// non-zero rule. Basic shapes are simple contours oriented in the positive direction: putting them side by side
+// is their union, without calling Clipper. Results of boolean operations are normalized (outer contours with a
+// positive area, holes with a negative area).
 const SCALE = 1e6
 
 const EMPTY = new Paths64()
 
 /**
- * File des lignes de balayage de Clipper2, triée et sans doublon. Celle de clipper2-js retrie tout le tableau
- * à chaque ajout (coût quadratique) : on la remplace par une insertion dichotomique, de même comportement.
+ * Scanline queue of Clipper2, sorted and without duplicates. The one of clipper2-js sorts the whole array again
+ * on each insertion (quadratic cost): it is replaced by a binary insertion, with the same behavior.
  */
 class ScanlineSet {
     constructor() {
@@ -245,11 +245,11 @@ class ScanlineSet {
 }
 
 /**
- * Opération booléenne Clipper2 (règle non nulle), sans points alignés : Clipper2 les garde par défaut, ce qui
- * laisse des contours dégénérés (allers-retours d'aire nulle) qui fausseraient périmètres et tests de section vide.
+ * Clipper2 boolean operation (non-zero rule), without collinear points: Clipper2 keeps them by default, which
+ * leaves degenerate contours (zero-area back and forth) that would distort perimeters and empty section tests.
  */
-// clipper2-js garde une référence vers les points reçus et peut les modifier : on lui passe des copies,
-// pour que les régions mises en cache restent intactes.
+// clipper2-js keeps a reference to the points it receives and may modify them: it is given copies, so that
+// cached regions stay intact.
 function copyPaths(paths) {
     const copy = new Paths64()
     for (const path of paths) {
@@ -271,7 +271,7 @@ function booleanOp(clipType, subject, clip) {
         clipper.addClipPaths(copyPaths(clip))
     }
     const solution = new Paths64()
-    // clipper2-js avale ses erreurs : sans ce contrôle, un échec donnerait une région vide
+    // clipper2-js swallows its errors: without this check, a failure would give an empty region
     if (!clipper.execute(clipType, FillRule.NonZero, solution)) {
         throw new Error('Polygon clipping failed')
     }
@@ -288,7 +288,7 @@ function signedArea64(path) {
     return sum / 2
 }
 
-/** Région délimitée par des contours simples en mm, chacun orienté dans le sens positif. */
+/** Region bounded by simple contours in mm, each oriented in the positive direction. */
 export function regionFromRings(rings) {
     const paths = new Paths64()
     for (const ring of rings) {
@@ -318,19 +318,19 @@ function concat(regions) {
     return paths
 }
 
-/** Juxtaposition de régions, sans normalisation (union au sens de la règle non nulle). */
+/** Regions side by side, without normalization (union in the sense of the non-zero rule). */
 export function combine(...regions) {
     const nonEmpty = regions.filter(region => !isEmpty(region))
     return nonEmpty.length === 1 ? nonEmpty[0] : concat(nonEmpty)
 }
 
-/** Union normalisée. */
+/** Normalized union. */
 export function union(...regions) {
     const paths = combine(...regions)
     return isEmpty(paths) ? EMPTY : booleanOp(ClipType.Union, paths)
 }
 
-/** Différence normalisée : region privée de toutes les autres régions. */
+/** Normalized difference: region minus all the other regions. */
 export function difference(region, ...regions) {
     const removed = combine(...regions)
     if (isEmpty(region)) {
@@ -346,7 +346,7 @@ export function intersection(region, other) {
     return booleanOp(ClipType.Intersection, region, other)
 }
 
-/** Arêtes d'une région (mm) rangées par tranches horizontales, pour les tests d'intersection et d'appartenance. */
+/** Edges of a region (mm) sorted in horizontal slices, for intersection and point-in-region tests. */
 class EdgeIndex {
     constructor(region) {
         this.edges = []
@@ -377,7 +377,7 @@ class EdgeIndex {
         return Math.min(this.binCount - 1, Math.max(0, Math.floor((y - this.minY) / this.binHeight)))
     }
 
-    /** Arêtes dont la tranche recoupe [y1, y2], sans doublon. */
+    /** Edges whose slice overlaps [y1, y2], without duplicates. */
     edgesBetween(y1, y2) {
         const from = this.bin(Math.min(y1, y2))
         const to = this.bin(Math.max(y1, y2))
@@ -393,7 +393,7 @@ class EdgeIndex {
         return edges
     }
 
-    /** Nombre d'enroulement de la région autour du point (règle NonZero). */
+    /** Winding number of the region around the point (NonZero rule). */
     contains(x, y) {
         let winding = 0
         for (const [x1, y1, x2, y2] of this.bins[this.bin(y)]) {
@@ -409,9 +409,9 @@ class EdgeIndex {
 }
 
 /**
- * Parties du contour de « region » situées dans « clip », en segments (mm). Sert à mesurer le front de
- * combustion : le contour des canaux à l'intérieur du grain. (La découpe de tracés ouverts de clipper2-js perd
- * des segments, d'où cette découpe directe.)
+ * Parts of the contour of "region" located inside "clip", as segments (mm). Used to measure the burning front:
+ * the contour of the channels inside the grain. (Clipping open paths with clipper2-js loses segments, hence this
+ * direct clipping.)
  */
 export function boundaryInside(region, clip) {
     if (isEmpty(region) || isEmpty(clip)) {
@@ -451,7 +451,7 @@ export function boundaryInside(region, clip) {
     return segments
 }
 
-/** Longueur cumulée de tracés ouverts (mm). */
+/** Total length of open paths (mm). */
 export function polylinesLength(polylines) {
     let length = 0
     for (const polyline of polylines) {
@@ -462,7 +462,7 @@ export function polylinesLength(polylines) {
     return length
 }
 
-/** Anneaux fermés de la région, en mm (le premier point est répété à la fin). */
+/** Closed rings of the region, in mm (the first point is repeated at the end). */
 export function regionRings(region) {
     return region.map(path => {
         const ring = path.map(point => [point.x / SCALE, point.y / SCALE])
@@ -471,7 +471,7 @@ export function regionRings(region) {
     })
 }
 
-/** Aire (ShapeUtil.area) : somme des aires signées des contours, en valeur absolue. */
+/** Area (ShapeUtil.area): sum of the signed areas of the contours, as an absolute value. */
 export function area(region) {
     let sum = 0
     for (const path of region) {
@@ -484,7 +484,7 @@ export function area(region) {
     return Math.abs(sum / 2.0) / (SCALE * SCALE)
 }
 
-/** Périmètre (ShapeUtil.perimeter) : longueur cumulée de tous les contours. */
+/** Perimeter (ShapeUtil.perimeter): total length of all the contours. */
 export function perimeter(region) {
     let length = 0
     for (const path of region) {
@@ -497,7 +497,7 @@ export function perimeter(region) {
     return length / SCALE
 }
 
-/** Bornes entières d'une région, comme Area.getBounds() (plancher et plafond). */
+/** Integer bounds of a region, like Area.getBounds() (floor and ceiling). */
 export function integerBounds(region) {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
     for (const path of region) {

@@ -79,7 +79,7 @@ function buildMotorConfig(name, propellantId) {
     }
 }
 
-// TODO : marche en local mais plus sur la CI
+// TODO: works locally but no longer on the CI
 describe('Should revert to last motor config', () => {
     it('Revert is disabled when only one result is computed', function() {
         cy.visit('/motorDesign')

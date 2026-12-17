@@ -5,17 +5,17 @@
             <v-card-text>
                 <v-alert v-if="errorMessage" type="error" closable class="mb-3" @click:close="errorMessage = null">{{ errorMessage }}</v-alert>
                 <v-data-table id="rocketList" :headers="headers" :items="rockets" :loading="loading" :items-per-page="10" density="compact"
-                              :no-data-text="$t('rocket.list.empty')" hover @click:row="(event, { item }) => open(item)" class="rocket-list">
-                    <template v-slot:item.description="{ item }">{{ shortLabel(item.description, 120) }}</template>
-                    <template v-slot:item.motor="{ item }">{{ item.rocket.motor?.name || '-' }}</template>
-                    <template v-slot:item.actions="{ item }">
-                        <v-btn icon="mdi-play" size="small" variant="text" color="green" :aria-label="$t('rocket.list.open')" @click.stop="open(item)"/>
-                        <v-btn icon="mdi-delete-outline" size="small" variant="text" color="error" :aria-label="$t('common.delete')" @click.stop="rocketToDelete = item"/>
+                              :no-data-text="$t('rocket.list.empty')" hover class="rocket-list" @click:row="(event, { item }) => open(item)">
+                    <template #item.description="{ item }">{{ shortLabel(item.description, 120) }}</template>
+                    <template #item.motor="{ item }">{{ item.rocket.motor?.name || '-' }}</template>
+                    <template #item.actions="{ item }">
+                        <v-btn icon="mdi-play" size="small" variant="text" color="green" :aria-label="$t('rocket.list.open')" @click.stop="open(item)" />
+                        <v-btn icon="mdi-delete-outline" size="small" variant="text" color="error" :aria-label="$t('common.delete')" @click.stop="rocketToDelete = item" />
                     </template>
                 </v-data-table>
             </v-card-text>
             <v-card-actions>
-                <v-spacer/>
+                <v-spacer />
                 <v-btn @click="opened = false">{{ $t('common.close') }}</v-btn>
             </v-card-actions>
         </v-card>
@@ -25,7 +25,7 @@
                 <v-card-title class="pt-5 px-6">{{ $t('common.deleteTitle', { name: rocketToDelete?.name }) }}</v-card-title>
                 <v-card-text>{{ $t('common.areYouSure') }}</v-card-text>
                 <v-card-actions>
-                    <v-spacer/>
+                    <v-spacer />
                     <v-btn variant="outlined" @click="rocketToDelete = null">{{ $t('common.no') }}</v-btn>
                     <v-btn id="btnConfirmDeleteRocket" color="error" variant="outlined" @click="deleteRocket">{{ $t('common.yes') }}</v-btn>
                 </v-card-actions>

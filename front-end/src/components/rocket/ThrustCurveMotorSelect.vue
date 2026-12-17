@@ -7,19 +7,19 @@
                     <v-row dense>
                         <v-col cols="12" sm="6" md="3">
                             <v-text-field id="tcName" v-model="filters.name" :label="$t('rocket.thrustCurve.name')" :hint="$t('rocket.thrustCurve.nameHint')"
-                                          density="compact" variant="outlined" clearable/>
+                                          density="compact" variant="outlined" clearable />
                         </v-col>
                         <v-col cols="6" sm="3" md="2">
                             <v-select id="tcClass" v-model="filters.impulseClass" :items="metadata.impulseClasses" :label="$t('rocket.thrustCurve.impulseClass')"
-                                      density="compact" variant="outlined" clearable hide-details/>
+                                      density="compact" variant="outlined" clearable hide-details />
                         </v-col>
                         <v-col cols="6" sm="3" md="2">
                             <v-select id="tcDiameter" v-model="filters.diameter" :items="metadata.diameters" :label="$t('rocket.fields.diameter')" suffix="mm"
-                                      density="compact" variant="outlined" clearable hide-details/>
+                                      density="compact" variant="outlined" clearable hide-details />
                         </v-col>
                         <v-col cols="12" sm="6" md="3">
                             <v-autocomplete id="tcManufacturer" v-model="filters.manufacturer" :items="metadata.manufacturers" :label="$t('rocket.thrustCurve.manufacturer')"
-                                            density="compact" variant="outlined" clearable hide-details/>
+                                            density="compact" variant="outlined" clearable hide-details />
                         </v-col>
                         <v-col cols="12" sm="6" md="2">
                             <v-btn id="tcSearch" type="submit" color="primary" variant="flat" block prepend-icon="mdi-magnify" :loading="searching">
@@ -27,7 +27,7 @@
                             </v-btn>
                         </v-col>
                     </v-row>
-                    <v-checkbox id="tcAvailableOnly" v-model="filters.availableOnly" :label="$t('rocket.thrustCurve.availableOnly')" density="compact" hide-details/>
+                    <v-checkbox id="tcAvailableOnly" v-model="filters.availableOnly" :label="$t('rocket.thrustCurve.availableOnly')" density="compact" hide-details />
                 </v-form>
 
                 <v-alert v-if="errorMessage" type="error" density="compact" closable class="my-2" @click:close="errorMessage = null">{{ errorMessage }}</v-alert>
@@ -37,23 +37,23 @@
 
                 <v-data-table id="tcMotorList" :headers="headers" :items="motors" :loading="searching || !!downloading" :items-per-page="10" density="compact"
                               :no-data-text="searched ? $t('rocket.thrustCurve.empty') : $t('rocket.thrustCurve.start')" hover
-                              @click:row="(event, { item }) => select(item)" class="motor-list">
-                    <template v-slot:item.size="{ item }">{{ item.diameter }} x {{ item.length }}</template>
-                    <template v-slot:item.totImpulseNs="{ item }">{{ round(item.totImpulseNs, 1) }}</template>
-                    <template v-slot:item.avgThrustN="{ item }">{{ round(item.avgThrustN, 1) }}</template>
-                    <template v-slot:item.burnTimeS="{ item }">{{ round(item.burnTimeS, 2) }}</template>
-                    <template v-slot:item.actions="{ item }">
+                              class="motor-list" @click:row="(event, { item }) => select(item)">
+                    <template #item.size="{ item }">{{ item.diameter }} x {{ item.length }}</template>
+                    <template #item.totImpulseNs="{ item }">{{ round(item.totImpulseNs, 1) }}</template>
+                    <template #item.avgThrustN="{ item }">{{ round(item.avgThrustN, 1) }}</template>
+                    <template #item.burnTimeS="{ item }">{{ round(item.burnTimeS, 2) }}</template>
+                    <template #item.actions="{ item }">
                         <v-btn icon="mdi-play" size="small" variant="text" color="green" :loading="downloading === item.motorId"
-                               :aria-label="$t('rocket.motorList.select')" @click.stop="select(item)"/>
+                               :aria-label="$t('rocket.motorList.select')" @click.stop="select(item)" />
                     </template>
                 </v-data-table>
-                <p class="text-caption text-medium-emphasis mt-2" id="tcAttribution">
+                <p id="tcAttribution" class="text-caption text-medium-emphasis mt-2">
                     {{ $t('rocket.thrustCurve.attribution') }}
                     <a :href="THRUSTCURVE_URL" target="_blank" rel="noopener noreferrer">thrustcurve.org</a>
                 </p>
             </v-card-text>
             <v-card-actions>
-                <v-spacer/>
+                <v-spacer />
                 <v-btn @click="opened = false">{{ $t('common.close') }}</v-btn>
             </v-card-actions>
         </v-card>

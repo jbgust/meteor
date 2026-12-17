@@ -1,14 +1,14 @@
-// Export et import des données du navigateur (propergols, moteurs, fusées) dans un fichier JSON.
+// Export and import of the browser data (propellants, motors, rockets) in a JSON file.
 //
-// Format « meteor-export » version 1 :
+// "meteor-export" format, version 1:
 // {
 //   format: 'meteor-export', version: 1, exportedAt,
 //   propellants: [{ id, name, description, unit, propellant }],
-//   motors: [{ id, name, description, motor }],      // motor : format moteur v3 (importValidator.mjs)
-//   rockets: [{ id, name, description, rocket }]     // rocket.motor.motorId : id d'un moteur
+//   motors: [{ id, name, description, motor }],      // motor: v3 motor format (importValidator.mjs)
+//   rockets: [{ id, name, description, rocket }]     // rocket.motor.motorId: id of a motor
 // }
-// L'import accepte aussi un moteur seul aux formats v1, v2 et v3 des anciens exports METEOR.
-// Les moteurs et propergols en unités impériales sont convertis en unités métriques à l'import.
+// The import also accepts a single motor in the v1, v2 and v3 formats of the old METEOR exports.
+// Motors and propellants in imperial units are converted to metric units on import.
 import {
     convertFromVersion1ToVersion2, convertFromVersion2ToVersion3, LAST_VERSION, validateImportVersion1,
     validateImportVersion2, validateImportVersion3
@@ -23,7 +23,7 @@ export const EXPORT_VERSION = 1
 
 const UNITS = ['SI', 'IMPERIAL']
 
-/** Erreur d'import ; « code » sert de clé de traduction (backup.errors.<code>). */
+/** Import error; "code" is the translation key (backup.errors.<code>). */
 export class ImportError extends Error {
     constructor(code, details = {}) {
         super(code)
@@ -41,7 +41,7 @@ const parseJson = (json, fallback = {}) => {
     }
 }
 
-/** Contenu du fichier de sauvegarde de toutes les données du navigateur. */
+/** Content of the backup file of all the browser data. */
 export async function buildBackup(now = new Date()) {
     const [propellants, motors, rockets] = await Promise.all([getAll(PROPELLANTS), getAll(MOTORS), getAll(ROCKETS)])
     return {
@@ -55,10 +55,10 @@ export async function buildBackup(now = new Date()) {
     }
 }
 
-/** Nom du fichier de sauvegarde, par exemple meteor-sauvegarde-2026-12-14.json. */
+/** Name of the backup file, for example meteor-sauvegarde-2026-12-14.json. */
 export const backupFileName = (now = new Date()) => `meteor-sauvegarde-${now.toISOString().slice(0, 10)}.json`
 
-/** Nombre d'éléments enregistrés dans le navigateur, par type. */
+/** Number of items saved in the browser, by type. */
 export async function countStoredItems() {
     const [propellants, motors, rockets] = await Promise.all([getAll(PROPELLANTS), getAll(MOTORS), getAll(ROCKETS)])
     return { propellants: propellants.length, motors: motors.length, rockets: rockets.length }
@@ -67,7 +67,7 @@ export async function countStoredItems() {
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const isName = value => typeof value === 'string' && value.trim().length > 0
 
-/** Ancien export d'un moteur seul (v1, v2 ou v3) → contenu au format meteor-export. */
+/** Old export of a single motor (v1, v2 or v3) → content in the meteor-export format. */
 function legacyMotorToBackup(content) {
     let config = structuredClone(content)
     let propellants = []
@@ -100,7 +100,7 @@ function legacyMotorToBackup(content) {
     }
 }
 
-/** Lit et vérifie le contenu d'un fichier à importer. */
+/** Reads and checks the content of a file to import. */
 export function parseImport(text) {
     let content
     try {
@@ -137,7 +137,7 @@ export function parseImport(text) {
         if (!isObject(item) || !isName(item.name) || !isObject(item.motor)) {
             throw new ImportError('invalidMotor', { name: item?.name })
         }
-        // le validateur complète et convertit les valeurs (« 6 » → 6) : on garde sa version du moteur
+        // the validator completes and converts the values ("6" → 6): its version of the motor is kept
         const motor = structuredClone(item.motor)
         if (!validateImportVersion3(motor)) {
             throw new ImportError('invalidMotor', { name: item.name })
@@ -153,7 +153,7 @@ export function parseImport(text) {
     return { ...content, propellants, motors, rockets }
 }
 
-/** Nom libre parmi « names » : « Horizon », sinon « Horizon (2) », « Horizon (3) »… */
+/** Free name among "names": "Horizon", otherwise "Horizon (2)", "Horizon (3)"... */
 function freeName(name, names) {
     const taken = candidate => names.has(candidate.trim().toLowerCase())
     let candidate = name.trim()
@@ -164,8 +164,8 @@ function freeName(name, names) {
 }
 
 /**
- * Prépare les enregistrements d'un type : un élément déjà présent (même id) est remplacé, un nouvel élément dont
- * le nom est déjà pris est renommé.
+ * Prepares the records of a type: an item already present (same id) is replaced, a new item whose name is
+ * already taken is renamed.
  */
 function mergeItems(existing, imported, toRecord, renamed, type) {
     const byId = new Map(existing.map(item => [item.id, item]))
@@ -189,7 +189,7 @@ function mergeItems(existing, imported, toRecord, renamed, type) {
 }
 
 /**
- * Importe le contenu d'un fichier dans le navigateur, en une seule transaction.
+ * Imports the content of a file in the browser, in a single transaction.
  * @returns {Promise<{propellants: number, motors: number, rockets: number, renamed: Array, missingPropellants: string[]}>}
  */
 export async function importBackup(text) {
@@ -207,7 +207,7 @@ export async function importBackup(text) {
         id: item.id, name: item.name, description: item.description || '', rocket: item.rocket
     }), renamed, 'rocket')
 
-    // moteurs dont le propergol personnalisé n'est ni dans le fichier ni dans le navigateur
+    // motors whose custom propellant is neither in the file nor in the browser
     const knownPropellants = new Set([...propellants, ...propellantRecords].map(item => item.id))
     const missingPropellants = content.motors
         .filter(item => isCustomPropellant(item.motor.propellantId) && !knownPropellants.has(item.motor.propellantId))

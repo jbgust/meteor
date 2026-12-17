@@ -1,4 +1,4 @@
-// Erreurs de JSRM (portage de com.github.jbgust.jsrm.application.exception et calculation.exception).
+// Errors of JSRM (port of com.github.jbgust.jsrm.application.exception and calculation.exception).
 
 export class JSRMError extends Error {
     constructor(message, options) {
@@ -37,8 +37,8 @@ export class SimulationFailedError extends JSRMError {
 }
 
 /**
- * Cherche une erreur d'un type donné dans la chaîne des causes (équivalent de
- * ExceptionUtils.getThrowableList en Java, utilisé par le back-end pour reconnaître une pression hors limites).
+ * Looks for an error of a given type in the chain of causes (equivalent of
+ * ExceptionUtils.getThrowableList in Java, used by the back-end to recognize an out of bounds pressure).
  */
 export function findCause(error, type) {
     let current = error

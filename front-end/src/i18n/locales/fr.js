@@ -390,8 +390,8 @@ export default {
         grainMass: 'Masse du bloc',
         thrust: 'Poussée',
         previous: '{name} (précédent)',
-        loading: 'Chargement du résultat...',
-        exportChart: 'Exporter le graphique'
+        exportImage: 'Télécharger le graphique (PNG)',
+        exportData: 'Télécharger les données (CSV)'
     },
     help: {
         eyebrow: 'Documentation',

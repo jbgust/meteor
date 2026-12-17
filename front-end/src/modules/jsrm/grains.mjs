@@ -1,13 +1,13 @@
-// Grains à forme et rod and tube (portage de application/motor/grain).
+// Shaped grains and rod and tube (port of application/motor/grain).
 import { InvalidMotorDesignError } from './errors.mjs'
 import { hollowCircleArea } from './functions.mjs'
 import { GrainSurface } from './motor.mjs'
 import { BurningShape, ellipse, polygon, rectangle } from './burningShape.mjs'
 import { area, integerBounds, isEmpty, polylinesLength, regionRings } from './geometry.mjs'
 
-// Tolérance d'aplatissement de ShapeUtil (grains extrudés)
+// Flattening tolerance of ShapeUtil (extruded grains)
 const EXTRUDED_FLATNESS = 0.001
-// Qualité « Low » de RotatedShapeGrain (end burner)
+// "Low" quality of RotatedShapeGrain (end burner)
 const ROTATED_QUALITY = { surfaceAreaStep: 0.001, squareFlatteningError: 0.1, squareSubdivide: 0.1, areaFlatteningError: 0.1 }
 
 function checkChamber(motor, totalLength, outerDiameter) {
@@ -19,7 +19,7 @@ function checkChamber(motor, totalLength, outerDiameter) {
     }
 }
 
-// Double.toString de Java pour les messages : 12 → « 12.0 »
+// Java Double.toString for the messages: 12 → "12.0"
 const javaDoubleToString = value => Number.isInteger(value) ? value.toFixed(1) : String(value)
 
 function check(condition, message) {
@@ -28,7 +28,7 @@ function check(condition, message) {
     }
 }
 
-/** Recherche par dichotomie de la régression qui consume toute la section (webThickness). */
+/** Binary search of the regression that burns the whole section (webThickness). */
 function searchWebThickness(burningShape) {
     const bounds = integerBounds(burningShape.getShape(0))
     let max = Math.max(bounds.width, bounds.height)
@@ -46,12 +46,12 @@ function searchWebThickness(burningShape) {
 }
 
 /**
- * Grain extrudé : une section constante sur la longueur du segment (ExtrudedGrain et ExtrudedShapeGrain).
+ * Extruded grain: a constant section along the length of the segment (ExtrudedGrain and ExtrudedShapeGrain).
  * @param {Object} options
- * @param {function(BurningShape): void} options.buildShape construit la section
- * @param {number} options.length longueur d'un segment
+ * @param {function(BurningShape): void} options.buildShape builds the section
+ * @param {number} options.length length of a segment
  * @param {number} options.numberOfSegment
- * @param {number} options.endSurface GrainSurface des deux extrémités
+ * @param {number} options.endSurface GrainSurface of both ends
  */
 function createExtrudedShapeGrain({ type, buildShape, length, numberOfSegment, endSurface, checkConfiguration }) {
     const xsection = new BurningShape(EXTRUDED_FLATNESS)
@@ -83,7 +83,7 @@ function createExtrudedShapeGrain({ type, buildShape, length, numberOfSegment, e
         if (regression > webThickness() || rLen < 0) {
             return 0
         }
-        // le contour qui brûle : bande entre la section et la section régressée de 0,001 mm
+        // the burning contour: band between the section and the section regressed by 0.001 mm
         return xsection.measureBurningFront(regression, 0.001, polylinesLength) * rLen
     }
     const getCachedArea = regression => {
@@ -247,7 +247,7 @@ export function createMoonBurnerGrain({ outerDiameter, coreDiameter, coreOffset,
     })
 }
 
-/** Aire d'une région après la transformation x → x² (RotatedShapeGrain.square), pour le volume de révolution. */
+/** Area of a region after the x → x² transformation (RotatedShapeGrain.square), for the volume of revolution. */
 function squaredArea(region) {
     let sum = 0
     for (const ring of regionRings(region)) {
@@ -274,7 +274,7 @@ function squaredArea(region) {
     return Math.abs(sum / 2.0)
 }
 
-/** Surface de révolution autour de l'axe y de tracés (RotatedShapeGrain.yRotatedSurfaceArea). */
+/** Surface of revolution of paths around the y axis (RotatedShapeGrain.yRotatedSurfaceArea). */
 function yRotatedSurfaceArea(polylines) {
     let total = 0
     for (const ring of polylines) {
@@ -301,8 +301,8 @@ function yRotatedSurfaceArea(polylines) {
 }
 
 /**
- * Grain qui brûle par une extrémité (EndBurnerGrain, grain de révolution) : la section est dans le plan
- * (rayon, axe), avec un éventuel trou central (« punt ») à l'extrémité qui brûle.
+ * Grain burning from one end (EndBurnerGrain, grain of revolution): the section is in the (radius, axis) plane,
+ * with an optional central hole ("punt") at the burning end.
  */
 export function createEndBurnerGrain({ length, outerDiameter, holeDiameter, holeDepth }) {
     const shape = new BurningShape(ROTATED_QUALITY.areaFlatteningError)
@@ -356,7 +356,7 @@ export function createEndBurnerGrain({ length, outerDiameter, holeDiameter, hole
     })
 }
 
-/** Grain « rod and tube » : un barreau central dans un tube (RodAndTubeGrain), formules analytiques. */
+/** "Rod and tube" grain: a central rod in a tube (RodAndTubeGrain), analytical formulas. */
 export function createRodAndTubeGrain({ rodDiameter, tubeOuterDiameter, tubeInnerDiameter, numberOfSegment, length, endSurface }) {
     const webThickness = () => Math.max(rodDiameter / 2, (tubeOuterDiameter - tubeInnerDiameter) / 2)
     const regressionAt = burnProgression => webThickness() * burnProgression

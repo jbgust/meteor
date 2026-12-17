@@ -392,8 +392,8 @@ export default {
         grainMass: 'Grain mass',
         thrust: 'Thrust',
         previous: 'Previous {name}',
-        loading: 'Loading result...',
-        exportChart: 'Export chart'
+        exportImage: 'Download the chart (PNG)',
+        exportData: 'Download the data (CSV)'
     },
     help: {
         eyebrow: 'Documentation',

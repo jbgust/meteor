@@ -1,9 +1,9 @@
-// Portage JavaScript de Java-Solid-Rocket-Motor (JSRM 4.0, com.github.jbgust:Java-Solid-Rocket-Motor),
-// pour calculer les moteurs dans le navigateur, sans back-end.
+// JavaScript port of Java-Solid-Rocket-Motor (JSRM 4.0, com.github.jbgust:Java-Solid-Rocket-Motor),
+// to compute the motors in the browser, without back-end.
 //
-// Les grains à forme (étoile, finocyl, C-slot, moon burner, end burner) utilisent java.awt.geom.Area en Java ;
-// ici, la géométrie est reproduite avec Clipper2 (clipper2-js, voir geometry.mjs) : leurs résultats sont très proches
-// de ceux de Java sans être identiques au bit près.
+// The shaped grains (star, finocyl, C-slot, moon burner, end burner) use java.awt.geom.Area in Java;
+// here, the geometry is reproduced with Clipper2 (clipper2-js, see geometry.mjs): their results are very close
+// to the Java ones without being bit for bit identical.
 export { createConfig } from './config.mjs'
 export { createCombustionChamber, createHollowCylinderGrain, createSolidRocketMotor, GrainSurface } from './motor.mjs'
 export {

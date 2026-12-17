@@ -3,7 +3,8 @@
         <help-section id="start" :title="$t('help.sections.start')" icon="mdi-flag-checkered">
             <p>{{ $t('help.start.intro') }}</p>
             <ol>
-                <li v-for="step in ['propellant', 'chamber', 'grain', 'compute', 'results', 'save']" :key="step" v-html="$t(`help.start.steps.${step}`)"></li>
+                <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                <li v-for="step in ['propellant', 'chamber', 'grain', 'compute', 'results', 'save']" :key="step" v-html="$t(`help.start.steps.${step}`)" />
             </ol>
             <p class="help-note"><v-icon size="18" color="primary">mdi-rocket-outline</v-icon><span>{{ $t('help.start.rocket') }}</span></p>
         </help-section>
@@ -20,22 +21,22 @@
 
         <help-section id="grains" :title="$t('help.sections.grains')" icon="mdi-star-four-points-outline">
             <p>{{ $t('help.grains.intro') }}</p>
-            <img :src="images.motor" class="help-image" :alt="$t('help.grains.motorAlt')"/>
+            <img :src="images.motor" class="help-image" :alt="$t('help.grains.motorAlt')">
             <p>{{ $t('help.grains.preview') }}</p>
             <h3>{{ $t('help.grains.surfacesTitle') }}</h3>
             <p>{{ $t('help.grains.surfaces') }}</p>
             <div class="surface-grid">
                 <figure v-for="surface in surfaces" :key="surface.key">
-                    <img :src="surface.image" :alt="$t(`help.grains.${surface.key}`)"/>
+                    <img :src="surface.image" :alt="$t(`help.grains.${surface.key}`)">
                     <figcaption>{{ $t(`help.grains.${surface.key}`) }}</figcaption>
                 </figure>
             </div>
         </help-section>
 
         <div class="grain-grid">
-            <help-section v-for="grain in grains" :key="grain.id" :id="grain.id" :title="$t(`grain.types.${grain.type}`)" sub>
+            <help-section v-for="grain in grains" :id="grain.id" :key="grain.id" :title="$t(`grain.types.${grain.type}`)" sub>
                 <p>{{ $t(`help.grainTexts.${grain.id}`) }}</p>
-                <img v-for="(image, index) in grain.images" :key="index" :src="image" class="help-image" :alt="$t(`grain.types.${grain.type}`)"/>
+                <img v-for="(image, index) in grain.images" :key="index" :src="image" class="help-image" :alt="$t(`grain.types.${grain.type}`)">
             </help-section>
         </div>
 
@@ -89,7 +90,8 @@
         </help-section>
 
         <help-section id="rasp" :title="$t('help.sections.rasp')" icon="mdi-export">
-            <p v-html="$t('help.rasp.intro')"></p>
+            <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+            <p v-html="$t('help.rasp.intro')" />
             <p>{{ $t('help.rasp.fields') }}</p>
             <p>{{ $t('help.rasp.import') }}</p>
             <p>{{ $t('help.rasp.format') }} <a href="http://www.thrustcurve.org/raspformat.shtml" target="_blank">thrustcurve.org</a></p>

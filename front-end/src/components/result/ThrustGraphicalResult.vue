@@ -1,219 +1,189 @@
 <template>
-  <div class="thrust-graphic" id="thrust-chart" ref="motorParameters">
-  </div>
+    <div id="thrust-chart" ref="motorParameters" class="thrust-graphic" />
 </template>
 
 <script>
-import * as am4core from '@amcharts/amcharts4/core'
-import * as am4charts from '@amcharts/amcharts4/charts'
-import { mapGetters } from 'vuex'
+import { mapState } from 'pinia'
+import { useComputationStore } from '@/stores/computation.js'
 import { mergeCharetResults } from '@/modules/computationUtils.mjs'
-import am4langFr from '@amcharts/amcharts4/lang/fr_FR'
-import am4langIt from '@amcharts/amcharts4/lang/it_IT'
-import am4langEs from '@amcharts/amcharts4/lang/es_ES'
+import { axisTooltip, CHART_COLORS, chartToolbox, createChart, disposeChart, formatNumber, toCsv } from '@/modules/charts.mjs'
 
-// amCharts texts (export menu...) in the language of the application, English is built in
-const CHART_LOCALES = { fr: am4langFr, it: am4langIt, es: am4langEs }
-
-// English names of the series: they keep the localStorage keys of the hidden series whatever the language
-const SERIE_STORAGE_NAMES = {
-    kn: 'KN',
-    pressure: 'Chamber pressure',
-    massFlowRate: 'Mass flow rate',
-    grainMass: 'Grain mass',
-    thrust: 'Thrust'
-}
+// Curves of the motor computation, in the order of the legend. Each curve has its own value axis: thrust on the
+// left, the others on the right. storageName is the English name of the curve: it keeps the localStorage keys of
+// the hidden curves whatever the language.
+const CURVES = [
+    { field: 'kn', nameKey: 'kn', storageName: 'KN', unit: () => '' },
+    { field: 'p', nameKey: 'pressure', storageName: 'Chamber pressure', unit: units => units.resultPressureUnit },
+    { field: 'm', nameKey: 'massFlowRate', storageName: 'Mass flow rate', unit: units => units.massFluxUnit },
+    { field: 'grainMass', nameKey: 'grainMass', storageName: 'Grain mass', unit: units => units.grainMassUnit },
+    { field: 'y', nameKey: 'thrust', storageName: 'Thrust', unit: () => 'N', left: true }
+]
+// space taken by each value axis on the right of the chart
+const RIGHT_AXIS_WIDTH = 60
 
 export default {
-    name: 'thrust-graphical-result',
-    data() {
-        return {
-            pressureSerie: null,
-            massFluxSerie: null,
-            grainMass: null,
-            chartLoader: null,
-            filePrefix: 'METEOR'
-        }
-    },
+    name: 'ThrustGraphicalResult',
     props: {
-        units: Object
-    },
-    created() {
-        // this.chart is not reactive on purpose: amCharts objects must not be proxied by Vue
-        this.chart = am4core.create(this.$refs.motorParameters, am4charts.XYChart)
-        this.buildChart(this.chart, this.createChartLoader(this.chart))
-    },
-    beforeUnmount() {
-        this.chart?.dispose()
-    },
-    methods: {
-        buildChart(chart, chartLoader) {
-            if (CHART_LOCALES[this.$i18n.locale]) {
-                chart.language.locale = CHART_LOCALES[this.$i18n.locale]
-            }
-            chart.paddingRight = 20
-            chart.numberFormatter.numberFormat = '.##'
-            chart.exporting.menu = new am4core.ExportMenu()
-            chart.exporting.menu.items[0].label = this.$t('chart.exportChart')
-            chart.exporting.menu.items[0].icon = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiA/PjxzdmcgaGVpZ2h0PSIxNnB4IiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2cHgiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6c2tldGNoPSJodHRwOi8vd3d3LmJvaGVtaWFuY29kaW5nLmNvbS9za2V0Y2gvbnMiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj48dGl0bGUvPjxkZWZzLz48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGlkPSJJY29ucyB3aXRoIG51bWJlcnMiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIj48ZyBmaWxsPSIjMDAwMDAwIiBpZD0iR3JvdXAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC03MjAuMDAwMDAwLCAtNDMyLjAwMDAwMCkiPjxwYXRoIGQ9Ik03MjEsNDQ2IEw3MzMsNDQ2IEw3MzMsNDQzIEw3MzUsNDQzIEw3MzUsNDQ2IEw3MzUsNDQ4IEw3MjEsNDQ4IFogTTcyMSw0NDMgTDcyMyw0NDMgTDcyMyw0NDYgTDcyMSw0NDYgWiBNNzI2LDQzMyBMNzMwLDQzMyBMNzMwLDQ0MCBMNzMyLDQ0MCBMNzI4LDQ0NSBMNzI0LDQ0MCBMNzI2LDQ0MCBaIE03MjYsNDMzIiBpZD0iUmVjdGFuZ2xlIDIxNyIvPjwvZz48L2c+PC9zdmc+'
-            chart.exporting.menu.items[0].menu[2].hidden = true // menu print
-            chart.exporting.menu.items[0].menu[0].menu[3].hidden = true // menu PDF
-            chart.exporting.menu.items[0].menu[1].menu[2].hidden = true // menu XLSX
-
-            // Create axes
-            var categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis())
-            categoryAxis.dataFields.category = 'x'
-            categoryAxis.title.text = this.$t('chart.burnTime')
-            categoryAxis.baseValue = 0
-
-            chart.colors.step = 2
-
-            this.createAxisAndSeries(chart, 'kn', 'kn', true, 'triangle')
-            this.pressureSerie = this.createAxisAndSeries(chart, 'p', 'pressure', true, 'rectangle', this.units.resultPressureUnit)
-            this.massFluxSerie = this.createAxisAndSeries(chart, 'm', 'massFlowRate', true, 'sqare', this.units.massFluxUnit)
-            this.grainMass = this.createAxisAndSeries(chart, 'grainMass', 'grainMass', true, 'sqare', this.units.grainMassUnit)
-            this.createAxisAndSeries(chart, 'y', 'thrust', false, 'circle', 'N')
-
-            chart.cursor = new am4charts.XYCursor()
-
-            categoryAxis.adapter.add('getTooltipText', (text) => {
-                return Number.parseFloat(text).toFixed(2)
-            })
-
-            chart.preloader.disabled = true
-            chart.events.on('validated', function() {
-                if (chartLoader) {
-                    chartLoader.hide()
-                }
-            }, this)
-            chart.events.on('beforedatavalidated', function() {
-                if (chartLoader) {
-                    chartLoader.show()
-                }
-            }, this)
-
-            chart.legend = new am4charts.Legend()
-        },
-        addDataInChart() {
-            // a new chart replaces the previous one (new computation, comparison or language)
-            this.chart?.dispose()
-            let chart = am4core.create(this.$refs.motorParameters, am4charts.XYChart)
-            this.chart = chart
-            let chartLoader = this.createChartLoader(chart)
-            this.buildChart(chart, chartLoader)
-            chart.exporting.filePrefix = this.filePrefix
-            if (this.compareWithPrevious && !!this.previousComputation) {
-                chart.data = mergeCharetResults(this.currentComputation.motorParameters, this.previousComputation.motorParameters)
-            } else {
-                chart.data = this.currentComputation.motorParameters
-            }
-        },
-        // nameKey: key of the serie name in the chart messages
-        createAxisAndSeries(chart, field, nameKey, opposite, bullet, unit = '') {
-            const name = this.$t(`chart.${nameKey}`)
-            // see https://www.amcharts.com/demos/multiple-value-axes/
-            let valueAxis = chart.yAxes.push(new am4charts.ValueAxis())
-
-            let series = chart.series.push(new am4charts.LineSeries())
-            series.dataFields.valueY = field
-            series.dataFields.categoryX = 'x'
-            series.strokeWidth = 2
-            series.yAxis = valueAxis
-            series.name = name
-            series.dummyData = { storageName: SERIE_STORAGE_NAMES[nameKey] }
-            series.hidden = this.isSerieHidden(series)
-            series.tooltipText = `{name}: [bold]{valueY}[/] ${unit}`
-            this.addEventHideShowSerie(series)
-
-            if (this.compareWithPrevious && !!this.previousComputation) {
-                let series2 = chart.series.push(new am4charts.LineSeries())
-                series2.dataFields.valueY = field + 'Previous'
-                series2.dataFields.categoryX = 'x'
-                series2.strokeWidth = 2
-                series2.yAxis = valueAxis
-                series2.strokeDasharray = '8,4'
-                series2.stroke = series.stroke
-                series2.name = this.$t('chart.previous', { name })
-                series2.dummyData = { storageName: 'Previous ' + SERIE_STORAGE_NAMES[nameKey] }
-                series2.hidden = this.isSerieHidden(series2)
-                series2.tooltipText = `{name}: [bold]{valueY}[/] ${unit}`
-                series2.tooltip.getFillFromObject = false
-                series2.tooltip.background.fill = series.stroke
-                // color of tooltip text
-                // series2.tooltip.label.fill = am4core.color('#000')
-                this.addEventHideShowSerie(series2)
-            }
-
-            valueAxis.renderer.line.strokeOpacity = 1
-            valueAxis.renderer.line.strokeWidth = 2
-            valueAxis.renderer.line.stroke = series.stroke
-            valueAxis.renderer.labels.template.fill = series.stroke
-            valueAxis.renderer.opposite = opposite
-            valueAxis.renderer.grid.template.disabled = true
-
-            return series
-        },
-        createChartLoader(chart) {
-            let chartLoader = chart.tooltipContainer.createChild(am4core.Container)
-            chartLoader.background.fill = am4core.color('#fff')
-            chartLoader.background.fillOpacity = 0.8
-            chartLoader.width = am4core.percent(100)
-            chartLoader.height = am4core.percent(100)
-
-            let indicatorLabel = chartLoader.createChild(am4core.Label)
-            indicatorLabel.text = this.$t('chart.loading')
-            indicatorLabel.align = 'center'
-            indicatorLabel.valign = 'middle'
-            indicatorLabel.fontSize = 20
-            return chartLoader;
-        },
-        getHiddenSeriePropertyKey(series) {
-            const compare = this.compareWithPrevious ? 'cpm_' : ''
-            return ('series_' + compare + series.dummyData.storageName + '-hidden').replaceAll(' ', '_')
-        },
-        isSerieHidden(series) {
-            const keyHiddenChart = localStorage.getItem(this.getHiddenSeriePropertyKey(series))
-            if (this.compareWithPrevious) {
-                const hiddenByDefault = !series.dummyData.storageName.includes('Thrust') && !!this.previousComputation
-                return keyHiddenChart != null ? keyHiddenChart === 'true' : hiddenByDefault
-            } else {
-                return keyHiddenChart === 'true'
-            }
-        },
-        addEventHideShowSerie(series) {
-            const keyHiddenChart = this.getHiddenSeriePropertyKey(series)
-            series.events.on('hidden', () => localStorage.setItem(keyHiddenChart, true), this)
-            series.events.on('shown', () => localStorage.setItem(keyHiddenChart, false), this)
-        }
+        units: { type: Object, required: true }
     },
     computed: {
-        ...mapGetters('computation', ['currentComputation', 'previousComputation', 'compareWithPrevious'])
+        ...mapState(useComputationStore, ['currentComputation', 'previousComputation', 'compareWithPrevious'])
     },
     watch: {
-        // rebuild the chart to translate axis, series and menu
+        // rebuild the chart to translate axes, series and toolbox
         '$i18n.locale'() {
-            if (this.currentComputation) {
-                this.addDataInChart()
-            }
+            this.render()
         },
         compareWithPrevious() {
-            this.addDataInChart()
+            this.render()
         },
         currentComputation() {
-            this.addDataInChart()
+            this.render()
         },
-        units(newValue) {
-            this.pressureSerie.tooltipText = `{name}: [bold]{valueY}[/] ${newValue.resultPressureUnit}`
-            this.massFluxSerie.tooltipText = `{name}: [bold]{valueY}[/] ${newValue.massFluxUnit}`
-            this.grainMass.tooltipText = `{name}: [bold]{valueY}[/] ${newValue.grainMassUnit}`
+        units() {
+            this.render()
+        }
+    },
+    mounted() {
+        this.render()
+    },
+    beforeUnmount() {
+        disposeChart(this.chart)
+        this.chart = null
+    },
+    methods: {
+        // a new chart replaces the previous one (new computation, comparison, units or language)
+        render() {
+            // this.chart is not reactive on purpose: ECharts objects must not be proxied by Vue
+            disposeChart(this.chart)
+            this.chart = createChart(this.$refs.motorParameters, this.$i18n.locale)
+            this.chart.on('legendselectchanged', event => this.onLegendChange(event.selected))
+            if (!this.currentComputation) {
+                return
+            }
+            const series = this.buildSeries()
+            this.series = series
+            const selected = Object.fromEntries(series.map(item => [item.name, !this.isSerieHidden(item.storageName)]))
+            this.chart.setOption({
+                color: CHART_COLORS,
+                animation: false,
+                legend: { bottom: 0, type: 'scroll', selected },
+                toolbox: chartToolbox({ t: (...args) => this.$t(...args), fileName: 'METEOR', csv: () => this.toCsv() }),
+                tooltip: axisTooltip({ units: series.map(item => item.unit) }),
+                xAxis: {
+                    type: 'value',
+                    name: this.$t('chart.burnTime'),
+                    nameLocation: 'middle',
+                    nameGap: 30,
+                    min: 'dataMin',
+                    max: 'dataMax',
+                    axisLabel: { formatter: value => formatNumber(value) }
+                },
+                ...this.axesLayout(selected),
+                series: series.map(item => ({
+                    type: 'line',
+                    name: item.name,
+                    yAxisIndex: item.axisIndex,
+                    showSymbol: false,
+                    connectNulls: true,
+                    color: item.color,
+                    lineStyle: { width: 2, type: item.previous ? [8, 4] : 'solid' },
+                    data: item.data
+                }))
+            })
+        },
+        rows() {
+            if (this.compareWithPrevious && this.previousComputation) {
+                return mergeCharetResults(this.currentComputation.motorParameters, this.previousComputation.motorParameters)
+            }
+            return this.currentComputation.motorParameters
+        },
+        // one series per curve, followed by the same curve of the previous computation when they are compared
+        buildSeries() {
+            const rows = this.rows()
+            const comparing = this.compareWithPrevious && !!this.previousComputation
+            const series = []
+            CURVES.forEach((curve, axisIndex) => {
+                const name = this.$t(`chart.${curve.nameKey}`)
+                const color = CHART_COLORS[axisIndex]
+                const unit = curve.unit(this.units)
+                const points = field => rows.filter(row => row[field] !== undefined && row[field] !== null).map(row => [row.x, row[field]])
+                series.push({ name, field: curve.field, storageName: curve.storageName, axisIndex, color, unit, data: points(curve.field) })
+                if (comparing) {
+                    const field = curve.field + 'Previous'
+                    series.push({
+                        name: this.$t('chart.previous', { name }),
+                        field,
+                        storageName: 'Previous ' + curve.storageName,
+                        axisIndex,
+                        color,
+                        unit,
+                        previous: true,
+                        data: points(field)
+                    })
+                }
+            })
+            return series
+        },
+        // value axes of the curves: the axis of a hidden curve is hidden and the visible right axes are packed
+        axesLayout(selected) {
+            const visible = CURVES.map((curve, axisIndex) => this.series
+                .some(item => item.axisIndex === axisIndex && selected[item.name] !== false))
+            let rightOffset = 0
+            const yAxis = CURVES.map((curve, axisIndex) => {
+                const axis = {
+                    type: 'value',
+                    show: visible[axisIndex],
+                    position: curve.left ? 'left' : 'right',
+                    offset: 0,
+                    splitLine: { show: !!curve.left },
+                    axisLine: { show: true, lineStyle: { color: CHART_COLORS[axisIndex], width: 2 } },
+                    axisLabel: { color: CHART_COLORS[axisIndex], formatter: value => formatNumber(value) }
+                }
+                if (!curve.left && visible[axisIndex]) {
+                    axis.offset = rightOffset
+                    rightOffset += RIGHT_AXIS_WIDTH
+                }
+                return axis
+            })
+            return { yAxis, grid: { left: 70, right: Math.max(20, rightOffset), top: 50, bottom: 80 } }
+        },
+        onLegendChange(selected) {
+            for (const item of this.series || []) {
+                localStorage.setItem(this.getHiddenSeriePropertyKey(item.storageName), String(selected[item.name] === false))
+            }
+            this.chart.setOption(this.axesLayout(selected))
+        },
+        getHiddenSeriePropertyKey(storageName) {
+            const compare = this.compareWithPrevious ? 'cpm_' : ''
+            return ('series_' + compare + storageName + '-hidden').replaceAll(' ', '_')
+        },
+        isSerieHidden(storageName) {
+            const keyHiddenChart = localStorage.getItem(this.getHiddenSeriePropertyKey(storageName))
+            if (this.compareWithPrevious) {
+                const hiddenByDefault = !storageName.includes('Thrust') && !!this.previousComputation
+                return keyHiddenChart != null ? keyHiddenChart === 'true' : hiddenByDefault
+            }
+            return keyHiddenChart === 'true'
+        },
+        toCsv() {
+            const columns = [
+                { title: this.$t('chart.burnTime'), value: row => row.x },
+                ...this.series.map(item => ({
+                    title: item.unit ? `${item.name} (${item.unit})` : item.name,
+                    value: row => row[item.field]
+                }))
+            ]
+            return toCsv(columns, this.rows())
         }
     }
 }
 </script>
 
 <style>
-  .thrust-graphic {
+.thrust-graphic {
     width: 100%;
     min-height: 600px;
-  }
+    height: 600px;
+}
 </style>

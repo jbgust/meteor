@@ -1,4 +1,4 @@
-// Les appels du back-end servis depuis le navigateur (stockage et calculs), avec les mêmes réponses.
+// The back-end calls served from the browser (storage and computations), with the same responses.
 import 'fake-indexeddb/auto'
 import axios from 'axios'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

@@ -5,7 +5,7 @@
             {{ title }}
         </h2>
         <div class="help-section__body">
-            <slot/>
+            <slot />
         </div>
     </section>
 </template>

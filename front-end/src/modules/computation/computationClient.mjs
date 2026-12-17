@@ -1,4 +1,4 @@
-// Lance les calculs dans un Web Worker, ou directement quand le navigateur (ou l'environnement de test) n'en a pas.
+// Runs the computations in a Web Worker, or directly when the browser (or the test environment) has none.
 let worker = null
 let nextId = 0
 const pending = new Map()
@@ -31,7 +31,7 @@ function getWorker() {
 }
 
 /**
- * @param {string} kind voir computationHandlers.mjs
+ * @param {string} kind see computationHandlers.mjs
  * @param {Object} payload
  * @return {Promise<{status: number, data: *}>}
  */

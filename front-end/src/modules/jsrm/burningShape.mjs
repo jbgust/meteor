@@ -1,7 +1,7 @@
-// Section d'un grain qui régresse en brûlant (portage de application/motor/grain/core/BurningShape).
+// Section of a grain that regresses while burning (port of application/motor/grain/core/BurningShape).
 //
-// Une section est faite de formes ajoutées (le grain) et retranchées (les canaux). Les formes non inhibées
-// régressent : un canal grossit de « regression » mm dans toutes les directions (somme de Minkowski avec un disque).
+// A section is made of added shapes (the grain) and subtracted shapes (the channels). Non-inhibited shapes
+// regress: a channel grows by "regression" mm in all directions (Minkowski sum with a disk).
 import {
     boundaryInside, combine, difference, ellipsePath, flattenPath, polygonPath, rectPath, regionFromPath, regionFromRings, regionRings,
     rotatePath, roundRectPath, union
@@ -11,7 +11,7 @@ export const ellipse = (x, y, w, h) => ({ kind: 'ellipse', x, y, w, h })
 export const rectangle = (x, y, w, h) => ({ kind: 'rectangle', x, y, w, h })
 export const polygon = points => ({ kind: 'polygon', points })
 
-/** Forme quelconque qui régresse par somme de Minkowski (RegressableShape). */
+/** Any shape that regresses by Minkowski sum (RegressableShape). */
 class RegressableShape {
     constructor(path, flatness) {
         this.flatness = flatness
@@ -23,12 +23,12 @@ class RegressableShape {
             return this.region
         }
         const er = Math.abs(regression)
-        // Cercle de Bézier aplati (comme Java) centré sur l'origine, avec l'angle de chaque point
+        // Flattened Bézier circle (like Java) centered on the origin, with the angle of each point
         const circle = flattenPath(ellipsePath(-er, -er, 2 * er, 2 * er), this.flatness)[0]
             .map(([x, y]) => [x, y, Math.atan2(y, x)])
         const pieces = []
-        // java.awt.geom.Area parcourt les contours extérieurs dans le sens horaire et les trous dans le sens
-        // trigonométrique, à l'inverse de Clipper2 : les normales (-dy, dx) pointent alors hors de la forme
+        // java.awt.geom.Area walks the outer contours clockwise and the holes counterclockwise, the opposite of
+        // Clipper2: the normals (-dy, dx) then point out of the shape
         for (const ring of regionRings(this.region)) {
             const points = ring.slice(0, -1).reverse()
             const offsets = points.map((point, i) => {
@@ -46,8 +46,8 @@ class RegressableShape {
                     const [ddx, ddy] = offset
                     pieces.push([[lx, ly], [lx + ddx, ly + ddy], [x + ddx, y + ddy], [x, y]])
                 }
-                // Le cercle placé à chaque sommet ne déborde des bandes des deux arêtes voisines que dans le
-                // secteur compris entre leurs deux normales : seul ce secteur est ajouté.
+                // The circle placed at each vertex only goes beyond the bands of the two neighbor edges in the
+                // sector between their two normals: only this sector is added.
                 const next = offsets[(i + 1) % points.length]
                 if (offset && next) {
                     pieces.push(vertexSector(x, y, offset, next, circle))
@@ -69,7 +69,7 @@ const normalizeAngle = angle => {
     return normalized
 }
 
-/** Secteur du cercle « circle » (centré sur l'origine) en (x, y), entre les directions « from » et « to ». */
+/** Sector of the circle "circle" (centered on the origin) in (x, y), between the directions "from" and "to". */
 function vertexSector(x, y, from, to, circle) {
     const start = Math.atan2(from[1], from[0])
     const sweep = normalizeAngle(Math.atan2(to[1], to[0]) - start)
@@ -77,7 +77,7 @@ function vertexSector(x, y, from, to, circle) {
         return null
     }
     if (Math.abs(sweep) > Math.PI - 1e-9) {
-        // Pointe : demi-tour sur l'arête, on garde le cercle entier
+        // Spike: U-turn on the edge, the whole circle is kept
         return circle.map(([cx, cy]) => [x + cx, y + cy])
     }
     const arc = []
@@ -92,7 +92,7 @@ function vertexSector(x, y, from, to, circle) {
 }
 
 export class BurningShape {
-    /** @param {number} flatness tolérance d'aplatissement des courbes, en mm */
+    /** @param {number} flatness flattening tolerance of the curves, in mm */
     constructor(flatness) {
         this.flatness = flatness
         this.plus = []
@@ -108,7 +108,7 @@ export class BurningShape {
         this.plus.push({ shape })
     }
 
-    /** @param {number} [rotation] rotation (radians) autour de l'origine, appliquée après la régression */
+    /** @param {number} [rotation] rotation (radians) around the origin, applied after the regression */
     subtract(shape, rotation) {
         this.minus.push({ shape, rotation })
     }
@@ -117,7 +117,7 @@ export class BurningShape {
         this.inhibited.add(shape)
     }
 
-    /** Formes ajoutées et retranchées après une régression donnée (les deux derniers résultats sont gardés). */
+    /** Added and subtracted shapes after a given regression (the last two results are kept). */
     getParts(regression) {
         const cached = this.partsCache.find(entry => entry.regression === regression)
         if (cached) {
@@ -126,8 +126,8 @@ export class BurningShape {
         const toRegion = (entry, plus) => this.inhibited.has(entry.shape)
             ? this.inhibitedRegion(entry)
             : this.regress(entry.shape, regression, plus, entry.rotation)
-        // les canaux sont normalisés par une union : clipper2-js se trompe parfois quand une soustraction porte
-        // sur des contours bruts qui partagent exactement des arêtes (étoile et ses décalages)
+        // the channels are normalized by a union: clipper2-js is sometimes wrong when a subtraction applies
+        // to raw contours that share exactly the same edges (star and its offsets)
         const normalize = region => region.length > 1 ? union(region) : region
         const parts = {
             regression,
@@ -138,7 +138,7 @@ export class BurningShape {
         return parts
     }
 
-    /** Section après une régression donnée (mm). */
+    /** Section after a given regression (mm). */
     getShape(regression) {
         if (regression !== this.lastRegression) {
             const { added, removed } = this.getParts(regression)
@@ -149,28 +149,28 @@ export class BurningShape {
     }
 
     /**
-     * Front de combustion à une régression donnée, mesuré par « measure » (longueur, surface de révolution…).
+     * Burning front at a given regression, measured by "measure" (length, surface of revolution...).
      *
-     * JSRM mesure la bande getShape(regression) − getShape(regression + step) et en divise la mesure par deux :
-     * c'est, à l'ordre près de « step », le contour des canaux à l'intérieur du grain. Quand les formes ajoutées
-     * sont inhibées (tous les grains JSRM), on mesure directement ce contour, en tracés ouverts : c'est plus
-     * rapide, et on évite les fausses bandes dues aux arrondis le long de la paroi inhibée.
+     * JSRM measures the band getShape(regression) − getShape(regression + step) and divides its measure by two:
+     * up to the order of "step", it is the contour of the channels inside the grain. When the added shapes are
+     * inhibited (all the JSRM grains), this contour is measured directly, as open paths: it is faster, and it
+     * avoids the false bands due to rounding along the inhibited wall.
      *
-     * @param {function(number[][][], boolean): number} measure mesure de tracés (le booléen indique s'ils sont fermés)
+     * @param {function(number[][][], boolean): number} measure measure of paths (the boolean tells whether they are closed)
      */
     measureBurningFront(regression, step, measure) {
         if (!this.plus.every(({ shape }) => this.inhibited.has(shape))) {
             const sliver = difference(this.getShape(regression), this.getShape(regression + step))
             return measure(regionRings(sliver), true) / 2
         }
-        // Au départ, les canaux touchent souvent les parois du grain (face d'un end burner, fente d'un C-slot) :
-        // le front est alors mesuré au milieu de la bande, où il ne se confond plus avec elles. Ensuite, on le
-        // mesure à « regression » même, pour réutiliser les parties déjà calculées pour la section.
+        // At the start, the channels often touch the walls of the grain (face of an end burner, slot of a C-slot):
+        // the front is then measured in the middle of the band, where it no longer merges with them. Afterwards, it
+        // is measured at "regression" itself, to reuse the parts already computed for the section.
         const { added, removed } = this.getParts(regression === 0 ? step / 2 : regression)
         return measure(boundaryInside(removed, added), false)
     }
 
-    /** Les formes inhibées ne changent pas : leur région est calculée une seule fois. */
+    /** Inhibited shapes don't change: their region is computed only once. */
     inhibitedRegion(entry) {
         if (!entry.region) {
             entry.region = this.toRegion(this.pathOf(entry.shape), entry.rotation)

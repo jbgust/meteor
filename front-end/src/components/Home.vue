@@ -1,8 +1,8 @@
 <template>
     <div class="home">
         <section class="hero">
-            <div class="hero-stars" aria-hidden="true"></div>
-            <div class="hero-meteor" aria-hidden="true"></div>
+            <div class="hero-stars" aria-hidden="true" />
+            <div class="hero-meteor" aria-hidden="true" />
             <div class="hero-inner">
                 <div class="hero-text">
                     <div class="hero-chip">
@@ -10,11 +10,11 @@
                         {{ $t('home.chip') }}
                     </div>
                     <i18n-t scope="global" keypath="home.title" tag="h1">
-                        <template v-slot:highlight><span class="hero-highlight">{{ $t('home.titleHighlight') }}</span></template>
+                        <template #highlight><span class="hero-highlight">{{ $t('home.titleHighlight') }}</span></template>
                     </i18n-t>
                     <p class="hero-subtitle">{{ $t('home.subtitle') }}</p>
                     <div class="hero-actions">
-                        <v-btn :to="'/motorDesign'" id="btnTryIt" color="accent" variant="flat" size="large" append-icon="mdi-arrow-right">
+                        <v-btn id="btnTryIt" :to="'/motorDesign'" color="accent" variant="flat" size="large" append-icon="mdi-arrow-right">
                             {{ $t('home.tryIt') }}
                         </v-btn>
                         <v-btn :to="'/demo'" variant="outlined" size="large" class="hero-btn-ghost" prepend-icon="mdi-play">
@@ -23,8 +23,8 @@
                     </div>
                 </div>
                 <div class="hero-visual" aria-hidden="true">
-                    <div class="hero-visual-glow"></div>
-                    <hero-grain class="hero-grain-svg"/>
+                    <div class="hero-visual-glow" />
+                    <hero-grain class="hero-grain-svg" />
                     <div class="hero-visual-caption">{{ $t('home.grainCaption') }}</div>
                 </div>
             </div>
@@ -44,7 +44,8 @@
                     <p>{{ $t('home.revival.text') }}</p>
                     <p class="revival-access">
                         <v-icon size="18">mdi-information-outline</v-icon>
-                        <span v-html="$t('home.revival.access')"></span>
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <span v-html="$t('home.revival.access')" />
                     </p>
                 </div>
                 <div class="revival-actions">
@@ -73,7 +74,7 @@
                     </v-btn>
                 </div>
                 <figure class="rocket-visual">
-                    <hero-rocket/>
+                    <hero-rocket />
                     <figcaption>{{ $t('home.rocket.caption') }}</figcaption>
                 </figure>
             </div>
@@ -85,10 +86,11 @@
                 <h2>{{ $t('home.whyTitle') }}</h2>
             </div>
             <div class="features">
-                <div class="feature" v-for="feature in features" :key="feature.key">
+                <div v-for="feature in features" :key="feature.key" class="feature">
                     <div class="feature-icon"><v-icon>{{ feature.icon }}</v-icon></div>
                     <h3>{{ $t(`home.features.${feature.key}.title`) }}</h3>
-                    <p v-html="$t(`home.features.${feature.key}.text`)"></p>
+                    <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                    <p v-html="$t(`home.features.${feature.key}.text`)" />
                 </div>
             </div>
         </section>
@@ -98,7 +100,7 @@
                 <div>
                     <div class="meteor-eyebrow">{{ $t('news.releaseNotes') }}</div>
                     <h2 class="mb-6">{{ $t('news.whatsNew') }}</h2>
-                    <news-content/>
+                    <news-content />
                 </div>
                 <div>
                     <div class="meteor-eyebrow">{{ $t('home.roadmap') }}</div>
@@ -122,10 +124,12 @@
                     <div class="meteor-eyebrow">{{ $t('home.about.eyebrow') }}</div>
                     <h2>{{ $t('home.about.title') }}</h2>
                     <ul>
-                        <li v-html="$t('home.about.library')"></li>
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <li v-html="$t('home.about.library')" />
                         <li>{{ $t('home.about.anyPropellant') }}</li>
                         <li>{{ $t('home.about.manyGrains') }}</li>
-                        <li v-html="$t('home.about.nakka')"></li>
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <li v-html="$t('home.about.nakka')" />
                     </ul>
                 </div>
             </div>

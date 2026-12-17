@@ -1,6 +1,6 @@
 <template>
     <v-layout>
-        <v-dialog scrollable v-model="dialog" persistent max-width="350px">
+        <v-dialog v-model="dialog" scrollable persistent max-width="350px">
             <v-card>
                 <v-card-title class="dialog-title">
                     {{ $t('burnData.title') }}
@@ -8,20 +8,20 @@
                 <v-card-text>
                     <v-layout>
                         <v-col>
-                                <v-form ref="burnRateEditorForm" class="mr-5 ml-5">
-                                    <v-text-field id="startPressureInput" :label="$t('burnData.fromPressure')" v-model="burnData.fromPressureIncluded" :suffix="units.pressureUnit" :rules="numberRule"/>
-                                    <v-text-field id="endPressureInput" :label="$t('burnData.toPressure')" v-model="burnData.toPressureExcluded" :suffix="units.pressureUnit" :rules="numberRule" :error-messages="endPressureErrorMessage"/>
-                                    <v-text-field id="burnRateCoeffInput" :label="$t('burnData.burnRateCoefficient')" v-model="burnData.burnRateCoefficient" :rules="numberRule"/>
-                                    <v-text-field id="pressureExponentInput" :label="$t('burnData.pressureExponent')" v-model="burnData.pressureExponent" :rules="numberRule"/>
-                                </v-form>
+                            <v-form ref="burnRateEditorForm" class="mr-5 ml-5">
+                                <v-text-field id="startPressureInput" v-model="burnData.fromPressureIncluded" :label="$t('burnData.fromPressure')" :suffix="units.pressureUnit" :rules="numberRule" />
+                                <v-text-field id="endPressureInput" v-model="burnData.toPressureExcluded" :label="$t('burnData.toPressure')" :suffix="units.pressureUnit" :rules="numberRule" :error-messages="endPressureErrorMessage" />
+                                <v-text-field id="burnRateCoeffInput" v-model="burnData.burnRateCoefficient" :label="$t('burnData.burnRateCoefficient')" :rules="numberRule" />
+                                <v-text-field id="pressureExponentInput" v-model="burnData.pressureExponent" :label="$t('burnData.pressureExponent')" :rules="numberRule" />
+                            </v-form>
 
                         </v-col>
                     </v-layout>
                 </v-card-text>
                 <v-card-actions>
-                    <v-spacer></v-spacer>
+                    <v-spacer />
                     <v-btn @click="cancel">{{ $t('common.cancel') }}</v-btn>
-                    <v-btn color="primary" @click="isFormValid" id="saveBurnRateDataBtn">{{ $t('common.save') }}</v-btn>
+                    <v-btn id="saveBurnRateDataBtn" color="primary" @click="isFormValid">{{ $t('common.save') }}</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -31,9 +31,11 @@
 <script>
 import { numberRule } from '../../modules/formValidationRules.mjs'
 import { nextTick } from 'vue'
-import { object } from '@amcharts/amcharts4/core'
 export default {
     name: 'BurnDataEditor',
+    props: {
+        units: { type: Object, required: true }
+    },
     emits: ['created'],
     data() {
         return {
@@ -44,8 +46,15 @@ export default {
             numberRule: numberRule()
         }
     },
-    props: {
-        units: Object
+    computed: {
+        endPressureErrorMessage() {
+            let errors = []
+            if (this.burnData && this.burnData.toPressureExcluded && this.burnData.fromPressureIncluded &&
+                parseFloat(this.burnData.fromPressureIncluded) >= parseFloat(this.burnData.toPressureExcluded)) {
+                errors.push(this.$t('burnData.toGreaterThanFrom'))
+            }
+            return errors
+        }
     },
     methods: {
         show() {
@@ -60,7 +69,7 @@ export default {
         edit(item) {
             this.createMode = false
             this.originalBurnData = item
-            this.burnData = object.clone(item)
+            this.burnData = { ...item }
             this.show()
         },
         save() {
@@ -82,16 +91,6 @@ export default {
         cancel() {
             this.burnData = {}
             this.dialog = false
-        }
-    },
-    computed: {
-        endPressureErrorMessage() {
-            let errors = []
-            if (this.burnData && this.burnData.toPressureExcluded && this.burnData.fromPressureIncluded &&
-                parseFloat(this.burnData.fromPressureIncluded) >= parseFloat(this.burnData.toPressureExcluded)) {
-                errors.push(this.$t('burnData.toGreaterThanFrom'))
-            }
-            return errors
         }
     }
 }

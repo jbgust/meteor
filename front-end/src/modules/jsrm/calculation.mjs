@@ -1,18 +1,18 @@
-// Moteur de calcul ligne par ligne de JSRM (portage de calculation/LineCalculator, Calculator, CalculatorResults).
+// Line by line computation engine of JSRM (port of calculation/LineCalculator, Calculator, CalculatorResults).
 //
-// Une formule est une expression exp4j qui peut utiliser :
-//  - les résultats d'autres formules de la même ligne (ses dépendances),
-//  - les résultats de la ligne précédente (suffixe _previous),
-//  - des valeurs fournies pour chaque ligne (providers),
-//  - des constantes.
-// Une formule peut avoir une valeur initiale, utilisée à la première ligne à la place de son calcul.
+// A formula is an exp4j expression that can use:
+//  - the results of other formulas of the same line (its dependencies),
+//  - the results of the previous line (_previous suffix),
+//  - values provided for each line (providers),
+//  - constants.
+// A formula can have an initial value, used on the first line instead of its computation.
 import { InvalidResultError, LineCalculatorError } from './errors.mjs'
 import { compileExpression } from './expression.mjs'
 
 export const PREVIOUS_VARIABLE_SUFFIX = '_previous'
 
 /**
- * Compile un ensemble de formules : { NOM: { expression, dependencies } }.
+ * Compiles a set of formulas: { NAME: { expression, dependencies } }.
  * @returns {Object<string, {name: string, dependencies: string[], variableNames: Set<string>, evaluate: Function}>}
  */
 export function compileFormulas(definitions, functions) {
@@ -24,7 +24,7 @@ export function compileFormulas(definitions, functions) {
     return formulas
 }
 
-/** Fournit une valeur par ligne à partir d'une liste de résultats (KnDependenciesResultsProvider, PerformanceResultProvider). */
+/** Provides a value per line from a list of results (KnDependenciesResultsProvider, PerformanceResultProvider). */
 export function listProvider(name, results) {
     return { name, getResult: lineNumber => results[lineNumber], size: results.length }
 }
@@ -95,16 +95,16 @@ class LineCalculator {
 }
 
 /**
- * Calcule la formule racine (et ses dépendances) pour les lignes [fromLine, toLine[.
+ * Computes the root formula (and its dependencies) for the lines [fromLine, toLine[.
  *
  * @param {Object} options
- * @param {Object} options.formulas formules compilées (compileFormulas)
- * @param {string} options.root nom de la formule racine
+ * @param {Object} options.formulas compiled formulas (compileFormulas)
+ * @param {string} options.root name of the root formula
  * @param {Object<string, number>} [options.constants]
  * @param {Map<string, number>} [options.initialValues]
  * @param {{name: string, getResult: function(number): number}[]} [options.providers]
- * @param {string[]} [options.resultsToSave] par défaut, la formule racine
- * @returns {Object<string, number[]>} résultats sauvegardés, par nom de formule
+ * @param {string[]} [options.resultsToSave] the root formula by default
+ * @returns {Object<string, number[]>} saved results, by formula name
  */
 export function calculate({ formulas, root, constants = {}, initialValues = new Map(), providers = [], resultsToSave = [root] },
     fromLine, toLine) {
@@ -118,7 +118,7 @@ export function calculate({ formulas, root, constants = {}, initialValues = new 
     return results
 }
 
-/** Somme d'un DoubleStream Java (sommation compensée de Kahan), pour retrouver les mêmes arrondis que JSRM. */
+/** Sum of a Java DoubleStream (Kahan compensated summation), to get the same rounding as JSRM. */
 export function javaSum(values) {
     let sum = 0
     let compensation = 0

@@ -1,6 +1,6 @@
-// Calcul de la pression dans la chambre (portage de infra/pressure/ChamberPressureCalculation,
-// PressureFormulas, PostBurnPressureFormulas et IncrementTimeBurstSolver).
-// Les expressions sont recopiées à l'identique depuis JSRM.
+// Chamber pressure computation (port of infra/pressure/ChamberPressureCalculation,
+// PressureFormulas, PostBurnPressureFormulas and IncrementTimeBurstSolver).
+// The expressions are copied as is from JSRM.
 import { LOW_KN_MASS_STORAGE_RATE } from './functions.mjs'
 import { calculate, compileFormulas, listProvider } from './calculation.mjs'
 import { compileExpression } from './expression.mjs'
@@ -84,7 +84,7 @@ const POST_BURN_PRESSURE_FORMULAS = {
 const TBINC_EXPRESSION = compileExpression(
     '(vc log(expectedPfinal / pbout)) / (-rat * to * astarf * nbLine * (1000000000/cstar))')
 
-/** Avancement de la combustion (0 à 1) pour une ligne (AbstractGrainResultProvider.getProgression). */
+/** Progression of the combustion (0 to 1) for a line (AbstractGrainResultProvider.getProgression). */
 function progression(lineNumber, numberLineDuringBurnCalculation) {
     return lineNumber / (numberLineDuringBurnCalculation - 1)
 }
@@ -99,7 +99,7 @@ const last = list => list[list.length - 1]
 /**
  * @param {Object} motor createSolidRocketMotor
  * @param {Object} config createConfig
- * @param {Object<string, number>} constants constantes extraites ; complétées ici avec tbout, pbout, astarf, expectedPfinal, tbinc
+ * @param {Object<string, number>} constants extracted constants; completed here with tbout, pbout, astarf, expectedPfinal, tbinc
  * @param {Object} functions formulaFunctions(propellant)
  */
 export function computeChamberPressure(motor, config, constants, functions) {
@@ -140,7 +140,7 @@ export function computeChamberPressure(motor, config, constants, functions) {
         ]
     }, 0, burnLines)
 
-    // nouvelles constantes issues de la phase de combustion
+    // new constants from the combustion phase
     const lastLine = burnLines - 1
     constants.tbout = pressureResults.TIME_SINCE_BURN_STARTS[lastLine]
     constants.pbout = pressureResults.CHAMBER_PRESSURE_MPA[lastLine]

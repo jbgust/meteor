@@ -1,11 +1,11 @@
-// Portage de DragModelTest (back-end de master).
+// Port of DragModelTest (back-end of master).
 import { describe, expect, it } from 'vitest'
 import { constantDrag, dragWithMachEffects } from '../../../src/modules/computation/dragModel.mjs'
 
 const ENTERED_CD = 0.5
 const OGIVE_NOSE = { shape: 'OGIVE', length: 150 }
 const DIAMETER = 50
-// Horizon (voir openRocketQualification.spec.js) : ogive 100 mm, tube 50 mm, 3 ailerons arrondis de 3 mm
+// Horizon (see openRocketQualification.spec.js): 100 mm nose cone, 50 mm tube, 3 rounded fins of 3 mm
 const HORIZON_NOSE = { shape: 'OGIVE', length: 100 }
 const HORIZON_FINS = { count: 3, rootChord: 94.5, tipChord: 45, span: 49.5, sweepLength: 49.5, thickness: 3, crossSection: 'ROUNDED' }
 const HORIZON_OPENROCKET_CD_AT_MACH_03 = 0.5888
@@ -83,7 +83,7 @@ describe('Traînée en fonction du Mach', () => {
     it('est continue', () => {
         const drag = withFins(3, 'ROUNDED')
         const epsilon = 1e-6
-        // la formule du bord d'attaque arrondi d'OpenRocket a une petite marche à Mach 0,9 (0,9987 à 1)
+        // the OpenRocket formula of the rounded leading edge has a small step at Mach 0.9 (0.9987 to 1)
         for (const mach of [0.3, 0.9, 1, 1.1, 1.3, 2]) {
             expect(Math.abs(drag(mach + epsilon) - drag(mach - epsilon))).toBeLessThan(1e-3)
         }

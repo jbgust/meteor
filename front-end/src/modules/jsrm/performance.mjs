@@ -1,5 +1,5 @@
-// Calcul des performances (portage de infra/performance/PerformanceCalculation, PerformanceFormulas
-// et MachSpeedAtNozzleExitSolver). Les expressions sont recopiées à l'identique depuis JSRM.
+// Performance computation (port of infra/performance/PerformanceCalculation, PerformanceFormulas
+// and MachSpeedAtNozzleExitSolver). The expressions are copied as is from JSRM.
 import { calculate, compileFormulas, javaAverage, listProvider } from './calculation.mjs'
 import { compileExpression } from './expression.mjs'
 
@@ -44,7 +44,7 @@ const MAX_DICHOTOMIC_LOOP = 100
 
 const MACH_EXPRESSION = compileExpression('nozzleExpansionRation-1/me*((1+(k-1)/2*me^2)/(1+(k-1)/2))^((k+1)/2/(k-1))')
 
-/** Nombre de Mach en sortie de tuyère pour un rapport de détente donné (MachSpeedAtNozzleExitSolver). */
+/** Mach number at the nozzle exit for a given expansion ratio (MachSpeedAtNozzleExitSolver). */
 export function solveMachSpeedAtNozzleExit(k, nozzleExpansionRation) {
     const evaluate = me => MACH_EXPRESSION.evaluate({ k, nozzleExpansionRation, me })
 
@@ -56,7 +56,7 @@ export function solveMachSpeedAtNozzleExit(k, nozzleExpansionRation) {
         let bestValue = Infinity
         for (let me = 0.5; me < 10; me += 0.0001) {
             const value = Math.abs(evaluate(me))
-            // Stream.min garde le premier minimum rencontré ; NaN est plus grand que tout pour Double.compare
+            // Stream.min keeps the first minimum found; NaN is greater than everything for Double.compare
             if (best === null || value < bestValue || (Number.isNaN(bestValue) && !Number.isNaN(value))) {
                 best = me
                 bestValue = value
@@ -91,8 +91,8 @@ export function solveMachSpeedAtNozzleExit(k, nozzleExpansionRation) {
 /**
  * @param {Object} motor createSolidRocketMotor
  * @param {Object} config createConfig
- * @param {Object<string, number>} baseConstants constantes, avec atfinal
- * @param {Object} pressure résultat de computeChamberPressure
+ * @param {Object<string, number>} baseConstants constants, with atfinal
+ * @param {Object} pressure result of computeChamberPressure
  * @param {Object} functions formulaFunctions(propellant)
  */
 export function computePerformance(motor, config, baseConstants, pressure, functions) {
@@ -116,7 +116,7 @@ export function computePerformance(motor, config, baseConstants, pressure, funct
         providers: [chamberPressureProvider]
     }, 0, lastLine).OPTIMUM_NOZZLE_EXPANSION_RATIO)
 
-    // vitesse d'éjection en début et en fin de combustion
+    // exhaust velocity at the start and at the end of the combustion
     const initialNozzleExpansionRatio = config.optimalNozzleDesign ? optimalNozzleExpansionRatio : config.nozzleExpansionRatio
     const nozzleExitArea = constants.at * initialNozzleExpansionRatio
     const k = motor.propellantGrain.propellant.k
@@ -139,7 +139,7 @@ export function computePerformance(motor, config, baseConstants, pressure, funct
         resultsToSave: ['THRUST', 'DELIVERED_IMPULSE']
     }, 0, lastLine)
 
-    // dernière ligne : poussée nulle
+    // last line: no thrust
     results.THRUST.push(0.0)
     results.DELIVERED_IMPULSE.push(formulas.DELIVERED_IMPULSE.evaluate({
         THRUST: 0.0,

@@ -1,72 +1,21 @@
 <template>
-    <div class="rocket-flight-chart" id="rocket-flight-chart" ref="chartContainer"></div>
+    <div id="rocket-flight-chart" ref="chartContainer" class="rocket-flight-chart" />
 </template>
 
 <script>
-import * as am4core from '@amcharts/amcharts4/core'
-import * as am4charts from '@amcharts/amcharts4/charts'
-import am4langFr from '@amcharts/amcharts4/lang/fr_FR'
-import am4langIt from '@amcharts/amcharts4/lang/it_IT'
-import am4langEs from '@amcharts/amcharts4/lang/es_ES'
+import { axisTooltip, CHART_COLORS, chartToolbox, createChart, disposeChart, formatNumber, toCsv } from '@/modules/charts.mjs'
 
-const CHART_LOCALES = { fr: am4langFr, it: am4langIt, es: am4langEs }
+// curves of the flight: altitude on the left axis, velocity on the right one
+const CURVES = [
+    { field: 'altitude', unit: 'm' },
+    { field: 'velocity', unit: 'm/s' }
+]
 
 // Altitude and velocity of the simulated flight
 export default {
-    name: 'rocket-flight-chart',
+    name: 'RocketFlightChart',
     props: {
         trajectory: { type: Array, required: true }
-    },
-    mounted() {
-        this.buildChart()
-    },
-    beforeUnmount() {
-        this.chart?.dispose()
-    },
-    methods: {
-        buildChart() {
-            // this.chart is not reactive on purpose: amCharts objects must not be proxied by Vue
-            this.chart?.dispose()
-            const chart = am4core.create(this.$refs.chartContainer, am4charts.XYChart)
-            this.chart = chart
-            if (CHART_LOCALES[this.$i18n.locale]) {
-                chart.language.locale = CHART_LOCALES[this.$i18n.locale]
-            }
-            chart.numberFormatter.numberFormat = '#.#'
-            // keeps the axis titles and labels away from the borders of the card
-            chart.paddingLeft = 16
-            chart.paddingRight = 16
-            chart.paddingBottom = 12
-            chart.exporting.menu = new am4core.ExportMenu()
-            chart.exporting.filePrefix = 'METEOR-flight'
-            chart.colors.step = 2
-
-            const timeAxis = chart.xAxes.push(new am4charts.ValueAxis())
-            timeAxis.title.text = this.$t('rocket.chart.time')
-
-            this.createSeries(chart, 'altitude', this.$t('rocket.chart.altitude'), 'm', false)
-            this.createSeries(chart, 'velocity', this.$t('rocket.chart.velocity'), 'm/s', true)
-
-            chart.cursor = new am4charts.XYCursor()
-            chart.legend = new am4charts.Legend()
-            chart.data = this.trajectory
-        },
-        createSeries(chart, field, name, unit, opposite) {
-            const valueAxis = chart.yAxes.push(new am4charts.ValueAxis())
-            const series = chart.series.push(new am4charts.LineSeries())
-            series.dataFields.valueY = field
-            series.dataFields.valueX = 'time'
-            series.yAxis = valueAxis
-            series.name = name
-            series.strokeWidth = 2
-            series.tooltipText = `{name}: [bold]{valueY}[/] ${unit}`
-            valueAxis.title.text = `${name} (${unit})`
-            valueAxis.renderer.opposite = opposite
-            valueAxis.renderer.line.strokeOpacity = 1
-            valueAxis.renderer.line.stroke = series.stroke
-            valueAxis.renderer.labels.template.fill = series.stroke
-            valueAxis.renderer.grid.template.disabled = opposite
-        }
     },
     watch: {
         trajectory() {
@@ -74,6 +23,63 @@ export default {
         },
         '$i18n.locale'() {
             this.buildChart()
+        }
+    },
+    mounted() {
+        this.buildChart()
+    },
+    beforeUnmount() {
+        disposeChart(this.chart)
+        this.chart = null
+    },
+    methods: {
+        buildChart() {
+            // this.chart is not reactive on purpose: ECharts objects must not be proxied by Vue
+            disposeChart(this.chart)
+            this.chart = createChart(this.$refs.chartContainer, this.$i18n.locale)
+            const names = CURVES.map(curve => this.$t(`rocket.chart.${curve.field}`))
+            this.chart.setOption({
+                color: CHART_COLORS,
+                animation: false,
+                legend: { bottom: 0 },
+                toolbox: chartToolbox({ t: (...args) => this.$t(...args), fileName: 'METEOR-flight', csv: () => this.toCsv(names) }),
+                tooltip: axisTooltip({ units: CURVES.map(curve => curve.unit), decimals: 1 }),
+                grid: { left: 70, right: 70, top: 50, bottom: 70 },
+                xAxis: {
+                    type: 'value',
+                    name: this.$t('rocket.chart.time'),
+                    nameLocation: 'middle',
+                    nameGap: 28,
+                    min: 'dataMin',
+                    max: 'dataMax',
+                    axisLabel: { formatter: value => formatNumber(value, 1) }
+                },
+                yAxis: CURVES.map((curve, index) => ({
+                    type: 'value',
+                    name: `${names[index]} (${curve.unit})`,
+                    nameLocation: 'middle',
+                    nameGap: 50,
+                    position: index === 0 ? 'left' : 'right',
+                    splitLine: { show: index === 0 },
+                    axisLine: { show: true, lineStyle: { color: CHART_COLORS[index] } },
+                    axisLabel: { color: CHART_COLORS[index], formatter: value => formatNumber(value, 1) }
+                })),
+                series: CURVES.map((curve, index) => ({
+                    type: 'line',
+                    name: names[index],
+                    yAxisIndex: index,
+                    showSymbol: false,
+                    lineStyle: { width: 2 },
+                    data: this.trajectory.map(point => [point.time, point[curve.field]])
+                }))
+            })
+        },
+        toCsv(names) {
+            const columns = [
+                { title: this.$t('rocket.chart.time'), value: point => point.time },
+                ...CURVES.map((curve, index) => ({ title: `${names[index]} (${curve.unit})`, value: point => point[curve.field] }))
+            ]
+            return toCsv(columns, this.trajectory)
         }
     }
 }

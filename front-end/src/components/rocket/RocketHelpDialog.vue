@@ -3,7 +3,8 @@
         <help-section id="rocketStart" :title="$t('rocketHelp.sections.start')" icon="mdi-flag-checkered">
             <p>{{ $t('rocketHelp.start.intro') }}</p>
             <ol>
-                <li v-for="step in ['motor', 'structure', 'masses', 'flight', 'results', 'save']" :key="step" v-html="$t(`rocketHelp.start.steps.${step}`)"></li>
+                <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                <li v-for="step in ['motor', 'structure', 'masses', 'flight', 'results', 'save']" :key="step" v-html="$t(`rocketHelp.start.steps.${step}`)" />
             </ol>
         </help-section>
 
@@ -22,41 +23,41 @@
             <p>{{ $t('rocketHelp.structure.fins') }}</p>
             <svg id="rocketHelpFinDiagram" class="fin-diagram" viewBox="0 0 450 224" role="img" :aria-label="$t('rocket.sections.fins')">
                 <!-- body tube and its aft end -->
-                <rect x="10" y="150" width="340" height="40" class="fin-diagram__tube"/>
-                <line x1="350" y1="150" x2="350" y2="190" class="fin-diagram__aft"/>
+                <rect x="10" y="150" width="340" height="40" class="fin-diagram__tube" />
+                <line x1="350" y1="150" x2="350" y2="190" class="fin-diagram__aft" />
                 <text x="16" y="175" class="fin-diagram__note">← {{ $t('rocketHelp.structure.noseSide') }}</text>
                 <!-- fin: root leading edge 130, root chord 160, sweep 70, tip chord 70, span 90, 60 from the aft end -->
-                <path d="M130,150 L200,60 L270,60 L290,150 Z" class="fin-diagram__fin"/>
+                <path d="M130,150 L200,60 L270,60 L290,150 Z" class="fin-diagram__fin" />
                 <!-- root chord -->
                 <g class="fin-diagram__dim">
-                    <line x1="130" y1="202" x2="290" y2="202"/>
-                    <line x1="130" y1="196" x2="130" y2="208"/><line x1="290" y1="196" x2="290" y2="208"/>
+                    <line x1="130" y1="202" x2="290" y2="202" />
+                    <line x1="130" y1="196" x2="130" y2="208" /><line x1="290" y1="196" x2="290" y2="208" />
                     <text x="210" y="220">{{ $t('rocket.fields.rootChord') }}</text>
                 </g>
                 <!-- distance from aft end -->
                 <g class="fin-diagram__dim">
-                    <line x1="290" y1="202" x2="350" y2="202"/>
-                    <line x1="350" y1="196" x2="350" y2="208"/>
+                    <line x1="290" y1="202" x2="350" y2="202" />
+                    <line x1="350" y1="196" x2="350" y2="208" />
                     <text x="446" y="220" class="fin-diagram__end">{{ $t('rocket.fields.distanceFromAftEnd') }}</text>
                 </g>
                 <!-- tip chord -->
                 <g class="fin-diagram__dim">
-                    <line x1="200" y1="44" x2="270" y2="44"/>
-                    <line x1="200" y1="38" x2="200" y2="50"/><line x1="270" y1="38" x2="270" y2="50"/>
+                    <line x1="200" y1="44" x2="270" y2="44" />
+                    <line x1="200" y1="38" x2="200" y2="50" /><line x1="270" y1="38" x2="270" y2="50" />
                     <text x="235" y="32">{{ $t('rocket.fields.tipChord') }}</text>
                 </g>
                 <!-- sweep length -->
                 <g class="fin-diagram__dim">
-                    <line x1="130" y1="44" x2="200" y2="44"/>
-                    <line x1="130" y1="38" x2="130" y2="50"/>
-                    <line x1="130" y1="50" x2="130" y2="150" class="fin-diagram__guide"/>
+                    <line x1="130" y1="44" x2="200" y2="44" />
+                    <line x1="130" y1="38" x2="130" y2="50" />
+                    <line x1="130" y1="50" x2="130" y2="150" class="fin-diagram__guide" />
                     <text x="150" y="20">{{ $t('rocket.fields.sweepLength') }}</text>
                 </g>
                 <!-- span -->
                 <g class="fin-diagram__dim">
-                    <line x1="300" y1="60" x2="300" y2="150"/>
-                    <line x1="294" y1="60" x2="306" y2="60"/><line x1="294" y1="150" x2="306" y2="150"/>
-                    <line x1="270" y1="60" x2="294" y2="60" class="fin-diagram__guide"/>
+                    <line x1="300" y1="60" x2="300" y2="150" />
+                    <line x1="294" y1="60" x2="306" y2="60" /><line x1="294" y1="150" x2="306" y2="150" />
+                    <line x1="270" y1="60" x2="294" y2="60" class="fin-diagram__guide" />
                     <text x="310" y="108" class="fin-diagram__start">{{ $t('rocket.fields.span') }}</text>
                 </g>
             </svg>
@@ -105,7 +106,7 @@
             <p>{{ $t('rocketHelp.model.qualification') }}</p>
             <table class="help-table">
                 <thead>
-                    <tr><th></th><th>OpenRocket</th><th>Meteor</th></tr>
+                    <tr><th /><th>OpenRocket</th><th>Meteor</th></tr>
                 </thead>
                 <tbody>
                     <tr v-for="row in qualification" :key="row.key">

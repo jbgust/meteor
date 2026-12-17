@@ -1,11 +1,11 @@
 <template>
-    <v-bottom-sheet v-model="sheet" v-if="hasNews">
-        <template v-slot:activator>
+    <v-bottom-sheet v-if="hasNews" v-model="sheet">
+        <template #activator>
             <v-badge
+                v-show="newNews.length > 0"
                 color="accent"
                 class="mx-3 align-self-center news-bell"
                 :content="newNews.length"
-                v-show="newNews.length > 0"
             >
                 <v-icon
                     id="newsMeteorBtn"
@@ -28,10 +28,10 @@
 
         <v-sheet class="news-sheet" theme="light">
             <div class="text-center"><span class="meteor-eyebrow">{{ $t('news.releaseNotes') }}</span></div>
-            <h2 align="center" id="bottomPageNews" class="mb-6">
+            <h2 id="bottomPageNews" align="center" class="mb-6">
                 {{ $t('news.whatsNew') }}
             </h2>
-            <news-content :notReadNewsIds="newNews"/>
+            <news-content :not-read-news-ids="newNews" />
         </v-sheet>
     </v-bottom-sheet>
 </template>
@@ -41,7 +41,7 @@ import { getNewNewsIds, markNewsAsRead, news } from '../../modules/news.mjs'
 import NewsContent from './NewsContent.vue'
 
 export default {
-    name: 'meteor-news',
+    name: 'MeteorNews',
     components: { NewsContent },
     data() {
         return {
@@ -50,18 +50,18 @@ export default {
             newNews: getNewNewsIds()
         }
     },
-    methods: {
-        closeNews() {
-            markNewsAsRead(this.newNews)
-            this.newNews = []
-            this.sheet = false
-        }
-    },
     watch: {
         sheet(newValue) {
             if (!newValue) {
                 this.closeNews()
             }
+        }
+    },
+    methods: {
+        closeNews() {
+            markNewsAsRead(this.newNews)
+            this.newNews = []
+            this.sheet = false
         }
     }
 }
