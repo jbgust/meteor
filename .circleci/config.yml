@@ -138,6 +138,9 @@ jobs:
             export AWS_ROLE_SESSION_NAME="circleci-${CIRCLE_BUILD_NUM}"
             export AWS_ROLE_ARN AWS_REGION
 
+            # Version déployée, lisible sur <site>/version.json (même format que l'application avec serveur)
+            printf '{"version": "%s", "tag": "%s"}\n' "$CIRCLE_SHA1" "${CIRCLE_TAG:-}" > front-end/dist/version.json
+
             # assets/ : noms hachés par Vite, en cache un an ; le reste (index.html...) revérifié à chaque visite
             aws s3 sync front-end/dist/assets "s3://$S3_BUCKET/${PREFIX}assets" --delete \
               --cache-control "public, max-age=31536000, immutable"
