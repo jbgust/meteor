@@ -22,7 +22,7 @@ export function comparePerformanceResults(currentComputation, previousComputatio
         thrustTime: getComparisonResult(currentComputation.thrustTime, previousComputation.thrustTime),
         averagePressure: getComparisonResult(currentComputation.averagePressure, previousComputation.averagePressure),
         exitSpeedInitial: getComparisonResult(currentComputation.exitSpeedInitial, previousComputation.exitSpeedInitial),
-        grainMass: getComparisonResult(currentComputation.exitSpeedInitial, previousComputation.exitSpeedInitial)
+        grainMass: getComparisonResult(currentComputation.grainMass, previousComputation.grainMass)
     }
 }
 
