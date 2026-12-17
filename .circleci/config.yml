@@ -72,9 +72,9 @@ jobs:
           name: zip dist
           command: |
             cd front-end/dist
-            zip -r meteor-dist.zip ./
+            zip -r ../meteor-dist.zip ./   # hors de dist/ : sinon aws s3 sync le publie avec le site
       - store_artifacts:
-          path: front-end/dist/meteor-dist.zip
+          path: front-end/meteor-dist.zip
       - persist_to_workspace:
           root: ~/meteor
           paths:
