@@ -49,7 +49,8 @@ export default {
         skipped: '{value} élément(s) n\'ont pas pu être exportés : écrivez-nous à meteor{\'@\'}open-sky.fr pour les récupérer.',
         alertTitle: 'Une nouvelle version de METEOR arrive',
         alertText: 'La nouvelle version de METEOR fonctionne sans compte : vos propergols, moteurs et fusées sont enregistrés dans votre navigateur. Pour les retrouver, exportez vos données ici, puis importez le fichier sur la page Sauvegarde de la nouvelle version.',
-        openNewVersion: 'Ouvrir la page Sauvegarde',
+        importIntoNewVersion: 'Importer dans la nouvelle version',
+        newVersionAddress: 'Adresse de la nouvelle version : {link}',
         later: 'Plus tard'
     },
     home: {

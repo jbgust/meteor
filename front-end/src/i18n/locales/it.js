@@ -49,7 +49,8 @@ export default {
         skipped: '{value} elemento/i non è stato possibile esportarli: scrivici a meteor{\'@\'}open-sky.fr per recuperarli.',
         alertTitle: 'Sta arrivando una nuova versione di METEOR',
         alertText: 'La nuova versione di METEOR funziona senza account: propellenti, motori e razzi vengono salvati nel tuo browser. Per conservarli, esporta qui i tuoi dati, poi importa il file nella pagina Backup della nuova versione.',
-        openNewVersion: 'Apri la pagina Backup',
+        importIntoNewVersion: 'Importa nella nuova versione',
+        newVersionAddress: 'Indirizzo della nuova versione: {link}',
         later: 'Più tardi'
     },
     home: {

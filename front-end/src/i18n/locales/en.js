@@ -51,7 +51,8 @@ export default {
         skipped: '{value} item(s) could not be exported: write to us at meteor{\'@\'}open-sky.fr to get them back.',
         alertTitle: 'A new version of METEOR is coming',
         alertText: 'The new version of METEOR works without an account: your propellants, motors and rockets are saved in your browser. To keep them, export your data here, then import the file on the Backup page of the new version.',
-        openNewVersion: 'Open the Backup page',
+        importIntoNewVersion: 'Import into the new version',
+        newVersionAddress: 'Address of the new version: {link}',
         later: 'Later'
     },
     home: {

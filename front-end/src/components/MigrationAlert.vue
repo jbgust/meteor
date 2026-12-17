@@ -10,21 +10,26 @@
         :close-label="$t('userDataExport.later')"
         @click:close="dismiss"
     >
-        <p class="mb-3">{{ $t('userDataExport.alertText') }}</p>
+        <p class="mb-2">{{ $t('userDataExport.alertText') }}</p>
+        <i18n-t scope="global" keypath="userDataExport.newVersionAddress" tag="p" class="mb-3">
+            <template v-slot:link>
+                <a id="migrationAppLink" class="new-app-link" :href="appUrl" target="_blank" rel="noopener">{{ appUrl }}</a>
+            </template>
+        </i18n-t>
         <div class="d-flex flex-wrap ga-2">
             <v-btn id="migrationExportBtn" color="primary" variant="flat" prepend-icon="mdi-download"
                    :loading="exporting" @click="$emit('export')">
                 {{ $t('userDataExport.action') }}
             </v-btn>
-            <v-btn variant="text" :href="backupUrl" target="_blank" rel="noopener" append-icon="mdi-open-in-new">
-                {{ $t('userDataExport.openNewVersion') }}
+            <v-btn id="migrationImportBtn" variant="text" :href="backupUrl" target="_blank" rel="noopener" append-icon="mdi-open-in-new">
+                {{ $t('userDataExport.importIntoNewVersion') }}
             </v-btn>
         </div>
     </v-alert>
 </template>
 
 <script>
-import { serverlessBackupUrl } from '../modules/userDataExport.mjs'
+import { serverlessBackupUrl, serverlessUrl } from '../modules/userDataExport.mjs'
 
 // closed for the browser session only: the alert comes back at the next visit, until the users have moved
 const DISMISSED_KEY = 'migrationAlertDismissed'
@@ -41,6 +46,7 @@ export default {
     },
     emits: ['export'],
     data: () => ({
+        appUrl: serverlessUrl(),
         backupUrl: serverlessBackupUrl(),
         dismissed: sessionStorage.getItem(DISMISSED_KEY) === 'true'
     }),
@@ -59,6 +65,11 @@ export default {
 </script>
 
 <style scoped>
+    .new-app-link {
+        color: rgb(var(--v-theme-error));
+        font-weight: 600;
+        word-break: break-all;
+    }
     .migration-alert {
         max-width: 1200px;
         margin-inline: auto !important;

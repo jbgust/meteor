@@ -7,7 +7,9 @@ describe('User data export', () => {
         cy.visit('/motorDesign')
 
         cy.get('#migrationAlert').should('be.visible').and('contain', 'A new version of METEOR is coming')
-        cy.get('#migrationAlert a').should('have.attr', 'href').and('match', /\/backup$/)
+        cy.get('#migrationAppLink').should('have.attr', 'href').and('match', /^https:\/\/[^/]+$/)
+        cy.get('#migrationImportBtn').should('contain', 'Import into the new version')
+            .and('have.attr', 'href').and('match', /\/backup$/)
 
         cy.get('button#migrationExportBtn').click()
 
