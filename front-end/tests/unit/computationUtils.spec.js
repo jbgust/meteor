@@ -283,7 +283,7 @@ describe('Motor performance comparison', () => {
                 thrustTime: { icon: 'mdi-menu-down', cssColor: 'red' },
                 averagePressure: { icon: 'mdi-menu-down', cssColor: 'red' },
                 exitSpeedInitial: { icon: 'mdi-menu-down', cssColor: 'red' },
-                grainMass: { icon: 'mdi-menu-down', cssColor: 'red' }
+                grainMass: { icon: 'mdi-equal', cssColor: 'darkgray' }
             })
     })
 
@@ -334,7 +334,7 @@ describe('Motor performance comparison', () => {
                 thrustTime: { icon: 'mdi-menu-up', cssColor: 'green' },
                 averagePressure: { icon: 'mdi-menu-up', cssColor: 'green' },
                 exitSpeedInitial: { icon: 'mdi-menu-up', cssColor: 'green' },
-                grainMass: { icon: 'mdi-menu-up', cssColor: 'green' }
+                grainMass: { icon: 'mdi-equal', cssColor: 'darkgray' }
             })
     })
 
