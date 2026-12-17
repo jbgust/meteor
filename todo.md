@@ -22,7 +22,7 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
 
 ## 1. Préparer (valeurs non secrètes, à commiter)
 
-- [ ] Créer le bucket des états Terraform (versionné, privé) : commandes dans `infra/README.md`, étape 1.
+- [x] Créer le bucket des états Terraform (versionné, privé) : commandes dans `infra/README.md`, étape 1.
 - [x] Remplacer les `CHANGE-ME` :
   - [x] nom du bucket des états : `infra/terraform/shared/shared.s3.tfbackend`, `infra/terraform/env/*.s3.tfbackend` ;
   - [x] identifiant de la zone Cloudflare `open-sky.fr` : `infra/terraform/env/common.tfvars` ;
@@ -33,7 +33,7 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
 ## 2. Secrets (jamais commités)
 
 - [x] `infra/.env.local` : `AWS_PROFILE=…` et `CLOUDFLARE_API_TOKEN=…`.
-- [ ] Jeton Cloudflare limité à « Zone > DNS > Edit » sur `open-sky.fr`.
+- [x] Jeton Cloudflare limité à « Zone > DNS > Edit » sur `open-sky.fr`.
 - [ ] Facultatif : `infra/terraform/shared/shared.local.tfvars` avec `budget_alert_email`, passé en plus de
       `-var-file=shared.tfvars`.
 
@@ -57,7 +57,7 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
       fait déjà par le jeton OIDC.
 - [x] Variables du dépôt GitHub (Actions > *Variables*, pas des secrets) : `AWS_CLEANUP_ROLE_ARN`
       (`github_cleanup_role_arn` de `pr`), `AWS_REGION`, `PR_S3_BUCKET` (`s3_bucket` de `pr`).
-- [ ] CircleCI : vérifier que « Only build pull requests » est désactivé et que `CIRCLE_PULL_REQUEST` est bien fourni
+- [x] CircleCI : vérifier que « Only build pull requests » est désactivé et que `CIRCLE_PULL_REQUEST` est bien fourni
       (selon l'intégration GitHub du projet : OAuth ou GitHub App).
 - [ ] **Garder** `USER_METEOR_PASSWORD`, la clé SSH vers open-sky.fr et le compte `ci@open-sky.fr` : la pipeline de
       `master` s'en sert. À supprimer seulement si l'application avec serveur s'arrête.
@@ -71,7 +71,7 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
         hôte (`www.rocketry…` → 404), l'en-tête `X-Robots-Tag: noindex`.
   - [ ] Vérifier quel chemin d'invalidation agit (`/pr-<n>/*` ou `/*`) et corriger le job si besoin.
 - [x] Fermer la PR de test : la GitHub Action doit supprimer `pr-<numéro>/` (l'adresse renvoie alors 403).
-- [ ] Push sur `main` : préproduction (après l'étape 7).
+- [x] Push sur `main` : préproduction (après l'étape 7).
 - [ ] Tag `X.Y.Z` : production (après l'étape 7). Bloqué dans dev-factory-ia : à faire soi-même.
 
 ## 6. Cohabitation et nettoyage
@@ -97,7 +97,7 @@ ignore `main` et `master`), suppression de `cypress-check-prod`, rôles IAM dans
 **Terraform, sur son poste** (depuis `infra/terraform`, après `set -a; . ../.env.local; set +a`) : seules les politiques
 de confiance des rôles CircleCI changent, rien n'est recréé.
 
-- [ ] `preprod` : la référence autorisée passe de `refs/heads/master` à `refs/heads/main`.
+- [x] `preprod` : la référence autorisée passe de `refs/heads/master` à `refs/heads/main`.
       ```sh
       terraform init -reconfigure -backend-config=env/preprod.s3.tfbackend
       terraform plan -var-file=env/common.tfvars -var-file=env/preprod.tfvars -out=preprod.tfplan
@@ -105,25 +105,25 @@ de confiance des rôles CircleCI changent, rien n'est recréé.
       ```
       Le plan doit annoncer `1 to change` (`aws_iam_role.circleci_deploy`, `assume_role_policy`), `0 to add`,
       `0 to destroy`.
-- [ ] `prod` : `refs/tags/v*` devient `refs/tags/*`, avec une condition `StringNotLike` qui refuse `refs/tags/v*`.
+- [x] `prod` : `refs/tags/v*` devient `refs/tags/*`, avec une condition `StringNotLike` qui refuse `refs/tags/v*`.
       ```sh
       terraform init -reconfigure -backend-config=env/prod.s3.tfbackend
       terraform plan -var-file=env/common.tfvars -var-file=env/prod.tfvars -out=prod.tfplan
       terraform apply prod.tfplan
       ```
       Même résultat attendu : `1 to change`, `0 to add`, `0 to destroy`.
-- [ ] `pr` et `shared` : rien à appliquer. Un `plan` de `pr` doit répondre `No changes`.
+- [x] `pr` et `shared` : rien à appliquer. Un `plan` de `pr` doit répondre `No changes`.
 
 **Ensuite :**
 
-- [ ] Créer la branche `main` depuis `serverless` et la pousser (`git push origin serverless:main`). **Après**
+- [x] Créer la branche `main` depuis `serverless` et la pousser (`git push origin serverless:main`). **Après**
       l'`apply` de `preprod`, sinon `front-deploy-preprod` est refusé par AWS.
-- [ ] Vérifier que le pipeline de `main` déploie sur https://preprod.rocketry.open-sky.fr.
+- [x] Vérifier que le pipeline de `main` déploie sur https://preprod.rocketry.open-sky.fr.
 - [ ] Choisir la branche de travail : branche par défaut GitHub (`master` aujourd'hui, ciblée par Dependabot), règle
       de dev-factory-ia (« on travaille sur la branche par défaut »), et ce que devient `serverless` une fois `main` créée.
-- [ ] Vérifier que la règle de tags GitHub (blocage des tags de dev-factory-ia) couvre aussi les tags `X.Y.Z`, pas
+- [x] Vérifier que la règle de tags GitHub (blocage des tags de dev-factory-ia) couvre aussi les tags `X.Y.Z`, pas
       seulement `v*`.
-- [ ] Premier tag `X.Y.Z` sur `main` (à faire soi-même) : production.
+- [x] Premier tag `X.Y.Z` sur `main` (à faire soi-même) : production.
 
 **Surveillance de la production (UptimeRobot, hors du dépôt)** : remplace `cypress-check-prod`, supprimé.
 
