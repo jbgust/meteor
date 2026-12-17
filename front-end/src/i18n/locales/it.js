@@ -42,6 +42,16 @@ export default {
         expiredTitle: 'Sessione scaduta',
         expiredText: 'Per continuare a usare METEOR, effettua l\'accesso.'
     },
+    userDataExport: {
+        action: 'Esporta i miei dati',
+        hint: 'Scarica i miei propellenti, motori e razzi in un file JSON',
+        error: 'L\'esportazione non è riuscita. Riprova, oppure scrivici a meteor{\'@\'}open-sky.fr.',
+        skipped: '{value} elemento/i non è stato possibile esportarli: scrivici a meteor{\'@\'}open-sky.fr per recuperarli.',
+        alertTitle: 'Sta arrivando una nuova versione di METEOR',
+        alertText: 'La nuova versione di METEOR funziona senza account: propellenti, motori e razzi vengono salvati nel tuo browser. Per conservarli, esporta qui i tuoi dati, poi importa il file nella pagina Backup della nuova versione.',
+        openNewVersion: 'Apri la pagina Backup',
+        later: 'Più tardi'
+    },
     home: {
         chip: 'Gratuito · Open source · Basato su JSRM',
         title: 'Progetta il tuo {highlight}',

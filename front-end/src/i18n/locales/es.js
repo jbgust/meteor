@@ -42,6 +42,16 @@ export default {
         expiredTitle: 'Sesión caducada',
         expiredText: 'Para seguir usando METEOR, inicia sesión.'
     },
+    userDataExport: {
+        action: 'Exportar mis datos',
+        hint: 'Descargar mis propergoles, motores y cohetes en un archivo JSON',
+        error: 'La exportación ha fallado. Inténtalo de nuevo o escríbenos a meteor{\'@\'}open-sky.fr.',
+        skipped: 'No se ha podido exportar {value} elemento(s): escríbenos a meteor{\'@\'}open-sky.fr para recuperarlos.',
+        alertTitle: 'Llega una nueva versión de METEOR',
+        alertText: 'La nueva versión de METEOR funciona sin cuenta: tus propergoles, motores y cohetes se guardan en tu navegador. Para conservarlos, exporta aquí tus datos y luego importa el archivo en la página Copia de seguridad de la nueva versión.',
+        openNewVersion: 'Abrir la página Copia de seguridad',
+        later: 'Más tarde'
+    },
     home: {
         chip: 'Gratis · Código abierto · Basado en JSRM',
         title: 'Diseña tu {highlight}',

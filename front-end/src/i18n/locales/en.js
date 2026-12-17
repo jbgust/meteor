@@ -44,6 +44,16 @@ export default {
         expiredTitle: 'Token expired',
         expiredText: 'To continue using METEOR, please sign in.'
     },
+    userDataExport: {
+        action: 'Export my data',
+        hint: 'Download my propellants, motors and rockets in a JSON file',
+        error: 'The export failed. Try again, or write to us at meteor{\'@\'}open-sky.fr.',
+        skipped: '{value} item(s) could not be exported: write to us at meteor{\'@\'}open-sky.fr to get them back.',
+        alertTitle: 'A new version of METEOR is coming',
+        alertText: 'The new version of METEOR works without an account: your propellants, motors and rockets are saved in your browser. To keep them, export your data here, then import the file on the Backup page of the new version.',
+        openNewVersion: 'Open the Backup page',
+        later: 'Later'
+    },
     home: {
         chip: 'Free · Open source · Based on JSRM',
         title: 'Design your {highlight}',

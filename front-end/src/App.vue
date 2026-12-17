@@ -42,6 +42,10 @@
                     <v-icon start id="btnSignUp">mdi-account-plus</v-icon>
                     {{ $t('common.signUp') }}
                 </v-btn>
+                <v-btn variant="text" icon v-if="isLogged" id="btnExportUserData" :loading="exporting"
+                       :title="$t('userDataExport.hint')" :aria-label="$t('userDataExport.action')" @click="exportUserData">
+                    <v-icon>mdi-database-export-outline</v-icon>
+                </v-btn>
                 <v-btn variant="text" v-if="isLogged" @click="signOut">
                     <v-icon start id="btnSignOut">mdi-logout</v-icon>
                     {{ $t('common.signOut') }}
@@ -74,11 +78,13 @@
                 <v-divider class="my-2"/>
                 <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login" :title="$t('common.signIn')"/>
                 <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus" :title="$t('common.signUp')"/>
+                <v-list-item v-if="isLogged" @click="exportUserData" prepend-icon="mdi-database-export-outline" :title="$t('userDataExport.action')"/>
                 <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout" :title="$t('common.signOut')"/>
             </v-list>
         </v-navigation-drawer>
 
         <v-main>
+            <migration-alert :is-logged="isLogged" :exporting="exporting" @export="exportUserData"/>
             <router-view></router-view>
             <footer class="meteor-footer">
                 <div class="footer-inner">
@@ -94,6 +100,10 @@
                 </div>
             </footer>
         </v-main>
+
+        <v-snackbar v-model="exportMessage.show" :color="exportMessage.color" timeout="8000" location="top">
+            {{ exportMessage.text }}
+        </v-snackbar>
 
         <v-dialog
             v-model="lostConnectDialog"
@@ -125,6 +135,8 @@ import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
+import MigrationAlert from './components/MigrationAlert.vue'
+import { downloadUserDataExport } from './modules/userDataExport.mjs'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
 // Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
@@ -135,7 +147,7 @@ const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
     + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
 export default {
     name: 'app',
-    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
+    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher, MigrationAlert },
     created() {
         Axios.defaults.baseURL = import.meta.env.VITE_METEOR_BACKEND_BASE_URL
         this.loadToken()
@@ -160,6 +172,8 @@ export default {
         drawer: false,
         group: null,
         lostConnectDialog: false,
+        exporting: false,
+        exportMessage: { show: false, text: '', color: 'success' },
         highlightNewsFct1 : !localStorage.getItem('newsFct1Shown')
     }),
     methods: {
@@ -170,6 +184,23 @@ export default {
         signOut() {
             this.clearToken()
             this.$router.push({ name: 'Home' }).catch(() => {})
+        },
+        async exportUserData() {
+            this.exporting = true
+            try {
+                const result = await downloadUserDataExport()
+                const skipped = (result.skipped || []).length
+                if (skipped > 0) {
+                    this.exportMessage = { show: true, text: this.$t('userDataExport.skipped', { value: skipped }), color: 'warning' }
+                }
+            } catch (error) {
+                // a 401 opens the lost connection dialog (interceptor)
+                if (!error.response || error.response.status !== 401) {
+                    this.exportMessage = { show: true, text: this.$t('userDataExport.error'), color: 'error' }
+                }
+            } finally {
+                this.exporting = false
+            }
         },
         hideBadgeFct1() {
             localStorage.setItem('newsFct1Shown', true)
