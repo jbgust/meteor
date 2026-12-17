@@ -6,7 +6,7 @@
             </v-app-bar-nav-icon>
             <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
-                <span class="brand-name">{{ isCiEnvironment ? 'Meteor CI' : 'Meteor' }}</span>
+                <span class="brand-name">{{ appName }}</span>
             </router-link>
 
             <nav class="main-nav hidden-sm-and-down">
@@ -90,6 +90,7 @@ import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
+import { brandName } from './modules/brandName.mjs'
 // Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
 // conical de Laval nozzle (convergent, throat, divergent) and three Mach disks in the exhaust plume
 const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
@@ -112,9 +113,9 @@ export default {
         }
     },
     computed: {
-        // CI build (npm run build -- --mode ci), to tell the CI environment apart from production
-        isCiEnvironment() {
-            return import.meta.env.MODE === 'ci'
+        // "Meteor" in production, "Meteor PR-<number>" or "Meteor pré-prod" on the test environments
+        appName() {
+            return brandName(import.meta.env.MODE, window.location.hostname)
         },
         // Christmas decoration of the app bar, from December 1st to Epiphany (January 6th)
         isChristmasSeason() {
