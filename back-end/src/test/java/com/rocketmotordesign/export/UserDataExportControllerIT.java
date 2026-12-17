@@ -27,8 +27,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -76,8 +74,8 @@ class UserDataExportControllerIT {
         // WHEN
         JsonNode export = exportOfConnectedUser();
 
-        // THEN: equal to the reference file except exportedAt; the items are sorted by name
-        assertThat(withoutExportDate(export)).isEqualTo(withoutExportDate(sortedByName(reference)));
+        // THEN: equal to the reference file except exportedAt, in the same order (sorted by name)
+        assertThat(withoutExportDate(export)).isEqualTo(withoutExportDate(reference));
         assertThat(export.get("exportedAt").asString()).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z");
     }
 
@@ -293,18 +291,6 @@ class UserDataExportControllerIT {
     private static JsonNode withoutExportDate(JsonNode export) {
         ObjectNode copy = (ObjectNode) export.deepCopy();
         copy.remove("exportedAt");
-        return copy;
-    }
-
-    private static JsonNode sortedByName(JsonNode file) {
-        ObjectNode copy = (ObjectNode) file.deepCopy();
-        for (String items : List.of("propellants", "motors", "rockets")) {
-            List<JsonNode> sorted = new ArrayList<>();
-            file.get(items).forEach(sorted::add);
-            sorted.sort(Comparator.comparing(item -> item.get("name").asString().toLowerCase()));
-            ArrayNode array = copy.putArray(items);
-            sorted.forEach(array::add);
-        }
         return copy;
     }
 }

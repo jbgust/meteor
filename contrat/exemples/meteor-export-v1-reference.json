@@ -74,6 +74,45 @@
   ],
   "motors": [
     {
+      "id": "7d3c2a91-4b8e-4f6a-9c1d-5e2f8a0b3c64",
+      "name": "Finocyl K",
+      "description": "Grain finocyl 5 ailettes en KNDX, classe K : grain à forme, calcul géométrique de plusieurs secondes",
+      "motor": {
+        "version": 3,
+        "measureUnit": "SI",
+        "propellantId": "KNDX",
+        "throatDiameter": 20,
+        "chamberInnerDiameter": 75,
+        "chamberLength": 400,
+        "grainType": "FINOCYL",
+        "grainConfig": {
+          "segmentLength": 115,
+          "numberOfSegment": 3,
+          "outerDiameter": 69,
+          "innerDiameter": 20,
+          "finWidth": 3,
+          "finDiameter": 50,
+          "finCount": 5,
+          "endsSurface": "INHIBITED"
+        },
+        "extraConfig": {
+          "densityRatio": 0.95,
+          "nozzleErosionInMillimeter": 0,
+          "combustionEfficiencyRatio": 0.95,
+          "ambiantPressureInMPa": 0.101,
+          "erosiveBurningAreaRatioThreshold": 6,
+          "erosiveBurningVelocityCoefficient": 0,
+          "nozzleEfficiency": 0.85,
+          "nozzleExpansionRatio": null,
+          "optimalNozzleDesign": true
+        },
+        "nozzleDesign": {
+          "divergenceAngle": 12,
+          "convergenceAngle": 30
+        }
+      }
+    },
+    {
       "id": "9048315a-a8de-4f3c-ba79-52f5d8f25e43",
       "name": "Meteor V3",
       "description": "Moteur KNSB de la fusée Horizon (F54), grain creux de 80,5 mm, chambre de 28 × 81 mm",
@@ -97,6 +136,44 @@
         "extraConfig": {
           "densityRatio": 0.9529,
           "nozzleErosionInMillimeter": 1,
+          "combustionEfficiencyRatio": 0.9,
+          "ambiantPressureInMPa": 0.101,
+          "erosiveBurningAreaRatioThreshold": 6,
+          "erosiveBurningVelocityCoefficient": 0,
+          "nozzleEfficiency": 0.85,
+          "nozzleExpansionRatio": 3.95,
+          "optimalNozzleDesign": false
+        },
+        "nozzleDesign": {
+          "divergenceAngle": 24,
+          "convergenceAngle": 60
+        }
+      }
+    },
+    {
+      "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
+      "name": "Meteor V3 impérial",
+      "description": "Le Meteor V3 en pouces, avec le propergol KNSU impérial",
+      "motor": {
+        "version": 3,
+        "measureUnit": "IMPERIAL",
+        "propellantId": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "throatDiameter": 0.2362,
+        "chamberInnerDiameter": 1.1024,
+        "chamberLength": 3.189,
+        "grainType": "HOLLOW",
+        "grainConfig": {
+          "outerDiameter": 1.0827,
+          "coreDiameter": 0.5551,
+          "segmentLength": 3.1693,
+          "numberOfSegment": 1,
+          "outerSurface": "INHIBITED",
+          "endsSurface": "INHIBITED",
+          "coreSurface": "EXPOSED"
+        },
+        "extraConfig": {
+          "densityRatio": 0.9529,
+          "nozzleErosionInMillimeter": 0.0394,
           "combustionEfficiencyRatio": 0.9,
           "ambiantPressureInMPa": 0.101,
           "erosiveBurningAreaRatioThreshold": 6,
@@ -142,83 +219,6 @@
           "nozzleErosionInMillimeter": 1,
           "erosiveBurningAreaRatioThreshold": 6,
           "erosiveBurningVelocityCoefficient": 0
-        },
-        "nozzleDesign": {
-          "divergenceAngle": 24,
-          "convergenceAngle": 60
-        }
-      }
-    },
-    {
-      "id": "7d3c2a91-4b8e-4f6a-9c1d-5e2f8a0b3c64",
-      "name": "Finocyl K",
-      "description": "Grain finocyl 5 ailettes en KNDX, classe K : grain à forme, calcul géométrique de plusieurs secondes",
-      "motor": {
-        "version": 3,
-        "measureUnit": "SI",
-        "propellantId": "KNDX",
-        "throatDiameter": 20,
-        "chamberInnerDiameter": 75,
-        "chamberLength": 400,
-        "grainType": "FINOCYL",
-        "grainConfig": {
-          "segmentLength": 115,
-          "numberOfSegment": 3,
-          "outerDiameter": 69,
-          "innerDiameter": 20,
-          "finWidth": 3,
-          "finDiameter": 50,
-          "finCount": 5,
-          "endsSurface": "INHIBITED"
-        },
-        "extraConfig": {
-          "densityRatio": 0.95,
-          "nozzleErosionInMillimeter": 0,
-          "combustionEfficiencyRatio": 0.95,
-          "ambiantPressureInMPa": 0.101,
-          "erosiveBurningAreaRatioThreshold": 6,
-          "erosiveBurningVelocityCoefficient": 0,
-          "nozzleEfficiency": 0.85,
-          "nozzleExpansionRatio": null,
-          "optimalNozzleDesign": true
-        },
-        "nozzleDesign": {
-          "divergenceAngle": 12,
-          "convergenceAngle": 30
-        }
-      }
-    },
-    {
-      "id": "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d",
-      "name": "Meteor V3 impérial",
-      "description": "Le Meteor V3 en pouces, avec le propergol KNSU impérial",
-      "motor": {
-        "version": 3,
-        "measureUnit": "IMPERIAL",
-        "propellantId": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
-        "throatDiameter": 0.2362,
-        "chamberInnerDiameter": 1.1024,
-        "chamberLength": 3.189,
-        "grainType": "HOLLOW",
-        "grainConfig": {
-          "outerDiameter": 1.0827,
-          "coreDiameter": 0.5551,
-          "segmentLength": 3.1693,
-          "numberOfSegment": 1,
-          "outerSurface": "INHIBITED",
-          "endsSurface": "INHIBITED",
-          "coreSurface": "EXPOSED"
-        },
-        "extraConfig": {
-          "densityRatio": 0.9529,
-          "nozzleErosionInMillimeter": 0.0394,
-          "combustionEfficiencyRatio": 0.9,
-          "ambiantPressureInMPa": 0.101,
-          "erosiveBurningAreaRatioThreshold": 6,
-          "erosiveBurningVelocityCoefficient": 0,
-          "nozzleEfficiency": 0.85,
-          "nozzleExpansionRatio": 3.95,
-          "optimalNozzleDesign": false
         },
         "nozzleDesign": {
           "divergenceAngle": 24,
