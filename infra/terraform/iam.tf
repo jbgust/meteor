@@ -39,11 +39,20 @@ data "aws_iam_policy_document" "circleci_trust" {
       variable = "${local.circleci_issuer}:oidc.circleci.com/project-id"
       values   = [var.circleci_project_id]
     }
-    # prod : tags v* ; preprod : master ; pr : toute branche du dépôt (le job vérifie qu'une PR est ouverte)
+    # prod : tags X.Y.Z ; preprod : main ; pr : toute branche du dépôt (le job vérifie qu'une PR est ouverte)
     condition {
       test     = "StringLike"
       variable = "${local.circleci_issuer}:sub"
       values   = [local.circleci_sub]
+    }
+    # prod : jamais les tags vX.Y.Z de l'application avec serveur
+    dynamic "condition" {
+      for_each = local.excluded_ref == null ? [] : [local.excluded_ref]
+      content {
+        test     = "StringNotLike"
+        variable = "${local.circleci_issuer}:sub"
+        values   = ["*:checkout-ref:${condition.value}:*"]
+      }
     }
   }
 }

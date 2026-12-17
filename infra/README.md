@@ -8,8 +8,8 @@ navigateur ──HTTPS──▶ CloudFront ──OAC──▶ S3 privé (front-e
 
 | Environnement | Déployé par | Adresse | État Terraform |
 |---|---|---|---|
-| `prod` | tag `v*` | `rocketry.open-sky.fr` | `meteor/prod.tfstate` |
-| `preprod` | push sur `master` | `preprod.rocketry.open-sky.fr` | `meteor/preprod.tfstate` |
+| `prod` | tag `X.Y.Z` (sans « v ») | `rocketry.open-sky.fr` | `meteor/prod.tfstate` |
+| `preprod` | push sur `main` | `preprod.rocketry.open-sky.fr` | `meteor/preprod.tfstate` |
 | `pr` | push sur une branche avec PR (sauf `dependabot/*`) | `pr-<numéro>.rocketry.open-sky.fr` | `meteor/pr.tfstate` |
 | `shared` | une fois | fournisseurs OIDC CircleCI et GitHub, budget | `meteor/shared.tfstate` |
 
@@ -89,8 +89,9 @@ Pour une nouvelle installation, créer donc `prod` avant `pr`.
 
 - **CircleCI** : le job doit utiliser le jeton **`$CIRCLE_OIDC_TOKEN_V3`**. Le rôle vérifie l'organisation, le projet,
   le dépôt (`checkout-source`, `config-source`) et la référence git :
-  - `prod` : tags `refs/tags/v*` seulement ;
-  - `preprod` : `refs/heads/master` seulement ;
+  - `prod` : tags `refs/tags/*` sauf `refs/tags/v*` (ceux de l'application avec serveur, branche `master`) ; le filtre
+    exact `X.Y.Z` est dans `.circleci/config.yml` ;
+  - `preprod` : `refs/heads/main` seulement ;
   - `pr` : toute branche du dépôt, limité aux dossiers `pr-*` du bucket des PR.
 - **GitHub Actions** : le rôle de nettoyage n'accepte que les workflows `pull_request` de `jbgust/meteor`
   (`sub = repo:jbgust/meteor:pull_request`) et ne peut que lister et supprimer les dossiers `pr-*`.

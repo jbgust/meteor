@@ -21,8 +21,8 @@ navigateur ──HTTPS──▶ CloudFront ──▶ S3 privé
 
 | Environnement | Déployé par | Adresse |
 |---|---|---|
-| `prod` | tag `v*` | https://rocketry.open-sky.fr |
-| `preprod` | push sur `master` | https://preprod.rocketry.open-sky.fr |
+| `prod` | tag `X.Y.Z` (sans « v ») | https://rocketry.open-sky.fr |
+| `preprod` | push sur `main` | https://preprod.rocketry.open-sky.fr |
 | `pr` | push sur une branche avec une PR ouverte (sauf `dependabot/*`) | https://pr-<numéro>.rocketry.open-sky.fr |
 
 Terraform crée l'infrastructure une fois, à la main. Ensuite, CircleCI dépose les fichiers à chaque déploiement.
@@ -170,8 +170,8 @@ Elles servent à la GitHub Action qui supprime le site d'une PR à sa fermeture.
 | Pour déployer | Faire |
 |---|---|
 | une PR | ouvrir la PR, puis pousser un commit ou relancer le pipeline |
-| la préproduction | fusionner dans `master` |
-| la production | `git tag v<version>` puis `git push origin v<version>` |
+| la préproduction | fusionner dans `main` |
+| la production | `git tag X.Y.Z` puis `git push origin X.Y.Z` (sans « v » : les tags `v*` sont ceux de l'application avec serveur) |
 
 Le déploiement ne part que si le lint, les tests unitaires, le build et Cypress passent.
 
@@ -189,7 +189,7 @@ Le déploiement ne part que si le lint, les tests unitaires, le build et Cypress
 | Certificat en attente plus de 15 minutes | le CNAME de validation (`_….rocketry`) manque chez Cloudflare ; pour `pr`, il est créé par `prod` |
 | Erreur 403 de Cloudflare pendant l'`apply` | droits du jeton : « Zone > DNS > Edit » sur `open-sky.fr` |
 | `Your account must be verified` | compte AWS récent : ouvrir un ticket au support AWS, puis refaire `plan` et `apply` |
-| CircleCI : `AssumeRoleWithWebIdentity` refusé | comparer les identifiants CircleCI de `env/common.tfvars` ; `prod` n'accepte que les tags `v*`, `preprod` que `master` |
+| CircleCI : `AssumeRoleWithWebIdentity` refusé | comparer les identifiants CircleCI de `env/common.tfvars` ; `prod` n'accepte que les tags `X.Y.Z`, `preprod` que `main` |
 | CircleCI : « Pas de PR ouverte » | la PR a été ouverte après le push : relancer le pipeline |
 | Action de nettoyage « skipped » | `AWS_CLEANUP_ROLE_ARN` absente des *Repository variables* |
 | Une PR répond 403 | pas encore déployée, ou déjà nettoyée |
@@ -209,5 +209,5 @@ Le déploiement ne part que si le lint, les tests unitaires, le build et Cypress
 - Ne pas détruire `prod` seul : le certificat de `pr` a besoin de son CNAME de validation pour se renouveler.
 - Ne jamais publier `infra/.env.local`, un état (`*.tfstate`) ou un plan (`*.tfplan`).
 - Un secret publié par erreur se révoque : le retirer du dépôt ne suffit pas.
-- **Avant de fusionner `serverless` dans `master`**, les utilisateurs doivent pouvoir exporter leurs données de
-  l'ancien serveur : voir `todo.md`, étape 6.
+- L'application avec serveur continue sur `master` (tags `vX.Y.Z`) : ne pas fusionner `main` dans `master`, ni
+  supprimer les variables CircleCI dont `master` se sert encore (`USER_METEOR_PASSWORD`, clé SSH).

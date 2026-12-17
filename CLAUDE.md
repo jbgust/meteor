@@ -33,8 +33,9 @@
 - Branche `serverless` : le front-end calcule et enregistre tout dans le navigateur, sans back-end ni connexion
   (voir `SERVERLESS.md`). Le dossier `back-end/` y est conservé mais n'est plus ni testé ni déployé.
 - Un seul pipeline CircleCI (`.circleci/config.yml`), front-end seul : lint, Vitest, build, puis Cypress sur le
-  build servi dans le job, avant tout déploiement. La production ne se déploie que par tag `v*` (aucun job manuel
-  vers la production).
+  build servi dans le job, avant tout déploiement. La production ne se déploie que par tag `X.Y.Z` (aucun job manuel
+  vers la production), la préproduction par un push sur `main`. L'application avec serveur reste sur `master` (tags
+  `vX.Y.Z`), avec sa propre pipeline.
 
 ## Tests
 

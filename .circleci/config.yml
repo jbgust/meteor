@@ -3,11 +3,13 @@ version: 2.1
 # METEOR sans back-end : le front-end (Vue, front-end/) calcule et enregistre tout dans le navigateur.
 # Le dossier back-end/ n'est plus ni testé ni déployé.
 # - toutes les branches : lint, Vitest, build, puis tests Cypress sur le build servi dans le job.
-# - master : déploiement sur la préproduction (https://preprod.rocketry.open-sky.fr) si Cypress passe.
+# - main : déploiement sur la préproduction (https://preprod.rocketry.open-sky.fr) si Cypress passe.
 # - autres branches avec une PR ouverte : déploiement sur https://pr-<numéro>.rocketry.open-sky.fr si Cypress passe.
 #   Pas d'environnement sans PR, ni pour les branches dependabot/*.
-# - tag v* : tests Cypress sur le build de production, puis déploiement en production (https://rocketry.open-sky.fr).
-#   Aucun autre chemin vers la production.
+# - tag X.Y.Z (sans « v ») : tests Cypress sur le build de production, puis déploiement en production
+#   (https://rocketry.open-sky.fr). Aucun autre chemin vers la production.
+# L'application avec serveur vit en parallèle sur master et ses tags vX.Y.Z, avec sa propre configuration : CircleCI
+# lit celle du commit construit, les deux pipelines ne se croisent donc pas.
 # Déploiement : S3 + CloudFront (infra/terraform, infra/README.md). Accès AWS par OIDC ($CIRCLE_OIDC_TOKEN_V3) avec
 # les contextes meteor-prod, meteor-preprod et meteor-pr : aucune clé AWS dans CircleCI.
 
@@ -175,46 +177,22 @@ jobs:
           path: ~/meteor/front-end/cypress/screenshots
       - store_artifacts:
           path: ~/meteor/front-end/cypress/downloads
-  cypress-check-prod:
-    working_directory: ~/meteor
-    machine:
-      image: ubuntu-2204:current
-    steps:
-      - checkout
-      - run:
-          name: Run cypress tests
-          command: |
-            docker run -v ~/meteor/front-end:/e2e -w /e2e cypress/included:16.5.0 run --config baseUrl=https://rocketry.open-sky.fr --spec ./cypress/e2e/IT/run-in-SI-units.cy.js
-      - store_artifacts:
-          path: ~/meteor/front-end/cypress/videos
-      - store_artifacts:
-          path: ~/meteor/front-end/cypress/screenshots
 
 workflows:
   version: 2
-  check-production:
-    triggers:
-      - schedule:
-          cron: "0 4 * * 0,2,4,6"
-          filters:
-            branches:
-              only:
-                - master
-    jobs:
-      - cypress-check-prod
   build-test-and-deploy:
     jobs:
-      # Build et tests (branches et tags v*)
+      # Build et tests (branches et tags X.Y.Z)
       - front-install:
           filters:
             tags:
-              only: /^v.*/
+              only: /^\d+\.\d+\.\d+$/
       - front-unit-test:
           requires:
             - front-install
           filters:
             tags:
-              only: /^v.*/
+              only: /^\d+\.\d+\.\d+$/
       - front-package:
           name: front-package-ci
           requires:
@@ -231,7 +209,7 @@ workflows:
             branches:
               ignore: /.*/
             tags:
-              only: /^v.*/
+              only: /^\d+\.\d+\.\d+$/
       - cypress:
           requires:
             - front-package-ci
@@ -246,9 +224,9 @@ workflows:
             branches:
               ignore: /.*/
             tags:
-              only: /^v.*/
+              only: /^\d+\.\d+\.\d+$/
 
-      # Préproduction : chaque push sur master, si Cypress passe
+      # Préproduction : chaque push sur main, si Cypress passe
       - front-deploy:
           name: front-deploy-preprod
           target: preprod
@@ -257,7 +235,7 @@ workflows:
             - cypress
           filters:
             branches:
-              only: master
+              only: main
             tags:
               ignore: /.*/
 
@@ -271,12 +249,13 @@ workflows:
           filters:
             branches:
               ignore:
+                - main
                 - master
                 - /^dependabot\/.*/
             tags:
               ignore: /.*/
 
-      # Production : uniquement sur tag v*, après les tests Cypress du build de production
+      # Production : uniquement sur tag X.Y.Z, après les tests Cypress du build de production
       - front-deploy:
           name: front-deploy-prod
           target: prod
@@ -287,4 +266,4 @@ workflows:
             branches:
               ignore: /.*/
             tags:
-              only: /^v.*/
+              only: /^\d+\.\d+\.\d+$/

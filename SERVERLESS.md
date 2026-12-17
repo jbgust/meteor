@@ -41,7 +41,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 - **Exporter :** télécharge `meteor-sauvegarde-AAAA-MM-JJ.json`, au format `meteor-export` version 1.
 - **Format :** décrit par le contrat d'interface [`contrat/CONTRAT-EXPORT.md`](contrat/CONTRAT-EXPORT.md), avec son
   schéma JSON et un fichier de référence. Le serveur (branche `master`) doit produire ce format, pour que chaque
-  utilisateur récupère ses données avant l'arrêt du back-end.
+  utilisateur puisse passer ses données de l'application avec serveur à celle-ci.
 - **Importer :**
   - il vérifie tout le fichier avant d'enregistrer quoi que ce soit : un seul élément invalide et rien n'est
     importé ;
@@ -94,9 +94,19 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 - Front seul : lint, Vitest, build, puis Cypress sur le build servi dans le job (`serve`), avant tout
   déploiement. Les jobs back-end et le démarrage ou l'arrêt de l'environnement de CI sont retirés.
 - Déploiement sur S3 + CloudFront (job `front-deploy`, voir « Déploiement S3 + CloudFront ») si Cypress passe :
-  master sur la préproduction, une branche avec PR sur `pr-<numéro>`, un tag `v*` en production après Cypress sur le
-  build de production. Le déploiement Ansible sur open-sky.fr et la validation `hold-deploy-ci` sont retirés.
-- La vérification planifiée de la production (`cypress-check-prod`) vise `https://rocketry.open-sky.fr`.
+  `main` sur la préproduction, une branche avec PR sur `pr-<numéro>`, un tag `X.Y.Z` (sans « v ») en production après
+  Cypress sur le build de production. Le déploiement Ansible sur open-sky.fr et la validation `hold-deploy-ci` sont
+  retirés.
+- Pas de vérification planifiée de la production : le site est statique et chaque version est testée avant son
+  déploiement. La disponibilité est surveillée par UptimeRobot (hors du dépôt, voir `todo.md`).
+
+### Deux applications en parallèle
+
+- L'application avec serveur continue sur `master` (tags `vX.Y.Z`, `meteor.open-sky.fr`), celle-ci sur `main` (tags
+  `X.Y.Z`, `rocketry.open-sky.fr`). Pas de fusion de l'une dans l'autre.
+- CircleCI lit la configuration du commit construit : une branche ou un tag de `master` suit la pipeline Ansible, une
+  branche ou un tag de `main` celle-ci. Un tag `X.Y.Z` sur `master` ou `vX.Y.Z` sur `main` ne déclenche aucun
+  déploiement, et le rôle IAM de production refuse les tags `v*`.
 
 ### Présentation de la migration
 
@@ -132,7 +142,7 @@ pas de R2, pas de Pages.
 
 **L'infrastructure est en place** depuis le 16 décembre 2026 : Terraform appliqué pour `shared`, `prod`, `preprod` et
 `pr`, déploiement et nettoyage d'une PR testés. `preprod` et `prod` n'ont pas encore reçu de fichiers : ils attendent
-la fusion dans `master`. Installation : `docs/installation.md` ; référence : `infra/README.md` ; reste à faire :
+la branche `main` et le premier tag `X.Y.Z`. Installation : `docs/installation.md` ; référence : `infra/README.md` ; reste à faire :
 `todo.md`. Jobs : `front-deploy` dans `.circleci/config.yml` ; nettoyage :
 `.github/workflows/cleanup-pr-environment.yml`.
 L'infrastructure est décrite en Terraform (`infra/terraform/`, providers `aws` et `cloudflare`) et appliquée **en
@@ -143,8 +153,8 @@ les fichiers (`aws s3 sync`) et invalider le cache CloudFront : il n'a besoin d'
 
 | Déclencheur | Adresse | Distribution CloudFront | Certificat ACM | DNS (zone `open-sky.fr`) |
 |---|---|---|---|---|
-| Tag `v*` (production) | `rocketry.open-sky.fr` | dédiée, bucket dédié | `rocketry.open-sky.fr` | CNAME `rocketry` |
-| Push sur `master` (préproduction) | `preprod.rocketry.open-sky.fr` | dédiée, bucket dédié | `preprod.rocketry.open-sky.fr` | CNAME `preprod.rocketry` |
+| Tag `X.Y.Z` (production) | `rocketry.open-sky.fr` | dédiée, bucket dédié | `rocketry.open-sky.fr` | CNAME `rocketry` |
+| Push sur `main` (préproduction) | `preprod.rocketry.open-sky.fr` | dédiée, bucket dédié | `preprod.rocketry.open-sky.fr` | CNAME `preprod.rocketry` |
 | Push sur une branche avec PR | `pr-<numéro>.rocketry.open-sky.fr` | **une seule pour toutes les PR** | `*.rocketry.open-sky.fr` | CNAME `*.rocketry`, créé une fois |
 
 - **Numéro de PR :** la fin de `CIRCLE_PULL_REQUEST`, par exemple `pr-1635`. Le nom de branche n'est pas utilisé : il
@@ -158,7 +168,7 @@ les fichiers (`aws s3 sync`) et invalider le cache CloudFront : il n'a besoin d'
 
 ```sh
 case "$CIRCLE_BRANCH" in
-  master) HOST=preprod.rocketry.open-sky.fr ;;
+  main) HOST=preprod.rocketry.open-sky.fr ;;
   dependabot/*) echo "PR Dependabot : pas d'environnement."; circleci-agent step halt; exit 0 ;;
   *) [ -z "$CIRCLE_PULL_REQUEST" ] && { echo "Pas de PR ouverte : pas d'environnement."; circleci-agent step halt; exit 0; }
      HOST="pr-${CIRCLE_PULL_REQUEST##*/}.rocketry.open-sky.fr" ;;
@@ -217,14 +227,15 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
 ### CircleCI
 
 - Accès AWS par **OIDC** : un rôle IAM que seul ce projet peut assumer (`sts:AssumeRoleWithWebIdentity`, `aud` =
-  id de l'organisation, `sub` limité au projet, et aux tags `v*` pour la production). Aucune clé AWS dans CircleCI.
+  id de l'organisation, `sub` limité au projet, aux tags `X.Y.Z` pour la production (les `v*` exclus) et à `main` pour la préproduction). Aucune clé AWS dans CircleCI.
 - Trois contextes, `meteor-prod`, `meteor-preprod` et `meteor-pr`, avec des valeurs non secrètes, données par
   `terraform output` : `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `SITE_URL` (pour les
   PR, le domaine, l'adresse étant calculée dans le job).
-- Cypress tourne avant tout déploiement sur le build servi dans le job ; pour la production (tag `v*`), sur le build
+- Cypress tourne avant tout déploiement sur le build servi dans le job ; pour la production (tag `X.Y.Z`), sur le build
   de production.
 - Les anciennes variables du projet (`USER_METEOR_PASSWORD`, mot de passe du compte de test) et la clé SSH vers
-  open-sky.fr ne servent plus à cette branche, mais `master` les utilise encore : à supprimer après la fusion.
+  open-sky.fr ne servent plus à cette branche, mais `master` les utilise encore : **les garder** tant que l'application
+  avec serveur tourne.
 
 ### Ne rien publier sur GitHub
 
@@ -241,11 +252,12 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
 
 ## Ce qui reste à faire
 
-- **Export des données :** `GET /export` n'existe pas encore sur `master` ; à livrer avant la fusion.
+- **Export des données :** `GET /export` n'existe pas encore sur `master` ; il permettra aux utilisateurs de passer
+  de l'application avec serveur à celle-ci.
 - **Déploiement statique :** premiers déploiements de `preprod` et `prod`, voir `todo.md`.
 - **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
 - **Ancien environnement de développement :** `docker/`, `docker-claude-code/` (MySQL), `.vscode/` (back-end) : à retirer
-  ou adapter après la bascule.
+  ou adapter sur `main`.
 
 ## Limites connues
 

@@ -5,7 +5,7 @@ variable "project" {
 }
 
 variable "environment" {
-  description = "Environnement : prod (tags v*), preprod (master) ou pr (toutes les PR, une seule distribution)."
+  description = "Environnement : prod (tags X.Y.Z), preprod (main) ou pr (toutes les PR, une seule distribution)."
   type        = string
 
   validation {
