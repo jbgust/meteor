@@ -58,7 +58,7 @@ describe('Schéma meteor-export v1', () => {
     })
 
     it('refuse un grain auquel il manque un champ', () => {
-        expect(invalid(content => { delete content.motors[2].motor.grainConfig.finCount })).toBe(false)
+        expect(invalid(content => { delete content.motors.find(item => item.motor.grainType === 'FINOCYL').motor.grainConfig.finCount })).toBe(false)
     })
 
     it('refuse une colonne JSON laissée en texte', () => {

@@ -82,8 +82,7 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
   - [ ] Déployer en production (tag `vX.Y.Z` sur `master`, à faire soi-même), en ajoutant
         `VITE_METEOR_SERVERLESS_URL=https://rocketry.open-sky.fr` à `front-end/.env.production` quand la version sans
         serveur est en production.
-  - [ ] Fichier de référence du contrat : les moteurs n'y sont pas triés par nom (« Finocyl K » après
-        « Meteor V3 KNDX »), alors que le contrat demande un tri par nom. À trier sur les deux branches.
+  - [x] Fichier de référence du contrat trié par nom sur les deux branches (les moteurs ne l'étaient pas).
 - [ ] Sur `main` : retirer `ansible/`, `back-end/`, `docker/`, MySQL de `docker-claude-code/`, tâches back-end de
       `.vscode/` (ils restent sur `master`).
 - [ ] Seulement si l'application avec serveur s'arrête un jour : rediriger `meteor.open-sky.fr` vers
