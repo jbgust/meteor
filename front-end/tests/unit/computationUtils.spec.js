@@ -147,7 +147,7 @@ describe('Motor performance comparison', () => {
             convergenceCrossSectionDiameter: 57.61,
             divergenceCrossSectionDiameter: 36.6356,
             exitSpeedInitial: '3.07',
-            grainMass: '2.812',
+            grainMass: '2.813',
             averagePressure: '49.06',
             optimalNozzleExpansionRatio: '9.65',
             classPercentage: 41
@@ -198,7 +198,7 @@ describe('Motor performance comparison', () => {
             convergenceCrossSectionDiameter: 57.61,
             divergenceCrossSectionDiameter: 36.6356,
             exitSpeedInitial: '3.06',
-            grainMass: '2.812',
+            grainMass: '2.811',
             averagePressure: '49.05',
             optimalNozzleExpansionRatio: '9.65',
             classPercentage: 41
@@ -249,7 +249,7 @@ describe('Motor performance comparison', () => {
             convergenceCrossSectionDiameter: 57.61,
             divergenceCrossSectionDiameter: 36.6356,
             exitSpeedInitial: '3.06',
-            grainMass: '2.812',
+            grainMass: '2.811',
             averagePressure: '49.05',
             optimalNozzleExpansionRatio: '9.65',
             classPercentage: 41
@@ -300,7 +300,7 @@ describe('Motor performance comparison', () => {
             convergenceCrossSectionDiameter: 57.61,
             divergenceCrossSectionDiameter: 36.6356,
             exitSpeedInitial: '3.07',
-            grainMass: '2.812',
+            grainMass: '2.813',
             averagePressure: '49.06',
             optimalNozzleExpansionRatio: '9.65',
             classPercentage: 41
@@ -387,6 +387,16 @@ describe('Motor performance comparison', () => {
                 exitSpeedInitial: { icon: 'mdi-equal', cssColor: 'darkgray' },
                 grainMass: { icon: 'mdi-equal', cssColor: 'darkgray' }
             })
+    })
+
+    test('Grain mass is compared on its own value, not on the exit speed', () => {
+        const current = { motorDescription: 'L1671', exitSpeedInitial: '3.07', grainMass: '2.700' }
+        const previous = { motorDescription: 'L1671', exitSpeedInitial: '3.06', grainMass: '2.812' }
+
+        const comparison = comparePerformanceResults(current, previous)
+
+        expect(comparison.exitSpeedInitial).toEqual({ icon: 'mdi-menu-up', cssColor: 'green' })
+        expect(comparison.grainMass).toEqual({ icon: 'mdi-menu-down', cssColor: 'red' })
     })
 
     test('Should return undefined if no previous computation', () => {
