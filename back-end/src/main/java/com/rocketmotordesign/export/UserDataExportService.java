@@ -84,17 +84,20 @@ public class UserDataExportService {
         String reason;
         try {
             JsonNode content = jsonMapper.readTree(json);
-            T item = itemBuilder.apply(content);
-            List<String> errors = content.isObject() ? schemaValidator.errors(type, item) : List.of("not a JSON object");
-            if (errors.isEmpty()) {
-                return Optional.of(item);
+            if (content.isObject()) {
+                ExportSchemaValidator.Validation validation = schemaValidator.validate(type, itemBuilder.apply(content));
+                if (validation.isValid()) {
+                    return Optional.of(itemBuilder.apply(validation.content()));
+                }
+                reason = String.join(", ", validation.errors());
+            } else {
+                reason = "not a JSON object";
             }
-            reason = String.join(", ", errors);
         } catch (JacksonException e) {
             reason = "unreadable JSON: " + e.getOriginalMessage();
         }
         LOGGER.warn("METEOR[EXPORT-USER-DATA|SKIPPED] {} {} left out of the export: {}", type.fieldName(), id, reason);
-        skipped.add(new MeteorExport.SkippedItem(type, id.toString(), name));
+        skipped.add(new MeteorExport.SkippedItem(type, id.toString(), name, reason));
         return Optional.empty();
     }
 

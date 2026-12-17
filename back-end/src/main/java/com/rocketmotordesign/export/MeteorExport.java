@@ -45,7 +45,7 @@ public record MeteorExport(
     public record Rocket(String id, String name, String description, JsonNode rocket) {
     }
 
-    /** Item left out of the file because its JSON can't be read or does not respect the schema. */
-    public record SkippedItem(ItemType type, String id, String name) {
+    /** Item left out of the file because its JSON can't be read or does not respect the schema, and why. */
+    public record SkippedItem(ItemType type, String id, String name, String reason) {
     }
 }

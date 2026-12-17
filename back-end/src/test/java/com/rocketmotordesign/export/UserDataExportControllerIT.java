@@ -172,10 +172,38 @@ class UserDataExportControllerIT {
                 .andExpect(jsonPath("$.skipped[*].type", containsInAnyOrder("motor", "motor", "rocket")))
                 .andExpect(jsonPath("$.skipped[*].id", containsInAnyOrder(unreadable.toString(), invalid.toString(), invalidRocket.toString())))
                 .andExpect(jsonPath("$.skipped[*].name", containsInAnyOrder("Unreadable motor", "Invalid motor", "Broken rocket")))
+                .andExpect(jsonPath("$.skipped[*].reason", containsInAnyOrder(
+                        is("not a JSON object"),
+                        containsString("required property 'throatDiameter' not found"),
+                        startsWith("unreadable JSON"))))
                 .andReturn().getResponse().getContentAsString();
 
         // THEN
         assertThat(schemaErrors(export)).isEmpty();
+    }
+
+    @Test
+    void shouldConvertTheNumbersSavedAsTextLikeTheBrowser() throws Exception {
+        // GIVEN: the forms of METEOR save the typed values as text ("6" and not 6), and an empty field as ""
+        JsonNode reference = readReferenceFile();
+        JsonNode motorItem = reference.get("motors").get(0);
+        insertMotor(UUID.fromString(motorItem.get("id").asString()), motorItem.get("name").asString(),
+                numbersAsText(motorItem.get("motor")), TEST_USER);
+        JsonNode propellantItem = reference.get("propellants").get(1);
+        ObjectNode propellantAsSaved = (ObjectNode) numbersAsText(propellantItem.get("propellant"));
+        propellantAsSaved.put("cstar", "");
+        jdbc.update("insert into propellant(id, name, description, unit, owner_id, json_propellant) values (?, ?, ?, ?, ?, ? format json)",
+                UUID.fromString(propellantItem.get("id").asString()), propellantItem.get("name").asString(), null,
+                propellantItem.get("unit").asString(), userId(TEST_USER), jsonMapper.writeValueAsString(propellantAsSaved));
+
+        // WHEN
+        JsonNode export = exportOfConnectedUser();
+
+        // THEN: exported with numbers, as the browser converts them when it imports a motor
+        assertThat(export.get("skipped")).isNull();
+        assertThat(export.get("motors").get(0).get("motor")).isEqualTo(motorItem.get("motor"));
+        assertThat(export.get("propellants").get(0).get("propellant")).isEqualTo(propellantItem.get("propellant"));
+        assertThat(schemaErrors(jsonMapper.writeValueAsString(export))).isEmpty();
     }
 
     @Test
@@ -242,6 +270,24 @@ class UserDataExportControllerIT {
     private static String text(JsonNode item, String field) {
         JsonNode value = item.get(field);
         return value == null || value.isNull() ? null : value.asString();
+    }
+
+    /** Copy where every number and boolean is written as text, as the forms of METEOR save them. */
+    private JsonNode numbersAsText(JsonNode node) {
+        if (node.isNumber() || node.isBoolean()) {
+            return jsonMapper.getNodeFactory().textNode(node.asString());
+        }
+        if (node.isObject()) {
+            ObjectNode copy = jsonMapper.createObjectNode();
+            node.properties().forEach(entry -> copy.set(entry.getKey(), numbersAsText(entry.getValue())));
+            return copy;
+        }
+        if (node.isArray()) {
+            ArrayNode copy = jsonMapper.createArrayNode();
+            node.forEach(element -> copy.add(numbersAsText(element)));
+            return copy;
+        }
+        return node;
     }
 
     private static JsonNode withoutExportDate(JsonNode export) {
