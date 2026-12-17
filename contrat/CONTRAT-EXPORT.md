@@ -113,8 +113,13 @@ Le serveur les exporte tels qu'enregistrés : il ne doit **pas** compléter les 
      sur `principal.username`).
 2. **Éléments invalides :** une colonne JSON illisible ou un élément non conforme au schéma est **exclu** et
    journalisé (id, type, raison), sans faire échouer l'export. Ajouter alors au fichier un champ facultatif
-   `"skipped": [{ "type": "motor", "id": "…", "name": "…" }]` pour que l'utilisateur sache ce qui manque.
-3. **Tests :**
+   `"skipped": [{ "type": "motor", "id": "…", "name": "…", "reason": "…" }]` pour que l'utilisateur sache ce qui manque
+   (`reason`, facultatif : erreurs du schéma ou JSON illisible, pour le support).
+3. **Valeurs saisies en texte :** les formulaires de `master` enregistrent les valeurs telles que saisies (`"6"`, `""`
+   pour un champ vide). Comme le validateur du navigateur (AJV, `coerceTypes`), le serveur convertit un texte là où le
+   schéma attend un nombre, un booléen ou `null` (`"6"` → `6`, `""` → `null`), puis valide : le fichier ne contient que
+   des nombres.
+4. **Tests :**
    - le fichier produit pour un utilisateur ayant les mêmes données que
      `contrat/exemples/meteor-export-v1-reference.json` est égal à ce fichier, à `exportedAt` près ;
    - toute réponse de `/export` est validée contre `contrat/meteor-export-v1.schema.json` (par exemple avec

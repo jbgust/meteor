@@ -22,7 +22,8 @@
         "properties": {
           "type": { "enum": ["propellant", "motor", "rocket"] },
           "id": { "type": "string" },
-          "name": { "type": ["string", "null"] }
+          "name": { "type": ["string", "null"] },
+          "reason": { "description": "Facultatif : pourquoi l'élément n'a pas pu être exporté (erreurs du schéma, JSON illisible).", "type": "string" }
         }
       }
     },
