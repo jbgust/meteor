@@ -76,8 +76,14 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
 
 ## 6. Cohabitation et nettoyage
 
-- [ ] Développer `GET /export` sur une branche partie de `master`, selon `contrat/CONTRAT-EXPORT.md` (il n'existe pas
-      encore), et le déployer : les utilisateurs pourront passer leurs données de l'application avec serveur à celle-ci.
+- [x] Développer `GET /export` sur `master`, selon `contrat/CONTRAT-EXPORT.md` (commit `53a2f81`) : bouton
+      « Exporter mes données » et bandeau d'alerte de migration, affiché quand `VITE_METEOR_SERVERLESS_URL` est défini
+      (`.env` et `.env.ci` : préproduction).
+  - [ ] Déployer en production (tag `vX.Y.Z` sur `master`, à faire soi-même), en ajoutant
+        `VITE_METEOR_SERVERLESS_URL=https://rocketry.open-sky.fr` à `front-end/.env.production` quand la version sans
+        serveur est en production.
+  - [ ] Fichier de référence du contrat : les moteurs n'y sont pas triés par nom (« Finocyl K » après
+        « Meteor V3 KNDX »), alors que le contrat demande un tri par nom. À trier sur les deux branches.
 - [ ] Sur `main` : retirer `ansible/`, `back-end/`, `docker/`, MySQL de `docker-claude-code/`, tâches back-end de
       `.vscode/` (ils restent sur `master`).
 - [ ] Seulement si l'application avec serveur s'arrête un jour : rediriger `meteor.open-sky.fr` vers
