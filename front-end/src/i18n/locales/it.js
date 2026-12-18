@@ -155,6 +155,7 @@ export default {
             rocketModel: 'Razzo: stabilità secondo le equazioni di Barrowman, simulazione del volo verticale confrontata con OpenRocket.',
             motorsData: 'Motori commerciali: curve di spinta fornite da <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
             motorModel: 'Motore: modello del file Excel SRM di <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, calcolato direttamente nel tuo browser.',
+            shapedGrains: 'Grani sagomati (stella, finocyl, C-slot…): algoritmo di combustione derivato da <a href="https://github.com/bkuker/motorsim" target="_blank">MotorSim</a> di Bill Kuker (GPL v3).',
             anyPropellant: 'Funziona con qualsiasi propellente solido e con molte configurazioni di grano.'
         }
     },

@@ -155,6 +155,7 @@ export default {
             rocketModel: 'Cohete: estabilidad según las ecuaciones de Barrowman, simulación del vuelo vertical comparada con OpenRocket.',
             motorsData: 'Motores comerciales: curvas de empuje proporcionadas por <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
             motorModel: 'Motor: modelo del archivo Excel SRM de <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, calculado directamente en tu navegador.',
+            shapedGrains: 'Granos con forma (estrella, finocyl, C-slot…): algoritmo de combustión derivado de <a href="https://github.com/bkuker/motorsim" target="_blank">MotorSim</a> de Bill Kuker (GPL v3).',
             anyPropellant: 'Funciona con cualquier propelente sólido y muchas configuraciones de grano.'
         }
     },

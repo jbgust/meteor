@@ -1,3 +1,7 @@
+// Derived from MotorSim, Copyright (C) 2009-2013 Bill Kuker, https://github.com/bkuker/motorsim
+// (com.billkuker.rocketry.motorsim.grain.util), licensed under the GNU GPL v3 or later, through JSRM.
+// This file is distributed under the GNU GPL v3, like the rest of METEOR (see the LICENSE file).
+//
 // Shaped grains and rod and tube (port of application/motor/grain).
 import { InvalidMotorDesignError } from './errors.mjs'
 import { hollowCircleArea } from './functions.mjs'

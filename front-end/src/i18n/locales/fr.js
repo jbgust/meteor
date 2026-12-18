@@ -155,6 +155,7 @@ export default {
             rocketModel: 'Fusée : stabilité selon les équations de Barrowman, simulation du vol vertical comparée à OpenRocket.',
             motorsData: 'Moteurs du commerce : courbes de poussée fournies par <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
             motorModel: 'Moteur : modèle du fichier Excel SRM de <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, calculé directement dans votre navigateur.',
+            shapedGrains: 'Grains à forme (étoile, finocyl, C-slot…) : algorithme de combustion issu de <a href="https://github.com/bkuker/motorsim" target="_blank">MotorSim</a> de Bill Kuker (GPL v3).',
             anyPropellant: 'Il fonctionne avec tout propergol solide et de nombreuses configurations de bloc.'
         }
     },

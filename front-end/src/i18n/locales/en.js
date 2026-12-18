@@ -157,6 +157,7 @@ export default {
             rocketModel: 'Rocket: stability from the Barrowman equations, vertical flight simulation checked against OpenRocket.',
             motorsData: 'Commercial motors: thrust curves provided by <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
             motorModel: 'Motor: model of the SRM Excel file by <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, computed right in your browser.',
+            shapedGrains: 'Shaped grains (star, finocyl, C-slot…): burn algorithm derived from <a href="https://github.com/bkuker/motorsim" target="_blank">MotorSim</a> by Bill Kuker (GPL v3).',
             anyPropellant: 'It works with any solid propellant and many grain configurations.'
         }
     },

@@ -177,6 +177,8 @@
                         <li v-html="$t('home.about.motorsData')" />
                         <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
                         <li v-html="$t('home.about.motorModel')" />
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <li v-html="$t('home.about.shapedGrains')" />
                         <li>{{ $t('home.about.anyPropellant') }}</li>
                     </ul>
                 </div>
