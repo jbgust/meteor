@@ -70,7 +70,7 @@ export default {
         }
     },
     footer: {
-        tagline: 'Meteor · conception gratuite de moteurs-fusées à propergol solide, propulsé par {jsrm}',
+        tagline: 'Meteor · conception gratuite de fusées et de moteurs à propergol solide',
         openSource: 'Open source'
     },
     home: {
@@ -430,7 +430,7 @@ export default {
             rasp: 'Export RASP et OpenRocket'
         },
         start: {
-            intro: 'Meteor calcule les performances d\'un moteur-fusée à propergol solide à partir de son propergol, de son bloc et du col de sa tuyère, avec le modèle du fichier Excel SRM de Richard Nakka (bibliothèque JSRM).',
+            intro: 'Meteor calcule les performances d\'un moteur-fusée à propergol solide à partir de son propergol, de son bloc et du col de sa tuyère, avec le modèle du fichier Excel SRM de Richard Nakka.',
             steps: {
                 propellant: 'Choisissez un <b>propergol</b> : un propergol fourni ou votre propre propergol personnalisé.',
                 chamber: 'Saisissez le diamètre et la longueur de la <b>chambre de combustion</b> (du fond jusqu\'au col) et le <b>diamètre du col</b> de la tuyère.',

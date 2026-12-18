@@ -72,7 +72,7 @@ export default {
         }
     },
     footer: {
-        tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',
+        tagline: 'Meteor · free rocket and solid rocket motor design',
         openSource: 'Open source'
     },
     home: {
@@ -432,7 +432,7 @@ export default {
             rasp: 'RASP export and OpenRocket'
         },
         start: {
-            intro: 'Meteor computes the performance of a solid rocket motor from its propellant, its grain and its nozzle throat, with the model of Richard Nakka\'s SRM Excel file (JSRM library).',
+            intro: 'Meteor computes the performance of a solid rocket motor from its propellant, its grain and its nozzle throat, with the model of Richard Nakka\'s SRM Excel file.',
             steps: {
                 propellant: 'Choose a <b>propellant</b>: a built-in one or your own custom propellant.',
                 chamber: 'Enter the <b>combustion chamber</b> diameter and length (from the bulkhead to the throat) and the <b>throat diameter</b> of the nozzle.',

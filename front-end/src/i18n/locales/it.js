@@ -70,7 +70,7 @@ export default {
         }
     },
     footer: {
-        tagline: 'Meteor · progettazione gratuita di motori a razzo a propellente solido, basata su {jsrm}',
+        tagline: 'Meteor · progettazione gratuita di razzi e di motori a propellente solido',
         openSource: 'Open source'
     },
     home: {
@@ -430,7 +430,7 @@ export default {
             rasp: 'Esportazione RASP e OpenRocket'
         },
         start: {
-            intro: 'Meteor calcola le prestazioni di un motore a razzo a propellente solido a partire dal propellente, dal grano e dalla gola dell\'ugello, con il modello del file Excel SRM di Richard Nakka (libreria JSRM).',
+            intro: 'Meteor calcola le prestazioni di un motore a razzo a propellente solido a partire dal propellente, dal grano e dalla gola dell\'ugello, con il modello del file Excel SRM di Richard Nakka.',
             steps: {
                 propellant: 'Scegli un <b>propellente</b>: uno fornito o il tuo propellente personalizzato.',
                 chamber: 'Inserisci il diametro e la lunghezza della <b>camera di combustione</b> (dal fondo alla gola) e il <b>diametro della gola</b> dell\'ugello.',

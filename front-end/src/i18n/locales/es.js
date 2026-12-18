@@ -70,7 +70,7 @@ export default {
         }
     },
     footer: {
-        tagline: 'Meteor · diseño gratuito de motores cohete de propelente sólido, impulsado por {jsrm}',
+        tagline: 'Meteor · diseño gratuito de cohetes y de motores de propelente sólido',
         openSource: 'Código abierto'
     },
     home: {
@@ -430,7 +430,7 @@ export default {
             rasp: 'Exportación RASP y OpenRocket'
         },
         start: {
-            intro: 'Meteor calcula el rendimiento de un motor cohete de propelente sólido a partir de su propelente, su grano y la garganta de su tobera, con el modelo del archivo Excel SRM de Richard Nakka (biblioteca JSRM).',
+            intro: 'Meteor calcula el rendimiento de un motor cohete de propelente sólido a partir de su propelente, su grano y la garganta de su tobera, con el modelo del archivo Excel SRM de Richard Nakka.',
             steps: {
                 propellant: 'Elige un <b>propelente</b>: uno incluido o tu propio propelente personalizado.',
                 chamber: 'Introduce el diámetro y la longitud de la <b>cámara de combustión</b> (desde el fondo hasta la garganta) y el <b>diámetro de la garganta</b> de la tobera.',

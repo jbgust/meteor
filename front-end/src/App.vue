@@ -70,9 +70,7 @@
                 <div class="footer-inner">
                     <div class="footer-brand">
                         <v-icon size="18">mdi-meteor</v-icon>
-                        <i18n-t scope="global" keypath="footer.tagline" tag="span">
-                            <template #jsrm><a href="https://github.com/jbgust/jsrm" target="_blank">JSRM</a></template>
-                        </i18n-t>
+                        <span>{{ $t('footer.tagline') }}</span>
                     </div>
                     <a class="footer-link" href="https://github.com/jbgust/meteor" target="_blank">
                         <v-icon size="18">mdi-github</v-icon> {{ $t('footer.openSource') }}
