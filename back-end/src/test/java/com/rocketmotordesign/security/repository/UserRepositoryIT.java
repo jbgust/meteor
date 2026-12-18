@@ -10,6 +10,9 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import org.springframework.data.domain.Limit;
+
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -67,6 +70,33 @@ class UserRepositoryIT {
                         "newsletter2@test.it",
                         "newsletter3@test.it",
                         "newsletter4@test.it");
+    }
+
+    @Test
+    void shouldListTheValidUsersStillToNotifyOfTheMigration() {
+        avecUtilisateur("migration1@test.it", true, false);
+        avecUtilisateurValide("migration2@test.it");
+        avecUtilisateurValide("migration3@test.it");
+        User alreadyNotified = avecUtilisateurValide("migrationDeja@test.it");
+        alreadyNotified.setMigrationMailSentAt(LocalDateTime.now());
+        testEntityManager.persistAndFlush(alreadyNotified);
+        avecUtilisateurInvalide("migrationInvalide@test.it");
+        User banned = avecUtilisateurValide("migrationBanni@test.it");
+        banned.setBan(true);
+        testEntityManager.persistAndFlush(banned);
+        long total = userRepository.countByCompteValideIsTrueAndBanIsFalse();
+        long remaining = userRepository.countByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNull();
+
+        List<User> all = userRepository.findByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNullOrderByIdAsc(Limit.of(1000));
+        List<User> firstTwo = userRepository.findByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNullOrderByIdAsc(Limit.of(2));
+
+        assertThat(all)
+                .extracting(User::getEmail)
+                .containsSequence("migration1@test.it", "migration2@test.it", "migration3@test.it")
+                .doesNotContain("migrationDeja@test.it", "migrationInvalide@test.it", "migrationBanni@test.it");
+        assertThat(firstTwo).containsExactlyElementsOf(all.subList(0, 2));
+        assertThat(remaining).isEqualTo(all.size());
+        assertThat(total).isEqualTo(remaining + 1);
     }
 
     private User avecUtilisateur(String email, boolean valid, boolean newsletter) {

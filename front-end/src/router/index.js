@@ -8,8 +8,9 @@ import Home from '@/components/Home.vue'
 // loaded on demand: it pulls amCharts, the largest dependency
 const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
 const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue')
+const MigrationMailAdmin = () => import('@/components/admin/MigrationMailAdmin.vue')
 import { TOKEN_STORAGE_KEY } from '@/store/modules/authentication.js'
-import { isBetaTester, isTokenValid } from '@/modules/utils.mjs'
+import { isAdmin, isBetaTester, isTokenValid } from '@/modules/utils.mjs'
 import LearnRocketry from '@/components/LearnRocketry.vue'
 import { isChunkLoadError } from '@/router/chunkLoadError.js'
 
@@ -100,6 +101,14 @@ const routes = [
             betaTester: true
         }
     },
+    {
+        path: '/admin/migration',
+        name: 'Migration mail',
+        component: MigrationMailAdmin,
+        meta: {
+            admin: true
+        }
+    },
     { path: '/:pathMatch(.*)*', redirect: '/home' }
 ]
 
@@ -112,6 +121,7 @@ router.beforeEach(to => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY)
     if (!to.meta.publicAccess && !isTokenValid(token)) return { name: 'Signin' }
     if (to.meta.betaTester && !isBetaTester(token)) return { path: '/home' }
+    if (to.meta.admin && !isAdmin(token)) return { path: '/home' }
 })
 
 // After a deployment, a tab opened on the previous version asks for chunks that no longer exist:

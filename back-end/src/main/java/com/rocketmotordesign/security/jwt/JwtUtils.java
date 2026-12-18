@@ -42,7 +42,8 @@ public class JwtUtils {
 				.setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
 				.addClaims(Map.of(
 						"donator", userPrincipal.isActiveDonator(durationOfActiveDonation, now()),
-						"betaTester", userPrincipal.isBetaTester()))
+						"betaTester", userPrincipal.isBetaTester(),
+						"admin", userPrincipal.isAdmin()))
 				.signWith(SignatureAlgorithm.HS512, jwtSecret)
 				.compact();
 	}

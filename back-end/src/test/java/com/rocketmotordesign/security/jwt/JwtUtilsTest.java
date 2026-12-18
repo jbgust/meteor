@@ -47,6 +47,7 @@ class JwtUtilsTest {
         User user = mock(User.class);
         given(user.isActiveDonator(any(), any())).willReturn(true);
         given(user.isBetaTester()).willReturn(true);
+        given(user.isAdmin()).willReturn(true);
         given(authentication.getPrincipal()).willReturn(user);
 
 
@@ -55,6 +56,7 @@ class JwtUtilsTest {
         Claims claims = (Claims)Jwts.parser().setSigningKey(JWT_SECRET).parse(generateJwtToken).getBody();
         assertThat(claims.get("donator")).isEqualTo(true);
         assertThat(claims.get("betaTester")).isEqualTo(true);
+        assertThat(claims.get("admin")).isEqualTo(true);
         verify(user, times(1)).isActiveDonator(eq(Duration.ofDays(1L)), any());
     }
 
@@ -67,6 +69,7 @@ class JwtUtilsTest {
 
         Claims claims = (Claims)Jwts.parser().setSigningKey(JWT_SECRET).parse(generateJwtToken).getBody();
         assertThat(claims.get("betaTester")).isEqualTo(false);
+        assertThat(claims.get("admin")).isEqualTo(false);
     }
 
     @Test

@@ -34,7 +34,8 @@ export default {
         demo: 'Demo',
         learn: 'Learn rocketry',
         subtitle: 'Solid rocket motor design',
-        rocketDesign: 'Rocket design'
+        rocketDesign: 'Rocket design',
+        migrationMail: 'Migration mail'
     },
     footer: {
         tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',
@@ -63,6 +64,37 @@ export default {
         step3: 'Import the downloaded file there: your data is saved in your browser.',
         dontShowAgain: 'Do not show again',
         close: 'Close'
+    },
+    adminMigrationMail: {
+        title: 'Migration mail',
+        intro: 'Mail announcing the new version, with the procedure to move the data, in English, French, Spanish and Italian. It goes to the valid and not banned accounts, by batches: the server remembers who received it, so nobody receives it twice.',
+        progress: '{value} sent out of {max} accounts',
+        remaining: '{value} accounts still to notify',
+        done: 'All the accounts have received the mail.',
+        endDateTitle: 'End of service of METEOR',
+        endDate: 'End of service date',
+        endDateHint: 'Written in the mail in each language. Keep the same date for every batch.',
+        endDatePast: 'The date cannot be in the past',
+        endDateMissing: 'Enter the end of service date of METEOR to see the mail and send it.',
+        batchTitle: 'Send to the users',
+        batchSize: 'Mails per batch',
+        batchHint: 'Between 1 and {max}: stay under the quota of the mail server',
+        batchSend: 'Send the next batch',
+        batchSent: '{value} mail(s) sent.',
+        batchFailed: '{value} mail(s) failed: these users stay in the list for the next batch.',
+        confirmTitle: 'Send the mail?',
+        confirmText: 'The mail will be sent to {value} user(s), with the end of service date {name}. They will not receive it again.',
+        confirm: 'Send',
+        cancel: 'Cancel',
+        testTitle: 'Send a test',
+        testReceiver: 'Email address',
+        testSend: 'Send the test',
+        testSent: 'Test sent to {name}.',
+        preview: 'Preview',
+        subject: 'Subject',
+        previewHint: 'The logo is attached to the real mail: it does not show in the preview.',
+        loadError: 'The mail could not be loaded.',
+        sendError: 'Sending failed. Check the logs of the server.'
     },
     home: {
         chip: 'Free · Open source · Based on JSRM',

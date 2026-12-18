@@ -32,7 +32,8 @@ export default {
         demo: 'Demo',
         learn: 'Impara la missilistica',
         subtitle: 'Progettazione di motori a razzo a propellente solido',
-        rocketDesign: 'Progettazione razzo'
+        rocketDesign: 'Progettazione razzo',
+        migrationMail: 'E-mail di migrazione'
     },
     footer: {
         tagline: 'Meteor · progettazione gratuita di motori a razzo a propellente solido, basata su {jsrm}',
@@ -61,6 +62,37 @@ export default {
         step3: 'Importa lì il file scaricato: i tuoi dati vengono salvati nel tuo browser.',
         dontShowAgain: 'Non mostrare più',
         close: 'Chiudi'
+    },
+    adminMigrationMail: {
+        title: 'E-mail di migrazione',
+        intro: 'E-mail che annuncia la nuova versione, con la procedura per trasferire i dati, in inglese, francese, spagnolo e italiano. Viene inviata agli account validati e non bannati, a lotti: il server ricorda chi l\'ha ricevuta, nessuno la riceve due volte.',
+        progress: '{value} inviate su {max} account',
+        remaining: '{value} account ancora da avvisare',
+        done: 'Tutti gli account hanno ricevuto l\'e-mail.',
+        endDateTitle: 'Fine del servizio di METEOR',
+        endDate: 'Data di fine del servizio',
+        endDateHint: 'Scritta nell\'e-mail in ogni lingua. Mantieni la stessa data per tutti i lotti.',
+        endDatePast: 'La data non può essere nel passato',
+        endDateMissing: 'Inserisci la data di fine del servizio di METEOR per vedere l\'e-mail e inviarla.',
+        batchTitle: 'Invia agli utenti',
+        batchSize: 'E-mail per lotto',
+        batchHint: 'Tra 1 e {max}: resta sotto la quota del server di posta',
+        batchSend: 'Invia il lotto successivo',
+        batchSent: '{value} e-mail inviate.',
+        batchFailed: '{value} e-mail non inviate: questi utenti restano nell\'elenco per il prossimo lotto.',
+        confirmTitle: 'Inviare l\'e-mail?',
+        confirmText: 'L\'e-mail verrà inviata a {value} utenti, con la data di fine del servizio {name}. Non la riceveranno di nuovo.',
+        confirm: 'Invia',
+        cancel: 'Annulla',
+        testTitle: 'Invia una prova',
+        testReceiver: 'Indirizzo e-mail',
+        testSend: 'Invia la prova',
+        testSent: 'Prova inviata a {name}.',
+        preview: 'Anteprima',
+        subject: 'Oggetto',
+        previewHint: 'Il logo è allegato all\'e-mail reale: non compare nell\'anteprima.',
+        loadError: 'Impossibile caricare l\'e-mail.',
+        sendError: 'Invio non riuscito. Controlla i log del server.'
     },
     home: {
         chip: 'Gratuito · Open source · Basato su JSRM',

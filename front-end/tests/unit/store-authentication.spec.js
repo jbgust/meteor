@@ -79,6 +79,17 @@ describe('Test authentication store', () => {
         expect(store.getters.isBetaTester).toBe(false)
     })
 
+    test('should identify admin', () => {
+        const store = createStoreVuex()
+        expect(store.getters.isAdmin).toBe(false)
+
+        store.commit('setToken', buildJwt(validClaims({ admin: true })))
+        expect(store.getters.isAdmin).toBe(true)
+
+        store.commit('setToken', buildJwt(validClaims({ betaTester: true })))
+        expect(store.getters.isAdmin).toBe(false)
+    })
+
     function createStoreVuex() {
         // state is a factory function: every store gets a fresh state
         return createStore(storeAuthConfig)

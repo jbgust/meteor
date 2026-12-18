@@ -32,7 +32,8 @@ export default {
         demo: 'Démo',
         learn: 'Apprendre la fuséologie',
         subtitle: 'Conception de moteurs-fusées à propergol solide',
-        rocketDesign: 'Conception fusée'
+        rocketDesign: 'Conception fusée',
+        migrationMail: 'E-mail de migration'
     },
     footer: {
         tagline: 'Meteor · conception gratuite de moteurs-fusées à propergol solide, propulsé par {jsrm}',
@@ -61,6 +62,37 @@ export default {
         step3: 'Importez-y le fichier téléchargé : vos données sont enregistrées dans votre navigateur.',
         dontShowAgain: 'Ne plus afficher',
         close: 'Fermer'
+    },
+    adminMigrationMail: {
+        title: 'E-mail de migration',
+        intro: 'E-mail qui annonce la nouvelle version, avec la procédure de transfert des données, en anglais, français, espagnol et italien. Il part vers les comptes validés et non bannis, par lots : le serveur retient qui l\'a reçu, personne ne le reçoit deux fois.',
+        progress: '{value} envoyé(s) sur {max} comptes',
+        remaining: '{value} compte(s) restant à prévenir',
+        done: 'Tous les comptes ont reçu l\'e-mail.',
+        endDateTitle: 'Fin de service de METEOR',
+        endDate: 'Date de fin de service',
+        endDateHint: 'Écrite dans l\'e-mail dans chaque langue. Gardez la même date pour tous les lots.',
+        endDatePast: 'La date ne peut pas être passée',
+        endDateMissing: 'Saisissez la date de fin de service de METEOR pour voir l\'e-mail et l\'envoyer.',
+        batchTitle: 'Envoyer aux utilisateurs',
+        batchSize: 'E-mails par lot',
+        batchHint: 'Entre 1 et {max} : restez sous le quota du serveur de messagerie',
+        batchSend: 'Envoyer le lot suivant',
+        batchSent: '{value} e-mail(s) envoyé(s).',
+        batchFailed: '{value} e-mail(s) en échec : ces utilisateurs restent dans la liste pour le prochain lot.',
+        confirmTitle: 'Envoyer l\'e-mail ?',
+        confirmText: 'L\'e-mail va partir vers {value} utilisateur(s), avec la date de fin de service du {name}. Ils ne le recevront plus.',
+        confirm: 'Envoyer',
+        cancel: 'Annuler',
+        testTitle: 'Envoyer un test',
+        testReceiver: 'Adresse e-mail',
+        testSend: 'Envoyer le test',
+        testSent: 'Test envoyé à {name}.',
+        preview: 'Aperçu',
+        subject: 'Sujet',
+        previewHint: 'Le logo est joint au vrai e-mail : il n\'apparaît pas dans l\'aperçu.',
+        loadError: 'Impossible de charger l\'e-mail.',
+        sendError: 'L\'envoi a échoué. Consultez les logs du serveur.'
     },
     home: {
         chip: 'Gratuit · Open source · Basé sur JSRM',

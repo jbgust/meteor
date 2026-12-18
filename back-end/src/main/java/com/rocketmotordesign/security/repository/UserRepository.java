@@ -1,6 +1,7 @@
 package com.rocketmotordesign.security.repository;
 
 import com.rocketmotordesign.security.models.User;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -29,4 +30,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	List<User> getUsersNonValideSansToken();
 
 	List<User> findUserByReceiveNewsletterIsTrueAndCompteValideIsTrueOrderByIdAsc();
+
+	/** Valid and not banned users who have not received the migration mail yet. */
+	List<User> findByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNullOrderByIdAsc(Limit limit);
+
+	long countByCompteValideIsTrueAndBanIsFalse();
+
+	long countByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNull();
 }

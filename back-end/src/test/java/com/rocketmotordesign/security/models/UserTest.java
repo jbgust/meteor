@@ -114,4 +114,22 @@ class UserTest {
 
         assertThat(user.isBetaTester()).isFalse();
     }
+
+    @Test
+    void shouldIdentifyAdmin() {
+        User user = new User("user1", "pwd");
+        user.getRoles().add(new Role(ERole.ROLE_USER));
+        user.getRoles().add(new Role(ERole.ROLE_ADMIN));
+
+        assertThat(user.isAdmin()).isTrue();
+    }
+
+    @Test
+    void shouldNotIdentifyUserWithoutAdminRoleAsAdmin() {
+        User user = new User("user1", "pwd");
+        user.getRoles().add(new Role(ERole.ROLE_USER));
+        user.getRoles().add(new Role(ERole.ROLE_BETA_TESTER));
+
+        assertThat(user.isAdmin()).isFalse();
+    }
 }

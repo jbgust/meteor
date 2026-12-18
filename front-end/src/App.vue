@@ -79,6 +79,7 @@
                 <v-list-item :to="'/signin'" v-if="!isLogged" prepend-icon="mdi-login" :title="$t('common.signIn')"/>
                 <v-list-item :to="'/signup'" v-if="!isLogged" prepend-icon="mdi-account-plus" :title="$t('common.signUp')"/>
                 <v-list-item v-if="isLogged" @click="exportUserData" prepend-icon="mdi-database-export-outline" :title="$t('userDataExport.action')"/>
+                <v-list-item :to="'/admin/migration'" v-if="isAdmin" prepend-icon="mdi-email-multiple-outline" :title="$t('nav.migrationMail')"/>
                 <v-list-item v-if="isLogged" @click="signOut" prepend-icon="mdi-logout" :title="$t('common.signOut')"/>
             </v-list>
         </v-navigation-drawer>
@@ -212,7 +213,7 @@ export default {
         ...mapActions('authentication', ['loadToken', 'clearToken'])
     },
     computed: {
-        ...mapGetters('authentication', ['isLogged', 'isBetaTester']),
+        ...mapGetters('authentication', ['isLogged', 'isBetaTester', 'isAdmin']),
         // CI build (npm run build -- --mode ci), to tell the CI environment apart from production
         isCiEnvironment() {
             return import.meta.env.MODE === 'ci'

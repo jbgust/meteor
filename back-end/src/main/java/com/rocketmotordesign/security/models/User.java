@@ -76,6 +76,10 @@ public class User implements UserDetails {
 	@Column(name = "ban")
 	private boolean ban = false;
 
+	/** When the mail announcing the migration to the serverless METEOR was sent, null if not sent yet. */
+	@Column(name = "migration_mail_sent_at")
+	private LocalDateTime migrationMailSentAt;
+
 	public User() {
 	}
 
@@ -223,7 +227,23 @@ public class User implements UserDetails {
 	}
 
 	public boolean isBetaTester() {
-		return roles.stream().anyMatch(role -> role.getName() == ERole.ROLE_BETA_TESTER);
+		return hasRole(ERole.ROLE_BETA_TESTER);
+	}
+
+	public boolean isAdmin() {
+		return hasRole(ERole.ROLE_ADMIN);
+	}
+
+	private boolean hasRole(ERole role) {
+		return roles.stream().anyMatch(userRole -> userRole.getName() == role);
+	}
+
+	public LocalDateTime getMigrationMailSentAt() {
+		return migrationMailSentAt;
+	}
+
+	public void setMigrationMailSentAt(LocalDateTime migrationMailSentAt) {
+		this.migrationMailSentAt = migrationMailSentAt;
 	}
 
 	@Override

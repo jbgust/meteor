@@ -31,6 +31,11 @@ export function isBetaTester(accessToken) {
     return isTokenValid(accessToken).betaTester === true
 }
 
+// the server still checks the ADMIN role: this claim only shows the admin pages
+export function isAdmin(accessToken) {
+    return isTokenValid(accessToken).admin === true
+}
+
 export function scrollToElement(elementId, options = { behavior: "smooth", block: "start", inline: "start" }) {
     const elementById = document.getElementById(elementId)
     if(elementById) {

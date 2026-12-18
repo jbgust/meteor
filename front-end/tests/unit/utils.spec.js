@@ -1,5 +1,5 @@
 import { expect, test, describe } from 'vitest'
-import { extractIdFromHateoasResponse, isBetaTester, shortLabel } from '@/modules/utils.mjs'
+import { extractIdFromHateoasResponse, isAdmin, isBetaTester, shortLabel } from '@/modules/utils.mjs'
 import { buildJwt, validClaims } from './helpers/jwt.js'
 
 describe('Tests Utils module', () => {
@@ -42,5 +42,18 @@ describe('Tests Utils module', () => {
         expect(isBetaTester(null)).toBe(false)
         expect(isBetaTester('not a token')).toBe(false)
         expect(isBetaTester(buildJwt({ ...validClaims({ betaTester: true }), exp: 1 }))).toBe(false)
+    })
+
+    test('Should identify admin with the admin claim of the token', () => {
+        expect(isAdmin(buildJwt(validClaims({ admin: true })))).toBe(true)
+        expect(isAdmin(buildJwt(validClaims({ admin: false })))).toBe(false)
+        // token issued before the admin claim
+        expect(isAdmin(buildJwt(validClaims()))).toBe(false)
+    })
+
+    test('Should not identify as admin without a valid token', () => {
+        expect(isAdmin(null)).toBe(false)
+        expect(isAdmin('not a token')).toBe(false)
+        expect(isAdmin(buildJwt({ ...validClaims({ admin: true }), exp: 1 }))).toBe(false)
     })
 })

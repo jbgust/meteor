@@ -32,7 +32,8 @@ export default {
         demo: 'Demo',
         learn: 'Aprender cohetería',
         subtitle: 'Diseño de motores cohete de propelente sólido',
-        rocketDesign: 'Diseño de cohete'
+        rocketDesign: 'Diseño de cohete',
+        migrationMail: 'Correo de migración'
     },
     footer: {
         tagline: 'Meteor · diseño gratuito de motores cohete de propelente sólido, impulsado por {jsrm}',
@@ -61,6 +62,37 @@ export default {
         step3: 'Importa allí el archivo descargado: tus datos se guardan en tu navegador.',
         dontShowAgain: 'No volver a mostrar',
         close: 'Cerrar'
+    },
+    adminMigrationMail: {
+        title: 'Correo de migración',
+        intro: 'Correo que anuncia la nueva versión, con el procedimiento para transferir los datos, en inglés, francés, español e italiano. Se envía a las cuentas validadas y no bloqueadas, por lotes: el servidor recuerda quién lo recibió, nadie lo recibe dos veces.',
+        progress: '{value} enviado(s) de {max} cuentas',
+        remaining: '{value} cuenta(s) por avisar',
+        done: 'Todas las cuentas han recibido el correo.',
+        endDateTitle: 'Fin del servicio de METEOR',
+        endDate: 'Fecha de fin del servicio',
+        endDateHint: 'Se escribe en el correo en cada idioma. Mantén la misma fecha para todos los lotes.',
+        endDatePast: 'La fecha no puede estar en el pasado',
+        endDateMissing: 'Introduce la fecha de fin del servicio de METEOR para ver el correo y enviarlo.',
+        batchTitle: 'Enviar a los usuarios',
+        batchSize: 'Correos por lote',
+        batchHint: 'Entre 1 y {max}: quédate por debajo de la cuota del servidor de correo',
+        batchSend: 'Enviar el siguiente lote',
+        batchSent: '{value} correo(s) enviado(s).',
+        batchFailed: '{value} correo(s) fallido(s): estos usuarios siguen en la lista para el próximo lote.',
+        confirmTitle: '¿Enviar el correo?',
+        confirmText: 'El correo se enviará a {value} usuario(s), con la fecha de fin del servicio {name}. No lo volverán a recibir.',
+        confirm: 'Enviar',
+        cancel: 'Cancelar',
+        testTitle: 'Enviar una prueba',
+        testReceiver: 'Dirección de correo',
+        testSend: 'Enviar la prueba',
+        testSent: 'Prueba enviada a {name}.',
+        preview: 'Vista previa',
+        subject: 'Asunto',
+        previewHint: 'El logo va adjunto al correo real: no aparece en la vista previa.',
+        loadError: 'No se pudo cargar el correo.',
+        sendError: 'El envío falló. Consulta los registros del servidor.'
     },
     home: {
         chip: 'Gratis · Código abierto · Basado en JSRM',
