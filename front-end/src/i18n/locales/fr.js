@@ -98,12 +98,6 @@ export default {
                 flight: { title: 'Simulez le vol', text: 'Vérifiez la marge statique, l\'apogée, la vitesse en sortie de rampe et la vitesse à l\'atterrissage sous parachute.' }
             }
         },
-        revival: {
-            eyebrow: 'Bonne nouvelle',
-            title: 'Sauvé par l\'IA : Meteor continue de voler !',
-            text: 'Meteor devait s\'arrêter fin 2026. Grâce à l\'IA, le projet a été sauvé : sa maintenance et son développement sont désormais réalisés avec l\'aide de l\'IA, Meteor continuera donc à vous aider à concevoir vos fusées et vos moteurs.',
-            access: 'Les <b>modalités d\'accès</b> à l\'application vont évoluer. Plus de détails seront publiés ici prochainement.'
-        },
         rocket: {
             eyebrow: 'Conception fusée',
             title: 'Concevez votre fusée et simulez son vol',

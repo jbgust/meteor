@@ -100,12 +100,6 @@ export default {
                 flight: { title: 'Simulate the flight', text: 'Check the stability margin, the apogee, the rail exit velocity and the landing velocity under parachute.' }
             }
         },
-        revival: {
-            eyebrow: 'Good news',
-            title: 'Saved by AI: Meteor keeps flying!',
-            text: 'Meteor was due to shut down at the end of 2026. Thanks to AI, the project has been saved: its maintenance and development are now carried out with the help of AI, so Meteor will keep helping you design your rockets and your motors.',
-            access: 'The <b>access terms</b> of the application will change. More details will be published here soon.'
-        },
         rocket: {
             eyebrow: 'Rocket design',
             title: 'Design your rocket and simulate its flight',

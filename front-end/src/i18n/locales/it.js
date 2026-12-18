@@ -98,12 +98,6 @@ export default {
                 flight: { title: 'Simula il volo', text: 'Verifica il margine di stabilità, l\'apogeo, la velocità di uscita dalla rampa e la velocità di atterraggio con il paracadute.' }
             }
         },
-        revival: {
-            eyebrow: 'Buone notizie',
-            title: 'Salvato dall\'IA: Meteor continua a volare!',
-            text: 'Meteor doveva chiudere alla fine del 2026. Grazie all\'IA il progetto è stato salvato: la manutenzione e lo sviluppo sono ora portati avanti con l\'aiuto dell\'IA, quindi Meteor continuerà ad aiutarti a progettare i tuoi razzi e i tuoi motori.',
-            access: 'Le <b>modalità di accesso</b> all\'applicazione cambieranno. Maggiori dettagli saranno pubblicati qui a breve.'
-        },
         rocket: {
             eyebrow: 'Progettazione del razzo',
             title: 'Progetta il tuo razzo e simula il volo',

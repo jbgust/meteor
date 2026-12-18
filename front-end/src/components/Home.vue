@@ -124,25 +124,6 @@
             </div>
         </section>
 
-        <section class="meteor-page revival-section">
-            <div class="revival-card">
-                <div class="revival-icon"><v-icon size="30">mdi-robot-happy-outline</v-icon></div>
-                <div class="revival-body">
-                    <div class="meteor-eyebrow">{{ $t('home.revival.eyebrow') }}</div>
-                    <h2>{{ $t('home.revival.title') }}</h2>
-                    <p>{{ $t('home.revival.text') }}</p>
-                    <p class="revival-access">
-                        <v-icon size="18">mdi-information-outline</v-icon>
-                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
-                        <span v-html="$t('home.revival.access')" />
-                    </p>
-                </div>
-                <div class="revival-actions">
-                    <v-btn color="primary" variant="flat" href="mailto:meteor@open-sky.fr?subject=METEOR" append-icon="mdi-email-edit-outline">{{ $t('common.contact') }}</v-btn>
-                </div>
-            </div>
-        </section>
-
         <section class="meteor-page pt-0">
             <div class="section-head">
                 <div class="meteor-eyebrow">{{ $t('home.why') }}</div>
@@ -480,66 +461,6 @@ export default {
         font-size: .92rem;
         line-height: 1.55;
         color: rgba(15, 23, 42, .7);
-    }
-
-    /* AI revival announcement */
-    .revival-section {
-        padding-top: 0 !important;
-        padding-bottom: 32px !important;
-    }
-    .revival-card {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 16px 24px;
-        padding: 24px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, #FFFFFF 0%, #F1F4FF 100%);
-        border: 1px solid rgba(54, 81, 212, .22);
-        box-shadow: 0 10px 30px rgba(54, 81, 212, .10);
-    }
-    .revival-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        background: linear-gradient(135deg, #3651D4 0%, #0EA5E9 100%);
-        flex-shrink: 0;
-        align-self: flex-start;
-    }
-    .revival-body {
-        flex: 1 1 380px;
-    }
-    .revival-body h2 {
-        font-size: 1.35rem !important;
-        margin: 2px 0 6px;
-    }
-    .revival-body p {
-        color: rgba(15, 23, 42, .75);
-        line-height: 1.6;
-        margin: 0;
-    }
-    .revival-access {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        margin-top: 12px !important;
-        padding: 10px 12px;
-        border-radius: 10px;
-        background: rgba(242, 107, 29, .08);
-        color: #7A3208 !important;
-    }
-    .revival-access .v-icon {
-        margin-top: 3px;
-        color: var(--meteor-accent);
-    }
-    .revival-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
     }
 
     /* Rocket design module */

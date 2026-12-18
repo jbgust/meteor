@@ -98,12 +98,6 @@ export default {
                 flight: { title: 'Simula el vuelo', text: 'Comprueba el margen de estabilidad, el apogeo, la velocidad de salida de la rampa y la velocidad de aterrizaje con paracaídas.' }
             }
         },
-        revival: {
-            eyebrow: 'Buenas noticias',
-            title: 'Salvado por la IA: ¡Meteor sigue volando!',
-            text: 'Meteor iba a cerrar a finales de 2026. Gracias a la IA, el proyecto se ha salvado: su mantenimiento y desarrollo se realizan ahora con la ayuda de la IA, así que Meteor seguirá ayudándote a diseñar tus cohetes y tus motores.',
-            access: 'Las <b>condiciones de acceso</b> a la aplicación van a cambiar. Pronto publicaremos más detalles aquí.'
-        },
         rocket: {
             eyebrow: 'Diseño de cohetes',
             title: 'Diseña tu cohete y simula su vuelo',
