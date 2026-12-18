@@ -28,7 +28,7 @@ export default {
         motorDesign: 'Progettazione motore',
         demo: 'Demo',
         learn: 'Impara la missilistica',
-        subtitle: 'Progettazione di motori a razzo a propellente solido',
+        subtitle: 'Progettazione di razzi e motori',
         rocketDesign: 'Progettazione razzo',
         backup: 'Backup'
     },
@@ -75,66 +75,88 @@ export default {
         openSource: 'Open source'
     },
     home: {
-        chip: 'Gratuito · Open source · Basato su JSRM',
-        title: 'Progetta il tuo {highlight}',
-        titleHighlight: 'motore a razzo a propellente solido',
-        subtitle: 'Meteor è un\'applicazione moderna e gratuita che ti aiuta a progettare il tuo motore: scegli un propellente e un grano, ottieni spinta, pressione e l\'ugello ottimale in pochi secondi.',
-        tryIt: 'Provalo!',
-        viewDemo: 'Guarda la demo',
+        chip: 'Gratuito · Open source · Motori commerciali o autocostruiti',
+        title: 'Progetta {highlight}',
+        titleHighlight: 'il tuo razzo e il suo motore',
+        subtitle: 'Meteor è un\'applicazione gratuita di razzomodellismo: disegna il tuo razzo, equipaggialo con un motore commerciale o con un motore a propellente solido progettato da te, verifica la sua stabilità e simula il volo.',
+        designRocket: 'Progetta un razzo',
+        designMotor: 'Progetta un motore',
         grainCaption: 'Grano finocyl · simulazione di combustione',
         stats: {
+            apogee: '< 1 %',
+            apogeeLabel: 'di scarto sull\'apogeo rispetto a OpenRocket',
             grains: 'configurazioni di grano',
             any: 'Qualsiasi',
             anyLabel: 'propellente solido',
             free: 'gratuito, senza pubblicità'
         },
+        workflow: {
+            eyebrow: 'Dalla progettazione al volo',
+            title: 'Un solo strumento, tre passi',
+            steps: {
+                rocket: { title: 'Disegna il razzo', text: 'Ogiva, tubo, alette, paracadute e masse: Meteor disegna il profilo del tuo razzo mentre scrivi.' },
+                motor: { title: 'Scegli il motore', text: 'Un motore commerciale (Aerotech, Cesaroni, Klima…), un file .eng o un motore progettato in Meteor.' },
+                flight: { title: 'Simula il volo', text: 'Verifica il margine di stabilità, l\'apogeo, la velocità di uscita dalla rampa e la velocità di atterraggio con il paracadute.' }
+            }
+        },
         revival: {
             eyebrow: 'Buone notizie',
             title: 'Salvato dall\'IA: Meteor continua a volare!',
-            text: 'Meteor doveva chiudere alla fine del 2026. Grazie all\'IA il progetto è stato salvato: la manutenzione e lo sviluppo sono ora portati avanti con l\'aiuto dell\'IA, quindi Meteor continuerà ad aiutarti a progettare i tuoi motori.',
+            text: 'Meteor doveva chiudere alla fine del 2026. Grazie all\'IA il progetto è stato salvato: la manutenzione e lo sviluppo sono ora portati avanti con l\'aiuto dell\'IA, quindi Meteor continuerà ad aiutarti a progettare i tuoi razzi e i tuoi motori.',
             access: 'Le <b>modalità di accesso</b> all\'applicazione cambieranno. Maggiori dettagli saranno pubblicati qui a breve.'
         },
-        why: 'Perché usarlo?',
-        whyTitle: 'Tutto ciò che serve per progettare il tuo motore',
-        features: {
-            free: { title: 'Gratuito', text: 'È gratuito, perché scegliere una soluzione a pagamento?' },
-            reliable: { title: 'Risultati affidabili', text: 'Meteor usa lo stesso modello di calcolo del famoso <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">file Excel SRM</a>' },
-            propellant: { title: 'Qualsiasi propellente', text: 'Compatibile con qualsiasi propellente solido' },
-            grains: { title: 'Diverse configurazioni di grano', text: 'C slot, end burner, finocyl, cilindro cavo, moon burner, rod and tube, stella' },
-            easy: { title: 'Facile da usare', text: 'Compila il modulo, invia, leggi la curva di spinta.' },
-            save: { title: 'Salva il tuo lavoro', text: 'I tuoi motori, propellenti personalizzati e razzi restano nel tuo browser: esportali in un file per conservarli.' },
-            nozzle: { title: 'Ugello ottimale', text: 'Per impostazione predefinita Meteor calcola il miglior rapporto di espansione dell\'ugello' },
-            advanced: { title: 'Configurazione avanzata', text: 'Regola il modello di calcolo con una configurazione avanzata' },
-            dimensioning: { title: 'Dimensionamento dell\'ugello', text: 'Ottieni le lunghezze del convergente e del divergente del tuo ugello.' }
-        },
         rocket: {
-            eyebrow: 'Nuovo modulo',
-            title: 'Progettazione del razzo',
-            text: 'Costruisci il razzo attorno al tuo motore: ogiva, tubo, alette e masse. Meteor verifica la sua stabilità e simula il volo con la curva di spinta del motore che hai progettato.',
+            eyebrow: 'Progettazione del razzo',
+            title: 'Progetta il tuo razzo e simula il volo',
+            text: 'Disegna l\'ogiva, il tubo, le alette e posiziona le masse: Meteor verifica la stabilità del tuo razzo e simula il volo con la curva di spinta del motore scelto.',
             points: {
                 stability: 'Stabilità: centro di pressione (Barrowman), centro di gravità e margine di stabilità al decollo e a fine combustione',
                 flight: 'Simulazione del volo: apogeo, velocità massima, velocità di uscita dalla rampa, apertura del paracadute e velocità di atterraggio',
-                motor: 'Usa la curva di spinta e la massa di propellente del tuo motore Meteor',
+                comparison: 'Confronto fino a {max} simulazioni: apogei, velocità e traiettorie sullo stesso grafico',
                 qualified: 'Risultati confrontati con OpenRocket: apogeo entro l\'1 %'
             },
-            viewDemo: 'Vedi la demo',
+            viewDemo: 'Guarda la demo del razzo',
             caption: 'Horizon · motore Meteor V3 F54'
         },
-        roadmap: 'Roadmap',
-        nextFeatures: 'Prossime funzionalità',
-        roadmapItems: {
-            erosive: 'Assistente alla progettazione per la combustione erosiva',
-            compare: 'Confronto di più configurazioni di motore sullo stesso grafico',
-            optimization: 'Ottimizzazione automatica della configurazione (es: trovare il miglior diametro del canale)'
+        commercial: {
+            eyebrow: 'Motori commerciali',
+            title: 'Vola con i motori commerciali',
+            text: 'Non serve progettare il motore: sceglilo nel catalogo di thrustcurve.org, la banca dati di motori usata da OpenRocket. Meteor scarica la sua curva di spinta e simula con essa il volo del tuo razzo.',
+            points: {
+                catalog: 'I grandi produttori: Aerotech, Cesaroni, Klima…',
+                search: 'Ricerca per classe di impulso, diametro o produttore',
+                available: 'Filtro sui motori ancora in vendita',
+                eng: 'Importazione di un file .eng (RASP), esportato da OpenRocket o thrustcurve.org'
+            },
+            choose: 'Scegli un motore commerciale'
         },
-        requestFeature: 'Richiedi una funzionalità',
+        motor: {
+            eyebrow: 'Progettazione del motore',
+            title: 'Oppure progetta il tuo motore a propellente solido',
+            viewDemo: 'Guarda la demo del motore'
+        },
+        features: {
+            reliable: { title: 'Risultati affidabili', text: 'Meteor usa lo stesso modello di calcolo del famoso <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">file Excel SRM</a>' },
+            propellant: { title: 'Qualsiasi propellente', text: 'Compatibile con qualsiasi propellente solido, compresi i tuoi propellenti personalizzati' },
+            grains: { title: 'Diverse configurazioni di grano', text: 'C slot, end burner, finocyl, cilindro cavo, moon burner, rod and tube, stella' },
+            nozzle: { title: 'Ugello ottimale', text: 'Per impostazione predefinita Meteor calcola il miglior rapporto di espansione dell\'ugello' },
+            dimensioning: { title: 'Dimensionamento dell\'ugello', text: 'Ottieni le lunghezze del convergente e del divergente del tuo ugello.' },
+            advanced: { title: 'Configurazione avanzata', text: 'Regola il modello di calcolo con una configurazione avanzata' }
+        },
+        why: 'Perché Meteor?',
+        whyTitle: 'Pensato per il razzomodellismo amatoriale',
+        common: {
+            free: { title: 'Gratuito', text: 'Senza abbonamento né pubblicità, per i razzi come per i motori.' },
+            easy: { title: 'Facile da usare', text: 'Compila il modulo, invia, leggi la traiettoria o la curva di spinta.' },
+            save: { title: 'Salva il tuo lavoro', text: 'I tuoi razzi, motori e propellenti personalizzati restano nel tuo browser: esportali in un file per conservarli.' }
+        },
         about: {
-            eyebrow: 'Informazioni su JSRM',
-            title: 'Java Solid Rocket Motor',
-            library: 'Meteor usa la <a href="https://github.com/jbgust/jsrm" target="_blank">libreria JSRM</a> come modello di calcolo.',
-            anyPropellant: 'Funziona con qualsiasi propellente solido',
-            manyGrains: 'Supporta molte configurazioni di grano',
-            nakka: 'JSRM è l\'implementazione Java del file Excel SRM creato da <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>.'
+            eyebrow: 'Modelli di calcolo',
+            title: 'Modelli collaudati',
+            rocketModel: 'Razzo: stabilità secondo le equazioni di Barrowman, simulazione del volo verticale confrontata con OpenRocket.',
+            motorsData: 'Motori commerciali: curve di spinta fornite da <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
+            motorModel: 'Motore: modello del file Excel SRM di <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, calcolato direttamente nel tuo browser.',
+            anyPropellant: 'Funziona con qualsiasi propellente solido e con molte configurazioni di grano.'
         }
     },
     news: {

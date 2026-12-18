@@ -28,7 +28,7 @@ export default {
         motorDesign: 'Diseño de motor',
         demo: 'Demo',
         learn: 'Aprender cohetería',
-        subtitle: 'Diseño de motores cohete de propelente sólido',
+        subtitle: 'Diseño de cohetes y motores',
         rocketDesign: 'Diseño de cohete',
         backup: 'Copia de seguridad'
     },
@@ -75,66 +75,88 @@ export default {
         openSource: 'Código abierto'
     },
     home: {
-        chip: 'Gratis · Código abierto · Basado en JSRM',
-        title: 'Diseña tu {highlight}',
-        titleHighlight: 'motor cohete de propelente sólido',
-        subtitle: 'Meteor es una aplicación moderna y gratuita que te ayuda a diseñar tu motor: elige un propelente y un grano, obtén el empuje, la presión y la tobera óptima en segundos.',
-        tryIt: '¡Pruébalo!',
-        viewDemo: 'Ver la demo',
+        chip: 'Gratis · Código abierto · Motores comerciales o caseros',
+        title: 'Diseña {highlight}',
+        titleHighlight: 'tu cohete y su motor',
+        subtitle: 'Meteor es una aplicación gratuita de cohetería amateur: dibuja tu cohete, equípalo con un motor comercial o con un motor de propelente sólido diseñado por ti, comprueba su estabilidad y simula su vuelo.',
+        designRocket: 'Diseñar un cohete',
+        designMotor: 'Diseñar un motor',
         grainCaption: 'Grano finocyl · simulación de combustión',
         stats: {
+            apogee: '< 1 %',
+            apogeeLabel: 'de diferencia de apogeo con OpenRocket',
             grains: 'configuraciones de grano',
             any: 'Cualquier',
             anyLabel: 'propelente sólido',
             free: 'gratis, sin anuncios'
         },
+        workflow: {
+            eyebrow: 'Del diseño al vuelo',
+            title: 'Una sola herramienta, tres pasos',
+            steps: {
+                rocket: { title: 'Dibuja el cohete', text: 'Ojiva, tubo, aletas, paracaídas y masas: Meteor dibuja el perfil de tu cohete mientras escribes.' },
+                motor: { title: 'Elige el motor', text: 'Un motor comercial (Aerotech, Cesaroni, Klima…), un archivo .eng o un motor diseñado en Meteor.' },
+                flight: { title: 'Simula el vuelo', text: 'Comprueba el margen de estabilidad, el apogeo, la velocidad de salida de la rampa y la velocidad de aterrizaje con paracaídas.' }
+            }
+        },
         revival: {
             eyebrow: 'Buenas noticias',
             title: 'Salvado por la IA: ¡Meteor sigue volando!',
-            text: 'Meteor iba a cerrar a finales de 2026. Gracias a la IA, el proyecto se ha salvado: su mantenimiento y desarrollo se realizan ahora con la ayuda de la IA, así que Meteor seguirá ayudándote a diseñar tus motores.',
+            text: 'Meteor iba a cerrar a finales de 2026. Gracias a la IA, el proyecto se ha salvado: su mantenimiento y desarrollo se realizan ahora con la ayuda de la IA, así que Meteor seguirá ayudándote a diseñar tus cohetes y tus motores.',
             access: 'Las <b>condiciones de acceso</b> a la aplicación van a cambiar. Pronto publicaremos más detalles aquí.'
         },
-        why: '¿Por qué usarlo?',
-        whyTitle: 'Todo lo que necesitas para diseñar tu motor',
-        features: {
-            free: { title: 'Gratis', text: 'Es gratis, ¿por qué elegir una solución de pago?' },
-            reliable: { title: 'Resultados fiables', text: 'Meteor usa el mismo modelo de cálculo que el famoso <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">archivo Excel SRM</a>' },
-            propellant: { title: 'Cualquier propelente', text: 'Compatible con cualquier propelente sólido' },
-            grains: { title: 'Varias configuraciones de grano', text: 'C slot, end burner, finocyl, cilindro hueco, moon burner, rod and tube, estrella' },
-            easy: { title: 'Fácil de usar', text: 'Rellena el formulario, envíalo y lee la curva de empuje.' },
-            save: { title: 'Guarda tu trabajo', text: 'Tus motores, propelentes personalizados y cohetes se quedan en tu navegador: expórtalos a un archivo para conservarlos.' },
-            nozzle: { title: 'Tobera óptima', text: 'Por defecto, Meteor calcula la mejor relación de expansión de la tobera' },
-            advanced: { title: 'Configuración avanzada', text: 'Ajusta el modelo de cálculo con una configuración avanzada' },
-            dimensioning: { title: 'Dimensionado de la tobera', text: 'Obtén las longitudes del convergente y del divergente de tu tobera.' }
-        },
         rocket: {
-            eyebrow: 'Nuevo módulo',
-            title: 'Diseño de cohetes',
-            text: 'Construye el cohete alrededor de tu motor: ojiva, tubo, aletas y masas. Meteor comprueba su estabilidad y simula su vuelo con la curva de empuje del motor que has diseñado.',
+            eyebrow: 'Diseño de cohetes',
+            title: 'Diseña tu cohete y simula su vuelo',
+            text: 'Dibuja la ojiva, el tubo, las aletas y coloca las masas: Meteor comprueba la estabilidad de tu cohete y simula su vuelo con la curva de empuje del motor elegido.',
             points: {
                 stability: 'Estabilidad: centro de presión (Barrowman), centro de gravedad y margen de estabilidad al despegue y al final de la combustión',
                 flight: 'Simulación del vuelo: apogeo, velocidad máxima, velocidad de salida de la rampa, apertura del paracaídas y velocidad de aterrizaje',
-                motor: 'Usa la curva de empuje y la masa de propelente de tu motor Meteor',
+                comparison: 'Comparación de hasta {max} simulaciones: apogeos, velocidades y trayectorias en un mismo gráfico',
                 qualified: 'Resultados comparados con OpenRocket: apogeo con menos del 1 % de diferencia'
             },
-            viewDemo: 'Ver la demo',
+            viewDemo: 'Ver la demo del cohete',
             caption: 'Horizon · motor Meteor V3 F54'
         },
-        roadmap: 'Hoja de ruta',
-        nextFeatures: 'Próximas funciones',
-        roadmapItems: {
-            erosive: 'Asistente de diseño para la combustión erosiva',
-            compare: 'Comparación de varias configuraciones de motor en un mismo gráfico',
-            optimization: 'Optimización automática de la configuración (ej.: encontrar el mejor diámetro del canal)'
+        commercial: {
+            eyebrow: 'Motores comerciales',
+            title: 'Vuela con motores comerciales',
+            text: 'No hace falta diseñar tu motor: elígelo en el catálogo de thrustcurve.org, la base de motores que usa OpenRocket. Meteor descarga su curva de empuje y simula con ella el vuelo de tu cohete.',
+            points: {
+                catalog: 'Los grandes fabricantes: Aerotech, Cesaroni, Klima…',
+                search: 'Búsqueda por clase de impulso, diámetro o fabricante',
+                available: 'Filtro de los motores todavía a la venta',
+                eng: 'Importación de un archivo .eng (RASP), exportado por OpenRocket o thrustcurve.org'
+            },
+            choose: 'Elegir un motor comercial'
         },
-        requestFeature: 'Proponer una función',
+        motor: {
+            eyebrow: 'Diseño de motores',
+            title: 'O diseña tu propio motor de propelente sólido',
+            viewDemo: 'Ver la demo del motor'
+        },
+        features: {
+            reliable: { title: 'Resultados fiables', text: 'Meteor usa el mismo modelo de cálculo que el famoso <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">archivo Excel SRM</a>' },
+            propellant: { title: 'Cualquier propelente', text: 'Compatible con cualquier propelente sólido, incluidos tus propelentes personalizados' },
+            grains: { title: 'Varias configuraciones de grano', text: 'C slot, end burner, finocyl, cilindro hueco, moon burner, rod and tube, estrella' },
+            nozzle: { title: 'Tobera óptima', text: 'Por defecto, Meteor calcula la mejor relación de expansión de la tobera' },
+            dimensioning: { title: 'Dimensionado de la tobera', text: 'Obtén las longitudes del convergente y del divergente de tu tobera.' },
+            advanced: { title: 'Configuración avanzada', text: 'Ajusta el modelo de cálculo con una configuración avanzada' }
+        },
+        why: '¿Por qué Meteor?',
+        whyTitle: 'Pensado para la cohetería amateur',
+        common: {
+            free: { title: 'Gratis', text: 'Sin suscripción ni anuncios, tanto para los cohetes como para los motores.' },
+            easy: { title: 'Fácil de usar', text: 'Rellena el formulario, envíalo y lee la trayectoria o la curva de empuje.' },
+            save: { title: 'Guarda tu trabajo', text: 'Tus cohetes, motores y propelentes personalizados se quedan en tu navegador: expórtalos a un archivo para conservarlos.' }
+        },
         about: {
-            eyebrow: 'Acerca de JSRM',
-            title: 'Java Solid Rocket Motor',
-            library: 'Meteor usa la <a href="https://github.com/jbgust/jsrm" target="_blank">biblioteca JSRM</a> como modelo de cálculo.',
-            anyPropellant: 'Funciona con cualquier propelente sólido',
-            manyGrains: 'Admite muchas configuraciones de grano',
-            nakka: 'JSRM es la implementación en Java del archivo Excel SRM creado por <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>.'
+            eyebrow: 'Modelos de cálculo',
+            title: 'Modelos probados',
+            rocketModel: 'Cohete: estabilidad según las ecuaciones de Barrowman, simulación del vuelo vertical comparada con OpenRocket.',
+            motorsData: 'Motores comerciales: curvas de empuje proporcionadas por <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
+            motorModel: 'Motor: modelo del archivo Excel SRM de <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, calculado directamente en tu navegador.',
+            anyPropellant: 'Funciona con cualquier propelente sólido y muchas configuraciones de grano.'
         }
     },
     news: {

@@ -4,7 +4,6 @@ describe('Rocket design demo', function() {
 
         cy.get('#homeRocket').scrollIntoView()
         cy.get('#homeRocket').contains('Rocket design')
-        cy.get('#homeRocket').contains('Coming soon')
         // Horizon, drawn as in the rocket design screen
         cy.get('#homeRocketProfile').should('be.visible')
         cy.get('#homeRocketProfile #homeCgMarker').should('exist')
