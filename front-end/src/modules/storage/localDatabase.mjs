@@ -2,6 +2,8 @@
 //
 // Each store keeps the records as the back-end returned them: { id, name, description, json } for the motors,
 // with "unit" as well for the propellants, and { id, name, description, rocket } for the rockets.
+import { recordChange, recordClear } from './backupReminder.mjs'
+
 const DATABASE_NAME = 'meteor'
 const DATABASE_VERSION = 1
 
@@ -54,14 +56,21 @@ export const getAll = store => transaction([store], 'readonly', stores => stores
 
 export const get = (store, id) => transaction([store], 'readonly', stores => stores[store].get(id))
 
-export const put = (store, item) => transaction([store], 'readwrite', stores => stores[store].put(item))
+// each write is recorded for the export reminder, and asks the browser to keep the data (backupReminder.mjs)
+async function write(storeNames, work) {
+    const result = await transaction(storeNames, 'readwrite', work)
+    recordChange()
+    return result
+}
 
-export const remove = (store, id) => transaction([store], 'readwrite', stores => stores[store].delete(id))
+export const put = (store, item) => write([store], stores => stores[store].put(item))
+
+export const remove = (store, id) => write([store], stores => stores[store].delete(id))
 
 /** Saves items of several stores in a single transaction: { motors: [...], rockets: [...] }. */
 export function putAll(itemsByStore) {
     const storeNames = Object.keys(itemsByStore)
-    return transaction(storeNames, 'readwrite', stores => {
+    return write(storeNames, stores => {
         for (const name of storeNames) {
             for (const item of itemsByStore[name]) {
                 stores[name].put(item)
@@ -71,7 +80,10 @@ export function putAll(itemsByStore) {
 }
 
 /** Empties all the stores. */
-export const clearAll = () => transaction(STORES, 'readwrite', stores => STORES.forEach(name => stores[name].clear()))
+export async function clearAll() {
+    await transaction(STORES, 'readwrite', stores => STORES.forEach(name => stores[name].clear()))
+    recordClear()
+}
 
 /** Closes and forgets the database (tests). */
 export async function closeDatabase() {

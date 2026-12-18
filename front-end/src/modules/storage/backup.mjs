@@ -17,6 +17,7 @@ import { isCustomPropellant, validatePropellant } from '../customPropellant.mjs'
 import { sortByName } from './localApi.mjs'
 import { getAll, MOTORS, newId, PROPELLANTS, putAll, ROCKETS } from './localDatabase.mjs'
 import { motorToMetric, propellantToMetric } from './metricConversion.mjs'
+import { recordExport } from './backupReminder.mjs'
 
 export const EXPORT_FORMAT = 'meteor-export'
 export const EXPORT_VERSION = 1
@@ -57,6 +58,20 @@ export async function buildBackup(now = new Date()) {
 
 /** Name of the backup file, for example meteor-sauvegarde-2026-12-14.json. */
 export const backupFileName = (now = new Date()) => `meteor-sauvegarde-${now.toISOString().slice(0, 10)}.json`
+
+/** Downloads the backup file of all the browser data. */
+export async function downloadBackup(now = new Date()) {
+    const content = JSON.stringify(await buildBackup(now), null, 2)
+    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = backupFileName(now)
+    document.body.appendChild(link) // required for firefox
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    recordExport(now)
+}
 
 /** Number of items saved in the browser, by type. */
 export async function countStoredItems() {

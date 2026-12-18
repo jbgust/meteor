@@ -33,10 +33,20 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   mêmes réponses. Les écrans n'ont pas changé.
 - Toute autre adresse renvoie une erreur 404 : aucun appel ne part vers un serveur. Les polices (Inter, Space
   Grotesk) sont servies avec l'application.
+- **Stockage persistant :** au premier enregistrement de chaque visite, l'application demande au navigateur de ne
+  pas effacer les données (`navigator.storage.persist()`). Sans cela, il peut les effacer quand le disque se
+  remplit, et Safari les efface après 7 jours sans visite. Chrome accorde ou refuse seul ; Firefox peut le demander
+  à l'utilisateur.
+- **Rappel d'export** (`front-end/src/modules/storage/backupReminder.mjs`) : chaque enregistrement ou suppression
+  note la date de la première modification non exportée (`localStorage`). Au bout de 7 jours, un bandeau propose
+  d'exporter (téléchargement direct) ou de repousser le rappel de 7 jours. Un export ou « Tout effacer » le retire ;
+  un import compte comme une modification.
 
 ### Page Sauvegarde (`/backup`)
 
 - **Compteurs :** nombre de moteurs, propergols et fusées enregistrés.
+- **État du stockage :** indique si le navigateur s'est engagé à garder les données, sinon conseille de les exporter.
+- **Dernier export :** date du dernier export depuis ce navigateur.
 - **Tout effacer :** supprime toutes les données du navigateur, après confirmation.
 - **Exporter :** télécharge `meteor-sauvegarde-AAAA-MM-JJ.json`, au format `meteor-export` version 1.
 - **Format :** décrit par le contrat d'interface [`contrat/CONTRAT-EXPORT.md`](contrat/CONTRAT-EXPORT.md), avec son

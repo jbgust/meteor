@@ -79,6 +79,16 @@
             </footer>
         </v-main>
 
+        <v-snackbar id="backupReminder" v-model="showBackupReminder" :timeout="-1" location="bottom" multi-line>
+            <v-icon start color="warning">mdi-content-save-alert-outline</v-icon>{{ $t('backup.reminder') }}
+            <template #actions>
+                <v-btn id="btnReminderLater" variant="text" @click="snoozeReminder">{{ $t('backup.later') }}</v-btn>
+                <v-btn id="btnReminderExport" color="accent" variant="flat" :loading="exporting" @click="exportFromReminder">
+                    {{ $t('backup.export') }}
+                </v-btn>
+            </template>
+        </v-snackbar>
+
     </v-app>
 </template>
 
@@ -88,6 +98,8 @@ import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import { brandName } from './modules/brandName.mjs'
+import { downloadBackup } from './modules/storage/backup.mjs'
+import { needsBackupReminder, snoozeBackupReminder } from './modules/storage/backupReminder.mjs'
 // Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
 // conical de Laval nozzle (convergent, throat, divergent) and three Mach disks in the exhaust plume
 const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
@@ -101,7 +113,9 @@ export default {
         nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
-        highlightNewsFct1 : !localStorage.getItem('newsFct1Shown')
+        highlightNewsFct1 : !localStorage.getItem('newsFct1Shown'),
+        showBackupReminder: false,
+        exporting: false
     }),
     computed: {
         // "Meteor" in production, "Meteor PR-<number>" or "Meteor pré-prod" on the test environments
@@ -117,9 +131,37 @@ export default {
     watch: {
         group() {
             this.drawer = false
+        },
+        // checked at each page change: the reminder appears during the visit when the delay is over
+        $route() {
+            this.checkBackupReminder()
         }
     },
+    mounted() {
+        this.checkBackupReminder()
+    },
     methods: {
+        checkBackupReminder() {
+            this.showBackupReminder = needsBackupReminder()
+        },
+        snoozeReminder() {
+            snoozeBackupReminder()
+            this.showBackupReminder = false
+        },
+        async exportFromReminder() {
+            this.exporting = true
+            try {
+                await downloadBackup()
+                this.showBackupReminder = false
+            } catch (error) {
+                // the backup page shows the stored data and lets the user try again
+                console.error(error)
+                this.showBackupReminder = false
+                this.$router.push('/backup')
+            } finally {
+                this.exporting = false
+            }
+        },
         hideBadgeFct1() {
             localStorage.setItem('newsFct1Shown', true)
             this.highlightNewsFct1 = false
