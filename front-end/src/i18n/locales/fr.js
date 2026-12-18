@@ -16,7 +16,6 @@ export default {
         contact: 'Contact',
         areYouSure: 'Êtes-vous sûr ?',
         newBadge: 'nouveau',
-        comingSoon: 'Bientôt disponible',
         deleteTitle: 'Supprimer « {name} »'
     },
     language: {
@@ -585,7 +584,7 @@ export default {
         }
     },
     rocket: {
-        demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
+        demoBanner: 'Fusée de démo, en lecture seule',
         emptyTitle: 'Concevez votre fusée',
         emptyText: 'Partez d\'une fusée ou d\'un moteur : la simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
         emptyRocket: 'Une fusée',

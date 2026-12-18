@@ -16,7 +16,6 @@ export default {
         contact: 'Contacto',
         areYouSure: '¿Estás seguro?',
         newBadge: 'nuevo',
-        comingSoon: 'Próximamente',
         deleteTitle: '¿Eliminar "{name}"?'
     },
     language: {
@@ -585,7 +584,7 @@ export default {
         }
     },
     rocket: {
-        demoBanner: 'Cohete de demostración, solo lectura: el diseño de cohetes estará disponible próximamente.',
+        demoBanner: 'Cohete de demostración, solo lectura',
         emptyTitle: 'Diseña tu cohete',
         emptyText: 'Empieza por un cohete o un motor: la simulación del vuelo usa la curva de empuje y la masa de propelente del motor.',
         emptyRocket: 'Un cohete',

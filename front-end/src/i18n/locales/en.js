@@ -18,7 +18,6 @@ export default {
         contact: 'Contact',
         areYouSure: 'Are you sure ?',
         newBadge: 'new',
-        comingSoon: 'Coming soon',
         deleteTitle: 'Delete "{name}"'
     },
     language: {
@@ -587,7 +586,7 @@ export default {
         }
     },
     rocket: {
-        demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
+        demoBanner: 'Demo rocket, read only',
         emptyTitle: 'Design your rocket',
         emptyText: 'Start from a rocket or a motor: the flight simulation uses the thrust curve and propellant mass of the motor.',
         emptyRocket: 'A rocket',

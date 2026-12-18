@@ -16,7 +16,6 @@ export default {
         contact: 'Contatti',
         areYouSure: 'Sei sicuro?',
         newBadge: 'nuovo',
-        comingSoon: 'Presto disponibile',
         deleteTitle: 'Eliminare "{name}"'
     },
     language: {
@@ -585,7 +584,7 @@ export default {
         }
     },
     rocket: {
-        demoBanner: 'Razzo demo, sola lettura: la progettazione del razzo sarà presto disponibile.',
+        demoBanner: 'Razzo demo, sola lettura',
         emptyTitle: 'Progetta il tuo razzo',
         emptyText: 'Parti da un razzo o da un motore: la simulazione del volo usa la curva di spinta e la massa di propellente del motore.',
         emptyRocket: 'Un razzo',

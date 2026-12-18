@@ -75,7 +75,6 @@
                     <div v-if="demo" id="rocketDemoBanner" class="demo-banner">
                         <v-icon size="18">mdi-play-circle-outline</v-icon>
                         <span>{{ $t('rocket.demoBanner') }}</span>
-                        <v-chip size="small" variant="tonal" color="accent" prepend-icon="mdi-clock-outline">{{ $t('common.comingSoon') }}</v-chip>
                     </div>
 
                     <div class="profile-area">

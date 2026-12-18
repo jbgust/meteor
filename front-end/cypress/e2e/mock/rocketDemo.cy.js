@@ -17,7 +17,6 @@ describe('Rocket design demo', function() {
         cy.get('#btnRocketDemo').click()
         cy.url().should('include', '/rocket-demo')
 
-        cy.get('#rocketDemoBanner').contains('Coming soon')
         cy.get('#rocketName').contains('Horizon')
         cy.get('#rocketProfile').should('be.visible')
         cy.get('#result-stabilityMargin').contains('2.46 cal')
