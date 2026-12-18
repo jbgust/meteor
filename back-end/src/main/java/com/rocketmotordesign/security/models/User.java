@@ -80,6 +80,10 @@ public class User implements UserDetails {
 	@Column(name = "migration_mail_sent_at")
 	private LocalDateTime migrationMailSentAt;
 
+	/** Last export of the data of the user (to move them to the serverless METEOR), null if never exported. */
+	@Column(name = "data_exported_at")
+	private LocalDateTime dataExportedAt;
+
 	public User() {
 	}
 
@@ -244,6 +248,10 @@ public class User implements UserDetails {
 
 	public void setMigrationMailSentAt(LocalDateTime migrationMailSentAt) {
 		this.migrationMailSentAt = migrationMailSentAt;
+	}
+
+	public LocalDateTime getDataExportedAt() {
+		return dataExportedAt;
 	}
 
 	@Override

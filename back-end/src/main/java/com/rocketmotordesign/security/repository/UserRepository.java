@@ -9,6 +9,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,6 +22,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 	@Modifying
 	@Query("update User u set u.derniereConnexion=current_timestamp where u.email=:email")
 	void logDateConnexion(@Param("email") String email);
+
+	@Modifying
+	@Query("update User u set u.dataExportedAt=:exportedAt where u.email=:email")
+	void logDataExport(@Param("email") String email, @Param("exportedAt") LocalDateTime exportedAt);
 
 	@Query(
 			value = "select u.* FROM users u " +

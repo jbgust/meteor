@@ -3,6 +3,7 @@ package com.rocketmotordesign.export;
 import com.rocketmotordesign.motor.repository.MotorRepository;
 import com.rocketmotordesign.propellant.repository.MeteorPropellantRepository;
 import com.rocketmotordesign.rocket.repository.RocketDesignRepository;
+import com.rocketmotordesign.security.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.text.Collator;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -38,20 +41,25 @@ public class UserDataExportService {
     private final MotorRepository motorRepository;
     private final RocketDesignRepository rocketRepository;
     private final ExportSchemaValidator schemaValidator;
+    private final UserRepository userRepository;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     public UserDataExportService(MeteorPropellantRepository propellantRepository,
                                  MotorRepository motorRepository,
                                  RocketDesignRepository rocketRepository,
-                                 ExportSchemaValidator schemaValidator) {
+                                 ExportSchemaValidator schemaValidator,
+                                 UserRepository userRepository) {
         this.propellantRepository = propellantRepository;
         this.motorRepository = motorRepository;
         this.rocketRepository = rocketRepository;
         this.schemaValidator = schemaValidator;
+        this.userRepository = userRepository;
     }
 
-    @Transactional(readOnly = true)
+    /** Exports the data of the user and remembers when, to know who moved his data to the serverless METEOR. */
+    @Transactional
     public MeteorExport export(String email, Instant exportedAt) {
+        userRepository.logDataExport(email, LocalDateTime.ofInstant(exportedAt, ZoneId.systemDefault()));
         List<MeteorExport.SkippedItem> skipped = new ArrayList<>();
 
         List<MeteorExport.Propellant> propellants = propellantRepository.findByOwnerEmail(email).stream()

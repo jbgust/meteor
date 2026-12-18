@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -202,6 +203,22 @@ class UserDataExportControllerIT {
         assertThat(export.get("motors").get(0).get("motor")).isEqualTo(motorItem.get("motor"));
         assertThat(export.get("propellants").get(0).get("propellant")).isEqualTo(propellantItem.get("propellant"));
         assertThat(schemaErrors(jsonMapper.writeValueAsString(export))).isEmpty();
+    }
+
+    @Test
+    void shouldRememberWhenTheUserExportedHisData() throws Exception {
+        // GIVEN
+        jdbc.update("update users set data_exported_at = null");
+        LocalDateTime before = LocalDateTime.now().minusSeconds(1);
+
+        // WHEN
+        mvc.perform(get("/export")).andExpect(status().isOk());
+
+        // THEN: only the connected user, to know who moved his data to the serverless METEOR
+        assertThat(userRepository.findByEmail(TEST_USER).orElseThrow().getDataExportedAt())
+                .isAfterOrEqualTo(before)
+                .isBeforeOrEqualTo(LocalDateTime.now().plusSeconds(1));
+        assertThat(userRepository.findByEmail(ANOTHER_USER).orElseThrow().getDataExportedAt()).isNull();
     }
 
     @Test
