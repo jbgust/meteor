@@ -84,7 +84,7 @@
         </v-navigation-drawer>
 
         <v-main>
-            <migration-alert :is-logged="isLogged" :exporting="exporting" @export="exportUserData"/>
+            <migration-alert v-if="$route.name === 'Home'" :is-logged="isLogged" :exporting="exporting" @export="exportUserData"/>
             <router-view></router-view>
             <footer class="meteor-footer">
                 <div class="footer-inner">
@@ -104,6 +104,8 @@
         <v-snackbar v-model="exportMessage.show" :color="exportMessage.color" timeout="8000" location="top">
             {{ exportMessage.text }}
         </v-snackbar>
+
+        <migration-dialog :is-logged="isLogged" :exporting="exporting" @export="exportUserData"/>
 
         <v-dialog
             v-model="lostConnectDialog"
@@ -136,6 +138,7 @@ import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import MigrationAlert from './components/MigrationAlert.vue'
+import MigrationDialog from './components/MigrationDialog.vue'
 import { downloadUserDataExport } from './modules/userDataExport.mjs'
 import Axios from 'axios'
 import { mapActions, mapGetters } from  'vuex'
@@ -147,7 +150,7 @@ const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
     + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
 export default {
     name: 'app',
-    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher, MigrationAlert },
+    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher, MigrationAlert, MigrationDialog },
     created() {
         Axios.defaults.baseURL = import.meta.env.VITE_METEOR_BACKEND_BASE_URL
         this.loadToken()

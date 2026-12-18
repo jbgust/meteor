@@ -46,12 +46,21 @@ export default {
         action: 'Esporta i miei dati',
         hint: 'Scarica i miei propellenti, motori e razzi in un file JSON',
         error: 'L\'esportazione non è riuscita. Riprova, oppure scrivici a meteor{\'@\'}open-sky.fr.',
-        skipped: '{value} elemento/i non è stato possibile esportarli: scrivici a meteor{\'@\'}open-sky.fr per recuperarli.',
-        alertTitle: 'Sta arrivando una nuova versione di METEOR',
-        alertText: 'La nuova versione di METEOR funziona senza account: propellenti, motori e razzi vengono salvati nel tuo browser. Per conservarli, esporta qui i tuoi dati, poi importa il file nella pagina Backup della nuova versione.',
+        skipped: '{value} elemento/i non è stato possibile esportarli: scrivici a meteor{\'@\'}open-sky.fr per recuperarli.'
+    },
+    migration: {
+        title: 'METEOR si trasferisce',
+        text: 'La nuova versione di METEOR è disponibile su {link}. Funziona senza account: propellenti, motori e razzi vengono salvati nel tuo browser.',
+        loggedHint: 'Per conservare i tuoi dati, esportali qui, poi importa il file nella pagina Backup della nuova versione.',
+        anonymousHint: 'Hai un account? Accedi per esportare i tuoi dati e importarli nella nuova versione.',
+        open: 'Vai alla nuova versione',
         importIntoNewVersion: 'Importa nella nuova versione',
-        newVersionAddress: 'Indirizzo della nuova versione: {link}',
-        later: 'Più tardi'
+        procedureTitle: 'Come trasferire i tuoi dati',
+        step1: 'Esporta i tuoi dati: viene scaricato un file JSON con i tuoi propellenti, motori e razzi.',
+        step2: 'Apri la pagina Backup della nuova versione: {link}',
+        step3: 'Importa lì il file scaricato: i tuoi dati vengono salvati nel tuo browser.',
+        dontShowAgain: 'Non mostrare più',
+        close: 'Chiudi'
     },
     home: {
         chip: 'Gratuito · Open source · Basato su JSRM',

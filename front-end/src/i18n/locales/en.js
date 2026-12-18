@@ -48,12 +48,21 @@ export default {
         action: 'Export my data',
         hint: 'Download my propellants, motors and rockets in a JSON file',
         error: 'The export failed. Try again, or write to us at meteor{\'@\'}open-sky.fr.',
-        skipped: '{value} item(s) could not be exported: write to us at meteor{\'@\'}open-sky.fr to get them back.',
-        alertTitle: 'A new version of METEOR is coming',
-        alertText: 'The new version of METEOR works without an account: your propellants, motors and rockets are saved in your browser. To keep them, export your data here, then import the file on the Backup page of the new version.',
+        skipped: '{value} item(s) could not be exported: write to us at meteor{\'@\'}open-sky.fr to get them back.'
+    },
+    migration: {
+        title: 'METEOR is moving',
+        text: 'The new version of METEOR is available at {link}. It works without an account: your propellants, motors and rockets are saved in your browser.',
+        loggedHint: 'To keep your data, export it here, then import the file on the Backup page of the new version.',
+        anonymousHint: 'You have an account? Sign in to export your data and import it into the new version.',
+        open: 'Go to the new version',
         importIntoNewVersion: 'Import into the new version',
-        newVersionAddress: 'Address of the new version: {link}',
-        later: 'Later'
+        procedureTitle: 'How to move your data',
+        step1: 'Export your data: a JSON file with your propellants, motors and rockets is downloaded.',
+        step2: 'Open the Backup page of the new version: {link}',
+        step3: 'Import the downloaded file there: your data is saved in your browser.',
+        dontShowAgain: 'Do not show again',
+        close: 'Close'
     },
     home: {
         chip: 'Free · Open source · Based on JSRM',

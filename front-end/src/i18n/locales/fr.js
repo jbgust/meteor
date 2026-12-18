@@ -46,12 +46,21 @@ export default {
         action: 'Exporter mes données',
         hint: 'Télécharger mes propergols, moteurs et fusées dans un fichier JSON',
         error: 'L\'export a échoué. Réessayez, ou écrivez-nous à meteor{\'@\'}open-sky.fr.',
-        skipped: '{value} élément(s) n\'ont pas pu être exportés : écrivez-nous à meteor{\'@\'}open-sky.fr pour les récupérer.',
-        alertTitle: 'Une nouvelle version de METEOR arrive',
-        alertText: 'La nouvelle version de METEOR fonctionne sans compte : vos propergols, moteurs et fusées sont enregistrés dans votre navigateur. Pour les retrouver, exportez vos données ici, puis importez le fichier sur la page Sauvegarde de la nouvelle version.',
+        skipped: '{value} élément(s) n\'ont pas pu être exportés : écrivez-nous à meteor{\'@\'}open-sky.fr pour les récupérer.'
+    },
+    migration: {
+        title: 'METEOR déménage',
+        text: 'La nouvelle version de METEOR est disponible sur {link}. Elle fonctionne sans compte : vos propergols, moteurs et fusées sont enregistrés dans votre navigateur.',
+        loggedHint: 'Pour retrouver vos données, exportez-les ici, puis importez le fichier sur la page Sauvegarde de la nouvelle version.',
+        anonymousHint: 'Vous avez un compte ? Connectez-vous pour exporter vos données et les importer dans la nouvelle version.',
+        open: 'Aller sur la nouvelle version',
         importIntoNewVersion: 'Importer dans la nouvelle version',
-        newVersionAddress: 'Adresse de la nouvelle version : {link}',
-        later: 'Plus tard'
+        procedureTitle: 'Comment migrer vos données',
+        step1: 'Exportez vos données : un fichier JSON avec vos propergols, moteurs et fusées est téléchargé.',
+        step2: 'Ouvrez la page Sauvegarde de la nouvelle version : {link}',
+        step3: 'Importez-y le fichier téléchargé : vos données sont enregistrées dans votre navigateur.',
+        dontShowAgain: 'Ne plus afficher',
+        close: 'Fermer'
     },
     home: {
         chip: 'Gratuit · Open source · Basé sur JSRM',

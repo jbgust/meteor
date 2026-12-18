@@ -46,12 +46,21 @@ export default {
         action: 'Exportar mis datos',
         hint: 'Descargar mis propergoles, motores y cohetes en un archivo JSON',
         error: 'La exportación ha fallado. Inténtalo de nuevo o escríbenos a meteor{\'@\'}open-sky.fr.',
-        skipped: 'No se ha podido exportar {value} elemento(s): escríbenos a meteor{\'@\'}open-sky.fr para recuperarlos.',
-        alertTitle: 'Llega una nueva versión de METEOR',
-        alertText: 'La nueva versión de METEOR funciona sin cuenta: tus propergoles, motores y cohetes se guardan en tu navegador. Para conservarlos, exporta aquí tus datos y luego importa el archivo en la página Copia de seguridad de la nueva versión.',
+        skipped: 'No se ha podido exportar {value} elemento(s): escríbenos a meteor{\'@\'}open-sky.fr para recuperarlos.'
+    },
+    migration: {
+        title: 'METEOR se muda',
+        text: 'La nueva versión de METEOR está disponible en {link}. Funciona sin cuenta: tus propergoles, motores y cohetes se guardan en tu navegador.',
+        loggedHint: 'Para conservar tus datos, expórtalos aquí y luego importa el archivo en la página Copia de seguridad de la nueva versión.',
+        anonymousHint: '¿Tienes una cuenta? Inicia sesión para exportar tus datos e importarlos en la nueva versión.',
+        open: 'Ir a la nueva versión',
         importIntoNewVersion: 'Importar en la nueva versión',
-        newVersionAddress: 'Dirección de la nueva versión: {link}',
-        later: 'Más tarde'
+        procedureTitle: 'Cómo migrar tus datos',
+        step1: 'Exporta tus datos: se descarga un archivo JSON con tus propergoles, motores y cohetes.',
+        step2: 'Abre la página Copia de seguridad de la nueva versión: {link}',
+        step3: 'Importa allí el archivo descargado: tus datos se guardan en tu navegador.',
+        dontShowAgain: 'No volver a mostrar',
+        close: 'Cerrar'
     },
     home: {
         chip: 'Gratis · Código abierto · Basado en JSRM',

@@ -12,6 +12,12 @@ export function serverlessUrl(url = SERVERLESS_URL) {
     return url ? url.replace(/\/+$/, '') : null
 }
 
+/** Host name of the serverless METEOR (rocketry.open-sky.fr), to show the address to the users. */
+export function serverlessHost(url = SERVERLESS_URL) {
+    const base = serverlessUrl(url)
+    return base ? base.replace(/^https?:\/\//, '') : null
+}
+
 /** Page of the serverless METEOR that imports the file. */
 export function serverlessBackupUrl(url = SERVERLESS_URL) {
     const base = serverlessUrl(url)

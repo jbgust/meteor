@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { downloadUserDataExport, exportFileName, serverlessBackupUrl, serverlessUrl } from '../../src/modules/userDataExport.mjs'
+import { downloadUserDataExport, exportFileName, serverlessBackupUrl, serverlessHost, serverlessUrl } from '../../src/modules/userDataExport.mjs'
 
 describe('User data export', () => {
     const exportFile = {
@@ -43,5 +43,10 @@ describe('User data export', () => {
         expect(serverlessBackupUrl('https://rocketry.open-sky.fr/')).toBe('https://rocketry.open-sky.fr/backup')
         expect(serverlessUrl('')).toBeNull()
         expect(serverlessBackupUrl(null)).toBeNull()
+    })
+
+    it('gives the host name of the new version, to show it to the users', () => {
+        expect(serverlessHost('https://rocketry.open-sky.fr/')).toBe('rocketry.open-sky.fr')
+        expect(serverlessHost(null)).toBeNull()
     })
 })

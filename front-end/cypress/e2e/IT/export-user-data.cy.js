@@ -1,12 +1,13 @@
-// Migration to the serverless METEOR: the signed-in user is told about it and downloads all his data
-// (contrat/CONTRAT-EXPORT.md). The environment of the CI is built with VITE_METEOR_SERVERLESS_URL (.env.ci).
+// Migration to the serverless METEOR: the visitors of the home page are told about it, the signed-in user gets
+// the procedure at sign-in and downloads all his data (contrat/CONTRAT-EXPORT.md).
+// The environment of the CI is built with VITE_METEOR_SERVERLESS_URL (.env.ci).
 describe('User data export', () => {
     const fileName = `meteor-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
 
-    it('Should show the migration alert and download the data', () => {
-        cy.visit('/motorDesign')
+    it('Should show the migration banner on the home page and download the data', () => {
+        cy.visit('/home')
 
-        cy.get('#migrationAlert').should('be.visible').and('contain', 'A new version of METEOR is coming')
+        cy.get('#migrationAlert').should('be.visible').and('contain', 'METEOR is moving')
         cy.get('#migrationAppLink').should('have.attr', 'href').and('match', /^https:\/\/[^/]+$/)
         cy.get('#migrationImportBtn').should('contain', 'Import into the new version')
             .and('have.attr', 'href').and('match', /\/backup$/)
@@ -24,12 +25,37 @@ describe('User data export', () => {
         })
     })
 
-    it('Should hide the migration alert until the next visit', () => {
-        cy.visit('/motorDesign')
-        cy.get('#migrationAlert').find('button[aria-label="Later"]').click()
-        cy.get('#migrationAlert').should('not.exist')
+    it('Should show the migration banner to the visitors, on the home page only', () => {
+        localStorage.removeItem('accessToken-1')
+        cy.visit('/home')
+        cy.get('#migrationAlert').should('be.visible').and('contain', 'Sign in to export your data')
+        cy.get('#migrationOpenBtn').should('have.attr', 'href').and('match', /^https:\/\/[^/]+$/)
+        cy.get('#migrationExportBtn').should('not.exist')
 
-        cy.reload()
+        cy.visit('/learn')
         cy.get('#migrationAlert').should('not.exist')
+    })
+
+    it('Should show the migration procedure once per session until "do not show again"', () => {
+        localStorage.removeItem('migrationDialogHidden')
+        cy.visit('/motorDesign')
+        cy.get('#migrationDialog').should('be.visible').and('contain', 'How to move your data')
+            .and('contain', '/backup')
+        cy.get('#migrationDialogClose').click()
+        cy.get('#migrationDialog').should('not.exist')
+
+        // not again in the same browser session
+        cy.reload()
+        cy.get('#btnSignOut').should('be.visible')
+        cy.get('#migrationDialog').should('not.exist')
+
+        // again at the next session, until the box is ticked
+        cy.window().then(win => win.sessionStorage.clear())
+        cy.reload()
+        cy.get('#migrationDialog').should('be.visible')
+        cy.get('#migrationDialog').contains('label', 'Do not show again').click()
+        cy.get('#migrationDialogClose').click()
+        cy.get('#migrationDialog').should('not.exist')
+        cy.window().its('localStorage.migrationDialogHidden').should('eq', 'true')
     })
 })
