@@ -78,7 +78,8 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 ### Nettoyage
 
 - **Configuration :** plus de `VITE_METEOR_BACKEND_BASE_URL` ni de fichiers `.env`. La CSP n'autorise que
-  l'origine de l'application.
+  l'origine de l'application, thrustcurve.org et, dans le build de production seulement, Cloudflare Web Analytics
+  (statistiques gratuites et sans cookie, jeton du site dans `vite.config.js`).
 - **Traductions :** celles de la connexion, de la session et des unités impériales sont supprimées dans les
   4 langues, ainsi que le lien d'inscription de l'accueil. Les textes qui parlaient du compte parlent du
   navigateur et de la page Sauvegarde. Les règles de validation du mot de passe et de l'e-mail sont retirées aussi.
