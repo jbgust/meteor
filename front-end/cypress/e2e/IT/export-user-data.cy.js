@@ -3,10 +3,12 @@
 // The environment of the CI is built with VITE_METEOR_SERVERLESS_URL (.env.ci).
 describe('User data export', () => {
     const fileName = `meteor-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+    // the storage is kept from one test to the next (testIsolation: false): the popup is not shown yet in this session
+    const notShownYet = { onBeforeLoad: win => win.sessionStorage.removeItem('migrationHomeDialogShown') }
 
     it('Should show the migration popup on the home page and download the data', () => {
         localStorage.removeItem('migrationHomeDialogHidden')
-        cy.visit('/home')
+        cy.visit('/home', notShownYet)
 
         cy.get('#migrationHomeDialog').should('be.visible').and('contain', 'METEOR is moving')
             .and('not.contain', 'How to move your data')
@@ -30,7 +32,12 @@ describe('User data export', () => {
     it('Should not show the migration popup of the home page with the procedure at sign-in', () => {
         localStorage.removeItem('migrationHomeDialogHidden')
         localStorage.removeItem('migrationDialogHidden')
-        cy.visit('/home')
+        cy.visit('/home', {
+            onBeforeLoad: win => {
+                win.sessionStorage.removeItem('migrationHomeDialogShown')
+                win.sessionStorage.removeItem('migrationDialogShown')
+            }
+        })
         cy.get('#migrationDialog').should('be.visible')
         cy.get('#migrationHomeDialog').should('not.exist')
     })
@@ -41,7 +48,7 @@ describe('User data export', () => {
         cy.visit('/learn')
         cy.get('#migrationHomeDialog').should('not.exist')
 
-        cy.visit('/home')
+        cy.visit('/home', notShownYet)
         cy.get('#migrationHomeDialog').should('be.visible').and('contain', 'Sign in to export your data')
         cy.get('#migrationOpenBtn').should('have.attr', 'href').and('match', /^https:\/\/[^/]+$/)
         cy.get('#migrationExportBtn').should('not.exist')
