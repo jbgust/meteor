@@ -109,7 +109,8 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   Cypress sur le build de production. Le déploiement Ansible sur open-sky.fr et la validation `hold-deploy-ci` sont
   retirés.
 - Pas de vérification planifiée de la production : le site est statique et chaque version est testée avant son
-  déploiement. La disponibilité est surveillée par UptimeRobot (hors du dépôt, voir `todo.md`).
+  déploiement. La disponibilité est surveillée par Checkly (hors du dépôt, voir « Surveillance de la
+  production (Checkly) »).
 
 ### Deux applications en parallèle
 
@@ -260,6 +261,29 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
   reste dans l'historique git.
 - `front-end/cypress.env.json` (identifiants de l'ancien compte de test) est retiré du dépôt et ignoré. Ces
   identifiants sont dans l'historique : les changer s'ils servent encore.
+
+### Surveillance de la production (Checkly)
+
+Un **URL monitor** Checkly (offre gratuite Hobby) vérifie que la production répond. Il remplace l'ancien job
+`cypress-check-prod`. Le moniteur est créé dans l'interface web de Checkly : rien dans le dépôt, ni Terraform ni CLI,
+ni clé d'API. Le site est statique et chaque version est testée par Cypress avant son déploiement : vérifier qu'il
+répond suffit.
+
+| Réglage | Valeur |
+|---|---|
+| URL | `https://rocketry.open-sky.fr/` |
+| Assertion | code de statut HTTP = 200 |
+| Fréquence | toutes les 5 à 10 minutes |
+| Emplacements | deux (par exemple Francfort et Paris ou Londres), pour éviter les fausses alertes d'une panne réseau locale |
+| Nouvel essai | activé avant d'alerter |
+| Alerte | e-mail, à la panne et au retour |
+
+- **Créer le moniteur :** Checkly > *Create* > *URL monitor*, renseigner les réglages ci-dessus, puis le canal
+  e-mail dans *Alert settings*.
+- **Tester l'alerte :** mettre temporairement une URL inexistante (par exemple `/n-existe-pas`), vérifier que l'e-mail
+  arrive, puis remettre la bonne URL.
+- **Pas surveillés :** la préproduction, les environnements de PR et l'expiration du certificat ACM (renouvelé
+  automatiquement par AWS tant que son CNAME de validation reste chez Cloudflare).
 
 ## Ce qui reste à faire
 
