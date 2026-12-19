@@ -1,9 +1,9 @@
-// Évaluateur d'expressions compatible avec exp4j 0.4.8, utilisé par JSRM pour décrire ses formules.
-// Les formules sont recopiées telles quelles depuis JSRM : on reproduit donc la sémantique d'exp4j
-// (priorité des opérateurs, multiplication implicite, division par zéro en erreur).
+// Expression evaluator compatible with exp4j 0.4.8, used by JSRM to describe its formulas.
+// The formulas are copied as is from JSRM: the semantics of exp4j are therefore reproduced
+// (operator precedence, implicit multiplication, division by zero as an error).
 //
-// Priorités exp4j : + - (500) < * / % et multiplication implicite (1000) < moins unaire (5000) < ^ (10000).
-// ^ est associatif à droite : -a^b = -(a^b), a^-b = a^(-b), a^b^c = a^(b^c).
+// exp4j precedence: + - (500) < * / % and implicit multiplication (1000) < unary minus (5000) < ^ (10000).
+// ^ is right associative: -a^b = -(a^b), a^-b = a^(-b), a^b^c = a^(b^c).
 
 const BUILTIN_FUNCTIONS = {
     sqrt: Math.sqrt,
@@ -77,10 +77,10 @@ function tokenize(source) {
 }
 
 /**
- * Compile une expression exp4j en fonction JavaScript.
+ * Compiles an exp4j expression into a JavaScript function.
  *
- * @param {string} source expression, par exemple "CircleArea(dto+erate*progression)"
- * @param {Object<string, Function>} functions fonctions personnalisées (nom → fonction)
+ * @param {string} source expression, for example "CircleArea(dto+erate*progression)"
+ * @param {Object<string, Function>} functions custom functions (name → function)
  * @returns {{source: string, variableNames: Set<string>, evaluate: function(Object<string, number>): number}}
  */
 export function compileExpression(source, functions = {}) {
@@ -126,7 +126,7 @@ export function compileExpression(source, functions = {}) {
                     left = vars => modulo(l(vars), r(vars))
                 }
             } else if (startsOperand(token)) {
-                // multiplication implicite d'exp4j, par exemple "vc log(x)" ou "2x"
+                // implicit multiplication of exp4j, for example "vc log(x)" or "2x"
                 const r = parseUnary()
                 left = vars => l(vars) * r(vars)
             } else {

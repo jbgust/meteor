@@ -20,4 +20,7 @@ import './mockCommands.js'
 beforeEach(function() {
     // the tests check English texts, whatever the language of the browser
     localStorage.setItem('meteor-locale', 'en')
+    // the production build loads Cloudflare Web Analytics: the tests must not count as visits
+    cy.intercept('https://static.cloudflareinsights.com/**', { statusCode: 204, body: '' })
+    cy.intercept('https://cloudflareinsights.com/**', { statusCode: 204, body: '' })
 })

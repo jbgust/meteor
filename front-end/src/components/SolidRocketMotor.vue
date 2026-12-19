@@ -2,32 +2,32 @@
     <v-container>
         <v-form ref="formJSRM">
             <motor-configuration
+                ref="motorConfiguration"
                 v-model="formValue"
-                @resetValidation="$refs.formJSRM.resetValidation()"
-                @propellantDeleted="catchDeletedPropellant"
-                :units="units" ref="motorConfiguration"/>
-            <advanced-configuration ref="advanceSettings" v-model="extraConfig" @reset="resetConfig" :units="units"/>
+                :units="units"
+                @reset-validation="$refs.formJSRM.resetValidation()" @propellant-deleted="catchDeletedPropellant" />
+            <advanced-configuration ref="advanceSettings" v-model="extraConfig" :units="units" @reset="resetConfig" />
 
-            <grain-preview :model-value="formValue" :units="units"/>
+            <grain-preview :model-value="formValue" :units="units" />
 
-            <div class="run-toolbar" v-if="!disabledButtons" id="runComputationToolbar">
-                <v-btn @click="reset" variant="text" prepend-icon="mdi-restore">
+            <div v-if="!disabledButtons" id="runComputationToolbar" class="run-toolbar">
+                <v-btn variant="text" prepend-icon="mdi-restore" @click="reset">
                     {{ $t('common.reset') }}
                 </v-btn>
                 <v-tooltip location="top">
-                    <template v-slot:activator="{ props }">
-                        <v-btn v-bind="props" @click="$refs.advanceSettings.show()" variant="tonal" color="primary" :aria-label="$t('run.advanced')">
+                    <template #activator="{ props }">
+                        <v-btn v-bind="props" variant="tonal" color="primary" :aria-label="$t('run.advanced')" @click="$refs.advanceSettings.show()">
                             <v-icon id="btnAdvancedSettings">mdi-tune-variant</v-icon>
                         </v-btn>
                     </template>
                     <span>{{ $t('run.advanced') }}</span>
                 </v-tooltip>
-                <v-btn class="run-toolbar__submit" @click="runComputation" color="primary" variant="flat" :loading="loading" prepend-icon="mdi-rocket-launch">
+                <v-btn class="run-toolbar__submit" color="primary" variant="flat" :loading="loading" prepend-icon="mdi-rocket-launch" @click="runComputation">
                     {{ $t('run.submit') }}
                 </v-btn>
             </div>
 
-            <v-dialog ref="errorModal" max-width="700px" v-model="showError">
+            <v-dialog ref="errorModal" v-model="showError" max-width="700px">
 
                 <v-card>
                     <v-card-title class="dialog-title">
@@ -35,20 +35,20 @@
                     </v-card-title>
 
                     <v-card-text class="mt-5">
-                        <v-textarea readonly variant="outlined"
-                                    v-show="errorDetail == null"
-                                    v-model="errorMessage"/>
+                        <v-textarea v-show="errorDetail == null" v-model="errorMessage"
+                                    readonly
+                                    variant="outlined" />
 
-                        <v-textarea readonly variant="outlined"
-                                    :label="errorMessage"
-                                    v-show="errorDetail !== null"
-                                    v-model="errorDetail"/>
+                        <v-textarea v-show="errorDetail !== null" v-model="errorDetail"
+                                    readonly
+                                    variant="outlined"
+                                    :label="errorMessage" />
                     </v-card-text>
 
-                    <v-divider></v-divider>
+                    <v-divider />
 
                     <v-card-actions>
-                        <v-spacer></v-spacer>
+                        <v-spacer />
                         <v-btn
                             color="secondary"
                             @click="$emit('showDocumentation')">
@@ -66,7 +66,7 @@
         <v-overlay :model-value="loading" class="align-center justify-center">
             <v-row>
                 <v-col class="align-self-center text-center">
-                    <v-progress-circular class="align-center" indeterminate size="64" color="accent" width="6"></v-progress-circular>
+                    <v-progress-circular class="align-center" indeterminate size="64" color="accent" width="6" />
                     <div class="text-center mt-30"><h3 class="text-white">{{ $t('run.inProgress') }}</h3></div>
                 </v-col>
             </v-row>
@@ -83,12 +83,16 @@ import GrainPreview from './motor/GrainPreview.vue'
 import { defaultAdvanceConfig } from '../modules/dataDemo.mjs'
 import { HOLLOW } from '../modules/grainsConstants.mjs'
 import { computationUrl } from '../modules/rocketDesign.mjs'
-import { mapGetters, mapMutations } from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useComputationStore } from '@/stores/computation.js'
 
 export default {
-    name: 'solid-rocket-motor',
-    emits: ['showDocumentation', 'computation-success', 'reset'],
+    name: 'SolidRocketMotor',
     components: { MotorConfiguration, AdvancedConfiguration, GrainPreview },
+    props: {
+        units: { type: Object, required: true }
+    },
+    emits: ['showDocumentation', 'computation-success', 'reset'],
     data() {
         return {
             formValue: { },
@@ -100,8 +104,8 @@ export default {
             loading: false
         }
     },
-    props: {
-        units: Object
+    computed: {
+        ...mapState(useComputationStore, ['currentComputation'])
     },
     methods: {
         catchDeletedPropellant(propellantId) {
@@ -141,8 +145,7 @@ export default {
                 url: computationUrl(this.getGrainType())
             }
         },
-        ...mapMutations('computation', ['setCurrentComputation', 'setPreviousComputation', 'saveCurrentMotor']),
-        ...mapGetters('computation', ['currentComputation', 'isPreviousMotorFlagAsReference']),
+        ...mapActions(useComputationStore, ['setCurrentComputation', 'setPreviousComputation', 'saveCurrentMotor']),
         runComputationExecutor() {
             const component = this
             let request
@@ -152,8 +155,8 @@ export default {
                 this.loading = true
                 Axios.post(checkGrainAndGetURL.url, request)
                     .then((response) => {
-                        if (this.currentComputation()) {
-                            this.setPreviousComputation(this.currentComputation())
+                        if (this.currentComputation) {
+                            this.setPreviousComputation(this.currentComputation)
                         }
                         this.setCurrentComputation(response.data)
                         component.$emit('computation-success', request)

@@ -1,7 +1,7 @@
 <template>
     <!-- Christmas garland hanging just below the app bar (purely decorative) -->
     <div class="xmas-garland" aria-hidden="true">
-        <span v-for="bulb in bulbs" :key="`bulb-${bulb.id}`" class="xmas-bulb" :style="bulb.style"></span>
+        <span v-for="bulb in bulbs" :key="`bulb-${bulb.id}`" class="xmas-bulb" :style="bulb.style" />
     </div>
 </template>
 

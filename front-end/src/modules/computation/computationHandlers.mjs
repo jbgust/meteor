@@ -1,5 +1,5 @@
-// Calculs servis à la place du back-end (/compute, /export/rasp, /rocket/compute) : { status, data }, avec les mêmes
-// codes et corps d'erreur que le back-end. Exécuté dans un Web Worker (computation.worker.mjs) ou directement.
+// Computations served instead of the back-end (/compute, /export/rasp, /rocket/compute): { status, data }, with the
+// same error codes and bodies as the back-end. Run in a Web Worker (computation.worker.mjs) or directly.
 import { ComputationError, computeMotor, exportRASP, UNKNOWN_ERROR } from './motorComputation.mjs'
 import { computeRocket, InvalidRocketDesignError, ROCKET_COMPUTATION_ERROR, ROCKET_UNKNOWN_ERROR } from './rocketComputation.mjs'
 
@@ -18,8 +18,8 @@ function motorFailure(error) {
 }
 
 /**
- * @param {string} kind MOTOR, RASP ou ROCKET
- * @param {Object} payload { request, customPropellant } ; request seul pour ROCKET
+ * @param {string} kind MOTOR, RASP or ROCKET
+ * @param {Object} payload { request, customPropellant }; request only for ROCKET
  * @return {{status: number, data: *}}
  */
 export function handleComputation(kind, { request, customPropellant = null }) {

@@ -18,7 +18,6 @@ export default {
         contact: 'Contact',
         areYouSure: 'Are you sure ?',
         newBadge: 'new',
-        comingSoon: 'Coming soon',
         deleteTitle: 'Delete "{name}"'
     },
     language: {
@@ -30,7 +29,7 @@ export default {
         motorDesign: 'Motor design',
         demo: 'Demo',
         learn: 'Learn rocketry',
-        subtitle: 'Solid rocket motor design',
+        subtitle: 'Rocket and motor design',
         rocketDesign: 'Rocket design',
         backup: 'Backup'
     },
@@ -40,11 +39,17 @@ export default {
         subtitle: 'Your motors, propellants and rockets are saved in this browser. Export them to a file to keep them safe or to use them on another device.',
         storedTitle: 'In this browser',
         storedText: 'This data stays on this device: clearing the site data in the browser deletes it.',
+        persisted: 'The browser has committed to keeping this data.',
+        notPersisted: 'The browser may delete this data when it runs out of space (or after 7 days without a visit on Safari): export it regularly.',
         motors: 'motor | motors',
         propellants: 'propellant | propellants',
         rockets: 'rocket | rockets',
         exportTitle: 'Export',
         exportText: 'Downloads a JSON file with all your motors, propellants and rockets.',
+        lastExport: 'Last export: {date}.',
+        neverExported: 'No export from this browser yet.',
+        reminder: 'Your latest changes are only saved in this browser, which may delete them. Export them to a file so you do not lose them.',
+        later: 'Later',
         export: 'Export',
         importTitle: 'Import',
         importText: 'Adds the content of a file exported by METEOR. An item already present is replaced; a new item whose name is already taken is renamed.',
@@ -73,70 +78,87 @@ export default {
         }
     },
     footer: {
-        tagline: 'Meteor · free solid rocket motor design, powered by {jsrm}',
+        tagline: 'Meteor · free rocket and solid rocket motor design',
         openSource: 'Open source'
     },
     home: {
-        chip: 'Free · Open source · Based on JSRM',
-        title: 'Design your {highlight}',
-        titleHighlight: 'solid rocket motor',
-        subtitle: 'Meteor is a modern and free application that helps you to design your motor: pick a propellant and a grain, get thrust, pressure and the optimal nozzle in seconds.',
-        tryIt: 'Try it!',
-        viewDemo: 'View demo',
+        chip: 'Free · Open source · Commercial or homemade motors',
+        title: 'Design {highlight}',
+        titleHighlight: 'your rocket and its motor',
+        subtitle: 'Meteor is a free model rocketry application: draw your rocket, fit it with a commercial motor or with a solid rocket motor of your own design, check its stability and simulate its flight.',
+        designRocket: 'Design a rocket',
+        designMotor: 'Design a motor',
         grainCaption: 'Finocyl grain · burn simulation',
         stats: {
+            apogee: '< 1 %',
+            apogeeLabel: 'apogee gap with OpenRocket',
             grains: 'grain configurations',
             any: 'Any',
             anyLabel: 'solid propellant',
             free: 'free, no ads'
         },
-        revival: {
-            eyebrow: 'Good news',
-            title: 'Saved by AI: Meteor keeps flying!',
-            text: 'Meteor was due to shut down at the end of 2026. Thanks to AI, the project has been saved: its maintenance and development are now carried out with the help of AI, so Meteor will keep helping you design your motors.',
-            access: 'The <b>access terms</b> of the application will change. More details will be published here soon.'
-        },
-        why: 'Why using it?',
-        whyTitle: 'Everything you need to design your motor',
-        features: {
-            free: { title: 'Free', text: 'It\'s free, why taking a paid solution?' },
-            reliable: { title: 'Reliable results', text: 'Meteor uses the same calculation model as the famous <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">SRM Excel file</a>' },
-            propellant: { title: 'Any propellant', text: 'Compatible with any solid propellant' },
-            grains: { title: 'Multiple grain configurations', text: 'C slot, end burner, finocyl, hollow cylinder, moon burner, rod and tube, star' },
-            easy: { title: 'Easy to use', text: 'Fill the form, submit, read the thrust curve.' },
-            save: { title: 'Save your work', text: 'Your motors, custom propellants and rockets stay in your browser: export them to a file to keep them.' },
-            nozzle: { title: 'Optimal nozzle design', text: 'By default Meteor computes the best nozzle expansion ratio' },
-            advanced: { title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' },
-            dimensioning: { title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' }
+        workflow: {
+            eyebrow: 'From design to flight',
+            title: 'One tool, three steps',
+            steps: {
+                rocket: { title: 'Draw the rocket', text: 'Nose cone, body tube, fins, parachute and masses: Meteor draws the profile of your rocket as you type.' },
+                motor: { title: 'Pick the motor', text: 'A commercial motor (Aerotech, Cesaroni, Klima…), a .eng file or a motor designed in Meteor.' },
+                flight: { title: 'Simulate the flight', text: 'Check the stability margin, the apogee, the rail exit velocity and the landing velocity under parachute.' }
+            }
         },
         rocket: {
-            eyebrow: 'New module',
-            title: 'Rocket design',
-            text: 'Build the rocket around your motor: nose cone, body tube, fins and masses. Meteor checks its stability and simulates its flight with the thrust curve of the motor you designed.',
+            eyebrow: 'Rocket design',
+            title: 'Design your rocket and simulate its flight',
+            text: 'Draw the nose cone, the body tube, the fins and place the masses: Meteor checks the stability of your rocket and simulates its flight with the thrust curve of the chosen motor.',
             points: {
                 stability: 'Stability: center of pressure (Barrowman), center of gravity and stability margin at liftoff and burnout',
                 flight: 'Flight simulation: apogee, max velocity, rail exit velocity, parachute deployment and landing velocity',
-                motor: 'Uses the thrust curve and the propellant mass of your Meteor motor',
+                comparison: 'Comparison of up to {max} simulations: apogees, velocities and trajectories on one chart',
                 qualified: 'Results checked against OpenRocket: apogee within 1 %'
             },
-            viewDemo: 'View demo',
+            viewDemo: 'View rocket demo',
             caption: 'Horizon · Meteor V3 F54 motor'
         },
-        roadmap: 'Roadmap',
-        nextFeatures: 'Next features',
-        roadmapItems: {
-            erosive: 'Erosive burning design helper',
-            compare: 'Comparison of multiple motor configurations on one same graph',
-            optimization: 'Automatic optimization of the configuration (ex: finding best grain core diameter)'
+        commercial: {
+            eyebrow: 'Commercial motors',
+            title: 'Fly with commercial motors',
+            text: 'No need to design your motor: pick it from the thrustcurve.org catalog, the motor database used by OpenRocket. Meteor downloads its thrust curve and simulates the flight of your rocket with it.',
+            points: {
+                catalog: 'The major manufacturers: Aerotech, Cesaroni, Klima…',
+                search: 'Search by impulse class, diameter or manufacturer',
+                available: 'Filter on the motors still for sale',
+                eng: 'Import of a .eng (RASP) file, exported by OpenRocket or thrustcurve.org'
+            },
+            choose: 'Pick a commercial motor'
         },
-        requestFeature: 'Request new feature',
+        motor: {
+            eyebrow: 'Motor design',
+            title: 'Or design your own solid rocket motor',
+            viewDemo: 'View motor demo'
+        },
+        features: {
+            reliable: { title: 'Reliable results', text: 'Meteor uses the same calculation model as the famous <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">SRM Excel file</a>' },
+            propellant: { title: 'Any propellant', text: 'Compatible with any solid propellant, including your custom propellants' },
+            grains: { title: 'Multiple grain configurations', text: 'C slot, end burner, finocyl, hollow cylinder, moon burner, rod and tube, star' },
+            nozzle: { title: 'Optimal nozzle design', text: 'By default Meteor computes the best nozzle expansion ratio' },
+            dimensioning: { title: 'Nozzle dimensioning tool', text: 'Get the convergent and divergent lengths of your nozzle.' },
+            advanced: { title: 'Advanced configuration', text: 'Tweak computation model with an advanced configuration' }
+        },
+        why: 'Why Meteor?',
+        whyTitle: 'Made for amateur rocketry',
+        common: {
+            free: { title: 'Free', text: 'No subscription and no ads, for rockets as well as motors.' },
+            easy: { title: 'Easy to use', text: 'Fill the form, submit, read the trajectory or the thrust curve.' },
+            save: { title: 'Save your work', text: 'Your rockets, motors and custom propellants stay in your browser: export them to a file to keep them.' }
+        },
         about: {
-            eyebrow: 'About JSRM',
-            title: 'Java Solid Rocket Motor',
-            library: 'Meteor uses <a href="https://github.com/jbgust/jsrm" target="_blank">JSRM library</a> as computation model.',
-            anyPropellant: 'It works with any solid propellant',
-            manyGrains: 'It works with many grain configuration',
-            nakka: 'JSRM is the Java implementation of SRM Excel file made By <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>.'
+            eyebrow: 'Computation models',
+            title: 'Proven models',
+            rocketModel: 'Rocket: stability from the Barrowman equations, vertical flight simulation checked against OpenRocket.',
+            motorsData: 'Commercial motors: thrust curves provided by <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
+            motorModel: 'Motor: model of the SRM Excel file by <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, computed right in your browser.',
+            shapedGrains: 'Shaped grains (star, finocyl, C-slot…): burn algorithm derived from <a href="https://github.com/bkuker/motorsim" target="_blank">MotorSim</a> by Bill Kuker (GPL v3).',
+            anyPropellant: 'It works with any solid propellant and many grain configurations.'
         }
     },
     news: {
@@ -392,8 +414,8 @@ export default {
         grainMass: 'Grain mass',
         thrust: 'Thrust',
         previous: 'Previous {name}',
-        loading: 'Loading result...',
-        exportChart: 'Export chart'
+        exportImage: 'Download the chart (PNG)',
+        exportData: 'Download the data (CSV)'
     },
     help: {
         eyebrow: 'Documentation',
@@ -411,7 +433,7 @@ export default {
             rasp: 'RASP export and OpenRocket'
         },
         start: {
-            intro: 'Meteor computes the performance of a solid rocket motor from its propellant, its grain and its nozzle throat, with the model of Richard Nakka\'s SRM Excel file (JSRM library).',
+            intro: 'Meteor computes the performance of a solid rocket motor from its propellant, its grain and its nozzle throat, with the model of Richard Nakka\'s SRM Excel file.',
             steps: {
                 propellant: 'Choose a <b>propellant</b>: a built-in one or your own custom propellant.',
                 chamber: 'Enter the <b>combustion chamber</b> diameter and length (from the bulkhead to the throat) and the <b>throat diameter</b> of the nozzle.',
@@ -565,7 +587,7 @@ export default {
         }
     },
     rocket: {
-        demoBanner: 'Demo rocket, read only: rocket design will be available soon.',
+        demoBanner: 'Demo rocket, read only',
         emptyTitle: 'Design your rocket',
         emptyText: 'Start from a rocket or a motor: the flight simulation uses the thrust curve and propellant mass of the motor.',
         emptyRocket: 'A rocket',

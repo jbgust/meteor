@@ -1,7 +1,7 @@
 # Meteor [![CircleCI](https://circleci.com/gh/jbgust/meteor/tree/master.svg?style=svg)](https://circleci.com/gh/jbgust/meteor/tree/master)
 A web application to help conception of solid rocket motor. This tool use the [JSRM library](https://github.com/jbgust/jsrm) (based on Richard Nakka SRM Excel file).
 
-Vue 3, Vuetify 4, Vuex, built with Vite, without backend: the motor and rocket computations run in the browser
+Vue 3, Vuetify 4, Pinia, ECharts, built with Vite, without backend: the motor and rocket computations run in the browser
 (JSRM ported to JavaScript, in a Web Worker), motors, propellants and rockets are saved in the browser (IndexedDB)
 and can be exported and imported from the Backup page. The build is a set of static files, with no account and no
 environment variable.

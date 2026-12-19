@@ -368,7 +368,7 @@ describe('Import Version 3 Validation', () => {
 
     test('Convert From Version 2 to Version 3 with custom propellant', () => {
         let motorVersion3 = convertFromVersion2ToVersion3(buildMotorV2WithComplexeCustomPropellant())
-        // tweak car lors de la validation le custom propellan,t n'est pas encore importé
+        // tweak because the custom propellant isn't imported yet during the validation
         motorVersion3.motor.customPropellant = 'UUID_OF_NEW_PROPELLANT'
         expect(validateImportVersion3(motorVersion3.motor)).toBeTruthy()
         expect(motorVersion3.name).toEqual('TEST-CUSTOM-KNDX-SRM')

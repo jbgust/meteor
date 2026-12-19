@@ -1,23 +1,23 @@
 <template>
     <svg id="homeRocketProfile" class="hero-rocket" :viewBox="viewBox" preserveAspectRatio="xMidYMid meet" role="img">
         <title>{{ $t('home.rocket.caption') }}</title>
-        <line :x1="-margin" y1="0" :x2="profile.totalLength + margin" y2="0" class="hero-rocket__axis"/>
-        <path :d="svgPath(profile.nose)" class="hero-rocket__part"/>
-        <rect v-bind="profile.body" class="hero-rocket__part"/>
-        <rect v-bind="profile.motor" class="hero-rocket__motor"/>
-        <path v-for="(fin, index) in profile.fins" :key="index" :d="svgPath(fin)" class="hero-rocket__part"/>
+        <line :x1="-margin" y1="0" :x2="profile.totalLength + margin" y2="0" class="hero-rocket__axis" />
+        <path :d="svgPath(profile.nose)" class="hero-rocket__part" />
+        <rect v-bind="profile.body" class="hero-rocket__part" />
+        <rect v-bind="profile.motor" class="hero-rocket__motor" />
+        <path v-for="(fin, index) in profile.fins" :key="index" :d="svgPath(fin)" class="hero-rocket__part" />
         <g id="homeCgMarker">
-            <circle :cx="stability.liftoffCg" cy="0" :r="markerSize" class="hero-rocket__cg"/>
-            <path :d="cgCross" class="hero-rocket__cg-cross"/>
+            <circle :cx="stability.liftoffCg" cy="0" :r="markerSize" class="hero-rocket__cg" />
+            <path :d="cgCross" class="hero-rocket__cg-cross" />
         </g>
         <g id="homeCpMarker">
-            <circle :cx="stability.cp" cy="0" :r="markerSize" class="hero-rocket__cp"/>
-            <circle :cx="stability.cp" cy="0" :r="markerSize / 3" class="hero-rocket__cp-dot"/>
+            <circle :cx="stability.cp" cy="0" :r="markerSize" class="hero-rocket__cp" />
+            <circle :cx="stability.cp" cy="0" :r="markerSize / 3" class="hero-rocket__cp-dot" />
         </g>
         <g class="hero-rocket__dimension">
-            <line x1="0" :y1="dimensionY" :x2="profile.totalLength" :y2="dimensionY"/>
-            <line x1="0" :y1="dimensionY - markerSize" x2="0" :y2="dimensionY + markerSize"/>
-            <line :x1="profile.totalLength" :y1="dimensionY - markerSize" :x2="profile.totalLength" :y2="dimensionY + markerSize"/>
+            <line x1="0" :y1="dimensionY" :x2="profile.totalLength" :y2="dimensionY" />
+            <line x1="0" :y1="dimensionY - markerSize" x2="0" :y2="dimensionY + markerSize" />
+            <line :x1="profile.totalLength" :y1="dimensionY - markerSize" :x2="profile.totalLength" :y2="dimensionY + markerSize" />
             <text :x="profile.totalLength / 2" :y="dimensionY - markerSize / 2" :font-size="markerSize * 2">{{ profile.totalLength }} mm</text>
         </g>
     </svg>

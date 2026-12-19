@@ -8,8 +8,7 @@
                     density="compact"
                     :disabled="loading"
                     icon="mdi-close"
-                    @click="dialog = false">
-                </v-btn>
+                    @click="dialog = false" />
                 {{ $t('propellantEditor.title') }}
             </v-card-title>
             <v-card-text v-if="dialog">
@@ -18,111 +17,108 @@
                         <v-form ref="formCustomPropellant">
                             <v-col lg="6">
                                 <v-row no-gutters>
-                                        <v-text-field variant="filled" id="propellantName" :label="$t('propellantEditor.name')"
-                                                      v-model="propellant.name" :rules="nameRule"/>
+                                    <v-text-field id="propellantName" v-model="propellant.name" variant="filled"
+                                                  :label="$t('propellantEditor.name')" :rules="nameRule" />
                                 </v-row>
                                 <v-textarea
-                                    variant="filled"
                                     id="propellantDescription"
+                                    v-model="propellant.description"
+                                    variant="filled"
                                     :label="$t('common.description')"
-                                    :rules="descriptionRule"
-                                    v-model="propellant.description"/>
-                                    <v-row>
-                                        <v-text-field class="custom-prop-element" id="k" :label="$t('propellantEditor.specificHeatRatio')"
-                                                      v-model="propellant.k" :rules="numericGreater0Rules" step="0.01"/>
-                                        <v-text-field class="custom-prop-element" id="density"
-                                                      :suffix="units.densityUnit" :label="$t('propellantEditor.density')"
-                                                      v-model="propellant.density" :rules="numericGreater0Rules"
-                                                      step="0.01"/>
-                                        <v-text-field class="custom-prop-element" id="molarMass" :label="$t('propellantEditor.molarMass')"
-                                                      :hint="$t('propellantEditor.molarMassHint')" suffix="kg/kmol"
-                                                      v-model="propellant.molarMass" :rules="numericGreater0Rules"
-                                                      step="0.01"/>
-                                    </v-row>
+                                    :rules="descriptionRule" />
+                                <v-row>
+                                    <v-text-field id="k" v-model="propellant.k" class="custom-prop-element"
+                                                  :label="$t('propellantEditor.specificHeatRatio')" :rules="numericGreater0Rules" step="0.01" />
+                                    <v-text-field id="density" v-model="propellant.density"
+                                                  class="custom-prop-element" :suffix="units.densityUnit"
+                                                  :label="$t('propellantEditor.density')" :rules="numericGreater0Rules"
+                                                  step="0.01" />
+                                    <v-text-field id="molarMass" v-model="propellant.molarMass" class="custom-prop-element"
+                                                  :label="$t('propellantEditor.molarMass')" :hint="$t('propellantEditor.molarMassHint')"
+                                                  suffix="kg/kmol" :rules="numericGreater0Rules"
+                                                  step="0.01" />
+                                </v-row>
                                 <v-col>
                                     <v-row>
                                         <v-switch
-                                            hide-details
-                                            color="primary"
                                             id="complexBurnRate-switch"
                                             v-model="useComplexBurnRate"
-                                            :label="$t('propellantEditor.useComplexBurnRate')">
-                                        </v-switch>
+                                            hide-details
+                                            color="primary"
+                                            :label="$t('propellantEditor.useComplexBurnRate')" />
                                     </v-row>
-                                        <v-row>
-                                            <v-text-field id="burnRateCoefficient" v-if="!useComplexBurnRate"
-                                                          :label="$t('propellantEditor.burnRateCoefficient')"
-                                                          v-model="propellant.burnRateCoefficient"
-                                                          :rules="numericGreater0Rules" step="0.01"
-                                                          class="custom-prop-element"/>
-                                            <v-text-field id="pressureExponent" v-if="!useComplexBurnRate"
-                                                          persistent-hint :label="$t('propellantEditor.pressureExponent')"
-                                                          v-model="propellant.pressureExponent"
-                                                          :rules="numericGreater0Rules" step="0.01"
-                                                          class="custom-prop-element"/>
-                                            <complex-burn-rate-datas v-show="useComplexBurnRate" :units="units"
-                                                                     ref="burnRateDataEditor"></complex-burn-rate-datas>
-                                        </v-row>
+                                    <v-row>
+                                        <v-text-field v-if="!useComplexBurnRate" id="burnRateCoefficient"
+                                                      v-model="propellant.burnRateCoefficient"
+                                                      :label="$t('propellantEditor.burnRateCoefficient')"
+                                                      :rules="numericGreater0Rules" step="0.01"
+                                                      class="custom-prop-element" />
+                                        <v-text-field v-if="!useComplexBurnRate" id="pressureExponent"
+                                                      v-model="propellant.pressureExponent" persistent-hint
+                                                      :label="$t('propellantEditor.pressureExponent')"
+                                                      :rules="numericGreater0Rules" step="0.01"
+                                                      class="custom-prop-element" />
+                                        <complex-burn-rate-datas v-show="useComplexBurnRate" ref="burnRateDataEditor"
+                                                                 :units="units" />
+                                    </v-row>
                                     <v-row>
                                         <v-col>
                                             <v-switch
-                                                hide-details
                                                 id="chamberTemperature-switch"
-                                                color="primary"
                                                 v-model="useChamberTemperature"
-                                                :label="$t('propellantEditor.setChamberTemperature')">
-                                            </v-switch>
+                                                hide-details
+                                                color="primary"
+                                                :label="$t('propellantEditor.setChamberTemperature')" />
 
                                             <v-row>
-                                                <v-text-field class="custom-prop-element" id="cstar"
-                                                              v-show="!useChamberTemperature" :label="$t('propellantEditor.cstar')"
-                                                              :suffix="units.speedUnit" v-model="propellant.cstar"
-                                                              :rules="numericGreater0Rules" step="0.01"/>
-                                                <v-text-field class="custom-prop-element" id="chamberTemperature"
-                                                              v-show="useChamberTemperature" suffix="K"
+                                                <v-text-field v-show="!useChamberTemperature" id="cstar"
+                                                              v-model="propellant.cstar" class="custom-prop-element"
+                                                              :label="$t('propellantEditor.cstar')" :suffix="units.speedUnit"
+                                                              :rules="numericGreater0Rules" step="0.01" />
+                                                <v-text-field v-show="useChamberTemperature" id="chamberTemperature"
+                                                              v-model="propellant.chamberTemperature" class="custom-prop-element"
+                                                              suffix="K"
                                                               :label="$t('propellantEditor.chamberTemperature')"
-                                                              v-model="propellant.chamberTemperature"
-                                                              :rules="numericGreater0Rules" step="0.01"/>
+                                                              :rules="numericGreater0Rules" step="0.01" />
                                             </v-row>
                                         </v-col>
                                         <v-col>
                                             <v-switch
-                                                hide-details
                                                 id="k2ph-switch"
                                                 v-model="useK2ph"
+                                                hide-details
                                                 color="primary"
-                                                :label="$t('propellantEditor.useK2ph')">
-                                            </v-switch>
+                                                :label="$t('propellantEditor.useK2ph')" />
                                             <v-row>
-                                            <v-text-field class="custom-prop-element" id="k2ph" v-show="useK2ph"
-                                                          label="k2ph" :hint="$t('propellantEditor.k2phHint')"
-                                                          v-model="propellant.k2ph" :rules="numericGreater0Rules"
-                                                          step="0.01"/>
+                                                <v-text-field v-show="useK2ph" id="k2ph" v-model="propellant.k2ph"
+                                                              class="custom-prop-element" label="k2ph"
+                                                              :hint="$t('propellantEditor.k2phHint')" :rules="numericGreater0Rules"
+                                                              step="0.01" />
                                             </v-row>
                                         </v-col>
                                     </v-row>
                                     <v-col>
-                                        <v-alert type="error" v-model="showError" closable variant="outlined">
+                                        <v-alert v-model="showError" type="error" closable variant="outlined">
                                             {{ errorMessage }}
                                         </v-alert>
                                     </v-col>
-                                        <div class="text-right">
-                                            <v-btn
-                                                id="closePropellantEditor"
-                                                class="mr-4"
-                                                :disabled="loading"
-                                                @click="dialog = false">
-                                                {{ $t('common.close') }}
-                                            </v-btn>
-                                            <v-btn
-                                                id="savePropellant"
-                                                color="primary"
-                                                class="mr-4"
-                                                :loading="loading"
-                                                @click="savePropellant()">
-                                                {{ $t('common.save') }}
-                                            </v-btn>
-                                        </div>
+                                    <div class="text-right">
+                                        <v-btn
+                                            id="closePropellantEditor"
+                                            class="mr-4"
+                                            :disabled="loading"
+                                            @click="dialog = false">
+                                            {{ $t('common.close') }}
+                                        </v-btn>
+                                        <v-btn
+                                            id="savePropellant"
+                                            color="primary"
+                                            class="mr-4"
+                                            :loading="loading"
+                                            @click="savePropellant()">
+                                            {{ $t('common.save') }}
+                                        </v-btn>
+                                    </div>
                                 </v-col>
                             </v-col>
                         </v-form>
@@ -145,12 +141,13 @@ import ComplexBurnRateDatas from '../propellant/ComplexBurnRateDatas.vue'
 import { nextTick } from 'vue'
 import Axios from 'axios'
 import { getUnit, SI_UNITS } from '@/modules/computationUtils.mjs'
-import { mapGetters } from 'vuex'
+import { mapState } from 'pinia'
+import { useCustomPropellantsStore } from '@/stores/customPropellants.js'
 
 export default {
     name: 'PropellantEditor',
-    emits: ['propellantCommit'],
     components: { ComplexBurnRateDatas },
+    emits: ['propellantCommit'],
     data() {
         return {
             dialog: false,
@@ -168,20 +165,44 @@ export default {
             units: getUnit(SI_UNITS)
         }
     },
+    computed: {
+        ...mapState(useCustomPropellantsStore, ['customPropellants'])
+    },
+    watch: {
+        useComplexBurnRate(newValue) {
+            if (newValue) {
+                this.propellant.burnRateCoefficient = null
+                this.propellant.pressureExponent = null
+            } else {
+                this.burnRateDataSet = null
+            }
+        },
+        useChamberTemperature(newValue) {
+            if (newValue) {
+                this.propellant.cstar = null
+            } else {
+                this.propellant.chamberTemperature = null
+            }
+        },
+        useK2ph(newValue) {
+            if (!newValue) {
+                this.propellant.k2ph = null
+            }
+        }
+    },
     methods: {
         checkNamesExists(fieldValue) {
             if (fieldValue) {
-                const length = this.customPropellants()
+                const length = this.customPropellants
                     .filter(propellant => (!this.propellant.id || propellant.id !== this.propellant.id) && propellant.name === fieldValue).length
                 return length !== 0 ? this.$t('propellantEditor.nameExists') : true
             } else {
                 return true
             }
         },
-        ...mapGetters('customPropellants', ['customPropellants']),
         show(customPropellant, show = true) {
             this.loading = false
-            // METEOR n'utilise plus que les unités métriques
+            // METEOR only uses metric units
             this.propellant = { ...(customPropellant || {}), unit: SI_UNITS }
 
             this.useK2ph = !!this.propellant.k2ph
@@ -256,28 +277,6 @@ export default {
                 if (this.useComplexBurnRate) {
                     this.$refs.burnRateDataEditor.validate()
                 }
-            }
-        }
-    },
-    watch: {
-        useComplexBurnRate(newValue) {
-            if (newValue) {
-                this.propellant.burnRateCoefficient = null
-                this.propellant.pressureExponent = null
-            } else {
-                this.burnRateDataSet = null
-            }
-        },
-        useChamberTemperature(newValue) {
-            if (newValue) {
-                this.propellant.cstar = null
-            } else {
-                this.propellant.chamberTemperature = null
-            }
-        },
-        useK2ph(newValue) {
-            if (!newValue) {
-                this.propellant.k2ph = null
             }
         }
     }

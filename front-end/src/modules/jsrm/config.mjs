@@ -1,4 +1,4 @@
-// Configuration d'une simulation (portage de JSRMConfig et JSRMConfigBuilder, mêmes valeurs par défaut).
+// Configuration of a simulation (port of JSRMConfig and JSRMConfigBuilder, same default values).
 import { InvalidConfigurationError } from './errors.mjs'
 
 const DEFAULTS = Object.freeze({
@@ -23,9 +23,9 @@ const DEFAULTS = Object.freeze({
  * @param {number} [options.erosiveBurningAreaRatioThreshold]
  * @param {number} [options.erosiveBurningVelocityCoefficient]
  * @param {number} [options.nozzleEfficiency]
- * @param {boolean} [options.optimalNozzleDesign] vrai par défaut, sauf si nozzleExpansionRatio est donné
+ * @param {boolean} [options.optimalNozzleDesign] true by default, unless nozzleExpansionRatio is given
  * @param {number} [options.nozzleExpansionRatio]
- * @param {number} [options.numberOfCalculationLine] 96 % des lignes pendant la combustion, le reste après
+ * @param {number} [options.numberOfCalculationLine] 96 % of the lines during the combustion, the rest after
  * @param {boolean} [options.safeKNFailure]
  */
 export function createConfig(options = {}) {

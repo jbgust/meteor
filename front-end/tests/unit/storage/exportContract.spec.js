@@ -1,5 +1,5 @@
-// Contrat d'interface « meteor-export » v1 (contrat/CONTRAT-EXPORT.md) : le fichier de référence et les exemples
-// respectent le schéma, le navigateur les importe et son propre export respecte aussi le schéma.
+// "meteor-export" v1 interface contract (contrat/CONTRAT-EXPORT.md): the reference file and the examples follow
+// the schema, the browser imports them and its own export follows the schema too.
 import 'fake-indexeddb/auto'
 import Ajv from 'ajv'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

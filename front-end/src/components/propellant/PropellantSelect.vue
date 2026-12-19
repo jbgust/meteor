@@ -8,7 +8,7 @@
                 <v-row class="justify-center align-center">
                     <v-col>
                         <v-col>
-                            <v-alert type="error" v-model="showError" closable variant="outlined">
+                            <v-alert v-model="showError" type="error" closable variant="outlined">
                                 {{ errorMessage }}
                             </v-alert>
                             <v-data-table
@@ -18,13 +18,13 @@
                                 :loading="loadingPropellant"
                                 class="elevation-1"
                             >
-                                <template v-slot:item.name="{ item }">
+                                <template #item.name="{ item }">
                                     {{ shortLabel(item.name) }}
                                 </template>
-                                <template v-slot:item.description="{ item }">
+                                <template #item.description="{ item }">
                                     {{ shortLabel(item.description, 150) }}
                                 </template>
-                                <template v-slot:top>
+                                <template #top>
                                     <v-toolbar
                                         flat
                                     >
@@ -36,18 +36,16 @@
                                         </v-btn>
                                     </v-toolbar>
                                 </template>
-                                <template v-slot:item.actions="{ item }">
+                                <template #item.actions="{ item }">
                                     <v-tooltip location="bottom">
-                                        <template v-slot:activator="{ props }">
-                                            <v-btn icon="mdi-pencil" v-bind="props" @click="editPropellant(item)" variant="text" color="green">
-                                            </v-btn>
+                                        <template #activator="{ props }">
+                                            <v-btn icon="mdi-pencil" v-bind="props" variant="text" color="green" @click="editPropellant(item)" />
                                         </template>
                                         <span>{{ $t('common.edit') }}</span>
                                     </v-tooltip>
                                     <v-tooltip location="bottom">
-                                        <template v-slot:activator="{ props }">
-                                            <v-btn icon="mdi-delete" color="red" v-bind="props" @click="confirmDelete(item)" variant="text">
-                                            </v-btn>
+                                        <template #activator="{ props }">
+                                            <v-btn icon="mdi-delete" color="red" v-bind="props" variant="text" @click="confirmDelete(item)" />
                                         </template>
                                         <span>{{ $t('common.delete') }}</span>
                                     </v-tooltip>
@@ -57,9 +55,9 @@
                     </v-col>
                 </v-row>
             </v-card-text>
-            <v-divider></v-divider>
+            <v-divider />
             <v-card-actions>
-                <v-spacer></v-spacer>
+                <v-spacer />
                 <v-btn
                     @click="sheet = false"
                 >
@@ -78,7 +76,7 @@
                 </v-card-title>
                 <v-card-text>{{ $t('propellants.deleteText') }}</v-card-text>
                 <v-card-actions>
-                    <v-spacer></v-spacer>
+                    <v-spacer />
                     <v-btn
                         variant="outlined"
                         @click="cancelDelete"
@@ -93,23 +91,24 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
-        <propellant-editor ref="propellantEditor" :units="units" @propellantCommit="commitPropellant"/>
+        <propellant-editor ref="propellantEditor" :units="units" @propellant-commit="commitPropellant" />
     </v-dialog>
 </template>
 
 <script>
 
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useCustomPropellantsStore } from '@/stores/customPropellants.js'
 import PropellantEditor from '@/components/propellant/PropellantEditor.vue'
 import { shortLabel } from '@/modules/utils.mjs'
 
 export default {
     name: 'PropellantSelect',
-    emits: ['propellantDeleted'],
     components: { PropellantEditor },
     props: {
-        units: Object
+        units: { type: Object, required: true }
     },
+    emits: ['propellantDeleted'],
     data() {
         return {
             confirmDialog: false,
@@ -121,6 +120,16 @@ export default {
             shortLabel: shortLabel
         }
     },
+    computed: {
+        headers() {
+            return [
+                { title: this.$t('common.name'), value: 'name' },
+                { title: this.$t('common.description'), value: 'description' },
+                { title: this.$t('common.actions'), value: 'actions', sortable: false, align: 'center' }
+            ]
+        },
+        ...mapState(useCustomPropellantsStore, ['customPropellants', 'loadingPropellant'])
+    },
     watch: {
         sheet(newValue, oldValue) {
             if (newValue && !oldValue) {
@@ -129,7 +138,7 @@ export default {
         }
     },
     methods: {
-        ...mapActions('customPropellants', ['loadCustomPropellants', 'deletePropellant']),
+        ...mapActions(useCustomPropellantsStore, ['loadCustomPropellants', 'deletePropellant']),
         show() {
             this.sheet = true
             this.errorMessage = null
@@ -168,16 +177,6 @@ export default {
         addPropellant() {
             this.$refs.propellantEditor.show()
         }
-    },
-    computed: {
-        headers() {
-            return [
-                { title: this.$t('common.name'), value: 'name' },
-                { title: this.$t('common.description'), value: 'description' },
-                { title: this.$t('common.actions'), value: 'actions', sortable: false, align: 'center' }
-            ]
-        },
-        ...mapGetters('customPropellants', ['customPropellants', 'loadingPropellant'])
     }
 }
 </script>

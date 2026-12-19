@@ -6,19 +6,25 @@ import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
-// Content Security Policy of the built application, as a meta tag: the web server configuration is not in this
-// repository. No backend: the application only loads its own files and calls no server. 'unsafe-inline' styles:
-// Vue and Vuetify set inline styles. 'unsafe-eval': Ajv compiles the validators of the saved motors with
-// Function(); inline and external scripts stay blocked.
-export function contentSecurityPolicy() {
+// Cloudflare Web Analytics (free, cookieless): only in the production build (npm run build, deployed by the X.Y.Z
+// tags), so that the preproduction, the pull requests (--mode ci) and the development server send nothing.
+// The site token is public: it is in the HTML of every page.
+const CLOUDFLARE_ANALYTICS_TOKEN = '9f9e2cb00ff1418f92ebadf9afc4e52e'
+const CLOUDFLARE_ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com/beacon.min.js'
+
+// Content Security Policy of the built application, as a meta tag (frame-ancestors is sent by CloudFront, see
+// infra/terraform/cloudfront.tf). No backend: the application only calls thrustcurve.org and, in production,
+// Cloudflare Web Analytics. 'unsafe-inline' styles: Vue and Vuetify set inline styles. 'unsafe-eval': Ajv
+// compiles the validators of the saved motors with Function(); inline scripts stay blocked.
+export function contentSecurityPolicy({ analytics = false } = {}) {
     return [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-eval'",
+        `script-src 'self' 'unsafe-eval'${analytics ? ' https://static.cloudflareinsights.com' : ''}`,
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self' data:",
         "img-src 'self' data: blob:",
         // thrustcurve.org: commercial motors of the rocket design
-        "connect-src 'self' https://www.thrustcurve.org",
+        `connect-src 'self' https://www.thrustcurve.org${analytics ? ' https://cloudflareinsights.com' : ''}`,
         "worker-src 'self' blob:",
         'frame-src https://www.youtube.com',
         "object-src 'none'",
@@ -28,12 +34,27 @@ export function contentSecurityPolicy() {
 }
 
 function securityMetaTags() {
+    let analytics = false
     return {
         name: 'security-meta-tags',
         apply: 'build',
+        configResolved(config) {
+            analytics = config.mode === 'production'
+        },
         transformIndexHtml: () => [
-            { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy() }, injectTo: 'head-prepend' },
-            { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' }
+            { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy({ analytics }) }, injectTo: 'head-prepend' },
+            { tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' }, injectTo: 'head-prepend' },
+            ...(analytics
+                ? [{
+                    tag: 'script',
+                    attrs: {
+                        defer: true,
+                        src: CLOUDFLARE_ANALYTICS_SCRIPT,
+                        'data-cf-beacon': JSON.stringify({ token: CLOUDFLARE_ANALYTICS_TOKEN })
+                    },
+                    injectTo: 'body'
+                }]
+                : [])
         ]
     }
 }

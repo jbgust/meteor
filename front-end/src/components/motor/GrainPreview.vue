@@ -1,24 +1,24 @@
 <template>
-    <div v-if="section || modelValue.grainType" class="grain-preview text-center my-4" id="grainPreview">
+    <div v-if="section || modelValue.grainType" id="grainPreview" class="grain-preview text-center my-4">
         <div v-if="section" class="d-flex justify-center align-center flex-wrap">
             <figure class="mx-3">
                 <svg :viewBox="crossSectionViewBox" class="grain-preview__svg" role="img" :aria-label="$t('preview.crossSectionAria', { grain: grainLabel })">
                     <defs>
                         <clipPath :id="clipId">
-                            <circle cx="0" cy="0" :r="crossSection.grainRadius"/>
+                            <circle cx="0" cy="0" :r="crossSection.grainRadius" />
                         </clipPath>
                     </defs>
-                    <circle v-if="section.chamberRadius" class="grain-preview__chamber" cx="0" cy="0" :r="section.chamberRadius"/>
+                    <circle v-if="section.chamberRadius" class="grain-preview__chamber" cx="0" cy="0" :r="section.chamberRadius" />
                     <g v-if="!burntOut" :clip-path="`url(#${clipId})`">
-                        <circle class="grain-preview__grain" cx="0" cy="0" :r="section.outerRadius"/>
+                        <circle class="grain-preview__grain" cx="0" cy="0" :r="section.outerRadius" />
                         <template v-for="(port, index) in crossSection.ports" :key="index">
-                            <circle v-if="port.circle" class="grain-preview__port" :cx="port.circle.cx" :cy="port.circle.cy" :r="port.circle.r"/>
-                            <path v-else class="grain-preview__port" :d="port.path" :style="{ strokeWidth: port.strokeWidth }"/>
+                            <circle v-if="port.circle" class="grain-preview__port" :cx="port.circle.cx" :cy="port.circle.cy" :r="port.circle.r" />
+                            <path v-else class="grain-preview__port" :d="port.path" :style="{ strokeWidth: port.strokeWidth }" />
                         </template>
                         <circle v-for="(island, index) in crossSection.islands" :key="`island-${index}`"
-                                class="grain-preview__grain" :cx="island.cx" :cy="island.cy" :r="island.r"/>
+                                class="grain-preview__grain" :cx="island.cx" :cy="island.cy" :r="island.r" />
                     </g>
-                    <circle class="grain-preview__outline" cx="0" cy="0" :r="section.outerRadius"/>
+                    <circle class="grain-preview__outline" cx="0" cy="0" :r="section.outerRadius" />
                 </svg>
                 <figcaption class="text-body-small text-medium-emphasis">{{ $t('preview.crossSection') }}</figcaption>
             </figure>
@@ -26,22 +26,22 @@
                 <svg :viewBox="sideViewBox" class="grain-preview__svg" :style="sideViewStyle" role="img" :aria-label="$t('preview.sideAria')">
                     <defs>
                         <clipPath :id="`${clipId}-side`">
-                            <rect x="0" :y="-sideView.radius" :width="sideView.grainLength" :height="sideView.radius * 2"/>
+                            <rect x="0" :y="-sideView.radius" :width="sideView.grainLength" :height="sideView.radius * 2" />
                         </clipPath>
                     </defs>
                     <g v-if="!burntOut" :clip-path="`url(#${clipId}-side)`">
-                        <rect class="grain-preview__grain" x="0" :y="-sideView.radius" :width="section.sideView.length" :height="sideView.radius * 2"/>
+                        <rect class="grain-preview__grain" x="0" :y="-sideView.radius" :width="section.sideView.length" :height="sideView.radius * 2" />
                         <rect v-if="sideView.hole" class="grain-preview__port" :x="sideView.hole.x" :y="sideView.hole.y"
-                              :width="sideView.hole.width" :height="sideView.hole.height" :style="{ strokeWidth: sideView.hole.strokeWidth }"/>
+                              :width="sideView.hole.width" :height="sideView.hole.height" :style="{ strokeWidth: sideView.hole.strokeWidth }" />
                     </g>
-                    <rect class="grain-preview__outline" x="0" :y="-sideView.radius" :width="section.sideView.length" :height="sideView.radius * 2"/>
+                    <rect class="grain-preview__outline" x="0" :y="-sideView.radius" :width="section.sideView.length" :height="sideView.radius * 2" />
                 </svg>
                 <figcaption class="text-body-small text-medium-emphasis">{{ $t('preview.sideCut') }}</figcaption>
             </figure>
         </div>
         <div v-if="section && web > 0" class="d-flex justify-center align-center text-body-small text-medium-emphasis">
-            <v-btn :icon="playing ? 'mdi-pause' : 'mdi-play'" size="x-small" variant="text" density="comfortable"
-                   id="grainBurnToggle" :aria-label="playing ? $t('preview.pause') : $t('preview.play')" @click="playing = !playing"/>
+            <v-btn id="grainBurnToggle" :icon="playing ? 'mdi-pause' : 'mdi-play'" size="x-small" variant="text"
+                   density="comfortable" :aria-label="playing ? $t('preview.pause') : $t('preview.play')" @click="playing = !playing" />
             <span id="grainBurnProgress">{{ $t('preview.webBurnt', { burnt: burnt.toFixed(1), web: web.toFixed(1), unit: lengthUnit, percent: Math.round(progress * 100) }) }}</span>
         </div>
         <div v-else-if="section" class="text-body-small text-medium-emphasis">
@@ -84,8 +84,8 @@ const WARNING_KEYS = {
 export default {
     name: 'GrainPreview',
     props: {
-        modelValue: Object,
-        units: Object
+        modelValue: { type: Object, required: true },
+        units: { type: Object, required: true }
     },
     data() {
         return {

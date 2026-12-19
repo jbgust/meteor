@@ -1,4 +1,4 @@
-// Export et import des données du navigateur, avec les fichiers d'exemple du dossier export/.
+// Export and import of the browser data, with the example files of the export/ folder.
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { buildBackup, countStoredItems, ImportError, importBackup, parseImport } from '../../../src/modules/storage/backup.mjs'

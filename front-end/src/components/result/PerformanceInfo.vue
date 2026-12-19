@@ -1,66 +1,66 @@
 <template>
     <div v-if="!!performance && !redraw">
         <div class="performance-fields">
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="motor-class" :suffix="performance.classPercentage+'%'"
-                          :label="$t('performance.class')" v-model="performance.motorDescription" :messages="getPreviousValue('motorDescription')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors" >
+            <v-text-field id="motor-class" v-model="performance.motorDescription" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly
+                          :suffix="performance.classPercentage+'%'" :label="$t('performance.class')" :messages="getPreviousValue('motorDescription')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.class.cssColor">{{ compareMotors.class.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="thrust-time" :label="$t('performance.thrustTime')" suffix="s"
-                          v-model="performance.thrustTime" :messages="getPreviousValue('thrustTime')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="thrust-time" v-model="performance.thrustTime" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly :label="$t('performance.thrustTime')"
+                          suffix="s" :messages="getPreviousValue('thrustTime')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.thrustTime.cssColor">{{ compareMotors.thrustTime.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="max-thrust" :label="$t('performance.maxThrust')" suffix="N"
-                          v-model="performance.maxThrust" :messages="getPreviousValue('maxThrust')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="max-thrust" v-model="performance.maxThrust" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly :label="$t('performance.maxThrust')"
+                          suffix="N" :messages="getPreviousValue('maxThrust')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.maxThrust.cssColor">{{ compareMotors.maxThrust.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="total-impulse" :label="$t('performance.totalImpulse')" suffix="Ns"
-                          v-model="performance.totalImpulse" :messages="getPreviousValue('totalImpulse')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="total-impulse" v-model="performance.totalImpulse" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly :label="$t('performance.totalImpulse')"
+                          suffix="Ns" :messages="getPreviousValue('totalImpulse')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.totalImpulse.cssColor">{{ compareMotors.totalImpulse.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="specific-impulse" :label="$t('performance.specificImpulse')" suffix="s"
-                          v-model="performance.specificImpulse" :messages="getPreviousValue('specificImpulse')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="specific-impulse" v-model="performance.specificImpulse" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly :label="$t('performance.specificImpulse')"
+                          suffix="s" :messages="getPreviousValue('specificImpulse')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.specificImpulse.cssColor">{{ compareMotors.specificImpulse.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="max-pressure" :label="$t('performance.maxPressure')" :suffix="units.resultPressureUnit"
-                          v-model="performance.maxPressure" :messages="getPreviousValue('maxPressure')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="max-pressure" v-model="performance.maxPressure" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly :label="$t('performance.maxPressure')"
+                          :suffix="units.resultPressureUnit" :messages="getPreviousValue('maxPressure')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.maxPressure.cssColor">{{ compareMotors.maxPressure.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="average-pressure" :label="$t('performance.averagePressure')"
-                          :suffix="units.resultPressureUnit" v-model="performance.averagePressure" :messages="getPreviousValue('averagePressure')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="average-pressure" v-model="performance.averagePressure" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly
+                          :label="$t('performance.averagePressure')" :suffix="units.resultPressureUnit" :messages="getPreviousValue('averagePressure')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.averagePressure.cssColor">{{ compareMotors.averagePressure.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="nozzle-exit-speed" :label="$t('performance.exitSpeed')" prefix="Mach"
-                          v-model="performance.exitSpeedInitial" :messages="getPreviousValue('exitSpeedInitial')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="nozzle-exit-speed" v-model="performance.exitSpeedInitial" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly :label="$t('performance.exitSpeed')"
+                          prefix="Mach" :messages="getPreviousValue('exitSpeedInitial')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.exitSpeedInitial.cssColor">{{ compareMotors.exitSpeedInitial.icon }}</v-icon>
                 </template>
             </v-text-field>
-            <v-text-field :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly id="grain-mass" :label="$t('performance.grainMass')"
-                          :suffix="units.grainMassUnit" v-model="performance.grainMass" :messages="getPreviousValue('grainMass')" density="compact">
-                <template v-slot:prepend-inner v-if="!!compareMotors">
+            <v-text-field id="grain-mass" v-model="performance.grainMass" :hide-details="!compareWithPrevious" variant="filled" flat class="resultElement" readonly
+                          :label="$t('performance.grainMass')" :suffix="units.grainMassUnit" :messages="getPreviousValue('grainMass')" density="compact">
+                <template v-if="!!compareMotors" #prepend-inner>
                     <v-icon :color="compareMotors.grainMass.cssColor">{{ compareMotors.grainMass.icon }}</v-icon>
                 </template>
             </v-text-field>
         </div>
         <div class="performance-notes">
-            <p class="label-nozzle" v-bind:style="{color: this.portThroatWarningColor}" v-if="showPortThroatAreaWarning">
+            <p v-if="showPortThroatAreaWarning" class="label-nozzle" :style="{color: portThroatWarningColor}">
                 {{ $t('performance.portThroat', { ratio: currentComputation.performanceResult.portToThroatArea }) }}
                 <v-tooltip location="bottom">
-                    <template v-slot:activator="{ props }">
+                    <template #activator="{ props }">
                         <v-icon v-bind="props">mdi-information-outline</v-icon>
                     </template>
                     <p class="label-nozzle tooltip-performance">
@@ -68,10 +68,10 @@
                     </p>
                 </v-tooltip>
             </p>
-            <p class="label-nozzle" style="color: red;" v-if="currentComputation.performanceResult.lowKNCorrection">
+            <p v-if="currentComputation.performanceResult.lowKNCorrection" class="label-nozzle" style="color: red;">
                 {{ $t('performance.lowKn') }}
                 <v-tooltip location="bottom">
-                    <template v-slot:activator="{ props }">
+                    <template #activator="{ props }">
                         <v-icon v-bind="props">mdi-information-outline</v-icon>
                     </template>
                     <p class="label-nozzle tooltip-performance">
@@ -79,19 +79,23 @@
                     </p>
                 </v-tooltip>
             </p>
-            <p class="label-nozzle text-primary" v-if="currentComputation.performanceResult.optimalDesign">{{ $t('performance.optimalNozzle', { ratio: currentComputation.performanceResult.optimalNozzleExpansionRatio }) }}</p>
+            <p v-if="currentComputation.performanceResult.optimalDesign" class="label-nozzle text-primary">{{ $t('performance.optimalNozzle', { ratio: currentComputation.performanceResult.optimalNozzleExpansionRatio }) }}</p>
         </div>
     </div>
 
 </template>
 
 <script>
-import { mapGetters } from 'vuex'
+import { mapState } from 'pinia'
+import { useComputationStore } from '@/stores/computation.js'
 import { comparePerformanceResults } from '@/modules/computationUtils.mjs'
 import { nextTick } from 'vue'
 
 export default {
     name: 'PerformanceInfo',
+    props: {
+        units: { type: Object, required: true }
+    },
     data() {
         return {
             showPortThroatAreaWarning: false,
@@ -100,19 +104,8 @@ export default {
             redraw: false
         }
     },
-    props: {
-        units: Object
-    },
-    methods: {
-        getPreviousValue(valueName) {
-            if (this.previousComputation && this.compareWithPrevious) {
-                return this.$t('performance.before', { value: this.previousComputation.performanceResult[valueName] })
-            }
-            return ''
-        }
-    },
     computed: {
-        ...mapGetters('computation', ['currentComputation', 'previousComputation', 'compareWithPrevious']),
+        ...mapState(useComputationStore, ['currentComputation', 'previousComputation', 'compareWithPrevious']),
         compareMotors() {
             if (this.previousComputation && this.compareWithPrevious) {
                 return comparePerformanceResults(this.currentComputation.performanceResult, this.previousComputation.performanceResult)
@@ -132,6 +125,14 @@ export default {
                 this.showPortThroatAreaWarning = !!newValue.performanceResult.portToThroatAreaWarning && newValue.performanceResult.portToThroatAreaWarning !== 'NORMAL'
                 this.portThroatWarningColor = newValue.performanceResult.portToThroatAreaWarning === 'DANGER' ? 'red' : 'orange'
             }
+        }
+    },
+    methods: {
+        getPreviousValue(valueName) {
+            if (this.previousComputation && this.compareWithPrevious) {
+                return this.$t('performance.before', { value: this.previousComputation.performanceResult[valueName] })
+            }
+            return ''
         }
     }
 }

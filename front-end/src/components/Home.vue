@@ -1,8 +1,8 @@
 <template>
     <div class="home">
         <section class="hero">
-            <div class="hero-stars" aria-hidden="true"></div>
-            <div class="hero-meteor" aria-hidden="true"></div>
+            <div class="hero-stars" aria-hidden="true" />
+            <div class="hero-meteor" aria-hidden="true" />
             <div class="hero-inner">
                 <div class="hero-text">
                     <div class="hero-chip">
@@ -10,72 +10,117 @@
                         {{ $t('home.chip') }}
                     </div>
                     <i18n-t scope="global" keypath="home.title" tag="h1">
-                        <template v-slot:highlight><span class="hero-highlight">{{ $t('home.titleHighlight') }}</span></template>
+                        <template #highlight><span class="hero-highlight">{{ $t('home.titleHighlight') }}</span></template>
                     </i18n-t>
                     <p class="hero-subtitle">{{ $t('home.subtitle') }}</p>
                     <div class="hero-actions">
-                        <v-btn :to="'/motorDesign'" id="btnTryIt" color="accent" variant="flat" size="large" append-icon="mdi-arrow-right">
-                            {{ $t('home.tryIt') }}
+                        <v-btn id="btnDesignRocket" :to="'/rocketDesign'" color="accent" variant="flat" size="large" prepend-icon="mdi-rocket-outline">
+                            {{ $t('home.designRocket') }}
                         </v-btn>
-                        <v-btn :to="'/demo'" variant="outlined" size="large" class="hero-btn-ghost" prepend-icon="mdi-play">
-                            {{ $t('home.viewDemo') }}
+                        <v-btn id="btnTryIt" :to="'/motorDesign'" variant="outlined" size="large" class="hero-btn-ghost" :prepend-icon="nozzleIcon">
+                            {{ $t('home.designMotor') }}
                         </v-btn>
                     </div>
                 </div>
                 <div class="hero-visual" aria-hidden="true">
-                    <div class="hero-visual-glow"></div>
-                    <hero-grain class="hero-grain-svg"/>
+                    <div class="hero-visual-glow" />
+                    <hero-grain class="hero-grain-svg" />
                     <div class="hero-visual-caption">{{ $t('home.grainCaption') }}</div>
                 </div>
             </div>
             <div class="hero-stats">
+                <div><b>{{ $t('home.stats.apogee') }}</b><span>{{ $t('home.stats.apogeeLabel') }}</span></div>
                 <div><b>7</b><span>{{ $t('home.stats.grains') }}</span></div>
                 <div><b>{{ $t('home.stats.any') }}</b><span>{{ $t('home.stats.anyLabel') }}</span></div>
                 <div><b>100%</b><span>{{ $t('home.stats.free') }}</span></div>
             </div>
         </section>
 
-        <section class="meteor-page revival-section">
-            <div class="revival-card">
-                <div class="revival-icon"><v-icon size="30">mdi-robot-happy-outline</v-icon></div>
-                <div class="revival-body">
-                    <div class="meteor-eyebrow">{{ $t('home.revival.eyebrow') }}</div>
-                    <h2>{{ $t('home.revival.title') }}</h2>
-                    <p>{{ $t('home.revival.text') }}</p>
-                    <p class="revival-access">
-                        <v-icon size="18">mdi-information-outline</v-icon>
-                        <span v-html="$t('home.revival.access')"></span>
-                    </p>
-                </div>
-                <div class="revival-actions">
-                    <v-btn color="primary" variant="flat" href="mailto:meteor@open-sky.fr?subject=METEOR" append-icon="mdi-email-edit-outline">{{ $t('common.contact') }}</v-btn>
-                </div>
+        <section id="homeWorkflow" class="meteor-page workflow-section">
+            <div class="section-head">
+                <div class="meteor-eyebrow">{{ $t('home.workflow.eyebrow') }}</div>
+                <h2>{{ $t('home.workflow.title') }}</h2>
             </div>
+            <ol class="workflow">
+                <li v-for="(step, index) in workflowSteps" :key="step.key" class="workflow-step">
+                    <router-link :to="step.to" class="workflow-link">
+                        <div class="workflow-top">
+                            <div class="workflow-icon"><v-icon :icon="step.icon" /></div>
+                            <span class="workflow-number">{{ index + 1 }}</span>
+                        </div>
+                        <h3>{{ $t(`home.workflow.steps.${step.key}.title`) }}</h3>
+                        <p>{{ $t(`home.workflow.steps.${step.key}.text`) }}</p>
+                    </router-link>
+                </li>
+            </ol>
         </section>
 
         <section id="homeRocket" class="meteor-page pt-0 rocket-section">
             <div class="rocket-card">
                 <div class="rocket-body">
-                    <div class="rocket-eyebrow">
-                        <span class="meteor-eyebrow">{{ $t('home.rocket.eyebrow') }}</span>
-                        <v-chip size="small" variant="tonal" color="accent" prepend-icon="mdi-clock-outline">{{ $t('common.comingSoon') }}</v-chip>
-                    </div>
+                    <div class="meteor-eyebrow">{{ $t('home.rocket.eyebrow') }}</div>
                     <h2>{{ $t('home.rocket.title') }}</h2>
                     <p>{{ $t('home.rocket.text') }}</p>
                     <ul class="rocket-points">
                         <li v-for="point in rocketPoints" :key="point.key">
                             <v-icon size="20">{{ point.icon }}</v-icon>
-                            <span>{{ $t(`home.rocket.points.${point.key}`) }}</span>
+                            <span>{{ $t(`home.rocket.points.${point.key}`, { max: maxComparedSimulations }) }}</span>
                         </li>
                     </ul>
-                    <v-btn id="btnRocketDemo" :to="'/rocket-demo'" color="primary" variant="flat" class="mt-5" prepend-icon="mdi-play">
-                        {{ $t('home.rocket.viewDemo') }}
-                    </v-btn>
+                    <div class="rocket-actions">
+                        <v-btn :to="'/rocketDesign'" color="primary" variant="flat" prepend-icon="mdi-rocket-outline">
+                            {{ $t('home.designRocket') }}
+                        </v-btn>
+                        <v-btn id="btnRocketDemo" :to="'/rocket-demo'" color="primary" variant="outlined" prepend-icon="mdi-play">
+                            {{ $t('home.rocket.viewDemo') }}
+                        </v-btn>
+                    </div>
                 </div>
                 <figure class="rocket-visual">
-                    <hero-rocket/>
+                    <hero-rocket />
                     <figcaption>{{ $t('home.rocket.caption') }}</figcaption>
                 </figure>
+            </div>
+        </section>
+
+        <section id="homeCommercialMotors" class="meteor-page pt-0 commercial-section">
+            <div class="commercial-card">
+                <div class="commercial-icon"><v-icon size="30">mdi-store-search-outline</v-icon></div>
+                <div class="commercial-body">
+                    <div class="meteor-eyebrow">{{ $t('home.commercial.eyebrow') }}</div>
+                    <h2>{{ $t('home.commercial.title') }}</h2>
+                    <p>{{ $t('home.commercial.text') }}</p>
+                    <ul class="commercial-points">
+                        <li v-for="point in commercialPoints" :key="point.key">
+                            <v-icon size="20">{{ point.icon }}</v-icon>
+                            <span>{{ $t(`home.commercial.points.${point.key}`) }}</span>
+                        </li>
+                    </ul>
+                    <v-btn id="btnCommercialMotors" :to="'/rocketDesign'" color="accent" variant="flat" class="mt-5" prepend-icon="mdi-store-search-outline">
+                        {{ $t('home.commercial.choose') }}
+                    </v-btn>
+                </div>
+            </div>
+        </section>
+
+        <section id="homeMotor" class="meteor-page pt-0">
+            <div class="section-head section-head--actions">
+                <div>
+                    <div class="meteor-eyebrow">{{ $t('home.motor.eyebrow') }}</div>
+                    <h2>{{ $t('home.motor.title') }}</h2>
+                </div>
+                <div class="section-actions">
+                    <v-btn :to="'/motorDesign'" color="accent" variant="flat" :prepend-icon="nozzleIcon">{{ $t('home.designMotor') }}</v-btn>
+                    <v-btn id="btnMotorDemo" :to="'/demo'" color="primary" variant="outlined" prepend-icon="mdi-play">{{ $t('home.motor.viewDemo') }}</v-btn>
+                </div>
+            </div>
+            <div class="features">
+                <div v-for="feature in motorFeatures" :key="feature.key" class="feature">
+                    <div class="feature-icon feature-icon--motor"><v-icon :icon="feature.icon" /></div>
+                    <h3>{{ $t(`home.features.${feature.key}.title`) }}</h3>
+                    <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                    <p v-html="$t(`home.features.${feature.key}.text`)" />
+                </div>
             </div>
         </section>
 
@@ -85,47 +130,37 @@
                 <h2>{{ $t('home.whyTitle') }}</h2>
             </div>
             <div class="features">
-                <div class="feature" v-for="feature in features" :key="feature.key">
-                    <div class="feature-icon"><v-icon>{{ feature.icon }}</v-icon></div>
-                    <h3>{{ $t(`home.features.${feature.key}.title`) }}</h3>
-                    <p v-html="$t(`home.features.${feature.key}.text`)"></p>
+                <div v-for="feature in commonFeatures" :key="feature.key" class="feature">
+                    <div class="feature-icon"><v-icon :icon="feature.icon" /></div>
+                    <h3>{{ $t(`home.common.${feature.key}.title`) }}</h3>
+                    <p>{{ $t(`home.common.${feature.key}.text`) }}</p>
                 </div>
             </div>
         </section>
 
         <section class="band">
-            <div class="meteor-page news-grid">
-                <div>
-                    <div class="meteor-eyebrow">{{ $t('news.releaseNotes') }}</div>
-                    <h2 class="mb-6">{{ $t('news.whatsNew') }}</h2>
-                    <news-content/>
-                </div>
-                <div>
-                    <div class="meteor-eyebrow">{{ $t('home.roadmap') }}</div>
-                    <h2 class="mb-6">{{ $t('home.nextFeatures') }}</h2>
-                    <ul class="roadmap">
-                        <li><v-icon size="20">mdi-weather-windy</v-icon><span>{{ $t('home.roadmapItems.erosive') }}</span></li>
-                        <li><v-icon size="20">mdi-chart-multiple</v-icon><span>{{ $t('home.roadmapItems.compare') }}</span></li>
-                        <li><v-icon size="20">mdi-auto-fix</v-icon><span>{{ $t('home.roadmapItems.optimization') }}</span></li>
-                    </ul>
-                    <v-btn variant="outlined" color="primary" class="mt-4" href="mailto:meteor@open-sky.fr?subject=New Feature METEOR" append-icon="mdi-email-edit-outline">
-                        {{ $t('home.requestFeature') }}
-                    </v-btn>
-                </div>
+            <div class="meteor-page">
+                <div class="meteor-eyebrow">{{ $t('news.releaseNotes') }}</div>
+                <h2 class="mb-6">{{ $t('news.whatsNew') }}</h2>
+                <news-content />
             </div>
         </section>
 
         <section class="meteor-page">
             <div class="about">
-                <div class="about-icon"><v-icon size="34">mdi-language-java</v-icon></div>
+                <div class="about-icon"><v-icon size="34">mdi-function-variant</v-icon></div>
                 <div>
                     <div class="meteor-eyebrow">{{ $t('home.about.eyebrow') }}</div>
                     <h2>{{ $t('home.about.title') }}</h2>
                     <ul>
-                        <li v-html="$t('home.about.library')"></li>
+                        <li>{{ $t('home.about.rocketModel') }}</li>
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <li v-html="$t('home.about.motorsData')" />
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <li v-html="$t('home.about.motorModel')" />
+                        <!-- eslint-disable-next-line vue/no-v-html -- translated text written by METEOR -->
+                        <li v-html="$t('home.about.shapedGrains')" />
                         <li>{{ $t('home.about.anyPropellant') }}</li>
-                        <li>{{ $t('home.about.manyGrains') }}</li>
-                        <li v-html="$t('home.about.nakka')"></li>
                     </ul>
                 </div>
             </div>
@@ -138,30 +173,52 @@
 import NewsContent from './news/NewsContent.vue'
 import HeroGrain from './HeroGrain.vue'
 import HeroRocket from './HeroRocket.vue'
+import { MAX_COMPARED_SIMULATIONS } from '@/modules/simulationComparison.mjs'
+
+// nozzle profile, same icon as the "Motor design" menu
+const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
 
 export default {
     name: 'HomePage',
     components: { NewsContent, HeroGrain, HeroRocket },
     data() {
         return {
+            nozzleIcon: NOZZLE_ICON,
+            maxComparedSimulations: MAX_COMPARED_SIMULATIONS,
+            // texts in the home.workflow.steps messages
+            workflowSteps: [
+                { key: 'rocket', icon: 'mdi-rocket-outline', to: '/rocketDesign' },
+                { key: 'motor', icon: 'mdi-fire', to: '/rocketDesign' },
+                { key: 'flight', icon: 'mdi-parachute', to: '/rocket-demo' }
+            ],
+            // texts in the home.features messages
+            motorFeatures: [
+                { key: 'reliable', icon: 'mdi-calculator-variant-outline' },
+                { key: 'propellant', icon: 'mdi-flask-outline' },
+                { key: 'grains', icon: 'mdi-star-four-points-outline' },
+                { key: 'nozzle', icon: NOZZLE_ICON },
+                { key: 'dimensioning', icon: 'mdi-ruler-square-compass' },
+                { key: 'advanced', icon: 'mdi-tune-variant' }
+            ],
             // texts in the home.rocket.points messages
             rocketPoints: [
                 { key: 'stability', icon: 'mdi-scale-balance' },
                 { key: 'flight', icon: 'mdi-chart-bell-curve' },
-                { key: 'motor', icon: 'mdi-fire' },
+                { key: 'comparison', icon: 'mdi-compare-horizontal' },
                 { key: 'qualified', icon: 'mdi-check-decagram-outline' }
             ],
-            // texts in the home.features messages
-            features: [
-                { key: 'free', icon: 'mdi-currency-usd-off' },
-                { key: 'reliable', icon: 'mdi-check-decagram-outline' },
-                { key: 'propellant', icon: 'mdi-flask-outline' },
-                { key: 'grains', icon: 'mdi-star-four-points-outline' },
+            // texts in the home.commercial.points messages
+            commercialPoints: [
+                { key: 'catalog', icon: 'mdi-factory' },
+                { key: 'search', icon: 'mdi-magnify' },
+                { key: 'available', icon: 'mdi-cart-outline' },
+                { key: 'eng', icon: 'mdi-file-upload-outline' }
+            ],
+            // texts in the home.common messages
+            commonFeatures: [
+                { key: 'free', icon: 'mdi-gift-outline' },
                 { key: 'easy', icon: 'mdi-gesture-tap' },
-                { key: 'save', icon: 'mdi-content-save-outline' },
-                { key: 'nozzle', icon: 'mdi-cone' },
-                { key: 'advanced', icon: 'mdi-tune-variant' },
-                { key: 'dimensioning', icon: 'mdi-ruler-square-compass' }
+                { key: 'save', icon: 'mdi-content-save-outline' }
             ]
         }
     }
@@ -308,8 +365,13 @@ export default {
         margin: 0 auto;
         padding: 24px 20px 40px;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 12px;
+    }
+    @media (min-width: 960px) {
+        .hero-stats {
+            grid-template-columns: repeat(4, 1fr);
+        }
     }
     .hero-stats > div {
         display: flex;
@@ -326,65 +388,79 @@ export default {
         color: rgba(255, 255, 255, .65);
     }
 
-    /* AI revival announcement */
-    .revival-section {
-        padding-top: 0 !important;
+    /* From motor to flight */
+    .workflow-section {
         padding-bottom: 32px !important;
     }
-    .revival-card {
-        margin-top: 32px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 16px 24px;
-        padding: 24px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, #FFFFFF 0%, #F1F4FF 100%);
-        border: 1px solid rgba(54, 81, 212, .22);
-        box-shadow: 0 10px 30px rgba(54, 81, 212, .10);
+    .workflow {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
     }
-    .revival-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 16px;
+    @media (min-width: 760px) {
+        .workflow {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    .workflow-link {
+        display: block;
+        height: 100%;
+        padding: 22px;
+        border-radius: var(--meteor-radius);
+        background: #fff;
+        border: 1px solid var(--meteor-border);
+        box-shadow: var(--meteor-shadow);
+        color: inherit;
+        text-decoration: none;
+        transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+    .workflow-link:hover {
+        transform: translateY(-2px);
+        border-color: rgba(242, 107, 29, .45);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .10);
+    }
+    .workflow-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+    .workflow-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #fff;
         background: linear-gradient(135deg, #3651D4 0%, #0EA5E9 100%);
-        flex-shrink: 0;
-        align-self: flex-start;
     }
-    .revival-body {
-        flex: 1 1 380px;
+    .workflow-step:nth-child(2) .workflow-icon {
+        background: linear-gradient(135deg, #FFB547 0%, #F26B1D 100%);
     }
-    .revival-body h2 {
-        font-size: 1.35rem !important;
-        margin: 2px 0 6px;
+    .workflow-step:nth-child(3) .workflow-icon {
+        background: linear-gradient(135deg, #0B1230 0%, #3651D4 100%);
     }
-    .revival-body p {
-        color: rgba(15, 23, 42, .75);
-        line-height: 1.6;
+    .workflow-number {
+        font-family: var(--v-font-heading);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        color: rgba(15, 23, 42, .12);
+    }
+    .workflow-link h3 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+        color: #0F172A;
+    }
+    .workflow-link p {
         margin: 0;
-    }
-    .revival-access {
-        display: flex;
-        gap: 8px;
-        align-items: flex-start;
-        margin-top: 12px !important;
-        padding: 10px 12px;
-        border-radius: 10px;
-        background: rgba(242, 107, 29, .08);
-        color: #7A3208 !important;
-    }
-    .revival-access .v-icon {
-        margin-top: 3px;
-        color: var(--meteor-accent);
-    }
-    .revival-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
+        font-size: .92rem;
+        line-height: 1.55;
+        color: rgba(15, 23, 42, .7);
     }
 
     /* Rocket design module */
@@ -408,11 +484,11 @@ export default {
             padding: 36px;
         }
     }
-    .rocket-eyebrow {
+    .rocket-actions {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
         gap: 10px;
+        margin-top: 20px;
     }
     .rocket-body h2 {
         margin: 6px 0 10px;
@@ -455,9 +531,88 @@ export default {
         color: rgba(15, 23, 42, .5);
     }
 
+    /* Commercial motors */
+    .commercial-section {
+        padding-bottom: 32px !important;
+    }
+    .commercial-card {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px 28px;
+        padding: 28px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 100%);
+        border: 1px solid rgba(242, 107, 29, .25);
+        box-shadow: 0 10px 30px rgba(242, 107, 29, .08);
+    }
+    @media (min-width: 960px) {
+        .commercial-card {
+            padding: 36px;
+        }
+    }
+    .commercial-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        background: linear-gradient(135deg, #FFB547 0%, #F26B1D 100%);
+        flex-shrink: 0;
+    }
+    .commercial-body {
+        flex: 1 1 380px;
+    }
+    .commercial-body h2 {
+        margin: 6px 0 10px;
+    }
+    .commercial-body p {
+        color: rgba(15, 23, 42, .75);
+        line-height: 1.6;
+        max-width: 760px;
+    }
+    .commercial-points {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px 24px;
+        max-width: 760px;
+    }
+    @media (min-width: 760px) {
+        .commercial-points {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .commercial-points li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        line-height: 1.5;
+        color: rgba(15, 23, 42, .8);
+    }
+    .commercial-points .v-icon {
+        color: var(--meteor-accent);
+        margin-top: 1px;
+    }
+
     /* Features */
     .section-head {
         margin-bottom: 28px;
+    }
+    .section-head--actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px 24px;
+    }
+    .section-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
     }
     .features {
         display: grid;
@@ -486,6 +641,10 @@ export default {
         color: rgb(var(--v-theme-primary));
         background: rgba(54, 81, 212, .10);
         margin-bottom: 14px;
+    }
+    .feature-icon--motor {
+        color: var(--meteor-accent);
+        background: rgba(242, 107, 29, .10);
     }
     @media (max-width: 599px) {
         .features {
@@ -520,44 +679,14 @@ export default {
         color: rgba(15, 23, 42, .7);
     }
 
-    /* News and roadmap */
+    /* News */
     .band {
         background: #fff;
         border-top: 1px solid var(--meteor-border);
         border-bottom: 1px solid var(--meteor-border);
     }
-    .news-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 48px;
-    }
-    @media (min-width: 960px) {
-        .news-grid {
-            grid-template-columns: 1.2fr 1fr;
-        }
-    }
-    .news-grid :deep(.news-timeline) {
+    .band :deep(.news-timeline) {
         margin: 0;
-    }
-    .roadmap {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: grid;
-        gap: 10px;
-    }
-    .roadmap li {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-        padding: 14px 16px;
-        border-radius: 12px;
-        background: rgb(var(--v-theme-background));
-        line-height: 1.5;
-    }
-    .roadmap li .v-icon {
-        color: rgb(var(--v-theme-primary));
-        margin-top: 1px;
     }
 
     /* About */

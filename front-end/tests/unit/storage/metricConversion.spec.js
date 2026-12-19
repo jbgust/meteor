@@ -1,4 +1,4 @@
-// Conversion en unités métriques des moteurs et propergols impériaux, à l'import des anciennes sauvegardes.
+// Conversion to metric units of the imperial motors and propellants, on import of the old backups.
 import { describe, expect, it } from 'vitest'
 import { motorToMetric, propellantToMetric } from '../../../src/modules/storage/metricConversion.mjs'
 

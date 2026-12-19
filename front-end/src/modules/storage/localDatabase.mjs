@@ -1,7 +1,9 @@
-// Stockage des propergols, moteurs et fusées dans le navigateur (IndexedDB), à la place du back-end.
+// Storage of the propellants, motors and rockets in the browser (IndexedDB), instead of the back-end.
 //
-// Chaque magasin garde les enregistrements tels que le back-end les renvoyait : { id, name, description, json }
-// pour les moteurs, avec « unit » en plus pour les propergols, et { id, name, description, rocket } pour les fusées.
+// Each store keeps the records as the back-end returned them: { id, name, description, json } for the motors,
+// with "unit" as well for the propellants, and { id, name, description, rocket } for the rockets.
+import { recordChange, recordClear } from './backupReminder.mjs'
+
 const DATABASE_NAME = 'meteor'
 const DATABASE_VERSION = 1
 
@@ -35,8 +37,8 @@ function openDatabase() {
 }
 
 /**
- * Lance « work » dans une transaction et attend sa fin : en écriture, rien n'est enregistré si une requête échoue.
- * @param {function(Object<string, IDBObjectStore>): (IDBRequest|undefined)} work reçoit les magasins par nom
+ * Runs "work" in a transaction and waits for its end: when writing, nothing is saved if a request fails.
+ * @param {function(Object<string, IDBObjectStore>): (IDBRequest|undefined)} work receives the stores by name
  */
 async function transaction(storeNames, mode, work) {
     const database = await openDatabase()
@@ -54,14 +56,21 @@ export const getAll = store => transaction([store], 'readonly', stores => stores
 
 export const get = (store, id) => transaction([store], 'readonly', stores => stores[store].get(id))
 
-export const put = (store, item) => transaction([store], 'readwrite', stores => stores[store].put(item))
+// each write is recorded for the export reminder, and asks the browser to keep the data (backupReminder.mjs)
+async function write(storeNames, work) {
+    const result = await transaction(storeNames, 'readwrite', work)
+    recordChange()
+    return result
+}
 
-export const remove = (store, id) => transaction([store], 'readwrite', stores => stores[store].delete(id))
+export const put = (store, item) => write([store], stores => stores[store].put(item))
 
-/** Enregistre en une seule transaction des éléments de plusieurs magasins : { motors: [...], rockets: [...] }. */
+export const remove = (store, id) => write([store], stores => stores[store].delete(id))
+
+/** Saves items of several stores in a single transaction: { motors: [...], rockets: [...] }. */
 export function putAll(itemsByStore) {
     const storeNames = Object.keys(itemsByStore)
-    return transaction(storeNames, 'readwrite', stores => {
+    return write(storeNames, stores => {
         for (const name of storeNames) {
             for (const item of itemsByStore[name]) {
                 stores[name].put(item)
@@ -70,10 +79,13 @@ export function putAll(itemsByStore) {
     })
 }
 
-/** Vide tous les magasins. */
-export const clearAll = () => transaction(STORES, 'readwrite', stores => STORES.forEach(name => stores[name].clear()))
+/** Empties all the stores. */
+export async function clearAll() {
+    await transaction(STORES, 'readwrite', stores => STORES.forEach(name => stores[name].clear()))
+    recordClear()
+}
 
-/** Ferme et oublie la base (tests). */
+/** Closes and forgets the database (tests). */
 export async function closeDatabase() {
     if (databasePromise) {
         const database = await databasePromise

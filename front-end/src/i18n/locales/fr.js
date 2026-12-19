@@ -16,7 +16,6 @@ export default {
         contact: 'Contact',
         areYouSure: 'Êtes-vous sûr ?',
         newBadge: 'nouveau',
-        comingSoon: 'Bientôt disponible',
         deleteTitle: 'Supprimer « {name} »'
     },
     language: {
@@ -28,7 +27,7 @@ export default {
         motorDesign: 'Conception moteur',
         demo: 'Démo',
         learn: 'Apprendre la fuséologie',
-        subtitle: 'Conception de moteurs-fusées à propergol solide',
+        subtitle: 'Conception de fusées et de moteurs',
         rocketDesign: 'Conception fusée',
         backup: 'Sauvegarde'
     },
@@ -38,11 +37,17 @@ export default {
         subtitle: 'Vos moteurs, propergols et fusées sont enregistrés dans ce navigateur. Exportez-les dans un fichier pour les garder en lieu sûr ou les retrouver sur un autre appareil.',
         storedTitle: 'Dans ce navigateur',
         storedText: 'Ces données restent sur cet appareil : vider les données du site dans le navigateur les efface.',
+        persisted: 'Le navigateur s\'est engagé à garder ces données.',
+        notPersisted: 'Le navigateur peut effacer ces données s\'il manque de place (ou après 7 jours sans visite sur Safari) : exportez-les régulièrement.',
         motors: 'moteur | moteurs',
         propellants: 'propergol | propergols',
         rockets: 'fusée | fusées',
         exportTitle: 'Exporter',
         exportText: 'Télécharge un fichier JSON avec tous vos moteurs, propergols et fusées.',
+        lastExport: 'Dernier export : le {date}.',
+        neverExported: 'Aucun export depuis ce navigateur.',
+        reminder: 'Vos dernières modifications ne sont enregistrées que dans ce navigateur, qui peut les effacer. Exportez-les dans un fichier pour ne pas les perdre.',
+        later: 'Plus tard',
         export: 'Exporter',
         importTitle: 'Importer',
         importText: 'Ajoute le contenu d\'un fichier exporté par METEOR. Un élément déjà présent est remplacé ; un nouvel élément dont le nom est déjà pris est renommé.',
@@ -71,70 +76,87 @@ export default {
         }
     },
     footer: {
-        tagline: 'Meteor · conception gratuite de moteurs-fusées à propergol solide, propulsé par {jsrm}',
+        tagline: 'Meteor · conception gratuite de fusées et de moteurs à propergol solide',
         openSource: 'Open source'
     },
     home: {
-        chip: 'Gratuit · Open source · Basé sur JSRM',
-        title: 'Concevez votre {highlight}',
-        titleHighlight: 'moteur-fusée à propergol solide',
-        subtitle: 'Meteor est une application moderne et gratuite qui vous aide à concevoir votre moteur : choisissez un propergol et un bloc, obtenez la poussée, la pression et la tuyère optimale en quelques secondes.',
-        tryIt: 'Essayer !',
-        viewDemo: 'Voir la démo',
+        chip: 'Gratuit · Open source · Moteurs du commerce ou faits maison',
+        title: 'Concevez {highlight}',
+        titleHighlight: 'votre fusée et son moteur',
+        subtitle: 'Meteor est une application gratuite d\'astromodélisme : dessinez votre fusée, équipez-la d\'un moteur du commerce ou d\'un moteur à propergol solide conçu par vos soins, vérifiez sa stabilité et simulez son vol.',
+        designRocket: 'Concevoir une fusée',
+        designMotor: 'Concevoir un moteur',
         grainCaption: 'Bloc finocyl · simulation de combustion',
         stats: {
+            apogee: '< 1 %',
+            apogeeLabel: 'd\'écart d\'apogée avec OpenRocket',
             grains: 'configurations de bloc',
             any: 'Tout',
             anyLabel: 'propergol solide',
             free: 'gratuit, sans publicité'
         },
-        revival: {
-            eyebrow: 'Bonne nouvelle',
-            title: 'Sauvé par l\'IA : Meteor continue de voler !',
-            text: 'Meteor devait s\'arrêter fin 2026. Grâce à l\'IA, le projet a été sauvé : sa maintenance et son développement sont désormais réalisés avec l\'aide de l\'IA, Meteor continuera donc à vous aider à concevoir vos moteurs.',
-            access: 'Les <b>modalités d\'accès</b> à l\'application vont évoluer. Plus de détails seront publiés ici prochainement.'
-        },
-        why: 'Pourquoi l\'utiliser ?',
-        whyTitle: 'Tout ce qu\'il faut pour concevoir votre moteur',
-        features: {
-            free: { title: 'Gratuit', text: 'C\'est gratuit, pourquoi choisir une solution payante ?' },
-            reliable: { title: 'Résultats fiables', text: 'Meteor utilise le même modèle de calcul que le célèbre <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">fichier Excel SRM</a>' },
-            propellant: { title: 'Tout propergol', text: 'Compatible avec tout propergol solide' },
-            grains: { title: 'Plusieurs configurations de bloc', text: 'C slot, end burner, finocyl, cylindre creux, moon burner, rod and tube, étoile' },
-            easy: { title: 'Facile à utiliser', text: 'Remplissez le formulaire, lancez le calcul, lisez la courbe de poussée.' },
-            save: { title: 'Enregistrez votre travail', text: 'Vos moteurs, propergols personnalisés et fusées restent dans votre navigateur : exportez-les dans un fichier pour les conserver.' },
-            nozzle: { title: 'Tuyère optimale', text: 'Par défaut, Meteor calcule le meilleur rapport de détente de la tuyère' },
-            advanced: { title: 'Configuration avancée', text: 'Ajustez le modèle de calcul grâce à une configuration avancée' },
-            dimensioning: { title: 'Dimensionnement de la tuyère', text: 'Obtenez les longueurs du convergent et du divergent de votre tuyère.' }
+        workflow: {
+            eyebrow: 'De la conception au vol',
+            title: 'Un seul outil, trois étapes',
+            steps: {
+                rocket: { title: 'Dessinez la fusée', text: 'Ogive, tube, ailerons, parachute et masses : Meteor dessine le profil de votre fusée au fil de la saisie.' },
+                motor: { title: 'Choisissez le moteur', text: 'Un moteur du commerce (Aerotech, Cesaroni, Klima…), un fichier .eng ou un moteur conçu dans Meteor.' },
+                flight: { title: 'Simulez le vol', text: 'Vérifiez la marge statique, l\'apogée, la vitesse en sortie de rampe et la vitesse à l\'atterrissage sous parachute.' }
+            }
         },
         rocket: {
-            eyebrow: 'Nouveau module',
-            title: 'Conception fusée',
-            text: 'Construisez la fusée autour de votre moteur : ogive, tube, ailerons et masses. Meteor vérifie sa stabilité et simule son vol avec la courbe de poussée du moteur que vous avez conçu.',
+            eyebrow: 'Conception fusée',
+            title: 'Concevez votre fusée et simulez son vol',
+            text: 'Dessinez l\'ogive, le tube, les ailerons et placez les masses : Meteor vérifie la stabilité de votre fusée et simule son vol avec la courbe de poussée du moteur choisi.',
             points: {
                 stability: 'Stabilité : centre de poussée (Barrowman), centre de gravité et marge statique au décollage et en fin de combustion',
                 flight: 'Simulation du vol : apogée, vitesse max, vitesse en sortie de rampe, ouverture du parachute et vitesse à l\'atterrissage',
-                motor: 'Utilise la courbe de poussée et la masse de propergol de votre moteur Meteor',
+                comparison: 'Comparaison de {max} simulations au plus : apogées, vitesses et trajectoires sur un même graphique',
                 qualified: 'Résultats comparés à OpenRocket : apogée à moins de 1 %'
             },
-            viewDemo: 'Voir la démo',
+            viewDemo: 'Voir la démo fusée',
             caption: 'Horizon · moteur Meteor V3 F54'
         },
-        roadmap: 'Feuille de route',
-        nextFeatures: 'Prochaines fonctionnalités',
-        roadmapItems: {
-            erosive: 'Aide à la conception pour la combustion érosive',
-            compare: 'Comparaison de plusieurs configurations de moteur sur un même graphique',
-            optimization: 'Optimisation automatique de la configuration (ex : trouver le meilleur diamètre de canal)'
+        commercial: {
+            eyebrow: 'Moteurs du commerce',
+            title: 'Volez avec les moteurs du commerce',
+            text: 'Pas besoin de concevoir votre moteur : choisissez-le dans le catalogue de thrustcurve.org, la base de moteurs utilisée par OpenRocket. Meteor télécharge sa courbe de poussée et simule le vol de votre fusée avec.',
+            points: {
+                catalog: 'Les grands fabricants : Aerotech, Cesaroni, Klima…',
+                search: 'Recherche par classe d\'impulsion, diamètre ou fabricant',
+                available: 'Filtre sur les moteurs encore en vente',
+                eng: 'Import d\'un fichier .eng (RASP), exporté par OpenRocket ou thrustcurve.org'
+            },
+            choose: 'Choisir un moteur du commerce'
         },
-        requestFeature: 'Proposer une fonctionnalité',
+        motor: {
+            eyebrow: 'Conception moteur',
+            title: 'Ou concevez votre propre moteur à propergol solide',
+            viewDemo: 'Voir la démo moteur'
+        },
+        features: {
+            reliable: { title: 'Résultats fiables', text: 'Meteor utilise le même modèle de calcul que le célèbre <a href="https://www.nakka-rocketry.net/softw.html#SRM" target="_blank">fichier Excel SRM</a>' },
+            propellant: { title: 'Tout propergol', text: 'Compatible avec tout propergol solide, y compris vos propergols personnalisés' },
+            grains: { title: 'Plusieurs configurations de bloc', text: 'C slot, end burner, finocyl, cylindre creux, moon burner, rod and tube, étoile' },
+            nozzle: { title: 'Tuyère optimale', text: 'Par défaut, Meteor calcule le meilleur rapport de détente de la tuyère' },
+            dimensioning: { title: 'Dimensionnement de la tuyère', text: 'Obtenez les longueurs du convergent et du divergent de votre tuyère.' },
+            advanced: { title: 'Configuration avancée', text: 'Ajustez le modèle de calcul grâce à une configuration avancée' }
+        },
+        why: 'Pourquoi Meteor ?',
+        whyTitle: 'Pensé pour l\'astromodélisme amateur',
+        common: {
+            free: { title: 'Gratuit', text: 'Sans abonnement ni publicité, pour les fusées comme pour les moteurs.' },
+            easy: { title: 'Facile à utiliser', text: 'Remplissez le formulaire, lancez le calcul, lisez la trajectoire ou la courbe de poussée.' },
+            save: { title: 'Enregistrez votre travail', text: 'Vos fusées, moteurs et propergols personnalisés restent dans votre navigateur : exportez-les dans un fichier pour les conserver.' }
+        },
         about: {
-            eyebrow: 'À propos de JSRM',
-            title: 'Java Solid Rocket Motor',
-            library: 'Meteor utilise la <a href="https://github.com/jbgust/jsrm" target="_blank">bibliothèque JSRM</a> comme modèle de calcul.',
-            anyPropellant: 'Elle fonctionne avec tout propergol solide',
-            manyGrains: 'Elle gère de nombreuses configurations de bloc',
-            nakka: 'JSRM est l\'implémentation Java du fichier Excel SRM créé par <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>.'
+            eyebrow: 'Modèles de calcul',
+            title: 'Des modèles éprouvés',
+            rocketModel: 'Fusée : stabilité selon les équations de Barrowman, simulation du vol vertical comparée à OpenRocket.',
+            motorsData: 'Moteurs du commerce : courbes de poussée fournies par <a href="https://www.thrustcurve.org" target="_blank">thrustcurve.org</a>.',
+            motorModel: 'Moteur : modèle du fichier Excel SRM de <a href="https://www.nakka-rocketry.net/author.html" target="_blank">Richard Nakka</a>, calculé directement dans votre navigateur.',
+            shapedGrains: 'Grains à forme (étoile, finocyl, C-slot…) : algorithme de combustion issu de <a href="https://github.com/bkuker/motorsim" target="_blank">MotorSim</a> de Bill Kuker (GPL v3).',
+            anyPropellant: 'Il fonctionne avec tout propergol solide et de nombreuses configurations de bloc.'
         }
     },
     news: {
@@ -390,8 +412,8 @@ export default {
         grainMass: 'Masse du bloc',
         thrust: 'Poussée',
         previous: '{name} (précédent)',
-        loading: 'Chargement du résultat...',
-        exportChart: 'Exporter le graphique'
+        exportImage: 'Télécharger le graphique (PNG)',
+        exportData: 'Télécharger les données (CSV)'
     },
     help: {
         eyebrow: 'Documentation',
@@ -409,7 +431,7 @@ export default {
             rasp: 'Export RASP et OpenRocket'
         },
         start: {
-            intro: 'Meteor calcule les performances d\'un moteur-fusée à propergol solide à partir de son propergol, de son bloc et du col de sa tuyère, avec le modèle du fichier Excel SRM de Richard Nakka (bibliothèque JSRM).',
+            intro: 'Meteor calcule les performances d\'un moteur-fusée à propergol solide à partir de son propergol, de son bloc et du col de sa tuyère, avec le modèle du fichier Excel SRM de Richard Nakka.',
             steps: {
                 propellant: 'Choisissez un <b>propergol</b> : un propergol fourni ou votre propre propergol personnalisé.',
                 chamber: 'Saisissez le diamètre et la longueur de la <b>chambre de combustion</b> (du fond jusqu\'au col) et le <b>diamètre du col</b> de la tuyère.',
@@ -563,7 +585,7 @@ export default {
         }
     },
     rocket: {
-        demoBanner: 'Fusée de démo, en lecture seule : la conception fusée sera bientôt disponible.',
+        demoBanner: 'Fusée de démo, en lecture seule',
         emptyTitle: 'Concevez votre fusée',
         emptyText: 'Partez d\'une fusée ou d\'un moteur : la simulation du vol utilise la courbe de poussée et la masse de propergol du moteur.',
         emptyRocket: 'Une fusée',

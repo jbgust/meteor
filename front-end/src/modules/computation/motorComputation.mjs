@@ -1,6 +1,6 @@
-// Calcul d'un moteur dans le navigateur : portage de ComputationController, JSRMService, ConfigRestricterService,
-// ResultService et MeasureUnitService du back-end, avec les mêmes réponses (performanceResult, motorParameters).
-// Toutes les valeurs sont en unités métriques : mm, g, kg, MPa (bar pour les pressions affichées).
+// Computation of a motor in the browser: port of ComputationController, JSRMService, ConfigRestricterService,
+// ResultService and MeasureUnitService of the back-end, with the same responses (performanceResult, motorParameters).
+// All the values are in metric units: mm, g, kg, MPa (bar for the displayed pressures).
 import {
     ChamberPressureOutOfBoundError, createCombustionChamber, createConfig, createCSlotGrain, createEndBurnerGrain,
     createFinocylGrain, createHollowCylinderGrain, createMoonBurnerGrain, createPropellant, createRodAndTubeGrain,
@@ -12,7 +12,7 @@ export const COMPUTATION_ERROR = 'METEOR can\'t run this computation due to the 
 export const UNKNOWN_ERROR = 'Computation failed due to unknown error.'
 const LOW_PRESSURE_DETAIL = 'This often occurs when the pressure is too low on combustion chamber. Try to increase your KN and/or decrease the throat diameter to reach a sufficient pressure.'
 
-// limites du back-end (ConfigRestricterService et JSRMService)
+// limits of the back-end (ConfigRestricterService and JSRMService)
 const MAX_CALCULATION_LINES = 1000
 const MAX_STAR_BRANCHES = 12
 const MAX_FINOCYL_FINS = 12
@@ -20,13 +20,13 @@ const FINOCYL_CALCULATION_LINES = 400
 const MAX_CHAMBER_LENGTH = 1200
 const MAX_CHAMBER_DIAMETER = 500
 const MAX_SAFE_CORRECTION = 200
-// un point de courbe sur RESPONSE_LIMIT_SIZE, comme computation.response.limit.size en production
+// one point of the curve out of RESPONSE_LIMIT_SIZE, like computation.response.limit.size in production
 const RESPONSE_LIMIT_SIZE = 3
 
-// grains dont la courbe s'arrête à la fin de la combustion (isRemovePostBurnResult)
+// grains whose curve stops at the end of the combustion (isRemovePostBurnResult)
 const REMOVE_POST_BURN = ['STAR', 'FINOCYL', 'C_SLOT', 'MOON_BURNER', 'END_BURNER']
 
-/** Erreur de calcul, rendue comme une réponse 400 du back-end : { message, detail }. */
+/** Computation error, rendered like a 400 response of the back-end: { message, detail }. */
 export class ComputationError extends Error {
     constructor(message, detail = null) {
         super(detail || message)
@@ -69,7 +69,7 @@ const GRAINS = {
     })
 }
 
-// champs numériques des requêtes (des nombres en Java : une valeur absente vaut 0)
+// numeric fields of the requests (numbers in Java: a missing value is 0)
 const NUMBER_FIELDS = ['throatDiameter', 'chamberInnerDiameter', 'chamberLength', 'segmentLength', 'numberOfSegment',
     'outerDiameter', 'coreDiameter', 'innerDiameter', 'finWidth', 'finDiameter', 'finCount', 'pointDiameter', 'pointCount',
     'holeDiameter', 'holeDepth', 'coreOffset', 'slotWidth', 'slotDepth', 'slotOffset', 'rodDiameter', 'tubeOuterDiameter',
@@ -90,8 +90,8 @@ function isCustomPropellant(propellantId) {
 }
 
 /**
- * Propergol personnalisé (portage de CustomPropellant), à partir de son JSON enregistré, en unités métriques.
- * La température de chambre absente est déduite de la vitesse caractéristique (cstar).
+ * Custom propellant (port of CustomPropellant), from its saved JSON, in metric units.
+ * A missing chamber temperature is deduced from the characteristic velocity (cstar).
  */
 export function createCustomPropellant(json) {
     const data = typeof json === 'string' ? JSON.parse(json) : json
@@ -162,7 +162,7 @@ function resolvePropellant(propellantId, customPropellant) {
     return createCustomPropellant(customPropellant.json)
 }
 
-/** Limites de calcul (ConfigRestricterService) ; fixe le nombre de lignes par défaut du finocyl. */
+/** Computation limits (ConfigRestricterService); sets the default number of lines of the finocyl. */
 function applyRestriction(request) {
     const lines = request.extraConfig.numberOfCalculationLine
     if (lines != null && (lines < 1 || lines > MAX_CALCULATION_LINES)) {
@@ -202,7 +202,7 @@ function toConfig(extraConfig, safeKN) {
     return createConfig(options)
 }
 
-/** Simulation JSRM d'une requête du formulaire moteur (JSRMService.runComputation). */
+/** JSRM simulation of a request of the motor form (JSRMService.runComputation). */
 function simulate(request, propellant, safeKN) {
     if (request.measureUnit && request.measureUnit !== 'SI') {
         throw new ComputationError(COMPUTATION_ERROR, 'METEOR only uses metric units.')
@@ -225,7 +225,7 @@ function simulate(request, propellant, safeKN) {
     return { result, config }
 }
 
-/** Erreur du calcul reconnue par le back-end (propergol hors plage, classe hors limites), sinon null. */
+/** Computation error recognized by the back-end (propellant out of range, class out of bounds), otherwise null. */
 function knownFailure(error) {
     const pressureError = findCause(error, ChamberPressureOutOfBoundError)
     if (pressureError && pressureError.message.startsWith('Your custom propellant')) {
@@ -239,8 +239,8 @@ function knownFailure(error) {
 }
 
 /**
- * Lance la simulation comme ComputationController : en cas d'échec, une seconde simulation avec la correction des
- * Kn trop faibles (safeKN).
+ * Runs the simulation like ComputationController: on failure, a second simulation with the correction of the
+ * too low Kn values (safeKN).
  */
 function simulateWithRetry(request, propellant) {
     try {
@@ -289,7 +289,7 @@ function toPerformanceResult(result, optimalNozzleDesign) {
         maxThrust: format(result.maxThrustInNewton),
         totalImpulse: format(result.totalImpulseInNewtonSecond),
         specificImpulse: format(result.specificImpulseInSecond),
-        // pressions affichées en bar
+        // pressures displayed in bar
         maxPressure: format(result.maxChamberPressureInMPa * 10),
         thrustTime: format(result.thrustTimeInSecond),
         optimalDesign: optimalNozzleDesign,
@@ -300,7 +300,7 @@ function toPerformanceResult(result, optimalNozzleDesign) {
         divergenceCrossSectionDiameter: nozzle.nozzleExitDiameterInMillimeter - nozzle.nozzleThroatDiameterInMillimeter,
         optimalNozzleExpansionRatio: format(nozzle.optimalNozzleExpansionRatio),
         lowKNCorrection: result.numberOfKNCorrection > 100,
-        // masse de propergol en grammes, tronquée
+        // propellant mass in grams, truncated
         grainMass: String(Math.trunc(result.grainMassInKg * 1000)),
         safeKN: result.numberOfKNCorrection > 0,
         classPercentage: Math.ceil(100 * (result.totalImpulseInNewtonSecond - lower) / (upper - lower)),
@@ -309,7 +309,7 @@ function toPerformanceResult(result, optimalNozzleDesign) {
     }
 }
 
-/** Points de la courbe renvoyés à l'écran (ResultService.reduceGraphResults). */
+/** Points of the curve sent to the screen (ResultService.reduceGraphResults). */
 function reduceGraphResults({ result, config }, request, responseLimitSize = RESPONSE_LIMIT_SIZE) {
     const allResults = request.extraConfig.numberOfCalculationLine != null
     const parameters = REMOVE_POST_BURN.includes(request.grainType)
@@ -328,13 +328,13 @@ function reduceGraphResults({ result, config }, request, responseLimitSize = RES
 }
 
 /**
- * Calcule un moteur : même réponse que POST /compute du back-end.
+ * Computes a motor: same response as POST /compute of the back-end.
  *
- * @param {Object} request requête du formulaire moteur (grainType, dimensions en mm, propellantId, extraConfig)
- * @param {Object} [customPropellant] propergol personnalisé enregistré ({ unit, json }) si propellantId n'est pas un
- *     propergol du catalogue
+ * @param {Object} request request of the motor form (grainType, dimensions in mm, propellantId, extraConfig)
+ * @param {Object} [customPropellant] saved custom propellant ({ unit, json }) when propellantId isn't a
+ *     propellant of the catalog
  * @param {Object} [options]
- * @param {number} [options.responseLimitSize] un point de courbe sur responseLimitSize (3 par défaut)
+ * @param {number} [options.responseLimitSize] one point of the curve out of responseLimitSize (3 by default)
  * @return {{performanceResult: Object, motorParameters: Object[]}}
  * @throws {ComputationError}
  */
@@ -348,7 +348,7 @@ export function computeMotor(request, customPropellant = null, { responseLimitSi
     }
 }
 
-/** Double.toString de Java, pour les points du fichier RASP (« 12.0 », « 1.0E-4 »). */
+/** Java Double.toString, for the points of the RASP file ("12.0", "1.0E-4"). */
 export function javaDoubleToString(value) {
     if (!Number.isFinite(value)) {
         return Number.isNaN(value) ? 'NaN' : (value > 0 ? 'Infinity' : '-Infinity')
@@ -366,11 +366,11 @@ export function javaDoubleToString(value) {
 }
 
 /**
- * Fichier moteur RASP (.eng) : même contenu que POST /export/rasp du back-end.
+ * RASP motor file (.eng): same content as POST /export/rasp of the back-end.
  *
  * @param {Object} exportRequest { computationRequest, motorDiameter (mm), motorLength (mm), motorWeight (kg), delay, safeKN }
- * @param {Object} [customPropellant] voir computeMotor
- * @param {Object} [options] voir computeMotor
+ * @param {Object} [customPropellant] see computeMotor
+ * @param {Object} [options] see computeMotor
  * @return {string}
  */
 export function exportRASP(exportRequest, customPropellant = null, { responseLimitSize = RESPONSE_LIMIT_SIZE } = {}) {

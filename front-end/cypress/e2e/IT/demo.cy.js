@@ -2,7 +2,7 @@ describe('Testing demo page', function() {
 
     it('Should display demo', function() {
         cy.visit('/')
-        cy.contains('View demo').click()
+        cy.get('#btnMotorDemo').click()
 
         cy.url().should('include', '/demo')
 

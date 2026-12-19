@@ -1,5 +1,5 @@
-// METEOR n'utilise plus que les unités métriques : les moteurs et propergols en unités impériales des anciennes
-// sauvegardes sont convertis une fois pour toutes à l'import (mêmes conversions que MeasureUnitService du back-end).
+// METEOR only uses metric units: the motors and propellants in imperial units of the old backups are converted
+// once and for all on import (same conversions as MeasureUnitService of the back-end).
 
 const INCH_IN_MM = 25.4
 const PSI_IN_MPA = 0.006895
@@ -7,7 +7,7 @@ const FOOT_IN_M = 0.3048
 // lb/in³ → g/cm³
 const DENSITY_FACTOR = 453.6 / Math.pow(2.54, 3)
 
-// longueurs d'un moteur, en pouces dans les fichiers impériaux
+// lengths of a motor, in inches in the imperial files
 const MOTOR_LENGTHS = ['throatDiameter', 'chamberInnerDiameter', 'chamberLength']
 const GRAIN_LENGTHS = ['outerDiameter', 'coreDiameter', 'innerDiameter', 'segmentLength', 'finWidth', 'finDiameter',
     'pointDiameter', 'holeDiameter', 'holeDepth', 'coreOffset', 'slotWidth', 'slotDepth', 'slotOffset', 'rodDiameter',
@@ -16,7 +16,7 @@ const GRAIN_LENGTHS = ['outerDiameter', 'coreDiameter', 'innerDiameter', 'segmen
 const isSet = value => value !== null && value !== undefined && value !== ''
 const toMm = value => isSet(value) ? Number(value) * INCH_IN_MM : value
 
-/** Coefficient de vitesse de combustion (in/s/psi^n) en métrique (mm/s/MPa^n). */
+/** Burn rate coefficient (in/s/psi^n) in metric units (mm/s/MPa^n). */
 export const burnRateCoefficientToMetric = (coefficient, exponent) =>
     Number(coefficient) * INCH_IN_MM * Math.pow(1000000 / 6895, Number(exponent))
 
@@ -24,7 +24,7 @@ export function isImperial(unit) {
     return unit === 'IMPERIAL'
 }
 
-/** Moteur (format v3) en unités métriques. */
+/** Motor (v3 format) in metric units. */
 export function motorToMetric(motor) {
     if (!isImperial(motor.measureUnit)) {
         return motor
@@ -47,7 +47,7 @@ export function motorToMetric(motor) {
     return metric
 }
 
-/** Propergol personnalisé en unités métriques : { unit: 'SI', propellant }. */
+/** Custom propellant in metric units: { unit: 'SI', propellant }. */
 export function propellantToMetric(unit, propellant) {
     if (!isImperial(unit)) {
         return { unit, propellant }

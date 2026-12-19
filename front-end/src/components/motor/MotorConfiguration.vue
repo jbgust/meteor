@@ -1,54 +1,53 @@
 <template xmlns:v-slot="http://www.w3.org/1999/XSL/Transform">
     <v-col class="pa-0">
-                <div class="form-section"><v-icon size="18">mdi-rocket-outline</v-icon> {{ $t('motor.section') }}</div>
-                <v-text-field variant="outlined" id="name" :rules="nameRule" :label="$t('motor.name')" v-model="modelValue.name"  density="compact"/>
-                <v-textarea
-                    :rules="descriptionRule"
-                    rows="2"
-                    id="motorDescription"
-                    :label="$t('common.description')"
-                    variant="outlined"
-                    v-model="modelValue.description"/>
+        <div class="form-section"><v-icon size="18">mdi-rocket-outline</v-icon> {{ $t('motor.section') }}</div>
+        <v-text-field id="name" v-model="modelValue.name" variant="outlined" :rules="nameRule" :label="$t('motor.name')" density="compact" />
+        <v-textarea
+            id="motorDescription"
+            v-model="modelValue.description"
+            :rules="descriptionRule"
+            rows="2"
+            :label="$t('common.description')"
+            variant="outlined" />
 
 
         <div class="form-section"><v-icon size="18">mdi-flask-outline</v-icon> {{ $t('motor.sectionPropellant') }}</div>
         <v-row no-gutters>
-            <v-select id="propellantType" :label="$t('motor.propellant')"
+            <v-select id="propellantType" v-model="modelValue.propellantId"
+                      :label="$t('motor.propellant')"
                       variant="outlined"
-                      item-title="text"
-                      :hint="`${propellantHint}`" persistent-hint
-                      :items="propellants" :rules="requiredRules" v-model="modelValue.propellantId"  density="compact">
-            <template v-slot:append>
-                <v-tooltip location="bottom">
-                    <template v-slot:activator="{ props }">
-                        <v-btn density="compact" variant="text" icon="mdi-progress-wrench" @click="managePropellant" color="primary" v-bind="props" id="custom-propellant-add">
-                        </v-btn>
-                    </template>
-                    <span>{{ $t('motor.managePropellant') }}</span>
-                </v-tooltip>
-            </template>
+                      item-title="text" :hint="`${propellantHint}`"
+                      persistent-hint :items="propellants" :rules="requiredRules" density="compact">
+                <template #append>
+                    <v-tooltip location="bottom">
+                        <template #activator="{ props }">
+                            <v-btn id="custom-propellant-add" density="compact" variant="text" icon="mdi-progress-wrench" color="primary" v-bind="props" @click="managePropellant" />
+                        </template>
+                        <span>{{ $t('motor.managePropellant') }}</span>
+                    </v-tooltip>
+                </template>
             </v-select>
 
         </v-row>
-<!--        <v-col>-->
-            <v-row class="mt-5">
-                <v-col>
-                    <v-text-field id="chamberInnerDiameter" :label="$t('motor.chamberDiameter')"
-                                  :suffix="units.lengthUnit" v-model="modelValue.chamberInnerDiameter" density="compact" variant="outlined"
-                                  :rules="chamberDiameterRules" step="0.01" />
-                    <v-text-field id="chamberLength" :label="$t('motor.chamberLength')" :hint="$t('motor.chamberLengthHint')" density="compact" variant="outlined"
-                                  :suffix="units.lengthUnit" v-model="modelValue.chamberLength"
-                                  :rules="chamberLengthRules" step="0.01" />
-                </v-col>
-                <v-col>
-                    <v-text-field id="throatDiameter" :label="$t('motor.throatDiameter')" density="compact" :suffix="units.lengthUnit" variant="outlined" v-model="modelValue.throatDiameter" :rules="numericGreater0Rules" step="0.01" ></v-text-field>
-                </v-col>
-            </v-row>
-            <v-row class="mt-0">
-                <GrainConfigurator :model-value="modelValue" :units="units" @grainConfigChange="$emit('resetValidation')"></GrainConfigurator>
-            </v-row>
-<!--        </v-col>-->
-        <propellant-select :units= "units" ref="dialogPropellant" @propellantDeleted="catchDeletedPropellant"></propellant-select>
+        <!--        <v-col>-->
+        <v-row class="mt-5">
+            <v-col>
+                <v-text-field id="chamberInnerDiameter" v-model="modelValue.chamberInnerDiameter"
+                              :label="$t('motor.chamberDiameter')" :suffix="units.lengthUnit" density="compact" variant="outlined"
+                              :rules="chamberDiameterRules" step="0.01" />
+                <v-text-field id="chamberLength" v-model="modelValue.chamberLength" :label="$t('motor.chamberLength')" :hint="$t('motor.chamberLengthHint')" density="compact"
+                              variant="outlined" :suffix="units.lengthUnit"
+                              :rules="chamberLengthRules" step="0.01" />
+            </v-col>
+            <v-col>
+                <v-text-field id="throatDiameter" v-model="modelValue.throatDiameter" :label="$t('motor.throatDiameter')" density="compact" :suffix="units.lengthUnit" variant="outlined" :rules="numericGreater0Rules" step="0.01" />
+            </v-col>
+        </v-row>
+        <v-row class="mt-0">
+            <GrainConfigurator :model-value="modelValue" :units="units" @grain-config-change="$emit('resetValidation')" />
+        </v-row>
+        <!--        </v-col>-->
+        <propellant-select ref="dialogPropellant" :units="units" @propellant-deleted="catchDeletedPropellant" />
     </v-col>
 </template>
 
@@ -61,16 +60,18 @@ import {
 } from '@/modules/formValidationRules.mjs'
 import GrainConfigurator from './GrainConfigurator.vue'
 import { NATIVE_PROPELLANTS } from '@/modules/grainsConstants.mjs'
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useCustomPropellantsStore } from '@/stores/customPropellants.js'
+import { useMotorsStore } from '@/stores/motors.js'
 import PropellantSelect from '@/components/propellant/PropellantSelect.vue'
 import { SI_UNITS } from '@/modules/computationUtils.mjs'
 
 export default {
-    name: 'motor-configuration',
+    name: 'MotorConfiguration',
     components: { PropellantSelect, GrainConfigurator },
     props: {
-        modelValue: Object,
-        units: Object
+        modelValue: { type: Object, required: true },
+        units: { type: Object, required: true }
     },
     emits: ['update:modelValue', 'resetValidation', 'propellantDeleted'],
     data() {
@@ -84,11 +85,9 @@ export default {
             descriptionRule: stringMaxLengthRule(1000)
         }
     },
-    mounted() {
-        this.loadCustomPropellants()
-    },
     computed: {
-        ...mapGetters('customPropellants', ['customPropellants']),
+        ...mapState(useCustomPropellantsStore, ['customPropellants']),
+        ...mapState(useMotorsStore, ['motors']),
         chamberDiameterRules() {
             return rangeRule(0, this.units.type === SI_UNITS ? 500 : 500 / 2.54)
         },
@@ -118,10 +117,13 @@ export default {
             }
         }
     },
+    mounted() {
+        this.loadCustomPropellants()
+    },
     methods: {
         checkNamesExists(fieldValue) {
             if (fieldValue) {
-                const length = this.motors()
+                const length = this.motors
                     .filter(motor => (!this.modelValue.id || motor.id !== this.modelValue.id) && motor.name === fieldValue)
                     .length
                 return length !== 0 ? this.$t('motor.nameExists') : true
@@ -135,8 +137,7 @@ export default {
         catchDeletedPropellant(propellantId) {
             this.$emit('propellantDeleted', propellantId)
         },
-        ...mapActions('customPropellants', ['loadCustomPropellants']),
-        ...mapGetters('motors', ['motors'])
+        ...mapActions(useCustomPropellantsStore, ['loadCustomPropellants'])
     }
 }
 </script>

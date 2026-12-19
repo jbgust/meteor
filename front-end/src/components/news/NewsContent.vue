@@ -1,14 +1,15 @@
 <template>
     <div class="news-timeline">
-        <div v-for="item in newsToDisplay" v-bind:key="item.id" v-html="item.html[$i18n.locale] || item.html.en" :class="['news-item', ...newsClass(item.id)]" />
+        <!-- eslint-disable-next-line vue/no-v-html -- news written by METEOR (modules/news.mjs) -->
+        <div v-for="item in newsToDisplay" :key="item.id" :class="['news-item', ...newsClass(item.id)]" v-html="item.html[$i18n.locale] || item.html.en" />
     </div>
 </template>
 <script>
 import { news } from '../../modules/news.mjs'
 export default {
-    name: 'news-content',
+    name: 'NewsContent',
     props: {
-        notReadNewsIds: null
+        notReadNewsIds: { type: Array, default: () => [] }
     },
     data() {
         return {

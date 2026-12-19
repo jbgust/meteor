@@ -1,5 +1,5 @@
-// Fonctions utilisées dans les formules JSRM (portage de infra/function, infra/pressure/function
-// et infra/performance/function). Comme NaNThrowExceptionFunction, elles lèvent une erreur si le résultat est NaN.
+// Functions used in the JSRM formulas (port of infra/function, infra/pressure/function
+// and infra/performance/function). Like NaNThrowExceptionFunction, they throw an error when the result is NaN.
 import { InvalidResultError } from './errors.mjs'
 
 function nanSafe(name, fn) {
@@ -50,8 +50,8 @@ const safeMinValue = nanSafe('SafeMinValue',
     (value, minAllowed, replacementValue) => value < minAllowed ? replacementValue : value)
 
 /**
- * Fonctions disponibles dans les formules d'une simulation.
- * BurnRateCharacteristic est liée au propergol simulé : elle remplace le registre RegisteredPropellant de JSRM.
+ * Functions available in the formulas of a simulation.
+ * BurnRateCharacteristic is bound to the simulated propellant: it replaces the RegisteredPropellant registry of JSRM.
  */
 export function formulaFunctions(propellant) {
     return {

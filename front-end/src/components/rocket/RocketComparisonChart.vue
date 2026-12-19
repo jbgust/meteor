@@ -1,69 +1,19 @@
 <template>
-    <div class="rocket-comparison-chart" id="rocket-comparison-chart" ref="chartContainer"></div>
+    <div id="rocket-comparison-chart" ref="chartContainer" class="rocket-comparison-chart" />
 </template>
 
 <script>
-import * as am4core from '@amcharts/amcharts4/core'
-import * as am4charts from '@amcharts/amcharts4/charts'
-import am4langFr from '@amcharts/amcharts4/lang/fr_FR'
-import am4langIt from '@amcharts/amcharts4/lang/it_IT'
-import am4langEs from '@amcharts/amcharts4/lang/es_ES'
+import { axisTooltip, CHART_COLORS, chartToolbox, createChart, disposeChart, formatNumber, toCsv } from '@/modules/charts.mjs'
 
-const CHART_LOCALES = { fr: am4langFr, it: am4langIt, es: am4langEs }
 const UNITS = { altitude: 'm', velocity: 'm/s' }
 
 // Altitude or velocity of several simulated flights on the same chart, one series per simulation
 export default {
-    name: 'rocket-comparison-chart',
+    name: 'RocketComparisonChart',
     props: {
         // [{ name, trajectory: [{ time, altitude, velocity }], dashed }]
         simulations: { type: Array, required: true },
         field: { type: String, default: 'altitude' }
-    },
-    mounted() {
-        this.buildChart()
-    },
-    beforeUnmount() {
-        this.chart?.dispose()
-    },
-    methods: {
-        buildChart() {
-            // this.chart is not reactive on purpose: amCharts objects must not be proxied by Vue
-            this.chart?.dispose()
-            const chart = am4core.create(this.$refs.chartContainer, am4charts.XYChart)
-            this.chart = chart
-            if (CHART_LOCALES[this.$i18n.locale]) {
-                chart.language.locale = CHART_LOCALES[this.$i18n.locale]
-            }
-            chart.numberFormatter.numberFormat = '#.#'
-            chart.paddingLeft = 16
-            chart.paddingRight = 16
-            chart.paddingBottom = 12
-            chart.exporting.menu = new am4core.ExportMenu()
-            chart.exporting.filePrefix = 'METEOR-comparison'
-
-            const timeAxis = chart.xAxes.push(new am4charts.ValueAxis())
-            timeAxis.title.text = this.$t('rocket.chart.time')
-            const valueAxis = chart.yAxes.push(new am4charts.ValueAxis())
-            const unit = UNITS[this.field]
-            valueAxis.title.text = `${this.$t(`rocket.chart.${this.field}`)} (${unit})`
-
-            for (const simulation of this.simulations) {
-                const series = chart.series.push(new am4charts.LineSeries())
-                series.data = simulation.trajectory
-                series.dataFields.valueX = 'time'
-                series.dataFields.valueY = this.field
-                series.name = simulation.name
-                series.strokeWidth = 2
-                if (simulation.dashed) {
-                    series.strokeDasharray = '6,4'
-                }
-                series.tooltipText = `{name}: [bold]{valueY}[/] ${unit}`
-            }
-
-            chart.cursor = new am4charts.XYCursor()
-            chart.legend = new am4charts.Legend()
-        }
     },
     watch: {
         simulations() {
@@ -74,6 +24,63 @@ export default {
         },
         '$i18n.locale'() {
             this.buildChart()
+        }
+    },
+    mounted() {
+        this.buildChart()
+    },
+    beforeUnmount() {
+        disposeChart(this.chart)
+        this.chart = null
+    },
+    methods: {
+        buildChart() {
+            // this.chart is not reactive on purpose: ECharts objects must not be proxied by Vue
+            disposeChart(this.chart)
+            this.chart = createChart(this.$refs.chartContainer, this.$i18n.locale)
+            const unit = UNITS[this.field]
+            this.chart.setOption({
+                color: CHART_COLORS,
+                animation: false,
+                legend: { bottom: 0, type: 'scroll' },
+                toolbox: chartToolbox({ t: (...args) => this.$t(...args), fileName: 'METEOR-comparison', csv: () => this.toCsv(unit) }),
+                tooltip: axisTooltip({ units: this.simulations.map(() => unit), decimals: 1 }),
+                grid: { left: 70, right: 30, top: 50, bottom: 70 },
+                xAxis: {
+                    type: 'value',
+                    name: this.$t('rocket.chart.time'),
+                    nameLocation: 'middle',
+                    nameGap: 28,
+                    min: 'dataMin',
+                    max: 'dataMax',
+                    axisLabel: { formatter: value => formatNumber(value, 1) }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: `${this.$t(`rocket.chart.${this.field}`)} (${unit})`,
+                    nameLocation: 'middle',
+                    nameGap: 50,
+                    axisLabel: { formatter: value => formatNumber(value, 1) }
+                },
+                series: this.simulations.map(simulation => ({
+                    type: 'line',
+                    name: simulation.name,
+                    showSymbol: false,
+                    lineStyle: { width: 2, type: simulation.dashed ? [6, 4] : 'solid' },
+                    data: simulation.trajectory.map(point => [point.time, point[this.field]])
+                }))
+            })
+        },
+        // one row per time of any simulation, one column per simulation
+        toCsv(unit) {
+            const times = [...new Set(this.simulations.flatMap(simulation => simulation.trajectory.map(point => point.time)))]
+                .sort((a, b) => a - b)
+            const values = this.simulations.map(simulation => new Map(simulation.trajectory.map(point => [point.time, point[this.field]])))
+            const columns = [
+                { title: this.$t('rocket.chart.time'), value: time => time },
+                ...this.simulations.map((simulation, index) => ({ title: `${simulation.name} (${unit})`, value: time => values[index].get(time) }))
+            ]
+            return toCsv(columns, times)
         }
     }
 }

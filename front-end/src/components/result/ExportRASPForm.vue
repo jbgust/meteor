@@ -1,38 +1,38 @@
 <template>
-        <v-btn id="btnShowRASPExport" class="pr-4" @click="show" color="primary" variant="tonal" density="compact">
-            <v-icon start>mdi-file-export-outline</v-icon>
-            {{ $t('rasp.title') }}
-            <v-layout>
-                <v-dialog scrollable v-model="dialog" persistent max-width="600px">
-                    <v-card>
-                        <v-card-title class="dialog-title">
-                            {{ $t('rasp.title') }}
-                        </v-card-title>
-                        <v-card-text>
-                            <v-layout column>
-                                <v-col>
-                                    <div style="padding: 10px;">
-                                        <v-form ref="exportRaspForm" class="mr-5 ml-5">
-                                            <v-text-field id="motorDiameter" :label="$t('rasp.motorDiameter')" v-model="config.motorDiameter" :rules="motorDiameterRules" :suffix="units.lengthUnit"/>
-                                            <v-text-field id="motorLength" :label="$t('rasp.motorLength')" :rules="motorLengthRules" :suffix="units.lengthUnit" v-model="config.motorLength"/>
-                                            <v-text-field id="motorWeight" :label="$t('rasp.motorWeight')" :rules="massRules" :suffix="units.massUnit" v-model="config.motorWeight"/>
-                                            <v-text-field id="delay" :label="$t('rasp.delay')" suffix="s" persistent-hint :hint="$t('rasp.delayHint')" :rules="delayRules" v-model="config.delay"/>
-                                        </v-form>
-                                    </div>
-                                </v-col>
-                            </v-layout>
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-btn @click="$refs.helpDialog.show()">{{ $t('common.help') }}</v-btn>
-                            <v-spacer></v-spacer>
-                            <v-btn @click="close">{{ $t('common.close') }}</v-btn>
-                            <v-btn id="btnExportRASP" @click="isFormValid" :loading="computationInProgress" color="primary">{{ $t('common.export') }}</v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <help-dialog ref="helpDialog"></help-dialog>
-            </v-layout>
-        </v-btn>
+    <v-btn id="btnShowRASPExport" class="pr-4" color="primary" variant="tonal" density="compact" @click="show">
+        <v-icon start>mdi-file-export-outline</v-icon>
+        {{ $t('rasp.title') }}
+        <v-layout>
+            <v-dialog v-model="dialog" scrollable persistent max-width="600px">
+                <v-card>
+                    <v-card-title class="dialog-title">
+                        {{ $t('rasp.title') }}
+                    </v-card-title>
+                    <v-card-text>
+                        <v-layout column>
+                            <v-col>
+                                <div style="padding: 10px;">
+                                    <v-form ref="exportRaspForm" class="mr-5 ml-5">
+                                        <v-text-field id="motorDiameter" v-model="config.motorDiameter" :label="$t('rasp.motorDiameter')" :rules="motorDiameterRules" :suffix="units.lengthUnit" />
+                                        <v-text-field id="motorLength" v-model="config.motorLength" :label="$t('rasp.motorLength')" :rules="motorLengthRules" :suffix="units.lengthUnit" />
+                                        <v-text-field id="motorWeight" v-model="config.motorWeight" :label="$t('rasp.motorWeight')" :rules="massRules" :suffix="units.massUnit" />
+                                        <v-text-field id="delay" v-model="config.delay" :label="$t('rasp.delay')" suffix="s" persistent-hint :hint="$t('rasp.delayHint')" :rules="delayRules" />
+                                    </v-form>
+                                </div>
+                            </v-col>
+                        </v-layout>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-btn @click="$refs.helpDialog.show()">{{ $t('common.help') }}</v-btn>
+                        <v-spacer />
+                        <v-btn @click="close">{{ $t('common.close') }}</v-btn>
+                        <v-btn id="btnExportRASP" :loading="computationInProgress" color="primary" @click="isFormValid">{{ $t('common.export') }}</v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <help-dialog ref="helpDialog" />
+        </v-layout>
+    </v-btn>
 </template>
 
 <script>
@@ -40,13 +40,14 @@
 import Axios from 'axios'
 import { greaterThanRule, regexValidator, requiredValidator } from '../../modules/formValidationRules.mjs'
 import HelpDialog from '../motor/HelpDialog.vue'
-import { mapGetters } from 'vuex'
+import { mapState } from 'pinia'
+import { useComputationStore } from '@/stores/computation.js'
 import { SI_UNITS } from '@/modules/computationUtils.mjs'
 export default {
-    name: 'export-rasp',
+    name: 'ExportRasp',
     components: { HelpDialog },
     props: {
-        units: Object
+        units: { type: Object, required: true }
     },
     data() {
         return {
@@ -65,7 +66,7 @@ export default {
         }
     },
     computed: {
-        ...mapGetters('computation', ['currentComputation'])
+        ...mapState(useComputationStore, ['currentComputation'])
     },
     methods: {
         show() {

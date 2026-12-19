@@ -6,43 +6,41 @@
             </v-card-title>
             <v-card-text>
                 <v-row class="justify-center align-center">
-                            <v-alert type="error" v-model="showError" closable variant="outlined">
-                                {{ errorMessage }}
-                            </v-alert>
-                            <v-data-table
-                                :headers="headers"
-                                :items="motors"
-                                :items-per-page="10"
-                                :loading="loadingMotors"
-                                density="compact"
-                            >
-                                <template v-slot:item.name="{ item }">
-                                    {{ shortLabel(item.name) }}
+                    <v-alert v-model="showError" type="error" closable variant="outlined">
+                        {{ errorMessage }}
+                    </v-alert>
+                    <v-data-table
+                        :headers="headers"
+                        :items="motors"
+                        :items-per-page="10"
+                        :loading="loadingMotors"
+                        density="compact"
+                    >
+                        <template #item.name="{ item }">
+                            {{ shortLabel(item.name) }}
+                        </template>
+                        <template #item.description="{ item }">
+                            {{ shortLabel(item.description, 150) }}
+                        </template>
+                        <template #item.actions="{ item }">
+                            <v-tooltip location="bottom">
+                                <template #activator="{ props }">
+                                    <v-btn icon="mdi-play" v-bind="props" color="green" variant="text" @click="loadMotor(item)" />
                                 </template>
-                                <template v-slot:item.description="{ item }">
-                                    {{ shortLabel(item.description, 150) }}
+                                <span>{{ $t('motors.run') }}</span>
+                            </v-tooltip>
+                            <v-tooltip location="bottom">
+                                <template #activator="{ props }">
+                                    <v-btn icon="mdi-delete" v-bind="props" color="red" variant="text" @click="confirmDelete(item)" />
                                 </template>
-                                <template v-slot:item.actions="{ item }">
-                                    <v-tooltip location="bottom">
-                                        <template v-slot:activator="{ props }">
-                                            <v-btn icon="mdi-play" v-bind="props" color="green"  @click="loadMotor(item)" variant="text">
-                                            </v-btn>
-                                        </template>
-                                        <span>{{ $t('motors.run') }}</span>
-                                    </v-tooltip>
-                                    <v-tooltip location="bottom">
-                                        <template v-slot:activator="{ props }">
-                                            <v-btn icon="mdi-delete" v-bind="props" color="red" @click="confirmDelete(item)" variant="text">
-                                            </v-btn>
-                                        </template>
-                                        <span>{{ $t('common.delete') }}</span>
-                                    </v-tooltip>
-                                </template>
-                            </v-data-table>
-                        </v-row>
+                                <span>{{ $t('common.delete') }}</span>
+                            </v-tooltip>
+                        </template>
+                    </v-data-table>
+                </v-row>
             </v-card-text>
             <v-card-actions>
-                <v-spacer></v-spacer>
+                <v-spacer />
                 <v-btn @click="sheet = false">
                     {{ $t('common.close') }}
                 </v-btn>
@@ -59,7 +57,7 @@
                 </v-card-title>
                 <v-card-text>{{ $t('common.areYouSure') }}</v-card-text>
                 <v-card-actions>
-                    <v-spacer></v-spacer>
+                    <v-spacer />
                     <v-btn
                         variant="outlined"
                         @click="cancelDelete"
@@ -81,7 +79,9 @@
 
 <script>
 
-import { mapActions, mapGetters } from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { useCustomPropellantsStore } from '@/stores/customPropellants.js'
+import { useMotorsStore } from '@/stores/motors.js'
 import { shortLabel } from '@/modules/utils.mjs'
 import { isCustomPropellant } from '@/modules/customPropellant.mjs'
 
@@ -99,6 +99,17 @@ export default {
             shortLabel: shortLabel,
             customPropellantIds: []
         }
+    },
+    computed: {
+        headers() {
+            return [
+                { title: this.$t('common.name'), value: 'name' },
+                { title: this.$t('common.description'), value: 'description' },
+                { title: this.$t('common.actions'), value: 'actions', sortable: false, align: 'center' }
+            ]
+        },
+        ...mapState(useMotorsStore, ['motors', 'loadingMotors']),
+        ...mapState(useCustomPropellantsStore, ['customPropellants'])
     },
     watch: {
         sheet(newValue, oldValue) {
@@ -119,7 +130,7 @@ export default {
         }
     },
     methods: {
-        ...mapActions('motors', ['loadMotors', 'deleteMotor']),
+        ...mapActions(useMotorsStore, ['loadMotors', 'deleteMotor']),
         show() {
             this.sheet = true
         },
@@ -154,17 +165,6 @@ export default {
             this.$emit('loadMotor', motorJson, missingPropellant)
             this.sheet = false
         }
-    },
-    computed: {
-        headers() {
-            return [
-                { title: this.$t('common.name'), value: 'name' },
-                { title: this.$t('common.description'), value: 'description' },
-                { title: this.$t('common.actions'), value: 'actions', sortable: false, align: 'center' }
-            ]
-        },
-        ...mapGetters('motors', ['motors', 'loadingMotors']),
-        ...mapGetters('customPropellants', ['customPropellants'])
     }
 }
 </script>

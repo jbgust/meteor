@@ -24,25 +24,21 @@ export const news = [
         id: 20,
         html: {
             en: newsHtml('December 2026', [
-                'Meteor is saved! It will not shut down: its maintenance and development now continue with the help of AI. The access terms of the application will change, more details soon.',
                 'New graphical design: new home page, refreshed motor design tool and better display on mobile.',
                 'Grain preview: the grain shape is drawn as you fill the form, with an animation showing how it burns.',
                 'Meteor is now available in English, French, Italian and Spanish.'
             ]),
             fr: newsHtml('Décembre 2026', [
-                'Meteor est sauvé ! Il ne fermera pas : sa maintenance et son développement continuent désormais avec l\'aide de l\'IA. Les modalités d\'accès à l\'application vont évoluer, plus de détails prochainement.',
                 'Nouveau design : nouvelle page d\'accueil, outil de conception rafraîchi et meilleur affichage sur mobile.',
                 'Aperçu du bloc : sa forme est dessinée pendant que vous remplissez le formulaire, avec une animation de sa combustion.',
                 'Meteor est désormais disponible en anglais, français, italien et espagnol.'
             ]),
             it: newsHtml('Dicembre 2026', [
-                'Meteor è salvo! Non chiuderà: la manutenzione e lo sviluppo continuano ora con l\'aiuto dell\'IA. Le modalità di accesso all\'applicazione cambieranno, maggiori dettagli a breve.',
                 'Nuova grafica: nuova home page, strumento di progettazione rinnovato e migliore visualizzazione su mobile.',
                 'Anteprima del grano: la sua forma viene disegnata mentre compili il modulo, con un\'animazione della combustione.',
                 'Meteor è ora disponibile in inglese, francese, italiano e spagnolo.'
             ]),
             es: newsHtml('Diciembre 2026', [
-                '¡Meteor se ha salvado! No cerrará: su mantenimiento y desarrollo continúan ahora con la ayuda de la IA. Las condiciones de acceso a la aplicación van a cambiar, pronto más detalles.',
                 'Nuevo diseño: nueva página de inicio, herramienta de diseño renovada y mejor visualización en móvil.',
                 'Vista previa del grano: su forma se dibuja mientras rellenas el formulario, con una animación de su combustión.',
                 'Meteor ya está disponible en inglés, francés, italiano y español.'

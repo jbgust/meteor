@@ -1,10 +1,10 @@
-// Propergols (portage de application/motor/propellant/PropellantType et SolidPropellant).
+// Propellants (port of application/motor/propellant/PropellantType and SolidPropellant).
 import { ChamberPressureOutOfBoundError } from './errors.mjs'
 
 /**
  * @typedef {Object} BurnRateRange
- * @property {number} [from] pression minimale incluse en MPa (absente : pas de borne basse)
- * @property {number} [to] pression maximale exclue en MPa (absente : pas de borne haute)
+ * @property {number} [from] minimum pressure included, in MPa (missing: no lower bound)
+ * @property {number} [to] maximum pressure excluded, in MPa (missing: no upper bound)
  * @property {number} burnRateCoefficient
  * @property {number} pressureExponent
  */
@@ -28,17 +28,17 @@ function checkRanges(ranges) {
 }
 
 /**
- * Crée un propergol solide.
+ * Creates a solid propellant.
  *
  * @param {Object} definition
  * @param {string} definition.name
  * @param {string} [definition.description]
  * @param {number} definition.idealMassDensity g/cm3
- * @param {number} definition.k2Ph rapport des chaleurs spécifiques, écoulement biphasique
- * @param {number} definition.k rapport des chaleurs spécifiques, chambre
+ * @param {number} definition.k2Ph ratio of specific heats, two-phase flow
+ * @param {number} definition.k ratio of specific heats, chamber
  * @param {number} definition.effectiveMolecularWeight g/mol
  * @param {number} definition.chamberTemperature K
- * @param {BurnRateRange[]} definition.burnRate vitesse de combustion par plage de pression
+ * @param {BurnRateRange[]} definition.burnRate burn rate by pressure range
  */
 export function createPropellant(definition) {
     const { burnRate, ...properties } = definition
@@ -46,7 +46,7 @@ export function createPropellant(definition) {
     const ranges = burnRate.map(range => Object.freeze({ ...range }))
 
     const findRange = chamberPressure => {
-        // Guava (Double.compareTo) range NaN au-delà de toutes les valeurs
+        // Guava (Double.compareTo) sorts NaN after all the values
         const pressure = Number.isNaN(chamberPressure) ? Infinity : chamberPressure
         return ranges.find(range => (range.from === undefined || pressure >= range.from)
             && (range.to === undefined || pressure < range.to))
@@ -75,7 +75,7 @@ const all = (burnRateCoefficient, pressureExponent) => ({ burnRateCoefficient, p
 const propellantType = (name, description, idealMassDensity, k2Ph, k, effectiveMolecularWeight, chamberTemperature, burnRate) =>
     createPropellant({ name, description, idealMassDensity, k2Ph, k, effectiveMolecularWeight, chamberTemperature, burnRate })
 
-/** Propergols prédéfinis de JSRM, avec les mêmes noms que l'enum PropellantType. */
+/** Predefined propellants of JSRM, with the same names as the PropellantType enum. */
 export const PropellantType = Object.freeze({
     KNDX: propellantType('KNDX', 'KNDX = Potassium Nitrate/Dextrose, 65/35 O/F ratio',
         1.879, 1.1308, 1.1308, 42.42, 1710, [

@@ -1,4 +1,4 @@
-// Moteur, chambre et grains (portage de application/motor et application/motor/grain).
+// Motor, chamber and grains (port of application/motor and application/motor/grain).
 import { InvalidMotorDesignError } from './errors.mjs'
 import { circleArea, hollowCircleArea } from './functions.mjs'
 
@@ -9,11 +9,11 @@ export const GrainSurface = Object.freeze({
 
 /**
  * @typedef {Object} GrainConfiguration
- * @property {function(number): number} getGrainEndSurface surface d'une extrémité (mm²) selon l'avancement (0 à 1)
- * @property {function(number): number} getGrainVolume volume (mm³) selon l'avancement
- * @property {function(number): number} getBurningArea surface en combustion (mm²) selon l'avancement
- * @property {function(number): number} getXincp incrément de régression par ligne de calcul
- * @property {function(Object): void} checkConfiguration lève InvalidMotorDesignError si le moteur est incohérent
+ * @property {function(number): number} getGrainEndSurface surface of one end (mm²) according to the progression (0 to 1)
+ * @property {function(number): number} getGrainVolume volume (mm³) according to the progression
+ * @property {function(number): number} getBurningArea burning area (mm²) according to the progression
+ * @property {function(number): number} getXincp regression increment per computation line
+ * @property {function(Object): void} checkConfiguration throws InvalidMotorDesignError if the motor is inconsistent
  * @property {boolean} [isEndBurner]
  */
 
@@ -27,7 +27,7 @@ export function createCombustionChamber(chamberInnerDiameterInMillimeter, chambe
 }
 
 /**
- * @param {Object} propellant voir createPropellant
+ * @param {Object} propellant see createPropellant
  * @param {GrainConfiguration} grainConfiguration
  * @param {ReturnType<typeof createCombustionChamber>} combustionChamber
  * @param {number} throatDiameterInMillimeter
@@ -41,7 +41,7 @@ export function createSolidRocketMotor(propellant, grainConfiguration, combustio
 }
 
 /**
- * Grain cylindrique creux (BATES), portage de HollowCylinderGrain.
+ * Hollow cylindrical grain (BATES), port of HollowCylinderGrain.
  */
 export function createHollowCylinderGrain({
     outerDiameter, coreDiameter, segmentLength, numberOfSegment,

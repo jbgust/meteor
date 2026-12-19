@@ -7,8 +7,8 @@
                     <div class="help-header__eyebrow">{{ $t('help.eyebrow') }}</div>
                     <h1 class="help-header__title">{{ title }}</h1>
                 </div>
-                <v-spacer/>
-                <v-btn id="btnCloseHelp" icon="mdi-close" variant="text" color="white" :aria-label="$t('help.close')" @click="dialog = false"/>
+                <v-spacer />
+                <v-btn id="btnCloseHelp" icon="mdi-close" variant="text" color="white" :aria-label="$t('help.close')" @click="dialog = false" />
             </header>
             <div class="help-body">
                 <nav id="helpToc" class="help-toc" :aria-label="$t('help.contents')">
@@ -22,7 +22,7 @@
                     </template>
                 </nav>
                 <main class="help-content">
-                    <slot/>
+                    <slot />
                 </main>
             </div>
         </v-card>

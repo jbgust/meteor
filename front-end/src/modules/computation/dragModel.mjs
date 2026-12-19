@@ -1,16 +1,16 @@
-// Traînée de la fusée en fonction du nombre de Mach : portage de DragModel et NoseConeWaveDrag du back-end Java
-// (branche master, back-end/src/main/java/com/rocketmotordesign/rocket/service/).
+// Drag of the rocket according to the Mach number: port of DragModel and NoseConeWaveDrag of the Java back-end
+// (master branch, back-end/src/main/java/com/rocketmotordesign/rocket/service/).
 //
-// Le Cx saisi est celui d'OpenRocket à basse vitesse, jusqu'à Mach 0,3. Au-delà, on ajoute la variation de chaque
-// composante par rapport à Mach 0,3, comme OpenRocket (documentation technique de S. Niskanen, 2009, section 3.4,
-// et OpenRocket 23.09) :
-// - traînée d'onde de l'ogive, relevée dans OpenRocket par forme et finesse (NOSE_CONE_WAVE_DRAG) ;
-// - traînée de culot, qui monte près de Mach 1 puis baisse en supersonique ;
-// - traînée de pression des ailerons quand leur épaisseur est connue (bord d'attaque et bord de fuite, selon le
-//   profil) ;
-// - frottement, qui baisse avec le Mach (compressibilité d'une surface rugueuse). Le frottement à Mach 0,3 est le
-//   Cx saisi moins les traînées de pression et de culot calculées à Mach 0,3.
-// Sans épaisseur d'ailerons, leur traînée d'onde manque : le Cx ne descend alors jamais sous le Cx saisi.
+// The entered Cd is the OpenRocket one at low speed, up to Mach 0.3. Beyond, the variation of each component
+// relative to Mach 0.3 is added, like OpenRocket (technical documentation of S. Niskanen, 2009, section 3.4,
+// and OpenRocket 23.09):
+// - wave drag of the nose cone, read in OpenRocket by shape and fineness ratio (NOSE_CONE_WAVE_DRAG);
+// - base drag, which rises near Mach 1 then falls in supersonic flight;
+// - pressure drag of the fins when their thickness is known (leading edge and trailing edge, according to the
+//   profile);
+// - skin friction, which falls with the Mach number (compressibility of a rough surface). The friction at Mach 0.3 is
+//   the entered Cd minus the pressure and base drags computed at Mach 0.3.
+// Without fin thickness, their wave drag is missing: the Cd then never goes below the entered Cd.
 
 export const REFERENCE_MACH = 0.3
 const FRICTION_SUBSONIC_LIMIT_MACH = 0.9
@@ -18,9 +18,9 @@ const FRICTION_SUPERSONIC_LIMIT_MACH = 1.1
 
 export const FIN_CROSS_SECTIONS = ['SQUARE', 'ROUNDED', 'AIRFOIL']
 
-// Traînée d'onde de l'ogive rapportée à la section du tube, calculée par OpenRocket 23.09 (analyse par composant à
-// incidence nulle, ogive tangente et parabole de paramètre 1), par finesse (longueur / diamètre) et Mach.
-// Interpolation linéaire, bornée hors de la table (finesse 1 à 10, Mach 0,3 à 4).
+// Wave drag of the nose cone relative to the tube cross section, computed by OpenRocket 23.09 (component analysis at
+// zero angle of attack, tangent ogive and parabola of parameter 1), by fineness ratio (length / diameter) and Mach.
+// Linear interpolation, clamped outside of the table (fineness 1 to 10, Mach 0.3 to 4).
 const MACHS = [0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.85, 0.90, 0.95, 0.98, 1.00, 1.02, 1.05, 1.10, 1.15, 1.20, 1.30, 1.40, 1.50, 1.70, 2.00, 2.50, 3.00, 4.00]
 const FINENESS_RATIOS = [1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0]
 const NOSE_CONE_WAVE_DRAG = {
@@ -81,8 +81,8 @@ export function noseConeWaveDrag(shape, finenessRatio, mach) {
     return lower + (upper - lower) * fineness.ratio
 }
 
-// Correction de compressibilité du frottement d'une surface rugueuse (Niskanen 3.4.1), interpolée entre Mach 0,9 et
-// 1,1 comme OpenRocket.
+// Compressibility correction of the friction of a rough surface (Niskanen 3.4.1), interpolated between Mach 0.9 and
+// 1.1 like OpenRocket.
 function frictionFactor(mach) {
     if (mach <= FRICTION_SUBSONIC_LIMIT_MACH) {
         return 1 - 0.1 * mach * mach
@@ -96,12 +96,12 @@ function frictionFactor(mach) {
     return subsonic + (supersonic - subsonic) * ratio
 }
 
-// Traînée de culot d'un arrière plat, rapportée à la surface du culot (Niskanen 3.4.4).
+// Base drag of a flat aft end, relative to the base area (Niskanen 3.4.4).
 function baseDrag(mach) {
     return mach < 1 ? 0.12 + 0.13 * mach * mach : 0.25 / mach
 }
 
-// Pression d'arrêt rapportée à la pression dynamique (Niskanen 3.4.3).
+// Stagnation pressure relative to the dynamic pressure (Niskanen 3.4.3).
 function stagnationPressureRatio(mach) {
     if (mach <= 1) {
         return 1 + mach * mach / 4 + Math.pow(mach, 4) / 40
@@ -109,7 +109,7 @@ function stagnationPressureRatio(mach) {
     return 1.84 - 0.76 / Math.pow(mach, 2) + 0.166 / Math.pow(mach, 4) + 0.035 / Math.pow(mach, 6)
 }
 
-// Traînée de pression d'un bord d'attaque arrondi, perpendiculaire à l'écoulement (Niskanen 3.4.3).
+// Pressure drag of a rounded leading edge, perpendicular to the flow (Niskanen 3.4.3).
 function roundedLeadingEdgeDrag(mach) {
     if (mach < 0.9) {
         return Math.pow(1 - mach * mach, -0.417) - 1
@@ -120,8 +120,8 @@ function roundedLeadingEdgeDrag(mach) {
     return 1.214 - 0.502 / Math.pow(mach, 2) + 0.1095 / Math.pow(mach, 4)
 }
 
-// Traînée de pression des ailerons (Niskanen 3.4.3) : bord d'attaque réduit par la flèche, et culot du bord de fuite,
-// rapportés à la surface frontale des ailerons (épaisseur × envergure).
+// Pressure drag of the fins (Niskanen 3.4.3): leading edge reduced by the sweep, and base of the trailing edge,
+// relative to the frontal area of the fins (thickness × span).
 function finsPressureDragFunction(fins, diameter) {
     const referenceArea = Math.PI * diameter * diameter / 4
     const frontalAreaRatio = fins.count * fins.thickness * fins.span / referenceArea
@@ -139,7 +139,7 @@ function finsPressureDragFunction(fins, diameter) {
 }
 
 /**
- * Cx qui ne dépend pas du Mach.
+ * Cd that doesn't depend on the Mach number.
  * @return {(mach: number) => number}
  */
 export function constantDrag(dragCoefficient) {
@@ -147,11 +147,11 @@ export function constantDrag(dragCoefficient) {
 }
 
 /**
- * Cx en fonction du Mach.
- * @param {number} enteredDragCoefficient Cx jusqu'à Mach 0,3
- * @param {{shape: string, length: number}} noseCone ogive, longueur en mm
- * @param {number} diameter diamètre du tube en mm
- * @param {Object|null} fins ailerons en mm ; leur traînée n'est ajoutée que si leur épaisseur (thickness) est connue
+ * Cd according to the Mach number.
+ * @param {number} enteredDragCoefficient Cd up to Mach 0.3
+ * @param {{shape: string, length: number}} noseCone nose cone, length in mm
+ * @param {number} diameter diameter of the tube in mm
+ * @param {Object|null} fins fins in mm; their drag is only added when their thickness is known
  * @return {(mach: number) => number}
  */
 export function dragWithMachEffects(enteredDragCoefficient, noseCone, diameter, fins) {

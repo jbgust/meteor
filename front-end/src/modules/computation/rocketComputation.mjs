@@ -1,6 +1,6 @@
-// Calcul d'une fusée dans le navigateur : portage de RocketService, StabilityCalculator, FlightSimulator et
-// Atmosphere du back-end, avec la même réponse (stability, flight, warnings).
-// Longueurs en mm, masses en g, positions depuis la pointe de l'ogive ; le vol est en unités SI.
+// Computation of a rocket in the browser: port of RocketService, StabilityCalculator, FlightSimulator and
+// Atmosphere of the back-end, with the same response (stability, flight, warnings).
+// Lengths in mm, masses in g, positions from the tip of the nose cone; the flight is in SI units.
 
 import { constantDrag, dragWithMachEffects, FIN_CROSS_SECTIONS } from './dragModel.mjs'
 
@@ -28,7 +28,7 @@ const MAX_TRAJECTORY_POINTS = 500
 
 export class InvalidRocketDesignError extends Error {}
 
-// ---------- Atmosphère standard (ISA, jusqu'à 20 km)
+// ---------- Standard atmosphere (ISA, up to 20 km)
 
 const GRAVITY = 9.80665
 const GAS_CONSTANT = 287.05287
@@ -49,13 +49,13 @@ export const Atmosphere = Object.freeze({
     pressure: altitude => altitude < TROPOPAUSE_ALTITUDE
         ? pressureInTroposphere(Math.max(altitude, 0))
         : TROPOPAUSE_PRESSURE * Math.exp(-GRAVITY * (altitude - TROPOPAUSE_ALTITUDE) / (GAS_CONSTANT * TROPOPAUSE_TEMPERATURE)),
-    /** masse volumique de l'air en kg/m3 */
+    /** air density in kg/m3 */
     density: altitude => Atmosphere.pressure(altitude) / (GAS_CONSTANT * Atmosphere.temperature(altitude)),
-    /** vitesse du son en m/s */
+    /** speed of sound in m/s */
     speedOfSound: altitude => Math.sqrt(1.4 * GAS_CONSTANT * Atmosphere.temperature(altitude))
 })
 
-// ---------- Stabilité statique (Barrowman)
+// ---------- Static stability (Barrowman)
 
 const NOSE_CP_COEFFICIENTS = { CONICAL: 2 / 3, OGIVE: 0.466, PARABOLIC: 0.5 }
 
@@ -89,7 +89,7 @@ function noseConeProfile(shape, length, radius) {
         case 'CONICAL':
             return x => radius * x / length
         case 'OGIVE': {
-            // ogive tangente
+            // tangent ogive
             const rho = (radius * radius + length * length) / (2 * radius)
             return x => Math.sqrt(Math.max(rho * rho - Math.pow(length - x, 2), 0)) + radius - rho
         }
@@ -98,7 +98,7 @@ function noseConeProfile(shape, length, radius) {
     }
 }
 
-/** Centre de gravité d'une ogive en coque mince, depuis la pointe. */
+/** Center of gravity of a thin shell nose cone, from the tip. */
 function noseConeShellCg(shape, length, radius) {
     const profile = noseConeProfile(shape, length, radius)
     const step = length / NOSE_INTEGRATION_STEPS
@@ -164,9 +164,9 @@ export function computeStability(rocket) {
     }
 }
 
-// ---------- Vol vertical (1 degré de liberté, sans vent, Runge-Kutta 4)
+// ---------- Vertical flight (1 degree of freedom, no wind, Runge-Kutta 4)
 
-/** Courbe de poussée et masse de propergol, consommée au prorata de l'impulsion délivrée. */
+/** Thrust curve and propellant mass, burnt in proportion to the delivered impulse. */
 function createFlightMotor(thrustCurve, propellantMass) {
     const times = thrustCurve.map(point => point.timeInSecond)
     const thrusts = thrustCurve.map(point => point.thrustInNewton)
@@ -211,7 +211,7 @@ function reduceTrajectory(trajectory) {
     const reduced = []
     const stride = (trajectory.length - 1) / (MAX_TRAJECTORY_POINTS - 1)
     for (let i = 0; i < MAX_TRAJECTORY_POINTS - 1; i++) {
-        // Math.round de Java : arrondi à l'entier supérieur pour .5, comme Math.round en JavaScript pour un positif
+        // Java Math.round: rounds .5 up, like Math.round in JavaScript for a positive number
         reduced.push(trajectory[Math.round(i * stride)])
     }
     reduced.push(trajectory[trajectory.length - 1])
@@ -221,12 +221,12 @@ function reduceTrajectory(trajectory) {
 const flightPoint = (time, altitude, velocity, acceleration) => ({ time, altitude, velocity, acceleration })
 
 /**
- * @param {number} [dragCoefficient] Cx constant, ignoré si dragModel est donné
- * @param {(mach: number) => number} [dragModel] Cx en fonction du Mach (voir dragModel.mjs)
- * @param {number} parachuteDragArea Cx du parachute × surface (m²), 0 sans parachute
- * @param {number|null} ejectionDelay délai après l'événement de déploiement, null pour déployer à l'apogée
- * @param {string} deploymentEvent 'BURNOUT' ou 'APOGEE'
- * @return {Object|null} le vol, null si la fusée ne décolle pas
+ * @param {number} [dragCoefficient] constant Cd, ignored when dragModel is given
+ * @param {(mach: number) => number} [dragModel] Cd according to the Mach number (see dragModel.mjs)
+ * @param {number} parachuteDragArea Cd of the parachute × area (m²), 0 without parachute
+ * @param {number|null} ejectionDelay delay after the deployment event, null to deploy at apogee
+ * @param {string} deploymentEvent 'BURNOUT' or 'APOGEE'
+ * @return {Object|null} the flight, null when the rocket doesn't lift off
  */
 export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoefficient, dragModel, railLength, launchAltitude,
     parachuteDragArea, ejectionDelay, deploymentEvent }) {
@@ -291,14 +291,14 @@ export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoeffici
         let [nextAltitude, nextVelocity] = rungeKutta4(time, altitude, velocity, step)
         const nextTime = time + step
         if (nextAltitude < 0 && apogeeTime === null) {
-            // poussée inférieure au poids juste après le décollage : la fusée reste sur le pas de tir
+            // thrust lower than the weight just after liftoff: the rocket stays on the launch pad
             nextAltitude = 0
             nextVelocity = 0
         }
         const nextAcceleration = acceleration(nextTime, nextAltitude, nextVelocity)
 
         if (liftoff && nextAltitude <= 0 && apogeeTime !== null) {
-            // atterrissage : interpolation de l'instant où l'altitude vaut 0
+            // landing: interpolation of the time when the altitude is 0
             const ratio = altitude / (altitude - nextAltitude)
             const landingTime = time + ratio * step
             const landingVelocity = velocity + ratio * (nextVelocity - velocity)
@@ -357,9 +357,9 @@ export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoeffici
     throw new InvalidRocketDesignError(`The flight lasts more than ${MAX_FLIGHT_TIME} seconds`)
 }
 
-// ---------- Validation et calcul complet
+// ---------- Validation and complete computation
 
-// valeurs des records Java : un nombre absent vaut 0, un Double absent vaut null
+// values of the Java records: a missing number is 0, a missing Double is null
 const num = value => value === null || value === undefined || value === '' ? 0 : Number(value)
 const optional = value => value === null || value === undefined || value === '' ? null : Number(value)
 
@@ -387,7 +387,7 @@ function normalizeRocket(request) {
             sweepLength: num(fins.sweepLength),
             distanceFromAftEnd: num(fins.distanceFromAftEnd),
             massInGram: num(fins.massInGram),
-            // épaisseur inconnue (fusées déjà enregistrées) : pas de traînée d'onde des ailerons
+            // unknown thickness (rockets already saved): no wave drag of the fins
             thickness: optional(fins.thickness),
             crossSection: fins.crossSection || 'SQUARE'
         },
@@ -547,9 +547,9 @@ function flightWarnings(flight, hasParachute) {
 }
 
 /**
- * Calcule une fusée : même réponse que POST /rocket/compute du back-end.
+ * Computes a rocket: same response as POST /rocket/compute of the back-end.
  * @return {{stability: Object, flight: Object|null, warnings: string[]}}
- * @throws {InvalidRocketDesignError} si la fusée est incohérente
+ * @throws {InvalidRocketDesignError} if the rocket is inconsistent
  */
 export function computeRocket(request) {
     const rocket = normalizeRocket(request || {})

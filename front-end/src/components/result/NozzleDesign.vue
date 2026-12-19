@@ -1,13 +1,13 @@
 <template>
     <div v-if="currentComputation">
-        <v-btn @click="showNozzleDesignDialog = true" color="primary" variant="tonal"  density="compact">
+        <v-btn color="primary" variant="tonal" density="compact" @click="showNozzleDesignDialog = true">
             <v-icon start>mdi-ruler-square</v-icon>
             {{ $t('nozzle.button') }}</v-btn>
 
-        <v-dialog persistent ref="errorModal" width="470px" v-model="showNozzleDesignDialog">
+        <v-dialog ref="errorModal" v-model="showNozzleDesignDialog" persistent width="470px">
             <v-card>
                 <v-card-title class="dialog-title">
-                        {{ $t('nozzle.title') }}
+                    {{ $t('nozzle.title') }}
                 </v-card-title>
                 <v-card-text>
                     <v-col>
@@ -23,34 +23,33 @@
                         </v-alert>
                         <v-row>
                             <v-col class="pl-5 pr-5 mt-5">
-                                    <v-form ref="nozzleDesignForm">
-                                        <v-row>
-                                            <v-text-field id="convergenceAngle" :label="$t('nozzle.convergenceAngle')" suffix="°" :oninput="formIsValid" v-model="modelValue.convergenceAngle" :rules="rangeRules" step="0.01" class="mr-2"></v-text-field>
-                                            <v-text-field id="divergenceAngle" :label="$t('nozzle.divergenceAngle')" suffix="°" :oninput="formIsValid" v-model="modelValue.divergenceAngle" :rules="rangeRules" step="0.01"></v-text-field>
-                                        </v-row>
-                                    </v-form>
+                                <v-form ref="nozzleDesignForm">
+                                    <v-row>
+                                        <v-text-field id="convergenceAngle" v-model="modelValue.convergenceAngle" :label="$t('nozzle.convergenceAngle')" suffix="°" :oninput="formIsValid" :rules="rangeRules" step="0.01" class="mr-2" />
+                                        <v-text-field id="divergenceAngle" v-model="modelValue.divergenceAngle" :label="$t('nozzle.divergenceAngle')" suffix="°" :oninput="formIsValid" :rules="rangeRules" step="0.01" />
+                                    </v-row>
+                                </v-form>
                                 <div class="mt-5">
                                     <span class="label-nozzle-desing">{{ $t('nozzle.convergenceLength') }}&nbsp;</span>
-                                    <span v-text="convergenceLenght"></span>
+                                    <span v-text="convergenceLenght" />
                                 </div>
                                 <div>
                                     <span class="label-nozzle-desing">{{ $t('nozzle.divergenceLength') }}&nbsp;</span>
-                                    <span v-text="divergenceLenght"></span>
+                                    <span v-text="divergenceLenght" />
                                 </div>
                                 <div>
                                     <span class="label-nozzle-desing">{{ $t('nozzle.exitDiameter') }}&nbsp;</span>
-                                    <span v-text="`${currentComputation.performanceResult.nozzleExitDiameter} ${units.lengthUnit}`">
-                                    </span>
+                                    <span v-text="`${currentComputation.performanceResult.nozzleExitDiameter} ${units.lengthUnit}`" />
                                 </div>
                                 <h3 class="mt-5">{{ $t('nozzle.legend') }}</h3>
-                                <img src="../../assets/Nozzle_illustration.svg" width="100%"/>
+                                <img src="../../assets/Nozzle_illustration.svg" width="100%">
                             </v-col>
                         </v-row>
                     </v-col>
                 </v-card-text>
                 <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn theme="dark" id="btnCloseNozzleDesign" @click="close" variant="tonal">
+                    <v-spacer />
+                    <v-btn id="btnCloseNozzleDesign" theme="dark" variant="tonal" @click="close">
                         <v-icon>mdi-close</v-icon>
                         {{ $t('nozzle.close') }}
                     </v-btn>
@@ -63,10 +62,15 @@
 <script>
 import { rangeRule } from '../../modules/formValidationRules.mjs'
 import { computeNozzleLength } from '../../modules/computationUtils.mjs'
-import { mapGetters } from 'vuex'
+import { mapState } from 'pinia'
+import { useComputationStore } from '@/stores/computation.js'
 
 export default {
     name: 'NozzleDesign',
+    props: {
+        modelValue: { type: Object, default: () => { return { convergenceAngle: 60, divergenceAngle: 24 } } },
+        units: { type: Object, required: true }
+    },
     data() {
         return {
             showNozzleDesignDialog: false,
@@ -75,9 +79,14 @@ export default {
             alert: false
         }
     },
-    props: {
-        modelValue: { type: Object, default: () => { return { convergenceAngle: 60, divergenceAngle: 24 } } },
-        units: Object
+    computed: {
+        ...mapState(useComputationStore, ['currentComputation']),
+        divergenceLenght() {
+            return this.computeResult(this.currentComputation.performanceResult.divergenceCrossSectionDiameter, this.modelValue.divergenceAngle)
+        },
+        convergenceLenght() {
+            return this.computeResult(this.currentComputation.performanceResult.convergenceCrossSectionDiameter, this.modelValue.convergenceAngle)
+        }
     },
     mounted() {
         this.formIsValid()
@@ -104,15 +113,6 @@ export default {
             else {
                 this.showNozzleDesignDialog = false
             }
-        }
-    },
-    computed: {
-        ...mapGetters('computation', ['currentComputation']),
-        divergenceLenght() {
-            return this.computeResult(this.currentComputation.performanceResult.divergenceCrossSectionDiameter, this.modelValue.divergenceAngle)
-        },
-        convergenceLenght() {
-            return this.computeResult(this.currentComputation.performanceResult.convergenceCrossSectionDiameter, this.modelValue.convergenceAngle)
         }
     }
 }

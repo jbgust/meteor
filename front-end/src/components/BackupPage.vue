@@ -12,8 +12,13 @@
                     <v-icon start>mdi-database-outline</v-icon>{{ $t('backup.storedTitle') }}
                 </v-card-title>
                 <v-card-text>
-                    <p class="mb-4">{{ $t('backup.storedText') }}</p>
-                    <div class="backup-counts" id="backupCounts">
+                    <p class="mb-2">{{ $t('backup.storedText') }}</p>
+                    <p id="storagePersistence" class="mb-4">
+                        <v-icon size="small" start :color="persisted ? 'success' : 'warning'">
+                            {{ persisted ? 'mdi-shield-check-outline' : 'mdi-alert-outline' }}
+                        </v-icon>{{ $t(persisted ? 'backup.persisted' : 'backup.notPersisted') }}
+                    </p>
+                    <div id="backupCounts" class="backup-counts">
                         <div><strong>{{ counts.motors }}</strong> {{ $t('backup.motors', counts.motors) }}</div>
                         <div><strong>{{ counts.propellants }}</strong> {{ $t('backup.propellants', counts.propellants) }}</div>
                         <div><strong>{{ counts.rockets }}</strong> {{ $t('backup.rockets', counts.rockets) }}</div>
@@ -30,7 +35,10 @@
                 <v-card-title class="pt-4">
                     <v-icon start>mdi-download</v-icon>{{ $t('backup.exportTitle') }}
                 </v-card-title>
-                <v-card-text>{{ $t('backup.exportText') }}</v-card-text>
+                <v-card-text>
+                    <p class="mb-2">{{ $t('backup.exportText') }}</p>
+                    <p id="lastExport">{{ lastExportText }}</p>
+                </v-card-text>
                 <v-card-actions class="mt-auto px-4 pb-4">
                     <v-btn id="btnExport" color="primary" variant="flat" :disabled="isEmpty" :loading="exporting" @click="exportData">
                         <v-icon start>mdi-download</v-icon>{{ $t('backup.export') }}
@@ -44,7 +52,7 @@
                 </v-card-title>
                 <v-card-text>{{ $t('backup.importText') }}</v-card-text>
                 <v-card-actions class="mt-auto px-4 pb-4">
-                    <input ref="fileInput" id="importFile" type="file" accept=".json,application/json" hidden @change="importFile">
+                    <input id="importFile" ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile">
                     <v-btn id="btnImport" color="accent" variant="flat" :loading="importing" @click="$refs.fileInput.click()">
                         <v-icon start>mdi-upload</v-icon>{{ $t('backup.import') }}
                     </v-btn>
@@ -72,7 +80,7 @@
                 <v-card-title class="dialog-title">{{ $t('backup.clearTitle') }}</v-card-title>
                 <v-card-text class="pt-5">{{ $t('backup.clearText') }}</v-card-text>
                 <v-card-actions class="px-4 pb-4">
-                    <v-spacer></v-spacer>
+                    <v-spacer />
                     <v-btn variant="text" @click="confirmClear = false">{{ $t('common.cancel') }}</v-btn>
                     <v-btn id="btnConfirmClear" color="error" variant="flat" @click="clearData">{{ $t('backup.clear') }}</v-btn>
                 </v-card-actions>
@@ -82,20 +90,30 @@
 </template>
 
 <script>
-import { backupFileName, buildBackup, countStoredItems, ImportError, importBackup } from '@/modules/storage/backup.mjs'
+import { countStoredItems, downloadBackup, ImportError, importBackup } from '@/modules/storage/backup.mjs'
+import { isStoragePersisted, lastExportDate } from '@/modules/storage/backupReminder.mjs'
 import { clearAll } from '@/modules/storage/localDatabase.mjs'
+import { useMotorsStore } from '@/stores/motors.js'
+import { useCustomPropellantsStore } from '@/stores/customPropellants.js'
 
 export default {
-    name: 'backup-page',
+    name: 'BackupPage',
     data: () => ({
         counts: { propellants: 0, motors: 0, rockets: 0 },
         exporting: false,
         importing: false,
         importResult: null,
         errorMessage: null,
-        confirmClear: false
+        confirmClear: false,
+        persisted: false,
+        lastExport: null
     }),
     computed: {
+        lastExportText() {
+            return this.lastExport
+                ? this.$t('backup.lastExport', { date: this.lastExport.toLocaleDateString(this.$i18n.locale) })
+                : this.$t('backup.neverExported')
+        },
         isEmpty() {
             return this.counts.propellants + this.counts.motors + this.counts.rockets === 0
         },
@@ -108,8 +126,10 @@ export default {
             }
         }
     },
-    mounted() {
+    async mounted() {
+        this.lastExport = lastExportDate()
         this.refresh()
+        this.persisted = await isStoragePersisted()
     },
     methods: {
         async refresh() {
@@ -124,16 +144,8 @@ export default {
             this.exporting = true
             this.errorMessage = null
             try {
-                const now = new Date()
-                const content = JSON.stringify(await buildBackup(now), null, 2)
-                const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }))
-                const link = document.createElement('a')
-                link.href = url
-                link.download = backupFileName(now)
-                document.body.appendChild(link) // required for firefox
-                link.click()
-                link.remove()
-                URL.revokeObjectURL(url)
+                await downloadBackup()
+                this.lastExport = lastExportDate()
             } catch (error) {
                 console.error(error)
                 this.errorMessage = this.$t('backup.errors.exportFailed')
@@ -143,7 +155,7 @@ export default {
         },
         async importFile(event) {
             const file = event.target.files[0]
-            // le même fichier doit pouvoir être choisi à nouveau
+            // the same file must be selectable again
             event.target.value = ''
             if (!file) {
                 return
@@ -177,8 +189,8 @@ export default {
             this.refresh()
         },
         reloadStores() {
-            this.$store.dispatch('motors/loadMotors')
-            this.$store.dispatch('customPropellants/loadCustomPropellants')
+            useMotorsStore().loadMotors()
+            useCustomPropellantsStore().loadCustomPropellants()
         }
     }
 }

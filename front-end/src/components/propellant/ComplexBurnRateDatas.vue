@@ -1,28 +1,28 @@
 <template xmlns:v-slot="http://www.w3.org/1999/XSL/Transform">
+    <v-col>
         <v-col>
-            <v-col>
-                <v-alert
-                    type="info"
-                    closable
-                    variant="outlined">
-                    <ul style="text-align: left">
-                        <li>{{ $t('burnData.infoNoOverlap') }}</li>
-                        <li>{{ $t('burnData.infoNotCovered') }}</li>
-                        <li>{{ $t('burnData.infoBounds') }}</li>
-                    </ul>
-                </v-alert>
-            </v-col>
-            <v-col>
-                <v-alert
-                    :model-value="showError"
-                    color="error"
-                    icon="mdi-alert-box-outline"
-                    variant="outlined">
-                    {{ $t('burnData.invalid') }}
-                </v-alert>
-            </v-col>
+            <v-alert
+                type="info"
+                closable
+                variant="outlined">
+                <ul style="text-align: left">
+                    <li>{{ $t('burnData.infoNoOverlap') }}</li>
+                    <li>{{ $t('burnData.infoNotCovered') }}</li>
+                    <li>{{ $t('burnData.infoBounds') }}</li>
+                </ul>
+            </v-alert>
+        </v-col>
+        <v-col>
+            <v-alert
+                :model-value="showError"
+                color="error"
+                icon="mdi-alert-box-outline"
+                variant="outlined">
+                {{ $t('burnData.invalid') }}
+            </v-alert>
+        </v-col>
 
-        <burn-data-editor ref="dataEditor" :units="units" @created="addBurnRateData"></burn-data-editor>
+        <burn-data-editor ref="dataEditor" :units="units" @created="addBurnRateData" />
         <v-data-table
             :headers="headers"
             :items="burnRateDatas"
@@ -30,18 +30,18 @@
             :no-data-text="$t('burnData.noData')"
             class="elevation-1">
 
-            <template v-slot:top>
+            <template #top>
                 <v-toolbar flat color="white">
-                    <v-btn @click="openEditor" id="addBurRateDateBtn">
+                    <v-btn id="addBurRateDateBtn" @click="openEditor">
                         <v-icon>mdi-playlist-plus</v-icon>
                         {{ $t('burnData.add') }}
                     </v-btn>
                 </v-toolbar>
             </template>
-            <template v-slot:item.fromPressureIncluded="{ item }">
+            <template #item.fromPressureIncluded="{ item }">
                 {{ $t('burnData.range', { from: item.fromPressureIncluded, to: item.toPressureExcluded, unit: units.pressureUnit }) }}
             </template>
-            <template v-slot:item.action="{ item }">
+            <template #item.action="{ item }">
                 <v-icon
                     size="small"
                     class="mr-2"
@@ -57,7 +57,7 @@
                 </v-icon>
             </template>
         </v-data-table>
-        </v-col>
+    </v-col>
 </template>
 
 <script>
@@ -67,7 +67,7 @@ export default {
     name: 'ComplexBurnRateDatas',
     components: { BurnDataEditor },
     props: {
-        units: Object
+        units: { type: Object, required: true }
     },
     data() {
         return {
