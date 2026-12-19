@@ -29,6 +29,8 @@ beforeEach(function() {
     localStorage.setItem('authenticationInfoRead', '1')
     // Do not show the migration dialog at sign-in (tested in export-user-data.cy.js)
     localStorage.setItem('migrationDialogHidden', 'true')
+    // nor the migration popup of the home page
+    localStorage.setItem('migrationHomeDialogHidden', 'true')
     localStorage.setItem('unitSelected', 'SI_UNITS')
     // the tests check English texts, whatever the language of the browser
     localStorage.setItem('meteor-locale', 'en')

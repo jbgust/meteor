@@ -1,13 +1,15 @@
-// Migration to the serverless METEOR: the visitors of the home page are told about it, the signed-in user gets
+// Migration to the serverless METEOR: a popup tells the visitors of the home page about it, the signed-in user gets
 // the procedure at sign-in and downloads all his data (contrat/CONTRAT-EXPORT.md).
 // The environment of the CI is built with VITE_METEOR_SERVERLESS_URL (.env.ci).
 describe('User data export', () => {
     const fileName = `meteor-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
 
-    it('Should show the migration banner on the home page and download the data', () => {
+    it('Should show the migration popup on the home page and download the data', () => {
+        localStorage.removeItem('migrationHomeDialogHidden')
         cy.visit('/home')
 
-        cy.get('#migrationAlert').should('be.visible').and('contain', 'METEOR is moving')
+        cy.get('#migrationHomeDialog').should('be.visible').and('contain', 'METEOR is moving')
+            .and('not.contain', 'How to move your data')
         cy.get('#migrationAppLink').should('have.attr', 'href').and('match', /^https:\/\/[^/]+$/)
         cy.get('#migrationImportBtn').should('contain', 'Import into the new version')
             .and('have.attr', 'href').and('match', /\/backup$/)
@@ -25,15 +27,39 @@ describe('User data export', () => {
         })
     })
 
-    it('Should show the migration banner to the visitors, on the home page only', () => {
-        localStorage.removeItem('accessToken-1')
+    it('Should not show the migration popup of the home page with the procedure at sign-in', () => {
+        localStorage.removeItem('migrationHomeDialogHidden')
+        localStorage.removeItem('migrationDialogHidden')
         cy.visit('/home')
-        cy.get('#migrationAlert').should('be.visible').and('contain', 'Sign in to export your data')
+        cy.get('#migrationDialog').should('be.visible')
+        cy.get('#migrationHomeDialog').should('not.exist')
+    })
+
+    it('Should show the migration popup to the visitors, on the home page only, until "do not show again"', () => {
+        localStorage.removeItem('accessToken-1')
+        localStorage.removeItem('migrationHomeDialogHidden')
+        cy.visit('/learn')
+        cy.get('#migrationHomeDialog').should('not.exist')
+
+        cy.visit('/home')
+        cy.get('#migrationHomeDialog').should('be.visible').and('contain', 'Sign in to export your data')
         cy.get('#migrationOpenBtn').should('have.attr', 'href').and('match', /^https:\/\/[^/]+$/)
         cy.get('#migrationExportBtn').should('not.exist')
+        cy.get('#migrationHomeDialogClose').click()
+        cy.get('#migrationHomeDialog').should('not.exist')
 
-        cy.visit('/learn')
-        cy.get('#migrationAlert').should('not.exist')
+        // not again in the same browser session
+        cy.reload()
+        cy.get('#migrationHomeDialog').should('not.exist')
+
+        // again at the next session, until the box is ticked
+        cy.window().then(win => win.sessionStorage.clear())
+        cy.reload()
+        cy.get('#migrationHomeDialog').should('be.visible')
+        cy.get('#migrationHomeDialog').contains('label', 'Do not show again').click()
+        cy.get('#migrationHomeDialogClose').click()
+        cy.get('#migrationHomeDialog').should('not.exist')
+        cy.window().its('localStorage.migrationHomeDialogHidden').should('eq', 'true')
     })
 
     it('Should show the migration procedure once per session until "do not show again"', () => {
