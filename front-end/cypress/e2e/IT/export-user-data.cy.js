@@ -55,13 +55,15 @@ describe('User data export', () => {
         cy.get('#migrationHomeDialogClose').click()
         cy.get('#migrationHomeDialog').should('not.exist')
 
-        // not again in the same browser session
+        // not again in the same browser session (the home page is displayed before checking or clearing the session)
         cy.reload()
+        cy.get('#btnTryIt').should('be.visible')
         cy.get('#migrationHomeDialog').should('not.exist')
 
         // again at the next session, until the box is ticked
         cy.window().then(win => win.sessionStorage.clear())
         cy.reload()
+        cy.get('#btnTryIt').should('be.visible')
         cy.get('#migrationHomeDialog').should('be.visible')
         cy.get('#migrationHomeDialog').contains('label', 'Do not show again').click()
         cy.get('#migrationHomeDialogClose').click()
