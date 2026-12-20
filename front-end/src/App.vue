@@ -214,10 +214,13 @@ export default {
             margin-inline-end: 0;
         }
     }
-    /* bar content above the seasonal decoration */
-    .meteor-appbar :deep(.v-toolbar__content) > :not(.bar-decor) {
+    /* bar content above the seasonal decoration (the loading bar keeps its absolute position, out of the flow) */
+    .meteor-appbar :deep(.v-toolbar__content) > :not(.bar-decor, .v-progress-linear) {
         position: relative;
         z-index: 1;
+    }
+    .meteor-appbar :deep(.v-toolbar__content) > .v-progress-linear {
+        z-index: 2;
     }
     .brand {
         display: inline-flex;
