@@ -1,0 +1,97 @@
+{
+  "format": "meteor-export",
+  "version": 1,
+  "exportedAt": "2026-12-14T17:00:00Z",
+  "propellants": [
+    {
+      "id": "df3b7cb7-6a95-11e7-8846-b05adad3f0ae",
+      "name": "KNDX personnalisé (5 plages)",
+      "unit": "SI",
+      "description": "KNDX dont la vitesse de combustion est donnée par 5 plages de pression",
+      "propellant": {
+        "name": "KNDX personnalisé (5 plages)",
+        "burnRateCoefficient": 0.0665,
+        "pressureExponent": 0.319,
+        "cstar": null,
+        "density": 1.879,
+        "k": 1.131,
+        "k2ph": 1.043,
+        "chamberTemperature": 1710,
+        "molarMass": 42.39,
+        "burnRateDataSet": [
+          {
+            "fromPressureIncluded": 0.1,
+            "toPressureExcluded": 0.779,
+            "burnRateCoefficient": 8.87544496778536,
+            "pressureExponent": 0.6193
+          },
+          {
+            "fromPressureIncluded": 0.779,
+            "toPressureExcluded": 2.572,
+            "burnRateCoefficient": 7.55278442387944,
+            "pressureExponent": -0.0087
+          },
+          {
+            "fromPressureIncluded": 2.572,
+            "toPressureExcluded": 5.93,
+            "burnRateCoefficient": 3.84087990499602,
+            "pressureExponent": 0.6882
+          },
+          {
+            "fromPressureIncluded": 5.93,
+            "toPressureExcluded": 8.502,
+            "burnRateCoefficient": 17.2041864098062,
+            "pressureExponent": -0.1481
+          },
+          {
+            "fromPressureIncluded": 8.502,
+            "toPressureExcluded": 11.2,
+            "burnRateCoefficient": 4.77524086347659,
+            "pressureExponent": 0.4417
+          }
+        ]
+      }
+    }
+  ],
+  "motors": [
+    {
+      "id": "9048315a-a8de-4f3c-ba79-52f5d8f25e49",
+      "name": "Meteor V3 KNDX",
+      "description": "Le Meteor V3 chargé avec un propergol personnalisé : teste le lien moteur → propergol",
+      "motor": {
+        "version": 3,
+        "measureUnit": "SI",
+        "propellantId": "df3b7cb7-6a95-11e7-8846-b05adad3f0ae",
+        "throatDiameter": 6,
+        "chamberInnerDiameter": 28,
+        "chamberLength": 81,
+        "grainType": "HOLLOW",
+        "grainConfig": {
+          "coreSurface": "EXPOSED",
+          "endsSurface": "INHIBITED",
+          "coreDiameter": 14.1,
+          "outerSurface": "INHIBITED",
+          "outerDiameter": 27.5,
+          "segmentLength": 80.5,
+          "numberOfSegment": 1
+        },
+        "extraConfig": {
+          "densityRatio": 0.9529,
+          "nozzleEfficiency": 0.85,
+          "optimalNozzleDesign": false,
+          "ambiantPressureInMPa": 0.101,
+          "nozzleExpansionRatio": 3.95,
+          "combustionEfficiencyRatio": 0.9,
+          "nozzleErosionInMillimeter": 1,
+          "erosiveBurningAreaRatioThreshold": 6,
+          "erosiveBurningVelocityCoefficient": 0
+        },
+        "nozzleDesign": {
+          "divergenceAngle": 24,
+          "convergenceAngle": 60
+        }
+      }
+    }
+  ],
+  "rockets": []
+}

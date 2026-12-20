@@ -134,7 +134,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 ## Vérifications
 
 - **Lint et build :** ils passent.
-- **Cypress :** les 73 tests passent sur le build, en local.
+- **Cypress :** les 83 tests (24 specs) passent sur le build, en local, dont la page Sauvegarde (import, rechargement, export, suppression, ré-import).
 - **Vitest :** les tests passent. Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
   - le grain creux donne les mêmes performances (L1672, 3603,07 Ns…) ;
   - le fichier RASP est identique à celui du serveur ;
