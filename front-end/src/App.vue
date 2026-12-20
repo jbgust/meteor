@@ -1,7 +1,8 @@
 <template>
     <v-app id="inspire">
         <v-app-bar color="navy" flat height="64" class="meteor-appbar">
-            <christmas-decor v-if="isChristmasSeason" />
+            <christmas-decor v-if="season === 'christmas'" />
+            <season-decor v-else-if="season" :season="season" />
             <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer" />
             <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
@@ -39,7 +40,8 @@
             <locale-switcher />
             <meteor-news />
         </v-app-bar>
-        <christmas-garland v-if="isChristmasSeason" />
+        <christmas-garland v-if="season === 'christmas'" />
+        <season-garland v-else-if="season && hasGarland(season)" :season="season" />
 
         <v-navigation-drawer v-model="drawer" temporary width="290" class="meteor-drawer">
             <div class="drawer-header">
@@ -96,8 +98,12 @@
 import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
+import SeasonDecor from './components/SeasonDecor.vue'
+import SeasonGarland from './components/SeasonGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import { brandName } from './modules/brandName.mjs'
+import { currentSeason } from './modules/seasons.mjs'
+import { hasGarland } from './modules/seasonThemes.mjs'
 import { downloadBackup } from './modules/storage/backup.mjs'
 import { needsBackupReminder, snoozeBackupReminder } from './modules/storage/backupReminder.mjs'
 // Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
@@ -108,24 +114,21 @@ const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
     + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
 export default {
     name: 'App',
-    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
+    components: { MeteorNews, ChristmasDecor, ChristmasGarland, SeasonDecor, SeasonGarland, LocaleSwitcher },
     data: () => ({
         nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
         highlightNewsFct1 : !localStorage.getItem('newsFct1Shown'),
         showBackupReminder: false,
-        exporting: false
+        exporting: false,
+        // seasonal decoration of the app bar, from the date or forced with ?saison=<id> (see modules/seasons.mjs)
+        season: currentSeason()
     }),
     computed: {
         // "Meteor" in production, "Meteor PR-<number>" or "Meteor pré-prod" on the test environments
         appName() {
             return brandName(import.meta.env.MODE, window.location.hostname)
-        },
-        // Christmas decoration of the app bar, from December 1st to Epiphany (January 6th)
-        isChristmasSeason() {
-            const today = new Date()
-            return today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
         }
     },
     watch: {
@@ -141,6 +144,7 @@ export default {
         this.checkBackupReminder()
     },
     methods: {
+        hasGarland,
         checkBackupReminder() {
             this.showBackupReminder = needsBackupReminder()
         },
@@ -187,8 +191,8 @@ export default {
             margin-inline-end: 0;
         }
     }
-    /* bar content above the Christmas decoration */
-    .meteor-appbar :deep(.v-toolbar__content) > :not(.xmas) {
+    /* bar content above the seasonal decoration */
+    .meteor-appbar :deep(.v-toolbar__content) > :not(.bar-decor) {
         position: relative;
         z-index: 1;
     }
