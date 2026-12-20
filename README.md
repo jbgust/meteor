@@ -42,6 +42,8 @@ browser, with no account.*
 
 ![Profil et résultats de la fusée de démonstration](docs/images/fusee-profil.png)
 
+<img src="docs/images/fusee-vol.png" alt="Simulation du vol : altitude et vitesse en fonction du temps" width="480">
+
 ### Vos données restent chez vous
 
 Les calculs tournent dans le navigateur et les moteurs, propergols et fusées y sont enregistrés (IndexedDB). Aucune
