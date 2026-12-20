@@ -1,110 +1,105 @@
 # METEOR
 
 [![CircleCI](https://circleci.com/gh/jbgust/meteor/tree/serverless.svg?style=shield)](https://circleci.com/gh/jbgust/meteor/tree/serverless)
-[![Licence : GPL v3](https://img.shields.io/badge/licence-GPL%20v3-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-blue.svg)](LICENSE)
 
-**Application web gratuite et open source d'astromodélisme : concevez votre fusée, équipez-la d'un moteur du commerce
-ou d'un moteur à propergol solide conçu par vos soins, vérifiez sa stabilité et simulez son vol.**
+**A free, open source web app for amateur rocketry: design your rocket, power it with a commercial motor or with a
+solid rocket motor of your own design, check its stability and simulate its flight.**
 
-👉 **[rocketry.open-sky.fr](https://rocketry.open-sky.fr/)** : sans compte, sans publicité, en français, anglais,
-italien et espagnol.
+👉 **[rocketry.open-sky.fr](https://rocketry.open-sky.fr/)**: no account, no ads, in English, French, Italian and
+Spanish.
 
-*In English: METEOR is a free, open source web app for amateur rocketry. Design your solid rocket motor (any
-propellant, seven grain configurations) and your rocket, check its stability and simulate its flight, all in the
-browser, with no account.*
+![Thrust curve computed by METEOR](docs/images/moteur-courbe.png)
 
-![Courbe de poussée calculée par METEOR](docs/images/moteur-courbe.png)
+## Features
 
-## Fonctionnalités
+### Solid rocket motor design
 
-### Conception de moteurs à propergol solide
+- Same computation model as Richard Nakka's famous [SRM Excel file](https://www.nakka-rocketry.net/softw.html#SRM),
+  ported from the [JSRM](https://github.com/jbgust/jsrm) Java library.
+- Seven grain configurations: hollow cylinder (BATES), finocyl, star, moon burner, rod and tube, C-slot and end
+  burner. Shaped grains use the geometric algorithm of Bill Kuker's
+  [MotorSim](https://github.com/bkuker/motorsim).
+- Any solid propellant: built-in propellants (KNSB, KNDX, KNER…) or your own custom propellants.
+- Results: thrust curve, chamber pressure, Kn, total and specific impulse, motor class, nozzle dimensions,
+  port-to-throat area ratio and warnings (low Kn, excessive pressure…).
+- Comparison with a previous computation and export of the thrust curve in RASP format (`.eng`).
 
-- Même modèle de calcul que le célèbre [fichier Excel SRM](https://www.nakka-rocketry.net/softw.html#SRM) de Richard
-  Nakka, porté de la bibliothèque Java [JSRM](https://github.com/jbgust/jsrm).
-- Sept configurations de bloc : cylindre creux (BATES), finocyl, étoile, moon burner, rod and tube, C-slot et end
-  burner. Les blocs à forme reprennent l'algorithme géométrique de
-  [MotorSim](https://github.com/bkuker/motorsim) de Bill Kuker.
-- Tout propergol solide : propergols du catalogue (KNSB, KNDX, KNER…) ou personnalisés.
-- Résultats : courbe de poussée, pression de chambre, Kn, impulsion totale et spécifique, classe du moteur,
-  dimensions de la tuyère, rapport canal/col et alertes (Kn trop faible, pression trop élevée…).
-- Comparaison avec une simulation précédente et export de la courbe au format RASP (`.eng`).
+### Rocket design
 
-### Conception de fusées
+- The rocket profile is drawn as you type: nose cone, body tube, fins, parachute and masses.
+- Stability: aerodynamic center of pressure (Barrowman), center of gravity, static margin at lift-off and at burnout.
+- Flight simulation: apogee, maximum velocity, launch rail exit velocity, parachute deployment and landing velocity.
+  Apogee within 1% of OpenRocket on the qualification rocket.
+- Any motor: designed in METEOR, imported from a `.eng` file, or a commercial motor (Aerotech, Cesaroni, Klima…) from
+  the [thrustcurve.org](https://www.thrustcurve.org) catalog.
+- Several simulations compared on the same chart.
 
-- Profil de la fusée dessiné pendant la saisie : ogive, tube, ailerons, parachute et masses.
-- Stabilité : centre de poussée aérodynamique (Barrowman), centre de gravité, marge statique au décollage et en fin
-  de combustion.
-- Simulation du vol : apogée, vitesse maximale, vitesse en sortie de rampe, ouverture du parachute et vitesse à
-  l'atterrissage. Apogée à moins de 1 % d'OpenRocket sur la fusée de qualification.
-- Moteur au choix : conçu dans METEOR, importé d'un fichier `.eng`, ou du commerce (Aerotech, Cesaroni, Klima…) depuis
-  le catalogue de [thrustcurve.org](https://www.thrustcurve.org).
-- Comparaison de plusieurs simulations sur un même graphique.
+![Profile and results of the demo rocket](docs/images/fusee-profil.png)
 
-![Profil et résultats de la fusée de démonstration](docs/images/fusee-profil.png)
+<img src="docs/images/fusee-vol.png" alt="Flight simulation: altitude and velocity over time" width="480">
 
-<img src="docs/images/fusee-vol.png" alt="Simulation du vol : altitude et vitesse en fonction du temps" width="480">
+### Your data stays with you
 
-### Vos données restent chez vous
+Computations run in the browser, and motors, propellants and rockets are saved there (IndexedDB). No data is sent to
+a server. The **Backup** page exports and imports all your data as a JSON file, in the format described by
+[`contrat/CONTRAT-EXPORT.md`](contrat/CONTRAT-EXPORT.md).
 
-Les calculs tournent dans le navigateur et les moteurs, propergols et fusées y sont enregistrés (IndexedDB). Aucune
-donnée ne part vers un serveur. La page **Sauvegarde** exporte et importe toutes les données dans un fichier JSON,
-au format décrit par [`contrat/CONTRAT-EXPORT.md`](contrat/CONTRAT-EXPORT.md).
+## Run it locally
 
-## Démarrer en local
-
-Node.js 22.12 ou plus récent.
+Node.js 22.12 or later.
 
 ```bash
 cd front-end
 npm install
-npm run dev          # serveur de développement
+npm run dev          # development server
 npm run lint         # ESLint
-npm run test-unit    # tests unitaires (Vitest)
-npm run build        # build de production dans dist/
+npm run test-unit    # unit tests (Vitest)
+npm run build        # production build in dist/
 ```
 
-Les tests de bout en bout (Cypress) tournent sur le build : voir [`front-end/README.md`](front-end/README.md).
+End-to-end tests (Cypress) run against the build: see [`front-end/README.md`](front-end/README.md).
 
-## Organisation du dépôt
+## Repository layout
 
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| [`front-end/`](front-end/) | L'application : Vue 3, Vuetify, Pinia, ECharts, Vite. Calcul moteur dans `src/modules/jsrm/`, calcul fusée et stockage dans `src/modules/`. |
-| [`infra/`](infra/) | Infrastructure Terraform : S3, CloudFront, DNS Cloudflare. |
-| [`contrat/`](contrat/) | Format d'export et d'import des données, avec son schéma JSON. |
-| [`docs/`](docs/) | [Installation et déploiement](docs/installation.md). |
-| [`back-end/`](back-end/) | Ancien back-end Spring Boot, conservé mais ni testé ni déployé sur cette branche. |
+| [`front-end/`](front-end/) | The application: Vue 3, Vuetify, Pinia, ECharts, Vite. Motor computation in `src/modules/jsrm/`, rocket computation and storage in `src/modules/`. |
+| [`infra/`](infra/) | Terraform infrastructure: S3, CloudFront, Cloudflare DNS. |
+| [`contrat/`](contrat/) | Data export and import format, with its JSON schema. |
+| [`docs/`](docs/) | [Installation and deployment](docs/installation.md) (in French). |
+| [`back-end/`](back-end/) | Former Spring Boot back-end, kept but neither tested nor deployed on this branch. |
 
-La branche `serverless` est la version sans back-end ; [`SERVERLESS.md`](SERVERLESS.md) détaille ses choix techniques.
-L'application avec serveur reste sur la branche `master`.
+The `serverless` branch is the version without a back-end; [`SERVERLESS.md`](SERVERLESS.md) (in French) details its
+technical choices. The application with a server remains on the `master` branch.
 
-## Intégration et déploiement
+## Continuous integration and deployment
 
-Un pipeline CircleCI ([`.circleci/config.yml`](.circleci/config.yml)) passe ESLint, Vitest, le build et Cypress
-avant chaque déploiement :
+A CircleCI pipeline ([`.circleci/config.yml`](.circleci/config.yml)) runs ESLint, Vitest, the build and Cypress before
+every deployment:
 
-| Environnement | Déclenché par | Adresse |
+| Environment | Triggered by | URL |
 |---|---|---|
-| Production | tag `X.Y.Z` | https://rocketry.open-sky.fr |
-| Préproduction | push sur `main` | https://preprod.rocketry.open-sky.fr |
-| Pull request | push sur une branche avec une PR ouverte | `https://pr-<numéro>.rocketry.open-sky.fr` |
+| Production | `X.Y.Z` tag | https://rocketry.open-sky.fr |
+| Pre-production | push to `main` | https://preprod.rocketry.open-sky.fr |
+| Pull request | push to a branch with an open PR | `https://pr-<number>.rocketry.open-sky.fr` |
 
-## Contribuer
+## Contributing
 
-Les issues et les pull requests sont les bienvenues. Pour une question ou une suggestion :
+Issues and pull requests are welcome. For a question or a suggestion:
 [meteor@open-sky.fr](mailto:meteor@open-sky.fr?subject=METEOR).
 
-## Crédits
+## Credits
 
-- [Richard Nakka](https://www.nakka-rocketry.net/) : le modèle de calcul de SRM.
-- [Bill Kuker](https://github.com/bkuker/motorsim) : l'algorithme des blocs à forme de MotorSim.
-- [thrustcurve.org](https://www.thrustcurve.org) : les courbes de poussée des moteurs du commerce.
-- Le projet [Open-Sky](https://astro-modelisme.open-sky.fr/) : la fusée Horizon et le moteur METEOR V3 des
-  démonstrations.
+- [Richard Nakka](https://www.nakka-rocketry.net/): the SRM computation model.
+- [Bill Kuker](https://github.com/bkuker/motorsim): the shaped grain algorithm of MotorSim.
+- [thrustcurve.org](https://www.thrustcurve.org): thrust curves of commercial motors.
+- The [Open-Sky](https://astro-modelisme.open-sky.fr/) project: the Horizon rocket and the METEOR V3 motor of the
+  demos.
 
-## Licence
+## License
 
 [GNU GPL v3](LICENSE).
 
-> ⚠️ La fabrication et l'utilisation de moteurs-fusées sont dangereuses et réglementées. METEOR est un outil de calcul :
-> il ne remplace ni l'encadrement d'un club, ni le respect de la réglementation de votre pays.
+> ⚠️ Making and using rocket motors is dangerous and regulated. METEOR is a computation tool: it replaces neither the
+> supervision of a club nor compliance with the regulations of your country.
