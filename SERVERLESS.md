@@ -290,9 +290,6 @@ répond suffit.
 - **Export des données :** `GET /export` n'existe pas encore sur `master` ; il permettra aux utilisateurs de passer
   de l'application avec serveur à celle-ci.
 - **Déploiement statique :** premiers déploiements de `preprod` et `prod`, voir `todo.md`.
-- **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
-- **Ancien environnement de développement :** `docker/`, `docker-claude-code/` (MySQL), `.vscode/` (back-end) : à retirer
-  ou adapter sur `main`.
 
 ## Limites connues
 

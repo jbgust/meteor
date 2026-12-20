@@ -16,8 +16,7 @@ doit être signalée à l'utilisateur.
 | build | `npm run build` (dans `dist/`) |
 | e2e cypress | `npx cypress run` sur le build, servi par `vite preview` |
 
-Aucun back-end, base de données ni identifiant n'est nécessaire. Le dossier `back-end/` n'est plus testé sur cette
-branche.
+Aucun back-end, base de données ni identifiant n'est nécessaire.
 
 ## Déroulé
 

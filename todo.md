@@ -83,8 +83,8 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
         `VITE_METEOR_SERVERLESS_URL=https://rocketry.open-sky.fr` à `front-end/.env.production` quand la version sans
         serveur est en production.
   - [x] Fichier de référence du contrat trié par nom sur les deux branches (les moteurs ne l'étaient pas).
-- [ ] Sur `main` : retirer `ansible/`, `back-end/`, `docker/`, MySQL de `docker-claude-code/`, tâches back-end de
-      `.vscode/` (ils restent sur `master`).
+- [x] Retirer `ansible/`, `back-end/`, `docker/`, MySQL de `docker-claude-code/`, tâches back-end de `.vscode/`
+      (fait sur `serverless` le 20 décembre 2026 ; ils restent sur `master`).
 - [ ] Seulement si l'application avec serveur s'arrête un jour : rediriger `meteor.open-sky.fr` vers
       `rocketry.open-sky.fr` et arrêter l'ancien site.
 - [x] Importer `docs/installation.md` dans Wiki.js (`/fr/claude/meteor/serverless/installation`).

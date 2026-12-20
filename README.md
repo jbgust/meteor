@@ -68,10 +68,9 @@ End-to-end tests (Cypress) run against the build: see [`front-end/README.md`](fr
 | [`infra/`](infra/) | Terraform infrastructure: S3, CloudFront, Cloudflare DNS. |
 | [`contrat/`](contrat/) | Data export and import format, with its JSON schema. |
 | [`docs/`](docs/) | [Installation and deployment](docs/installation.md) (in French). |
-| [`back-end/`](back-end/) | Former Spring Boot back-end, kept but neither tested nor deployed on this branch. |
 
 The `serverless` branch is the version without a back-end; [`SERVERLESS.md`](SERVERLESS.md) (in French) details its
-technical choices. The application with a server remains on the `master` branch.
+technical choices. The former application, with its Spring Boot back-end, remains on the `master` branch.
 
 ## Continuous integration and deployment
 

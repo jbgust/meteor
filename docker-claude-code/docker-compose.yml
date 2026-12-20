@@ -7,22 +7,10 @@ services:
     env_file:
       - path: .env
         required: false
-      - path: ../back-end/.env
-        required: false
-    # shares the network of the mysql service: the backend profile dev finds its database on localhost:3308
-    # (application-dev.properties), and the backend, Vite and Cypress talk to each other on localhost
-    network_mode: service:mysql
     environment:
-      # e2e of the run-all-tests skill: the backend runs in this container
-      BACKEND_URL: http://localhost:8090
-      # same time zone as the mysql service: the JVM compares LocalDateTime with NOW() written by the database
-      # (data-mysql.sql), a gap makes 'expired-token' still valid and breaks the e2e authentication spec
       TZ: Europe/Paris
-    depends_on:
-      mysql:
-        condition: service_healthy
     volumes:
-      # monorepo METEOR (front-end/ and back-end/)
+      # METEOR repository and the JSRM library next to it
       - ..:/workspace/meteor
       - ../../jsrm:/workspace/jsrm
       - claude-config:/home/node/.claude
@@ -30,24 +18,7 @@ services:
       - maven-repository:/home/node/.m2
       - cypress-cache:/home/node/.cache/Cypress
 
-  # dev database of the backend (same as docker/docker-compose.yml), on the port of the profile dev
-  mysql:
-    image: mysql:8.0
-    command: --port=3308
-    environment:
-      - MYSQL_ROOT_PASSWORD=pass
-      - MYSQL_DATABASE=meteor_dev
-      - TZ=Europe/Paris
-    volumes:
-      - mysql-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "3308", "-ppass"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
 volumes:
   claude-config:
   maven-repository:
   cypress-cache:
-  mysql-data:

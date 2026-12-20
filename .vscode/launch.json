@@ -5,30 +5,6 @@
   // Garder la même version majeure que front-end/.nvmrc.
   "version": "0.2.0",
   "configurations": [
-
-  
-
-    {
-      "type": "java",
-      "name": "dev-backend",
-      "request": "launch",
-      "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
-      "projectName": "com.rocketmotordesign-RocketMotorDesign",
-      "args": "--spring.profiles.active=dev",
-      "cwd": "${workspaceFolder}/back-end",
-      "preLaunchTask": "docker: mysql",
-      "console": "internalConsole"
-    },
-    {
-      "type": "java",
-      "name": "dev-backend (sans démarrer Docker)",
-      "request": "launch",
-      "mainClass": "com.rocketmotordesign.RocketMotorDesignApplication",
-      "projectName": "com.rocketmotordesign-RocketMotorDesign",
-      "args": "--spring.profiles.active=dev",
-      "cwd": "${workspaceFolder}/back-end",
-      "console": "internalConsole"
-    },
     {
       "name": "dev-frontend",
       "type": "node",
@@ -60,7 +36,7 @@
       "console": "integratedTerminal"
     },
     {
-      // simule la CI : Vite en mode cypress sur :8081 + Cypress dans Docker contre le backend local (:8090)
+      // simule la CI : build servi dans le conteneur Cypress, comme sur CircleCI
       "name": "CI Cypress docker local",
       "type": "node",
       "request": "launch",
@@ -69,13 +45,6 @@
       "runtimeArgs": ["./cypress-ci-local.sh"],
       "cwd": "${workspaceFolder}/front-end",
       "console": "integratedTerminal"
-    }
-  ],
-  "compounds": [
-    {
-      "name": "dev-backend + dev-frontend",
-      "configurations": ["dev-backend", "dev-frontend"],
-      "stopAll": true
     }
   ]
 }
