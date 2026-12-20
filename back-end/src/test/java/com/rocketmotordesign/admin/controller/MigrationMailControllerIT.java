@@ -72,7 +72,7 @@ class MigrationMailControllerIT {
 
     @Test
     void shouldSendTheNextBatch() throws Exception {
-        given(migrationMailService.sendNextBatch(20, END_DATE)).willReturn(new MigrationMailBatchResult(19, 1, 61L));
+        given(migrationMailService.sendNextBatch(20, END_DATE)).willReturn(new MigrationMailBatchResult(19, 1, 2, 61L));
 
         mvc.perform(post("/admin/migration-mail/send")
                         .contentType(APPLICATION_JSON)
@@ -80,6 +80,7 @@ class MigrationMailControllerIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sent").value(19))
                 .andExpect(jsonPath("$.failed").value(1))
+                .andExpect(jsonPath("$.invalidAddress").value(2))
                 .andExpect(jsonPath("$.remaining").value(61));
     }
 

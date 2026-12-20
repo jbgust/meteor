@@ -38,9 +38,10 @@
                     <v-alert v-if="status.remaining === 0" id="migrationMailDone" type="success" variant="tonal" class="mb-4">
                         {{ $t('adminMigrationMail.done') }}
                     </v-alert>
-                    <v-alert v-if="lastBatch" id="migrationMailLastBatch" :type="lastBatch.failed ? 'warning' : 'info'" variant="tonal" class="mb-4">
+                    <v-alert v-if="lastBatch" id="migrationMailLastBatch" :type="lastBatch.failed || lastBatch.invalidAddress ? 'warning' : 'info'" variant="tonal" class="mb-4">
                         <div>{{ $t('adminMigrationMail.batchSent', { value: lastBatch.sent }) }}</div>
                         <div v-if="lastBatch.failed">{{ $t('adminMigrationMail.batchFailed', { value: lastBatch.failed }) }}</div>
+                        <div v-if="lastBatch.invalidAddress">{{ $t('adminMigrationMail.batchInvalidAddress', { value: lastBatch.invalidAddress }) }}</div>
                     </v-alert>
                     <div class="d-flex flex-wrap align-center ga-4">
                         <v-text-field id="migrationMailBatchSize" v-model.number="batchSize" type="number" :min="1" :max="maxBatchSize"

@@ -61,15 +61,16 @@ describe('Migration mail admin page', function() {
     })
 
     it('Sends the next batch after a confirmation', function() {
-        cy.intercept('POST', buildUrlIntercep('/admin/migration-mail/send'), { body: { sent: 19, failed: 1, remaining: 61 } }).as('sendBatch')
+        cy.intercept('POST', buildUrlIntercep('/admin/migration-mail/send'), { body: { sent: 18, failed: 1, invalidAddress: 1, remaining: 61 } }).as('sendBatch')
 
         cy.get('#migrationMailSendBatch').click()
         cy.get('#migrationMailConfirm').contains('The mail will be sent to 20 user(s), with the end of service date March 31, 2099')
         cy.get('#migrationMailConfirmSend').click()
 
         cy.wait('@sendBatch').its('request.body').should('deep.equal', { batchSize: 20, endDate: END_DATE })
-        cy.get('#migrationMailLastBatch').contains('19 mail(s) sent.')
+        cy.get('#migrationMailLastBatch').contains('18 mail(s) sent.')
         cy.get('#migrationMailLastBatch').contains('1 mail(s) failed')
+        cy.get('#migrationMailLastBatch').contains('1 invalid address(es)')
         cy.get('#migrationMailRemaining').contains('61 accounts still to notify')
     })
 

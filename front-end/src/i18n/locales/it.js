@@ -80,6 +80,7 @@ export default {
         batchSend: 'Invia il lotto successivo',
         batchSent: '{value} e-mail inviate.',
         batchFailed: '{value} e-mail non inviate: questi utenti restano nell\'elenco per il prossimo lotto.',
+        batchInvalidAddress: '{value} indirizzi non validi: questi utenti vengono saltati nei prossimi lotti.',
         confirmTitle: 'Inviare l\'e-mail?',
         confirmText: 'L\'e-mail verrà inviata a {value} utenti, con la data di fine del servizio {name}. Non la riceveranno di nuovo.',
         confirm: 'Invia',

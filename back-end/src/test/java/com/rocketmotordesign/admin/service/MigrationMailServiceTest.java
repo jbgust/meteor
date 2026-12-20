@@ -3,16 +3,22 @@ package com.rocketmotordesign.admin.service;
 import com.rocketmotordesign.security.models.User;
 import com.rocketmotordesign.security.repository.UserRepository;
 import com.rocketmotordesign.security.services.IMailService;
+import jakarta.mail.Address;
 import jakarta.mail.MessagingException;
+import jakarta.mail.SendFailedException;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Limit;
+import org.springframework.mail.MailSendException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -119,7 +125,7 @@ class MigrationMailServiceTest {
         assertThat(second.getMigrationMailSentAt()).isNotNull();
         verify(userRepository).save(first);
         verify(userRepository).save(second);
-        assertThat(result).isEqualTo(new MigrationMailBatchResult(2, 0, 5L));
+        assertThat(result).isEqualTo(new MigrationMailBatchResult(2, 0, 0, 5L));
     }
 
     @Test
@@ -138,6 +144,53 @@ class MigrationMailServiceTest {
         assertThat(other.getMigrationMailSentAt()).isNotNull();
         assertThat(result.sent()).isEqualTo(1);
         assertThat(result.failed()).isEqualTo(1);
+    }
+
+    @Test
+    void shouldMarkAUserWithAnInvalidAddressAsNotifiedSoTheNextBatchesSkipIt() throws Exception {
+        User invalid = user(1L, "invalid@meteor.test");
+        User other = user(2L, "other@meteor.test");
+        given(userRepository.findByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNullOrderByIdAsc(any()))
+                .willReturn(List.of(invalid, other));
+        willThrow(rejectedBySmtpServer("invalid@meteor.test"))
+                .given(mailService).sendHtmlMessage(anyString(), anyString(), eq("invalid@meteor.test"));
+
+        MigrationMailBatchResult result = migrationMailService.sendNextBatch(10, END_DATE);
+
+        assertThat(invalid.getMigrationMailSentAt()).isNotNull();
+        verify(userRepository).save(invalid);
+        assertThat(other.getMigrationMailSentAt()).isNotNull();
+        assertThat(result.sent()).isEqualTo(1);
+        assertThat(result.failed()).isZero();
+        assertThat(result.invalidAddress()).isEqualTo(1);
+    }
+
+    @Test
+    void shouldRecognizeAnInvalidAddress() throws Exception {
+        SendFailedException invalidAddresses = invalidAddresses("invalid@meteor.test");
+
+        assertThat(MigrationMailService.isInvalidAddress(invalidAddresses)).isTrue();
+        assertThat(MigrationMailService.isInvalidAddress(rejectedBySmtpServer("invalid@meteor.test"))).isTrue();
+        assertThat(MigrationMailService.isInvalidAddress(new MessagingException("wrapped", invalidAddresses))).isTrue();
+        assertThat(MigrationMailService.isInvalidAddress(new AddressException("Illegal address", "not an address"))).isTrue();
+    }
+
+    @Test
+    void shouldNotTakeAnotherFailureForAnInvalidAddress() {
+        assertThat(MigrationMailService.isInvalidAddress(new MessagingException("SMTP down"))).isFalse();
+        assertThat(MigrationMailService.isInvalidAddress(new SendFailedException("Sending failed"))).isFalse();
+        assertThat(MigrationMailService.isInvalidAddress(new MailSendException(
+                Map.of(new Object(), new MessagingException("Could not connect to SMTP host"))))).isFalse();
+    }
+
+    /** What Spring throws when the SMTP server rejects the receiver: "Failed messages: SendFailedException: Invalid Addresses". */
+    private static MailSendException rejectedBySmtpServer(String address) throws AddressException {
+        return new MailSendException(Map.of(new Object(), invalidAddresses(address)));
+    }
+
+    private static SendFailedException invalidAddresses(String address) throws AddressException {
+        Address[] invalid = {new InternetAddress(address)};
+        return new SendFailedException("Invalid Addresses", null, new Address[0], new Address[0], invalid);
     }
 
     @ParameterizedTest

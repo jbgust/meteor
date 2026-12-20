@@ -82,6 +82,7 @@ export default {
         batchSend: 'Send the next batch',
         batchSent: '{value} mail(s) sent.',
         batchFailed: '{value} mail(s) failed: these users stay in the list for the next batch.',
+        batchInvalidAddress: '{value} invalid address(es): these users are skipped by the next batches.',
         confirmTitle: 'Send the mail?',
         confirmText: 'The mail will be sent to {value} user(s), with the end of service date {name}. They will not receive it again.',
         confirm: 'Send',

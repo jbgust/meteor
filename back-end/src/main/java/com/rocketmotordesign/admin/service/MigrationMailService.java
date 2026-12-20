@@ -4,12 +4,15 @@ import com.rocketmotordesign.security.models.User;
 import com.rocketmotordesign.security.repository.UserRepository;
 import com.rocketmotordesign.security.services.IMailService;
 import jakarta.mail.MessagingException;
+import jakarta.mail.SendFailedException;
+import jakarta.mail.internet.AddressException;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Limit;
+import org.springframework.mail.MailSendException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -19,6 +22,8 @@ import java.time.format.FormatStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import static com.rocketmotordesign.security.services.ResourceReader.asString;
 
@@ -87,7 +92,9 @@ public class MigrationMailService {
 
     /**
      * Sends the mail to the next users who have not received it yet, in the order of their id.
-     * A user whose mail fails stays in the users to notify: the next batch tries again.
+     * A user whose mail fails stays in the users to notify: the next batch tries again, except when the address of
+     * the user is invalid (rejected by the SMTP server or malformed): retrying would fail again, so the user is
+     * marked as notified and is skipped by the next batches.
      */
     public MigrationMailBatchResult sendNextBatch(int batchSize, LocalDate endDate) {
         MigrationMail mail = preview(endDate);
@@ -98,28 +105,71 @@ public class MigrationMailService {
                 .findByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNullOrderByIdAsc(Limit.of(batchSize));
         int sent = 0;
         int failed = 0;
+        int invalidAddress = 0;
         for (User user : users) {
-            if (send(mail, user)) {
-                sent++;
-            } else {
-                failed++;
+            switch (send(mail, user)) {
+                case SENT -> sent++;
+                case FAILED -> failed++;
+                case INVALID_ADDRESS -> invalidAddress++;
             }
         }
         long remaining = userRepository.countByCompteValideIsTrueAndBanIsFalseAndMigrationMailSentAtIsNull();
-        LOGGER.info("Migration mail: {} sent, {} failed, {} remaining", sent, failed, remaining);
-        return new MigrationMailBatchResult(sent, failed, remaining);
+        LOGGER.info("Migration mail: {} sent, {} failed, {} invalid addresses, {} remaining",
+                sent, failed, invalidAddress, remaining);
+        return new MigrationMailBatchResult(sent, failed, invalidAddress, remaining);
     }
 
-    private boolean send(MigrationMail mail, User user) {
+    private enum Outcome { SENT, FAILED, INVALID_ADDRESS }
+
+    private Outcome send(MigrationMail mail, User user) {
         try {
             mailService.sendHtmlMessage(mail.subject(), mail.html(), user.getEmail());
-            user.setMigrationMailSentAt(LocalDateTime.now());
-            userRepository.save(user);
-            return true;
+            markAsNotified(user);
+            return Outcome.SENT;
         } catch (MessagingException | RuntimeException e) {
+            if (isInvalidAddress(e)) {
+                LOGGER.warn("Invalid address for the migration mail of user({}), the user will not be retried: {}",
+                        user.getId(), e.getMessage());
+                markAsNotified(user);
+                return Outcome.INVALID_ADDRESS;
+            }
             LOGGER.error("Failed to send the migration mail to user({})", user.getId(), e);
+            return Outcome.FAILED;
+        }
+    }
+
+    private void markAsNotified(User user) {
+        user.setMigrationMailSentAt(LocalDateTime.now());
+        userRepository.save(user);
+    }
+
+    /**
+     * Whether the mail failed because of the address of the receiver: an address that cannot be parsed, or a
+     * {@link SendFailedException} with invalid addresses ("Invalid Addresses" of the SMTP server), possibly wrapped in
+     * the causes, the next exceptions or, for Spring, the failed messages of a {@link MailSendException}.
+     */
+    static boolean isInvalidAddress(Throwable error) {
+        return isInvalidAddress(error, 0);
+    }
+
+    private static boolean isInvalidAddress(Throwable error, int depth) {
+        if (error == null || depth > 10) {
             return false;
         }
+        if (error instanceof AddressException) {
+            return true;
+        }
+        if (error instanceof SendFailedException sendFailed
+                && sendFailed.getInvalidAddresses() != null && sendFailed.getInvalidAddresses().length > 0) {
+            return true;
+        }
+        Stream<Throwable> nested = Stream.of(error.getCause(),
+                error instanceof MessagingException messaging ? messaging.getNextException() : null);
+        if (error instanceof MailSendException mailSend) {
+            nested = Stream.concat(nested, Stream.of(mailSend.getMessageExceptions()));
+        }
+        return nested.filter(Objects::nonNull).filter(cause -> cause != error)
+                .anyMatch(cause -> isInvalidAddress(cause, depth + 1));
     }
 
     private static String buildHtml(String meteorUrl, String serverlessUrl, String mailModel, String migrationContent) {
