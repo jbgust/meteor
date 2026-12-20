@@ -58,7 +58,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   - un élément de même identifiant est remplacé ;
   - un nouvel élément dont le nom est déjà pris est renommé, par exemple « Meteor V3 (2) » ;
   - il signale un moteur dont le propergol personnalisé est introuvable ;
-  - il accepte les anciens fichiers contenant un seul moteur (formats v1, v2 et v3) ;
+  - il accepte les anciens fichiers contenant un seul moteur au format v3 (les formats v1 et v2 ne sont plus lus) ;
   - il convertit en métrique les données en unités impériales.
 - **Fichiers d'exemple** à importer, dans `export/` :
   - `meteor-v3.json` : le moteur Meteor V3 ;

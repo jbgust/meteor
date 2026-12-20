@@ -2,13 +2,13 @@ import { expect, test, describe } from 'vitest'
 import {
     validateImportVersion3,
     ajvValidator,
-    finocylGrainConfigVersion2ValidatorSchema,
-    hollowGrainConfigVersion2ValidatorSchema,
-    starGrainConfigVersion2ValidatorSchema,
-    endBurnerGrainConfigVersion2ValidatorSchema,
-    moonBurnerGrainConfigVersion2ValidatorSchema,
-    cSlotGrainConfigVersion2ValidatorSchema,
-    rodTubeGrainConfigVersion2ValidatorSchema
+    finocylGrainConfigValidatorSchema,
+    hollowGrainConfigValidatorSchema,
+    starGrainConfigValidatorSchema,
+    endBurnerGrainConfigValidatorSchema,
+    moonBurnerGrainConfigValidatorSchema,
+    cSlotGrainConfigValidatorSchema,
+    rodTubeGrainConfigValidatorSchema
 } from '../../src/modules/importValidator.mjs'
 import {
     C_SLOT,
@@ -20,95 +20,8 @@ import {
     MOON_BURNER, ROD_TUBE,
     STAR
 } from '../../src/modules/grainsConstants.mjs'
-import { assertAjvError, createVersion1JsonConfig, createVersion2FinocylJsonConfig } from './helpers/importConfigs.js'
+import { assertAjvError, createVersion1JsonConfig } from './helpers/importConfigs.js'
 import { SI_UNITS } from '../../src/modules/computationUtils.mjs'
-import { convertFromVersion2ToVersion3 } from '@/modules/importValidator.mjs'
-import { validatePropellant } from '@/modules/customPropellant.mjs'
-
-function buildMotorV2WithComplexeCustomPropellant() {
-    return Object.assign({
-        version: 2,
-        configs: [
-            {
-                computationHash: 'hash',
-                throatDiameter: 17.39,
-                propellantType: 'CUSTOM_propellant',
-                chamberInnerDiameter: 75,
-                chamberLength: 470,
-                extraConfig: {
-                    densityRatio: 0.95,
-                    nozzleErosionInMillimeter: 0,
-                    combustionEfficiencyRatio: 0.95,
-                    ambiantPressureInMPa: 0.101,
-                    erosiveBurningAreaRatioThreshold: 6,
-                    erosiveBurningVelocityCoefficient: 0,
-                    nozzleEfficiency: 0.85,
-                    nozzleExpansionRatio: null,
-                    optimalNozzleDesign: true
-                },
-                grainType: HOLLOW,
-                grainConfig: {
-                    outerDiameter: 69,
-                    coreDiameter: 20,
-                    segmentLength: 115,
-                    numberOfSegment: 4,
-                    outerSurface: INHIBITED,
-                    endsSurface: EXPOSED,
-                    coreSurface: EXPOSED
-                },
-                nozzleDesign: {
-                    divergenceAngle: 18,
-                    convergenceAngle: 38
-                },
-                name: 'TEST-CUSTOM-KNDX-SRM',
-                customPropellant: {
-                    name: 'CUSTOM KNDX SI',
-                    burnRateCoefficient: 0.0665,
-                    pressureExponent: 0.319,
-                    cstar: null,
-                    density: 1.879,
-                    k: 1.131,
-                    k2ph: 1.043,
-                    chamberTemperature: 1710,
-                    molarMass: 42.39,
-                    burnRateDataSet: [
-                        {
-                            fromPressureIncluded: 0.1,
-                            toPressureExcluded: 0.779,
-                            burnRateCoefficient: 8.87544496778536,
-                            pressureExponent: 0.6193
-                        },
-                        {
-                            fromPressureIncluded: 0.779,
-                            toPressureExcluded: 2.572,
-                            burnRateCoefficient: 7.55278442387944,
-                            pressureExponent: -0.0087
-                        },
-                        {
-                            fromPressureIncluded: 2.572,
-                            toPressureExcluded: 5.930,
-                            burnRateCoefficient: 3.84087990499602,
-                            pressureExponent: 0.6882
-                        },
-                        {
-                            fromPressureIncluded: 5.930,
-                            toPressureExcluded: 8.502,
-                            burnRateCoefficient: 17.2041864098062,
-                            pressureExponent: -0.1481
-                        },
-                        {
-                            fromPressureIncluded: 8.502,
-                            toPressureExcluded: 11.20,
-                            burnRateCoefficient: 4.77524086347659,
-                            pressureExponent: 0.4417
-                        }
-                    ]
-                }
-            }
-        ],
-        measureUnit: 'SI'
-    })
-}
 
 function createVersion3FinocylJsonConfig() {
     const validJson = {
@@ -360,62 +273,42 @@ function createVersion3HollowJsonConfig() {
 }
 
 describe('Import Version 3 Validation', () => {
-    test('Convert From Version 2 to Version 3', () => {
-        let motorVersion3 = convertFromVersion2ToVersion3(createVersion2FinocylJsonConfig())
-        expect(validateImportVersion3(motorVersion3.motor)).toBeTruthy()
-        expect(ajvValidator.validate(finocylGrainConfigVersion2ValidatorSchema, motorVersion3.motor.grainConfig)).toBeTruthy()
-    })
-
-    test('Convert From Version 2 to Version 3 with custom propellant', () => {
-        let motorVersion3 = convertFromVersion2ToVersion3(buildMotorV2WithComplexeCustomPropellant())
-        // tweak because the custom propellant isn't imported yet during the validation
-        motorVersion3.motor.customPropellant = 'UUID_OF_NEW_PROPELLANT'
-        expect(validateImportVersion3(motorVersion3.motor)).toBeTruthy()
-        expect(motorVersion3.name).toEqual('TEST-CUSTOM-KNDX-SRM')
-        expect(motorVersion3.motor.name).toBeUndefined()
-        expect(motorVersion3.motor.computationHash).toBeUndefined()
-        expect(motorVersion3.motor.propellantType).toBeUndefined()
-        expect(ajvValidator.validate(hollowGrainConfigVersion2ValidatorSchema, motorVersion3.motor.grainConfig)).toBeTruthy()
-        expect(validatePropellant(motorVersion3.customPropellant)).toBeTruthy()
-        expect(motorVersion3.customPropellant.unit).toEqual('SI')
-    })
-
     test('should check finocyl grain config', () => {
-        expect(ajvValidator.validate(finocylGrainConfigVersion2ValidatorSchema, createVersion3FinocylJsonConfig().grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(finocylGrainConfigValidatorSchema, createVersion3FinocylJsonConfig().grainConfig)).toBeTruthy()
     })
 
     test('should check star grain config', () => {
         let loadedConfig = createVersion3StarJsonConfig()
         expect(validateImportVersion3(loadedConfig)).toBeTruthy()
-        expect(ajvValidator.validate(starGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(starGrainConfigValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
     })
 
     test('should check end burner grain config', () => {
         let loadedConfig = createVersion3EndBurnerJsonConfig()
         expect(validateImportVersion3(loadedConfig)).toBeTruthy()
-        expect(ajvValidator.validate(endBurnerGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(endBurnerGrainConfigValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
     })
 
     test('should check moon burner grain config', () => {
         let loadedConfig = createVersion3MoonBurnerJsonConfig()
         expect(validateImportVersion3(loadedConfig)).toBeTruthy()
-        expect(ajvValidator.validate(moonBurnerGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(moonBurnerGrainConfigValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
     })
 
     test('should check C slot grain config', () => {
         let loadedConfig = createVersion3CSlotJsonConfig()
         expect(validateImportVersion3(loadedConfig)).toBeTruthy()
-        expect(ajvValidator.validate(cSlotGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(cSlotGrainConfigValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
     })
 
     test('should check rod tube grain config', () => {
         let loadedConfig = createVersion3RodTubeJsonConfig()
         expect(validateImportVersion3(loadedConfig)).toBeTruthy()
-        expect(ajvValidator.validate(rodTubeGrainConfigVersion2ValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(rodTubeGrainConfigValidatorSchema, loadedConfig.grainConfig)).toBeTruthy()
     })
 
     test('should check hollow grain config', () => {
-        expect(ajvValidator.validate(hollowGrainConfigVersion2ValidatorSchema, createVersion3HollowJsonConfig().grainConfig)).toBeTruthy()
+        expect(ajvValidator.validate(hollowGrainConfigValidatorSchema, createVersion3HollowJsonConfig().grainConfig)).toBeTruthy()
     })
 
     test('should import valid JSON', () => {
@@ -684,7 +577,7 @@ describe('Import Version 3 Validation', () => {
             'coreSurface'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(hollowGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(hollowGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
@@ -714,7 +607,7 @@ describe('Import Version 3 Validation', () => {
             'endsSurface'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(finocylGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(finocylGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
@@ -742,7 +635,7 @@ describe('Import Version 3 Validation', () => {
             'endsSurface'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(starGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(starGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
@@ -764,7 +657,7 @@ describe('Import Version 3 Validation', () => {
             'holeDepth'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(endBurnerGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(endBurnerGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
@@ -790,7 +683,7 @@ describe('Import Version 3 Validation', () => {
             'endsSurface'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(moonBurnerGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(moonBurnerGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
@@ -820,7 +713,7 @@ describe('Import Version 3 Validation', () => {
             'endsSurface'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(cSlotGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(cSlotGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
@@ -846,7 +739,7 @@ describe('Import Version 3 Validation', () => {
             'endsSurface'
         ]
         requiredFields.forEach(field => {
-            expect(ajvValidator.validate(rodTubeGrainConfigVersion2ValidatorSchema, json)).toBeFalsy()
+            expect(ajvValidator.validate(rodTubeGrainConfigValidatorSchema, json)).toBeFalsy()
             assertAjvError('', `must have required property '${field}'`, { field: 'missingProperty', value: field })
 
             json[field] = fieldsValues[field]
