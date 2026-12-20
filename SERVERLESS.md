@@ -122,7 +122,9 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 
 ### Présentation de la migration
 
-- Dans `presentation/`, une présentation de 11 diapositives sur le thème d'un lancement de fusée, de T-10 à T-00 :
+- Dans `presentation/`, une présentation de 12 diapositives sur le thème d'un lancement de fusée, de T-11 à T-00.
+  La diapositive « Bilan carburant » donne le coût en tokens mesuré au 15 décembre 2026 (journaux locaux de Claude
+  Code, au tarif API d'Opus 5.5) et l'estime face à un développeur :
   - `presentation-serverless.html` : un seul fichier qui s'ouvre sans rien d'autre. Flèches ou clic pour
     naviguer, P pour passer en défilement, Échap pour quitter, `?scroll` dans l'adresse pour l'ouvrir en
     défilement ;
