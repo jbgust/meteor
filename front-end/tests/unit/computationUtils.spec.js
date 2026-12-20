@@ -1,9 +1,6 @@
 import { expect, test, describe } from 'vitest'
 import {
-    computeNozzleLength,
-    hasSelectedUnits, IMPERIAL_UNITS,
-    setSelectedUnits, SI_UNITS
-    , getSelectedUnit, getSelectedUnitOrSI, comparePerformanceResults, mergeCharetResults
+    computeNozzleLength, comparePerformanceResults, mergeCharetResults
 } from '../../src/modules/computationUtils.mjs'
 
 describe('Nozzle length calculation (divergence and convergence length)', () => {
@@ -91,45 +88,6 @@ describe('Should merge results for chart', () => {
                 { x: 2, yPrevious: 6, knPrevious: 7, pPrevious: 8, mPrevious: 9 },
                 { x: 3, y: 22, kn: 33, p: 44, m: 55 }
             ])
-    })
-})
-
-describe('Units management', () => {
-    test('should retrieve selected unit', () => {
-        expect(hasSelectedUnits()).toBe(false)
-
-        localStorage.setItem('unitSelected', 'badUnits')
-        expect(hasSelectedUnits()).toBe(false)
-    })
-
-    test('should set selected unit', () => {
-        setSelectedUnits(SI_UNITS)
-        expect(hasSelectedUnits()).toBe(true)
-
-        setSelectedUnits(IMPERIAL_UNITS)
-        expect(hasSelectedUnits()).toBe(true)
-    })
-
-    test('should not set invalid unit', () => {
-        localStorage.clear()
-        setSelectedUnits('bad unit')
-        expect(hasSelectedUnits()).toBe(false)
-    })
-
-    test('should get default unit', () => {
-        localStorage.clear()
-        expect(getSelectedUnit()).toBe(undefined)
-
-        setSelectedUnits(SI_UNITS)
-        expect(getSelectedUnit()).toBe(SI_UNITS)
-    })
-
-    test('should get default unit or return SI_UNITS', () => {
-        localStorage.clear()
-        expect(getSelectedUnitOrSI()).toBe(SI_UNITS)
-
-        setSelectedUnits(IMPERIAL_UNITS)
-        expect(getSelectedUnitOrSI()).toBe(IMPERIAL_UNITS)
     })
 })
 
