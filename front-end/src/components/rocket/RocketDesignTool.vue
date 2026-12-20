@@ -535,13 +535,12 @@
 
 <script>
 import Axios from 'axios'
+import { defineAsyncComponent } from 'vue'
 import { mapState } from 'pinia'
 import { useComputationStore } from '@/stores/computation.js'
-import RocketFlightChart from '@/components/rocket/RocketFlightChart.vue'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
 import RocketMotorSelect from '@/components/rocket/RocketMotorSelect.vue'
-import RocketComparisonChart from '@/components/rocket/RocketComparisonChart.vue'
 import RocketMotorMenu from '@/components/rocket/RocketMotorMenu.vue'
 import ThrustCurveMotorSelect from '@/components/rocket/ThrustCurveMotorSelect.vue'
 import { motorFromEng, parseEngFile } from '@/modules/engFile.mjs'
@@ -586,6 +585,10 @@ const STORAGE_KEY = 'meteor-rocket-design'
 const COMPUTE_DELAY = 600
 
 const WARNING_ERRORS = ['UNSTABLE', 'NO_LIFTOFF', 'DEPLOYMENT_AFTER_LANDING']
+
+// ECharts is loaded with the charts, after the form: the form is displayed at once
+const RocketFlightChart = defineAsyncComponent(() => import('@/components/rocket/RocketFlightChart.vue'))
+const RocketComparisonChart = defineAsyncComponent(() => import('@/components/rocket/RocketComparisonChart.vue'))
 
 export default {
     name: 'RocketDesignTool',

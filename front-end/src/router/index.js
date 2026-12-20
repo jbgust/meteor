@@ -1,7 +1,7 @@
 // Composables
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '@/components/Home.vue'
-// loaded on demand: it pulls amCharts, the largest dependency
+// loaded on demand: they pull ECharts, the largest dependency
 const MotorDesignTool = () => import('@/components/MotorDesignTool.vue')
 const RocketDesignTool = () => import('@/components/rocket/RocketDesignTool.vue')
 import LearnRocketry from '@/components/LearnRocketry.vue'

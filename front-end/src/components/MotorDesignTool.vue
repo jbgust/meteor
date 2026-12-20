@@ -144,7 +144,7 @@
                                 <h2 class="result-title">{{ $t('tool.thrustCurve') }}</h2>
                             </div>
                         </div>
-                        <thrust-graphical-result ref="thrustGraphicalResult" :units="units" />
+                        <thrust-graphical-result :units="units" :file-prefix="chartFilePrefix" />
                     </v-card>
                 </v-col>
             </v-row>
@@ -155,9 +155,8 @@
 </template>
 
 <script>
-import { nextTick } from 'vue'
+import { defineAsyncComponent, nextTick } from 'vue'
 import SolidRocketMotor from './SolidRocketMotor.vue'
-import ThrustGraphicalResult from './result/ThrustGraphicalResult.vue'
 import HelpDialog from './motor/HelpDialog.vue'
 import PerformanceInfo from './result/PerformanceInfo.vue'
 import { demoForm, demoFormRequest, demoResultData, defaultAdvanceConfig } from '../modules/dataDemo.mjs'
@@ -174,6 +173,9 @@ import { extractIdFromHateoasResponse, scrollToElement } from '@/modules/utils.m
 import { mapActions, mapState } from 'pinia'
 import { useComputationStore } from '@/stores/computation.js'
 
+// ECharts is loaded with the chart, after the form: the form is displayed at once
+const ThrustGraphicalResult = defineAsyncComponent(() => import('./result/ThrustGraphicalResult.vue'))
+
 export default {
     name: 'MotorDesignTool',
     components: { MotorSelect, ExportRasp, NozzleDesign, PerformanceInfo, ThrustGraphicalResult, SolidRocketMotor, HelpDialog },
@@ -185,6 +187,8 @@ export default {
     },
     data() {
         return {
+            // name of the files exported from the chart: the name of the computed motor
+            chartFilePrefix: 'METEOR',
             errorMessage: null,
             hasResult: false,
             demoForm: Object.assign({}, demoForm),
@@ -333,7 +337,7 @@ export default {
             }
 
             this.displayImportError = false
-            this.$refs.thrustGraphicalResult.filePrefix = this.$refs.form.getMotorName()
+            this.chartFilePrefix = this.$refs.form.getMotorName()
             this.hasResult = true
             nextTick(() => {
                 // location.hash= '#performanceInfosToolbar'
