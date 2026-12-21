@@ -2,13 +2,13 @@
 // Only the parts of ECharts used here are bundled.
 import { format, init, registerLocale, use } from 'echarts/core'
 import { LineChart } from 'echarts/charts'
-import { DataZoomComponent, GridComponent, LegendComponent, ToolboxComponent, TooltipComponent } from 'echarts/components'
+import { DataZoomComponent, GridComponent, LegendComponent, MarkPointComponent, ToolboxComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import langES from 'echarts/lib/i18n/langES.js'
 import langFR from 'echarts/lib/i18n/langFR.js'
 import langIT from 'echarts/lib/i18n/langIT.js'
 
-use([LineChart, GridComponent, LegendComponent, TooltipComponent, ToolboxComponent, DataZoomComponent, CanvasRenderer])
+use([LineChart, GridComponent, LegendComponent, MarkPointComponent, TooltipComponent, ToolboxComponent, DataZoomComponent, CanvasRenderer])
 registerLocale('FR', langFR)
 registerLocale('IT', langIT)
 registerLocale('ES', langES)
@@ -17,7 +17,7 @@ registerLocale('ES', langES)
 const CHART_LOCALES = { fr: 'FR', it: 'IT', es: 'ES' }
 
 // one color per series, the series of a previous computation reuse the color of the current one
-export const CHART_COLORS = ['#5470c6', '#91cc75', '#ee6666', '#fac858', '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc']
+export { CHART_COLORS } from '@/modules/chartColors.mjs'
 
 // download icon of the CSV export (material design "file-delimited")
 const CSV_ICON = 'path://M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6m1 18h-2v-2h2v2m0-4h-2v-2h2v2m-4 4H9v-2h2v2m0-4H9v-2h2v2m2-6V3.5L18.5 9H13Z'

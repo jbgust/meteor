@@ -447,9 +447,12 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(entry, index) in comparisonRows" :id="`comparison-${index}`" :key="entry.id" :class="{ 'comparison-current': entry.current }">
+                                    <tr v-for="(entry, index) in comparisonRows" :id="`comparison-${index}`" :key="entry.id"
+                                        :class="{ 'comparison-current': entry.current, 'comparison-hovered': hoveredComparison === index }"
+                                        @mouseenter="hoveredComparison = index" @mouseleave="hoveredComparison = null">
                                         <td class="comparison-label">
-                                            <i class="comparison-dot" :class="{ 'comparison-dot--current': entry.current }" />
+                                            <i class="comparison-swatch" :class="{ 'comparison-swatch--current': entry.current }"
+                                               :style="{ borderTopColor: comparisonColor(index) }" />
                                             <span v-if="entry.current">{{ $t('rocket.comparison.current') }}</span>
                                             <input v-else :id="`comparison-label-${index}`" v-model.lazy="entry.label" class="comparison-input" maxlength="60"
                                                    :aria-label="$t('common.name')" @change="saveComparison">
@@ -475,7 +478,8 @@
                                 <span class="text-caption text-medium-emphasis">{{ $t('rocket.comparison.hint') }}</span>
                             </div>
                         </v-card-text>
-                        <rocket-comparison-chart :simulations="comparisonSeries" :field="comparisonField" />
+                        <rocket-comparison-chart :simulations="comparisonSeries" :field="comparisonField" :highlighted="hoveredComparison"
+                                                 @hover="hoveredComparison = $event" />
                     </v-card>
                 </template>
             </template>
@@ -537,6 +541,7 @@
 import Axios from 'axios'
 import { defineAsyncComponent } from 'vue'
 import { mapState } from 'pinia'
+import { CHART_COLORS } from '@/modules/chartColors.mjs'
 import { useComputationStore } from '@/stores/computation.js'
 import RocketSelect from '@/components/rocket/RocketSelect.vue'
 import RocketHelpDialog from '@/components/rocket/RocketHelpDialog.vue'
@@ -674,6 +679,8 @@ export default {
             // pinned simulations, kept in the browser
             comparison: readComparison(localStorage),
             comparisonField: 'altitude',
+            // index of the simulation hovered in the comparison table or chart, null when none
+            hoveredComparison: null,
             comparedKeys: ['apogee', 'maxVelocity', 'railExitVelocity', 'groundHitVelocity'],
             maxCompared: MAX_COMPARED_SIMULATIONS,
             // motors of the imported .eng file, chosen in a dialog when the file has several motors
@@ -768,10 +775,11 @@ export default {
             return bestEntries(this.comparisonRows)
         },
         comparisonSeries() {
-            return this.comparisonRows.map(entry => ({
+            return this.comparisonRows.map((entry, index) => ({
                 name: entry.current ? this.$t('rocket.comparison.current') : entry.label,
                 trajectory: entry.trajectory,
-                dashed: !!entry.current
+                dashed: !!entry.current,
+                color: this.comparisonColor(index)
             }))
         },
         flightRows() {
@@ -926,6 +934,10 @@ export default {
                 this.notify(this.$t('rocket.comparison.added', { count: this.comparison.length, max: this.maxCompared }), 'success',
                     { text: this.$t('rocket.comparison.show'), run: () => { this.view = 'comparison' } })
             }
+        },
+        // color of the simulation on the comparison chart, shown in the table too
+        comparisonColor(index) {
+            return CHART_COLORS[index % CHART_COLORS.length]
         },
         removeComparison(id) {
             this.comparison = removeFromComparison(this.comparison, id)
@@ -1453,18 +1465,18 @@ export default {
     font-style: italic;
     color: #475569;
 }
-.comparison-dot {
+.comparison-swatch {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 22px;
     margin-right: 8px;
-    border-radius: 50%;
-    background: rgb(var(--v-theme-primary));
+    border-top: 3px solid;
     vertical-align: middle;
 }
-.comparison-dot--current {
-    background: transparent;
-    border: 2px dashed rgb(var(--v-theme-primary));
+.comparison-swatch--current {
+    border-top-style: dashed;
+}
+.comparison-hovered td {
+    background: rgba(var(--v-theme-primary), 0.08);
 }
 .comparison-table td.comparison-best {
     font-weight: 700;
