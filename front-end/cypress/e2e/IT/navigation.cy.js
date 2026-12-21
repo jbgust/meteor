@@ -6,6 +6,16 @@ describe('Navigation check', function() {
         cy.get('#bottomPageNews')
             .contains('What\'s new')
     })
+    it('Should keep the loading bar out of the app bar layout', function() {
+        // the bar is absolute: in the flow, it pushes the language, the news bell and the seasonal decoration
+        cy.visit('/home?saison=christmas')
+        cy.get('#routeLoading').should('have.css', 'position', 'absolute')
+        cy.get('#newsMeteorBtn').then($bell => {
+            const appBar = Cypress.$('.meteor-appbar')[0].getBoundingClientRect()
+            expect(appBar.right - $bell[0].getBoundingClientRect().right).to.be.lessThan(40)
+        })
+    })
+
     it('Should open meteor from menu', function() {
         cy.visit('/')
         cy.get('i#btnMeteor').click()

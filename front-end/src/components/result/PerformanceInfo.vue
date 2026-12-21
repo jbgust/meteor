@@ -119,11 +119,15 @@ export default {
             this.redraw = true
             nextTick(() => { this.redraw = false })
         },
-        currentComputation(newValue) {
-            this.performance = newValue.performanceResult
-            if (newValue) {
-                this.showPortThroatAreaWarning = !!newValue.performanceResult.portToThroatAreaWarning && newValue.performanceResult.portToThroatAreaWarning !== 'NORMAL'
-                this.portThroatWarningColor = newValue.performanceResult.portToThroatAreaWarning === 'DANGER' ? 'red' : 'orange'
+        // immediate: coming back to the motor design page, the results of the store are displayed again
+        currentComputation: {
+            immediate: true,
+            handler(newValue) {
+                this.performance = newValue?.performanceResult || null
+                if (newValue) {
+                    this.showPortThroatAreaWarning = !!newValue.performanceResult.portToThroatAreaWarning && newValue.performanceResult.portToThroatAreaWarning !== 'NORMAL'
+                    this.portThroatWarningColor = newValue.performanceResult.portToThroatAreaWarning === 'DANGER' ? 'red' : 'orange'
+                }
             }
         }
     },

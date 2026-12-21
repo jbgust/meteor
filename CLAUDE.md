@@ -28,10 +28,9 @@
 
 ## Structure
 
-- Monorepo : `front-end/` (Vue + Vite, ex-dépôt `meteor`) et `back-end/` (Spring Boot, ex-dépôt
-  `rocket-motor-design`, importé avec son historique). Les règles de code du back-end sont dans `back-end/CLAUDE.md`.
-- Branche `serverless` : le front-end calcule et enregistre tout dans le navigateur, sans back-end ni connexion
-  (voir `SERVERLESS.md`). Le dossier `back-end/` y est conservé mais n'est plus ni testé ni déployé.
+- `front-end/` (Vue + Vite) : l'application, qui calcule et enregistre tout dans le navigateur, sans back-end ni
+  connexion (voir `SERVERLESS.md`). `infra/` : Terraform (S3, CloudFront, Cloudflare). L'ancien back-end Spring Boot,
+  avec sa configuration Docker et Ansible, a été retiré de cette branche : il reste sur `master`.
 - Un seul pipeline CircleCI (`.circleci/config.yml`), front-end seul : lint, Vitest, build, puis Cypress sur le
   build servi dans le job, avant tout déploiement. La production ne se déploie que par tag `X.Y.Z` (aucun job manuel
   vers la production), la préproduction par un push sur `main`. L'application avec serveur reste sur `master` (tags

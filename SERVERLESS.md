@@ -58,7 +58,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   - un élément de même identifiant est remplacé ;
   - un nouvel élément dont le nom est déjà pris est renommé, par exemple « Meteor V3 (2) » ;
   - il signale un moteur dont le propergol personnalisé est introuvable ;
-  - il accepte les anciens fichiers contenant un seul moteur (formats v1, v2 et v3) ;
+  - il accepte les anciens fichiers contenant un seul moteur au format v3 (les formats v1 et v2 ne sont plus lus) ;
   - il convertit en métrique les données en unités impériales.
 - **Fichiers d'exemple** à importer, dans `export/` :
   - `meteor-v3.json` : le moteur Meteor V3 ;
@@ -109,7 +109,8 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
   Cypress sur le build de production. Le déploiement Ansible sur open-sky.fr et la validation `hold-deploy-ci` sont
   retirés.
 - Pas de vérification planifiée de la production : le site est statique et chaque version est testée avant son
-  déploiement. La disponibilité est surveillée par UptimeRobot (hors du dépôt, voir `todo.md`).
+  déploiement. La disponibilité est surveillée par Checkly (hors du dépôt, voir « Surveillance de la
+  production (Checkly) »).
 
 ### Deux applications en parallèle
 
@@ -121,7 +122,9 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 
 ### Présentation de la migration
 
-- Dans `presentation/`, une présentation de 11 diapositives sur le thème d'un lancement de fusée, de T-10 à T-00 :
+- Dans `presentation/`, une présentation de 12 diapositives sur le thème d'un lancement de fusée, de T-11 à T-00.
+  La diapositive « Bilan carburant » donne le coût en tokens mesuré au 15 décembre 2026 (journaux locaux de Claude
+  Code, au tarif API d'Opus 5.5) et l'estime face à un développeur :
   - `presentation-serverless.html` : un seul fichier qui s'ouvre sans rien d'autre. Flèches ou clic pour
     naviguer, P pour passer en défilement, Échap pour quitter, `?scroll` dans l'adresse pour l'ouvrir en
     défilement ;
@@ -133,7 +136,7 @@ CloudFront). Les données sont enregistrées dans le navigateur et les calculs t
 ## Vérifications
 
 - **Lint et build :** ils passent.
-- **Cypress :** les 73 tests passent sur le build, en local.
+- **Cypress :** les 83 tests (24 specs) passent sur le build, en local, dont la page Sauvegarde (import, rechargement, export, suppression, ré-import).
 - **Vitest :** les tests passent. Ceux du calcul reprennent les valeurs attendues par les tests du back-end :
   - le grain creux donne les mêmes performances (L1672, 3603,07 Ns…) ;
   - le fichier RASP est identique à celui du serveur ;
@@ -261,14 +264,34 @@ jamais (pas de `cat`, `echo $CLOUDFLARE_API_TOKEN`, `env`, ni `terraform output`
 - `front-end/cypress.env.json` (identifiants de l'ancien compte de test) est retiré du dépôt et ignoré. Ces
   identifiants sont dans l'historique : les changer s'ils servent encore.
 
+### Surveillance de la production (Checkly)
+
+Un **URL monitor** Checkly (offre gratuite Hobby) vérifie que la production répond. Il remplace l'ancien job
+`cypress-check-prod`. Le moniteur est créé dans l'interface web de Checkly : rien dans le dépôt, ni Terraform ni CLI,
+ni clé d'API. Le site est statique et chaque version est testée par Cypress avant son déploiement : vérifier qu'il
+répond suffit.
+
+| Réglage | Valeur |
+|---|---|
+| URL | `https://rocketry.open-sky.fr/` |
+| Assertion | code de statut HTTP = 200 |
+| Fréquence | toutes les 5 à 10 minutes |
+| Emplacements | deux (par exemple Francfort et Paris ou Londres), pour éviter les fausses alertes d'une panne réseau locale |
+| Nouvel essai | activé avant d'alerter |
+| Alerte | e-mail, à la panne et au retour |
+
+- **Créer le moniteur :** Checkly > *Create* > *URL monitor*, renseigner les réglages ci-dessus, puis le canal
+  e-mail dans *Alert settings*.
+- **Tester l'alerte :** mettre temporairement une URL inexistante (par exemple `/n-existe-pas`), vérifier que l'e-mail
+  arrive, puis remettre la bonne URL.
+- **Pas surveillés :** la préproduction, les environnements de PR et l'expiration du certificat ACM (renouvelé
+  automatiquement par AWS tant que son CNAME de validation reste chez Cloudflare).
+
 ## Ce qui reste à faire
 
 - **Export des données :** `GET /export` n'existe pas encore sur `master` ; il permettra aux utilisateurs de passer
   de l'application avec serveur à celle-ci.
 - **Déploiement statique :** premiers déploiements de `preprod` et `prod`, voir `todo.md`.
-- **Dossier `back-end/` :** il n'est plus ni testé ni déployé. On peut le supprimer de la branche.
-- **Ancien environnement de développement :** `docker/`, `docker-claude-code/` (MySQL), `.vscode/` (back-end) : à retirer
-  ou adapter sur `main`.
 
 ## Limites connues
 

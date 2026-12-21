@@ -20,10 +20,6 @@ function isFieldEmpty(fieldValue) {
     return fieldValue == null || fieldValue === ''
 }
 
-export function numberValidatorNotRequired(valueIfFalse = false) {
-    return fieldValue => isFieldEmpty(fieldValue) || !isNaN(fieldValue) || resolveMessage(valueIfFalse)
-}
-
 export function integerValidator(valueIfFalse = false) {
     return fieldValue => {
         const convertedValue = typeof fieldValue === 'string' ? Number(fieldValue) : fieldValue
@@ -49,13 +45,6 @@ export function greaterOrEqualsThanValidator(minValue, valueIfFalse = false) {
 
 // Form Rules
 export const requiredRule = [requiredValidator(msg('validation.required'))]
-
-export function greaterThanRuleNotRequired(minValueExcluded) {
-    return [
-        numberValidatorNotRequired(msg('validation.notNumber')),
-        greaterThanValidatorNotRequired(minValueExcluded, msg('validation.greaterThan', { min: minValueExcluded }))
-    ]
-}
 
 export function regexValidator(regex, valueIfFalse = false) {
     return fieldValue => (fieldValue && fieldValue.match(regex) !== null) || resolveMessage(valueIfFalse)

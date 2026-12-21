@@ -3,14 +3,12 @@ import {
     greaterOrEqualsThanRule,
     greaterOrEqualsThanValidator,
     greaterThanRule,
-    greaterThanRuleNotRequired,
     greaterThanValidator,
     greaterThanValidatorNotRequired,
     integerGreaterThanRule,
     integerValidator,
     numberRule,
     numberValidator,
-    numberValidatorNotRequired,
     rangeRule,
     rangeValidator,
     regexValidator,
@@ -52,22 +50,6 @@ describe('Check Validators', () => {
         expect(numberValidator()('3.2')).toBeTruthy()
         expect(numberValidator()('.2')).toBeTruthy()
         expect(numberValidator()('3.')).toBeTruthy()
-    })
-
-    test('numberValidatorNotRequired', () => {
-        expect(numberValidatorNotRequired()('ddfsd')).toBeFalsy()
-        expect(numberValidatorNotRequired('Zut !')('sdf')).toBe('Zut !')
-
-        expect(numberValidatorNotRequired()()).toBeTruthy()
-        expect(numberValidatorNotRequired()(null)).toBeTruthy()
-        expect(numberValidatorNotRequired()(undefined)).toBeTruthy()
-        expect(numberValidatorNotRequired()('')).toBeTruthy()
-
-        expect(numberValidatorNotRequired()(2)).toBeTruthy()
-        expect(numberValidatorNotRequired()(3.6)).toBeTruthy()
-        expect(numberValidatorNotRequired()('3.2')).toBeTruthy()
-        expect(numberValidatorNotRequired()('.2')).toBeTruthy()
-        expect(numberValidatorNotRequired()('3.')).toBeTruthy()
     })
 
     test('integerValidator', () => {
@@ -176,15 +158,6 @@ describe('Check Rules', () => {
         expect(requiredRule[0](2)).toBeTruthy()
         expect(requiredRule[0](2.2)).toBeTruthy()
         expect(requiredRule[0]('dfg')).toBeTruthy()
-    })
-
-    test('greaterThanRuleNotRequired', () => {
-        expect(greaterThanRuleNotRequired(1.1).length).toBe(2)
-
-        expect(greaterThanRuleNotRequired(1.1)[0]('gf')).toBe('Value is not a number')
-
-        expect(greaterThanRuleNotRequired(1.1)[1](1.1)).toBe('Value must be > 1.1')
-        expect(greaterThanRuleNotRequired(1.1)[1](1.2)).toBeTruthy()
     })
 
     test('greaterThanRule', () => {

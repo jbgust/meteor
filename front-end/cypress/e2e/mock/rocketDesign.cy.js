@@ -311,3 +311,93 @@ describe('Rocket design', function() {
         cy.waitMock('@rocketCompute').its('request.body.fins.count').should('equal', 4)
     })
 })
+
+describe('Rocket comparison', function() {
+    // apogee and maximum velocity of the flight changed, to compare two simulations
+    function buildRocketResultWith(apogee, maxVelocity) {
+        const result = buildRocketResult()
+        result.flight = { ...result.flight, apogee, maxVelocity }
+        return result
+    }
+
+    it('Pins the current simulation from the empty comparison', function() {
+        localStorage.removeItem('meteor-rocket-design')
+        localStorage.removeItem('meteor-rocket-comparison')
+        cy.visit('/rocketDesign')
+        cy.mockApi('GET', '/rockets', [buildSavedRocket('1', 'Saved rocket')])
+        cy.mockApi('POST', '/rocket/compute', buildRocketResult()).as('rocketCompute')
+        cy.get('#btnOpenRocketEmpty').click()
+        cy.get('#rocketList').contains('Saved rocket').click()
+        cy.waitMock('@rocketCompute')
+        cy.get('#result-apogee').contains('829 m')
+
+        cy.get('#viewComparison').click()
+        cy.get('#comparisonCount').contains('0/5')
+        cy.get('#comparisonEmpty').contains('Compare up to 5 simulations')
+        cy.get('#btnPinFromEmpty').click()
+
+        cy.get('#comparisonEmpty').should('not.exist')
+        cy.get('#comparisonCount').contains('1/5')
+        cy.get('#comparisonResult tbody tr').should('have.length', 2)
+        cy.get('#comparison-0').should('have.class', 'comparison-current').contains('Current simulation')
+        cy.get('#comparison-label-1').should('have.value', 'Saved rocket · Saved motor')
+        cy.get('#rocket-comparison-chart canvas').should('exist')
+    })
+
+    it('Compares the current simulation with the pinned one', function() {
+        cy.mockApi('POST', '/rocket/compute', buildRocketResultWith(612.4, 150.2)).as('rocketCompute')
+        cy.get('#btnBackToDesign').click()
+        cy.get('#tabStructure').click()
+        cy.get('#fins-span').clear()
+        cy.get('#fins-span').type('50')
+        cy.waitMock('@rocketCompute').its('request.body.fins.span').should('equal', 50)
+        cy.get('#result-apogee').contains('612 m')
+
+        cy.get('#viewComparison').click()
+        cy.get('#comparison-0 td').eq(4).should('contain', '612 m').and('not.have.class', 'comparison-best')
+        cy.get('#comparison-0 td').eq(5).should('contain', '150.2 m/s')
+        // best values in green: the pinned simulation flies higher and faster
+        cy.get('#comparison-1 td').eq(4).should('contain', '829 m').and('have.class', 'comparison-best')
+        cy.get('#comparison-1 td').eq(5).should('contain', '180.9 m/s').and('have.class', 'comparison-best')
+    })
+
+    it('Shows in the table the color of each curve and the hovered simulation', function() {
+        // colors of the first two series of the chart: dashed for the current simulation, as its curve
+        cy.get('#comparison-0 .comparison-swatch')
+            .should('have.css', 'border-top-color', 'rgb(84, 112, 198)')
+            .and('have.css', 'border-top-style', 'dashed')
+        cy.get('#comparison-1 .comparison-swatch')
+            .should('have.css', 'border-top-color', 'rgb(145, 204, 117)')
+            .and('have.css', 'border-top-style', 'solid')
+
+        cy.get('#comparison-1').trigger('mouseenter')
+        cy.get('#comparison-1').should('have.class', 'comparison-hovered')
+        cy.get('#comparison-0').should('not.have.class', 'comparison-hovered')
+        cy.get('#comparison-1').trigger('mouseleave')
+        cy.get('#comparison-1').should('not.have.class', 'comparison-hovered')
+
+        cy.get('#comparisonField').contains('Velocity').click()
+        cy.get('#rocket-comparison-chart canvas').should('exist')
+    })
+
+    it('Renames, removes and clears the pinned simulations', function() {
+        cy.get('#comparison-label-1').clear()
+        cy.get('#comparison-label-1').type('Long fins{enter}')
+        cy.get('#comparison-label-1').blur()
+        cy.window().then(win => {
+            expect(JSON.parse(win.localStorage.getItem('meteor-rocket-comparison'))[0].label).to.equal('Long fins')
+        })
+
+        cy.get('#comparison-1 button[aria-label="Remove from the comparison"]').click()
+        cy.get('#comparisonEmpty').should('be.visible')
+        cy.get('#comparisonCount').contains('0/5')
+
+        cy.get('#btnPinFromEmpty').click()
+        cy.get('#comparisonCount').contains('1/5')
+        cy.get('#btnClearComparison').click()
+        cy.get('#comparisonEmpty').should('be.visible')
+        cy.window().then(win => {
+            expect(JSON.parse(win.localStorage.getItem('meteor-rocket-comparison') || '[]')).to.have.length(0)
+        })
+    })
+})

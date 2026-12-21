@@ -24,7 +24,9 @@ const RIGHT_AXIS_WIDTH = 60
 export default {
     name: 'ThrustGraphicalResult',
     props: {
-        units: { type: Object, required: true }
+        units: { type: Object, required: true },
+        // name of the exported files (image and CSV)
+        filePrefix: { type: String, default: 'METEOR' }
     },
     computed: {
         ...mapState(useComputationStore, ['currentComputation', 'previousComputation', 'compareWithPrevious'])
@@ -41,6 +43,9 @@ export default {
             this.render()
         },
         units() {
+            this.render()
+        },
+        filePrefix() {
             this.render()
         }
     },
@@ -68,7 +73,7 @@ export default {
                 color: CHART_COLORS,
                 animation: false,
                 legend: { bottom: 0, type: 'scroll', selected },
-                toolbox: chartToolbox({ t: (...args) => this.$t(...args), fileName: 'METEOR', csv: () => this.toCsv() }),
+                toolbox: chartToolbox({ t: (...args) => this.$t(...args), fileName: this.filePrefix, csv: () => this.toCsv() }),
                 tooltip: axisTooltip({ units: series.map(item => item.unit) }),
                 xAxis: {
                     type: 'value',

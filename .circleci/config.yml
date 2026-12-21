@@ -1,7 +1,6 @@
 version: 2.1
 
 # METEOR sans back-end : le front-end (Vue, front-end/) calcule et enregistre tout dans le navigateur.
-# Le dossier back-end/ n'est plus ni testé ni déployé.
 # - toutes les branches : lint, Vitest, build, puis tests Cypress sur le build servi dans le job.
 # - main : déploiement sur la préproduction (https://preprod.rocketry.open-sky.fr) si Cypress passe.
 # - autres branches avec une PR ouverte : déploiement sur https://pr-<numéro>.rocketry.open-sky.fr si Cypress passe.

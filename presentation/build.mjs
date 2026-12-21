@@ -29,7 +29,7 @@ function stars(seed, count = 90) {
     return `<svg class="stars" viewBox="0 0 1280 720" aria-hidden="true">${out}</svg>`
 }
 
-const TOTAL = 11
+const TOTAL = 12
 let index = 0
 function slide({ stage, title, body, cls = '' }) {
     const t = TOTAL - 1 - index
@@ -68,12 +68,12 @@ const ROCKET = `<svg class="launch" viewBox="0 0 460 560" aria-hidden="true">
 
 const slides = []
 
-// T-10 : titre
+// T-11 : titre
 slides.push(slide({
     stage: '', cls: 'cover', title: '',
     body: `<div class="cover-grid">
   <div>
-    <div class="countdown big">T-10<span>briefing de lancement</span></div>
+    <div class="countdown big">T-${String(TOTAL - 1).padStart(2, '0')}<span>briefing de lancement</span></div>
     <h1>METEOR largue son back-end</h1>
     <p class="lead">Migration serverless : les calculs, les données et l'accès passent dans le navigateur. Plus de serveur, plus de compte.</p>
     <div class="chips"><span>${icon('LuRocket', 16)} branche <code>serverless</code></span><span>${icon('LuTimer', 16)} décembre 2026</span></div>
@@ -82,18 +82,18 @@ slides.push(slide({
 </div>`
 }))
 
-// T-09 : la mission
+// T-10 : la mission
 slides.push(slide({
     stage: 'la mission', title: 'Objectif : plus aucun serveur à faire tourner',
     body: `<div class="cards three">
   <article class="card">${porthole('LuCpu')}<h3>Calculer dans le navigateur</h3><p>JSRM, le moteur de calcul Java, porté en JavaScript : moteur, export RASP et fusée.</p></article>
   <article class="card">${porthole('LuDatabase', 'plasma')}<h3>Stocker dans le navigateur</h3><p>Moteurs, propergols et fusées dans IndexedDB, avec une sauvegarde en fichier.</p></article>
-  <article class="card">${porthole('LuCloud', 'vapor')}<h3>Servir en statique</h3><p>Ni API ni connexion : de simples fichiers, derrière CloudFront par exemple.</p></article>
+  <article class="card">${porthole('LuCloud', 'vapor')}<h3>Servir en statique</h3><p>Ni API ni connexion : de simples fichiers sur S3, derrière CloudFront.</p></article>
 </div>
 <div class="banner">${icon('LuServerOff', 26)}<span>Zéro serveur applicatif · zéro base de données · zéro compte utilisateur</span></div>`
 }))
 
-// T-08 : architecture avant / après
+// T-09 : architecture avant / après
 const box = (label, sub, cls = '') => `<div class="box ${cls}"><strong>${label}</strong>${sub ? `<span>${sub}</span>` : ''}</div>`
 const down = `<div class="arrow">${icon('LuArrowRight', 22)}</div>`
 slides.push(slide({
@@ -109,7 +109,7 @@ slides.push(slide({
   </div>
   <div class="col after">
     <div class="tag">Après</div>
-    ${box('CloudFront / S3', 'fichiers statiques (cible)', 'cdn')}
+    ${box('CloudFront / S3', 'fichiers statiques · Terraform', 'cdn')}
     ${down}
     <div class="ship">
       <div class="ship-title">${icon('LuMonitor', 20)} Navigateur</div>
@@ -124,7 +124,7 @@ slides.push(slide({
 </div>`
 }))
 
-// T-07 : étage 1, le calcul
+// T-08 : étage 1, le calcul
 const bars = [['Étoile', 3.5, '3 à 4 s'], ['Finocyl', 5, '≈ 5 s'], ['C-slot', 3, '≈ 3 s'], ['Moon burner', 2, '≈ 2 s']]
 slides.push(slide({
     stage: 'étage 1 · calcul', title: 'Le moteur de calcul tourne dans le navigateur',
@@ -143,7 +143,7 @@ slides.push(slide({
 </div>`
 }))
 
-// T-06 : fidélité des résultats
+// T-07 : fidélité des résultats
 const rows = [['Classe', 'L1672'], ['Poussée max', '2060,35 N'], ['Impulsion totale', '3603,07 Ns'], ['Impulsion spécifique', '130,65 s'], ['Pression max', '59,36 bar'], ['Durée de poussée', '2,15 s'], ['Masse de propergol', '2812 g']]
 slides.push(slide({
     stage: 'contrôle', title: 'Mêmes résultats que le back-end',
@@ -162,7 +162,7 @@ slides.push(slide({
 <p class="source">Valeurs attendues par les tests du back-end, reprises dans les tests unitaires du front.</p>`
 }))
 
-// T-05 : étage 2, les données
+// T-06 : étage 2, les données
 slides.push(slide({
     stage: 'étage 2 · données', title: 'Les données restent à bord du navigateur',
     body: `<div class="split">
@@ -182,14 +182,15 @@ slides.push(slide({
       <li>${icon('LuDownload', 18)}<span><strong>Exporter</strong> : meteor-sauvegarde-AAAA-MM-JJ.json</span></li>
       <li>${icon('LuUpload', 18)}<span><strong>Importer</strong> : tout le fichier est vérifié, sinon rien n'est importé</span></li>
       <li>${icon('LuRefreshCw', 18)}<span>Même identifiant remplacé, nom déjà pris renommé « (2) »</span></li>
-      <li>${icon('LuFileJson', 18)}<span>Anciens fichiers moteur v1 à v3 acceptés, unités impériales converties</span></li>
+      <li>${icon('LuFileJson', 18)}<span>Anciens fichiers moteur v3 acceptés, unités impériales converties</span></li>
+      <li>${icon('LuBellRing', 18)}<span>Rappel d'export après 7 jours de changements non exportés</span></li>
       <li>${icon('LuPackage', 18)}<span>Exemples prêts à importer dans <code>export/</code> : Meteor V3, Horizon…</span></li>
     </ul>
   </div>
 </div>`
 }))
 
-// T-04 : étage 3, simplifications
+// T-05 : étage 3, simplifications
 slides.push(slide({
     stage: 'étage 3 · allègement', title: 'Tout ce qui ne sert plus est largué',
     body: `<div class="cards four">
@@ -200,14 +201,17 @@ slides.push(slide({
 </div>`
 }))
 
-// T-03 : essais en vol
+// T-04 : essais en vol
+// résultats de la suite complète (skill run-all-tests) sur la branche serverless
+const UNIT_TESTS = 435
+const E2E_TESTS = 83
 const flights = [['Meteor V3', 'KNSB, grain creux', 'F54'], ['Meteor V3 KNDX', 'propergol personnalisé', 'F79'], ['Finocyl K', 'grain à forme, Web Worker', 'K969'], ['Fusée Horizon', 'stabilité et vol', '282 m · 2,46 cal']]
 slides.push(slide({
     stage: 'essais en vol', title: 'Essais réussis, sans serveur',
     body: `<div class="stats">
-  <div class="big-stat"><div class="value">351</div><div class="label">tests unitaires réussis</div></div>
-  <div class="big-stat"><div class="value">0</div><div class="label">erreur JavaScript</div></div>
-  <div class="big-stat"><div class="value">0</div><div class="label">appel à un serveur</div></div>
+  <div class="big-stat"><div class="value">${UNIT_TESTS}</div><div class="label">tests unitaires Vitest réussis</div></div>
+  <div class="big-stat"><div class="value">${E2E_TESTS}</div><div class="label">tests e2e Cypress réussis</div></div>
+  <div class="big-stat"><div class="value">0</div><div class="label">serveur applicatif</div></div>
 </div>
 <div class="flights">
   <div class="flights-title">${icon('LuSatellite', 20)} Vol d'essai dans Chromium, fichiers de <code>export/</code> importés</div>
@@ -215,9 +219,30 @@ slides.push(slide({
 </div>`
 }))
 
+// T-03 : bilan carburant, coût des tokens et comparaison avec un développeur
+// Mesures du 15 décembre 2026 : journaux locaux de Claude Code (usage de chaque réponse), aux tarifs API d'Opus 5.5.
+const fuel = [['Lecture du cache', '55,6 M tokens', 11.13], ['Écriture du cache (1 h)', '0,94 M tokens', 7.55], ['Sortie', '0,20 M tokens', 4.05], ['Entrée hors cache', '546 tokens', 0.002]]
+const money = v => v < 0.01 ? '&lt; 0,01 $' : `${v.toFixed(2).replace('.', ',')} $`
+slides.push(slide({
+    stage: 'bilan carburant', title: 'Le coût en tokens, face à un développeur',
+    body: `<div class="split wide-left">
+  <figure class="chart">
+    <figcaption>Coût mesuré au 15 décembre : 22,74 $, réparti par type de token</figcaption>
+    ${fuel.map(([label, tokens, v]) => `<div class="bar-row fuel"><span class="bar-label">${label}<small>${tokens}</small></span><div class="bar-track"><div class="bar" style="width:${Math.max(v / 11.13 * 100, 1)}%"></div></div><span class="bar-value">${money(v)}</span></div>`).join('')}
+    <p class="note">98 % des tokens sont relus depuis le cache, à 0,20 $ le million : c'est ce qui garde la facture basse.</p>
+  </figure>
+  <div class="stack">
+    <div class="stat cost"><div class="num small">≈ 23 $</div><div><strong>Mesuré</strong><span>sessions journalisées jusqu'au 15 décembre, 2 h 15 de travail actif</span></div></div>
+    <div class="stat cost"><div class="num small">45 à 65 $</div><div><strong>Migration entière, estimée</strong><span>avec le portage du calcul, non journalisé ici</span></div></div>
+    <div class="stat cost"><div class="num small">≈ 15 000 €</div><div><strong>Un développeur senior</strong><span>25 jours à 600 €, fourchette 9&nbsp;000 à 20&nbsp;000&nbsp;€</span></div></div>
+  </div>
+</div>
+<p class="source">Tarifs API Opus 5.5 : 4 $ / 20 $ par million de tokens en entrée / sortie, 8 $ en écriture de cache 1 h. Inclus dans l'abonnement Claude. Développeur : 20 à 30 jours (portage JSRM, stockage, sauvegarde, tests), TJM 450 à 670 €. Hors travail après le 15 décembre (déploiement, ECharts, accueil).</p>`
+}))
+
 // T-02 : go / no-go
-const go = ['Calcul moteur, RASP et fusée', 'Stockage et sauvegarde', 'Connexion retirée', 'Tout en métrique']
-const wait = ['Réécrire les tests e2e Cypress', 'Retirer le back-end du pipeline CircleCI', 'Déployer en statique : S3 + CloudFront', 'Nettoyer la configuration et les traductions inutiles', 'Servir les polices avec l\'application']
+const go = ['Calcul moteur, RASP et fusée', 'Stockage, sauvegarde et rappel d\'export', 'Connexion retirée, tout en métrique', 'Tests e2e Cypress sans back-end', 'Pipeline CircleCI du front seul', 'S3 + CloudFront par Terraform : prod, préprod, PR', 'Back-end retiré de la branche']
+const wait = ['Passage sur main : préproduction', 'Premier tag X.Y.Z : production', 'Migration des utilisateurs de meteor.open-sky.fr']
 slides.push(slide({
     stage: 'go / no-go', title: 'Avant la mise à feu',
     body: `<div class="gonogo">
@@ -231,8 +256,8 @@ slides.push(slide({
     stage: 'points d\'attention', title: 'Trois choses à savoir avant le décollage',
     body: `<div class="cards three">
   <article class="card warn">${porthole('LuHardDrive', 'plasma')}<h3>Données dans le navigateur</h3><p>Elles ne suivent pas l'utilisateur : exporter une sauvegarde pour les garder ou changer de navigateur.</p></article>
-  <article class="card warn">${porthole('LuServer', 'vapor')}<h3>Données de l'ancien serveur</h3><p>Pas de reprise automatique : exporter les moteurs depuis l'ancienne version, puis les importer.</p></article>
-  <article class="card warn">${porthole('LuTriangleAlert')}<h3>Node 20.19 ou 22.12 et plus</h3><p>Vite 8 et Rolldown l'exigent : avec une version plus ancienne, le front ne démarre pas.</p></article>
+  <article class="card warn">${porthole('LuServer', 'vapor')}<h3>Données de l'ancien serveur</h3><p>Pas de reprise automatique : « Exporter mes données » sur l'ancienne version, puis importer le fichier.</p></article>
+  <article class="card warn">${porthole('LuTriangleAlert')}<h3>Node 22.12 et plus</h3><p>Le projet l'exige (engines, .nvmrc) : avec une version plus ancienne, le front ne démarre pas.</p></article>
 </div>`
 }))
 
@@ -240,9 +265,9 @@ slides.push(slide({
 slides.push(slide({
     stage: 'décollage', cls: 'finale', title: 'Prochaine fenêtre de tir',
     body: `<div class="steps">
-  <div class="step"><div class="step-num">1</div><h3>Tests e2e</h3><p>Réécrire les scénarios Cypress sans connexion ni back-end.</p></div>
-  <div class="step"><div class="step-num">2</div><h3>Pipeline</h3><p>Retirer la compilation et le déploiement du back-end.</p></div>
-  <div class="step"><div class="step-num">3</div><h3>Mise en orbite</h3><p>Publier le front sur S3 derrière CloudFront.</p></div>
+  <div class="step"><div class="step-num">1</div><h3>Préproduction</h3><p>Pousser sur <code>main</code> : preprod.rocketry.open-sky.fr.</p></div>
+  <div class="step"><div class="step-num">2</div><h3>Mise en orbite</h3><p>Un tag <code>X.Y.Z</code> publie rocketry.open-sky.fr.</p></div>
+  <div class="step"><div class="step-num">3</div><h3>Passagers</h3><p>Exporter ses données de meteor.open-sky.fr, puis les importer.</p></div>
 </div>
 <p class="tagline">${icon('LuRocket', 26)} METEOR : la conception de moteurs-fusées, sans serveur ni compte.</p>`
 }))
@@ -323,6 +348,9 @@ code{font-family:'JetBrains Mono',monospace;font-size:.9em;color:var(--vapor)}
 .chart figcaption{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;margin-bottom:22px}
 .bar-row{display:grid;grid-template-columns:110px 1fr 74px;align-items:center;gap:14px;margin-bottom:16px}
 .bar-label,.bar-value{font-size:15px}
+.stat.cost .num.small{white-space:nowrap;width:132px;flex:none;text-align:left}
+.bar-row.fuel{grid-template-columns:190px 1fr 74px}
+.bar-label small{display:block;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
 .bar-value{font-family:'JetBrains Mono',monospace;color:var(--plasma);text-align:right;font-size:14px}
 .bar-track{height:20px;border-radius:10px;background:#0B1230}
 .bar{height:100%;border-radius:10px;background:linear-gradient(90deg,#FF5A1F,#FFC23D)}

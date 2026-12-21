@@ -83,8 +83,8 @@ meteor.open-sky.fr), celle-ci sur `main` (tags `X.Y.Z`, rocketry.open-sky.fr). N
         `VITE_METEOR_SERVERLESS_URL=https://rocketry.open-sky.fr` à `front-end/.env.production` quand la version sans
         serveur est en production.
   - [x] Fichier de référence du contrat trié par nom sur les deux branches (les moteurs ne l'étaient pas).
-- [ ] Sur `main` : retirer `ansible/`, `back-end/`, `docker/`, MySQL de `docker-claude-code/`, tâches back-end de
-      `.vscode/` (ils restent sur `master`).
+- [x] Retirer `ansible/`, `back-end/`, `docker/`, MySQL de `docker-claude-code/`, tâches back-end de `.vscode/`
+      (fait sur `serverless` le 20 décembre 2026 ; ils restent sur `master`).
 - [ ] Seulement si l'application avec serveur s'arrête un jour : rediriger `meteor.open-sky.fr` vers
       `rocketry.open-sky.fr` et arrêter l'ancien site.
 - [x] Importer `docs/installation.md` dans Wiki.js (`/fr/claude/meteor/serverless/installation`).
@@ -125,9 +125,10 @@ de confiance des rôles CircleCI changent, rien n'est recréé.
       seulement `v*`.
 - [x] Premier tag `X.Y.Z` sur `main` (à faire soi-même) : production.
 
-**Surveillance de la production (UptimeRobot, hors du dépôt)** : remplace `cypress-check-prod`, supprimé.
+**Surveillance de la production (Checkly, hors du dépôt)** : remplace `cypress-check-prod`, supprimé. Réglages :
+section « Surveillance de la production (Checkly) » de `SERVERLESS.md`.
 
-- [ ] Créer un moniteur HTTP(S) sur https://rocketry.open-sky.fr (intervalle 5 minutes, alerte par e-mail).
-- [ ] Facultatif : un second sur https://rocketry.open-sky.fr/motorDesign (route servie par la fonction CloudFront).
-- [ ] Activer l'alerte d'expiration du certificat SSL (prévient si ACM ne le renouvelle plus, par exemple si le CNAME
-      de validation a disparu chez Cloudflare).
+- [x] Créer un URL monitor Checkly sur https://rocketry.open-sky.fr (alerte par e-mail) : en place le 19 décembre 2026.
+- Non retenu : un second moniteur sur https://rocketry.open-sky.fr/motorDesign.
+- Non retenu : l'alerte d'expiration du certificat (ACM le renouvelle tant que son CNAME de validation reste chez
+  Cloudflare).

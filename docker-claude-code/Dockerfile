@@ -1,6 +1,7 @@
-# Image de Claude Code pour METEOR : toute la chaîne (backend Java, frontend, e2e Cypress) tourne dans le conteneur.
+# Image de Claude Code pour METEOR : le front-end, ses tests et les e2e Cypress tournent dans le conteneur, ainsi que
+# Java pour la bibliothèque JSRM (../../jsrm) et la régénération des références (front-end/tests/unit/jsrm/reference).
 # bookworm (Debian 12) pour avoir ImageMagick 6 : les tests attendent les scores au format IM6 (ex: NCC 0.454007)
-# Node 22 : version de frontend/.nvmrc
+# Node 22 : version de front-end/.nvmrc
 ARG CYPRESS_VERSION=16.5.0
 
 FROM eclipse-temurin:25-jdk AS jdk
@@ -11,16 +12,14 @@ ARG CYPRESS_VERSION
 
 # - outils de base de Claude
 # - python3-cram, bc, imagemagick : tests existants
-# - default-mysql-client : requêtes sur la base de dev (service mysql du docker-compose)
 # - xvfb + bibliothèques graphiques : Cypress en headless (https://docs.cypress.io/app/get-started/install-cypress#Linux-Prerequisites)
 RUN apt-get update && apt-get install -y --no-install-recommends \
       git ca-certificates curl ripgrep less procps unzip \
       python3-cram bc imagemagick \
-      default-mysql-client \
       xvfb xauth libgtk-3-0 libgbm1 libnotify4 libnss3 libxss1 libasound2 libxtst6 \
     && rm -rf /var/lib/apt/lists/*
 
-# Java 25 et Maven (le backend a aussi son wrapper ./mvnw)
+# Java 25 et Maven : bibliothèque JSRM et références des tests de calcul
 ENV JAVA_HOME=/opt/java/openjdk \
     MAVEN_HOME=/usr/share/maven
 COPY --from=jdk /opt/java/openjdk $JAVA_HOME
@@ -40,7 +39,7 @@ USER node
 ENV CLAUDE_CONFIG_DIR=/home/node/.claude
 RUN mkdir -p /home/node/.claude /home/node/.m2 /home/node/.cache/Cypress
 
-# Binaire Cypress de la version de frontend/package.json, dans le cache de l'utilisateur
+# Binaire Cypress de la version de front-end/package.json, dans le cache de l'utilisateur
 # (après une montée de version de Cypress : npx cypress install, ou rebuild avec --build-arg CYPRESS_VERSION=...)
 RUN mkdir /tmp/cypress-install && cd /tmp/cypress-install \
     && npx --yes cypress@${CYPRESS_VERSION} install \

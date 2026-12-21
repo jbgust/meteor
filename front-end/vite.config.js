@@ -5,6 +5,30 @@ import vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 // Utilities
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
+import { existsSync, readdirSync } from 'node:fs'
+
+// Dependencies pre-bundled when the dev server starts. Without them, Vite discovers the Vuetify components (imported
+// by vite-plugin-vuetify while it compiles each page) and ECharts on the first visit of each page, bundles them
+// again and reloads the page: several blank seconds at each new page. All the Vuetify components are listed, so a
+// component used for the first time does not bring the reload back. Only for the dev server: the build ignores it.
+function preBundledDependencies() {
+    const componentsDir = fileURLToPath(new URL('./node_modules/vuetify/lib/components', import.meta.url))
+    const vuetifyComponents = existsSync(componentsDir)
+        ? readdirSync(componentsDir).filter(name => existsSync(`${componentsDir}/${name}/index.js`))
+            .map(name => `vuetify/components/${name}`)
+        : []
+    return [
+        ...vuetifyComponents,
+        // same imports as src/modules/charts.mjs
+        'echarts/core',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/renderers',
+        'echarts/lib/i18n/langES.js',
+        'echarts/lib/i18n/langFR.js',
+        'echarts/lib/i18n/langIT.js'
+    ]
+}
 
 // Cloudflare Web Analytics (free, cookieless): only in the production build (npm run build, deployed by the X.Y.Z
 // tags), so that the preproduction, the pull requests (--mode ci) and the development server send nothing.
@@ -87,6 +111,9 @@ export default defineConfig({
     },
     server: {
         port: 8080
+    },
+    optimizeDeps: {
+        include: preBundledDependencies()
     },
     test: {
         environment: 'jsdom'

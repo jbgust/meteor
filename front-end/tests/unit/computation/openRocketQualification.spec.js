@@ -1,6 +1,6 @@
 // Port of OpenRocketQualificationTest and OpenRocketSupersonicQualificationTest (back-end of master): the Horizon
 // rocket computed in the browser, compared with the flight simulated by OpenRocket 23.09
-// (details: back-end/docs/qualification-openrocket.md).
+// (details: back-end/docs/qualification-openrocket.md on the master branch).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

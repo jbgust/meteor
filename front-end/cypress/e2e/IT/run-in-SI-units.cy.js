@@ -64,9 +64,9 @@ describe('Run computation in SI units', function() {
 
 describe('Should dislay error from backend', function() {
     it('Should dislay error from backend', function() {
-        cy.visit('/motorDesign')
-        cy.reload()
-
+        // the previous page saves its motor as a draft when it unloads, after the draft is cleared before each test:
+        // the draft is cleared again when the new page loads, to start from an empty form
+        cy.visit('/motorDesign', { onBeforeLoad: win => win.localStorage.removeItem('meteor-motor-design') })
 
         const formDatas = {
             throatDiameter: 7,

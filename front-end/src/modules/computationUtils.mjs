@@ -93,33 +93,6 @@ export function computeNozzleLength(sectionDiameter, angle) {
     return Number.parseFloat(sectionDiameter / 2 / Math.tan(angle / 2 * Math.PI / 180))
 }
 
-export function hasSelectedUnits() {
-    const selectedUnit = getSelectedUnit()
-    return selectedUnit === IMPERIAL_UNITS || selectedUnit === SI_UNITS
-}
-
-export function setSelectedUnits(unit) {
-    if (unit === IMPERIAL_UNITS || unit === SI_UNITS) {
-        localStorage.setItem('unitSelected', unit)
-    } else {
-        console.error(`Unit ${unit} not known.`)
-    }
-}
-
-export function getSelectedUnit() {
-    const savedUnit  = localStorage.getItem('unitSelected')
-    if(savedUnit == SI_UNITS) {
-        return SI_UNITS;
-    } else if(savedUnit == IMPERIAL_UNITS) {
-        return IMPERIAL_UNITS;
-    }
-    return undefined
-}
-
-export function getSelectedUnitOrSI() {
-    return getSelectedUnit() || SI_UNITS
-}
-
 export function cloneMotor(motor) {
     const clone = Object.assign({}, motor)
     clone.grainConfig = Object.assign({}, motor.grainConfig)

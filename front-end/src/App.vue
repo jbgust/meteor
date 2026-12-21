@@ -1,7 +1,8 @@
 <template>
     <v-app id="inspire">
         <v-app-bar color="navy" flat height="64" class="meteor-appbar">
-            <christmas-decor v-if="isChristmasSeason" />
+            <christmas-decor v-if="season === 'christmas'" />
+            <season-decor v-else-if="season" :season="season" />
             <v-app-bar-nav-icon class="hidden-md-and-up" @click.stop="drawer = !drawer" />
             <router-link to="/home" class="brand" :aria-label="$t('nav.homeAria')">
                 <span class="brand-mark"><v-icon size="22">mdi-meteor</v-icon></span>
@@ -38,8 +39,12 @@
 
             <locale-switcher />
             <meteor-news />
+            <!-- while the next page loads (its code is downloaded on its first visit) -->
+            <v-progress-linear id="routeLoading" :active="routeLoading" indeterminate absolute location="bottom"
+                               color="amber-darken-1" height="3" />
         </v-app-bar>
-        <christmas-garland v-if="isChristmasSeason" />
+        <christmas-garland v-if="season === 'christmas'" />
+        <season-garland v-else-if="season && hasGarland(season)" :season="season" />
 
         <v-navigation-drawer v-model="drawer" temporary width="290" class="meteor-drawer">
             <div class="drawer-header">
@@ -96,8 +101,12 @@
 import MeteorNews from './components/news/meteor-news.vue'
 import ChristmasDecor from './components/ChristmasDecor.vue'
 import ChristmasGarland from './components/ChristmasGarland.vue'
+import SeasonDecor from './components/SeasonDecor.vue'
+import SeasonGarland from './components/SeasonGarland.vue'
 import LocaleSwitcher from './components/LocaleSwitcher.vue'
 import { brandName } from './modules/brandName.mjs'
+import { currentSeason } from './modules/seasons.mjs'
+import { hasGarland } from './modules/seasonThemes.mjs'
 import { downloadBackup } from './modules/storage/backup.mjs'
 import { needsBackupReminder, snoozeBackupReminder } from './modules/storage/backupReminder.mjs'
 // Firing rocket motor seen from the side (no nozzle icon in Material Design Icons): chamber,
@@ -106,26 +115,27 @@ const NOZZLE_ICON = 'svg:M1,7H7L9.5,10.8H10L14,7.5V16.5L10,13.2H9.5L7,17H1Z'
     + 'M15.3,12a1,3.2 0 1,0 2,0a1,3.2 0 1,0 -2,0Z'
     + 'M18.55,12a0.85,2.4 0 1,0 1.7,0a0.85,2.4 0 1,0 -1.7,0Z'
     + 'M21.6,12a0.7,1.6 0 1,0 1.4,0a0.7,1.6 0 1,0 -1.4,0Z'
+// milliseconds before the loading bar appears: a page already loaded opens without it
+const ROUTE_LOADING_DELAY = 150
+
 export default {
     name: 'App',
-    components: { MeteorNews, ChristmasDecor, ChristmasGarland, LocaleSwitcher },
+    components: { MeteorNews, ChristmasDecor, ChristmasGarland, SeasonDecor, SeasonGarland, LocaleSwitcher },
     data: () => ({
         nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
         highlightNewsFct1 : !localStorage.getItem('newsFct1Shown'),
         showBackupReminder: false,
-        exporting: false
+        exporting: false,
+        routeLoading: false,
+        // seasonal decoration of the app bar, from the date or forced with ?saison=<id> (see modules/seasons.mjs)
+        season: currentSeason()
     }),
     computed: {
         // "Meteor" in production, "Meteor PR-<number>" or "Meteor pré-prod" on the test environments
         appName() {
             return brandName(import.meta.env.MODE, window.location.hostname)
-        },
-        // Christmas decoration of the app bar, from December 1st to Epiphany (January 6th)
-        isChristmasSeason() {
-            const today = new Date()
-            return today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)
         }
     },
     watch: {
@@ -137,10 +147,27 @@ export default {
             this.checkBackupReminder()
         }
     },
+    created() {
+        // the bar appears only when the navigation lasts (code of the page downloaded on its first visit)
+        let timer = null
+        const done = () => {
+            clearTimeout(timer)
+            this.routeLoading = false
+        }
+        this.$router.beforeEach((to, from) => {
+            if (to.path !== from.path) {
+                clearTimeout(timer)
+                timer = setTimeout(() => { this.routeLoading = true }, ROUTE_LOADING_DELAY)
+            }
+        })
+        this.$router.afterEach(done)
+        this.$router.onError(done)
+    },
     mounted() {
         this.checkBackupReminder()
     },
     methods: {
+        hasGarland,
         checkBackupReminder() {
             this.showBackupReminder = needsBackupReminder()
         },
@@ -187,10 +214,13 @@ export default {
             margin-inline-end: 0;
         }
     }
-    /* bar content above the Christmas decoration */
-    .meteor-appbar :deep(.v-toolbar__content) > :not(.xmas) {
+    /* bar content above the seasonal decoration (the loading bar keeps its absolute position, out of the flow) */
+    .meteor-appbar :deep(.v-toolbar__content) > :not(.bar-decor, .v-progress-linear) {
         position: relative;
         z-index: 1;
+    }
+    .meteor-appbar :deep(.v-toolbar__content) > .v-progress-linear {
+        z-index: 2;
     }
     .brand {
         display: inline-flex;

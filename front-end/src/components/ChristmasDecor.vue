@@ -1,6 +1,6 @@
 <template>
     <!-- Christmas decoration of the app bar: falling snow, Santa, two elves and, from time to time, the reindeer pulling the sleigh across the bar (purely decorative) -->
-    <div class="xmas" aria-hidden="true">
+    <div class="bar-decor xmas" aria-hidden="true">
         <span v-for="flake in flakes" :key="`flake-${flake.id}`" class="xmas-flake" :style="flake.style" />
         <!-- Santa peeking from the bottom of the bar from time to time, at a random free spot -->
         <svg ref="santa" class="xmas-santa" viewBox="0 0 64 64" :style="santaStyle" @animationiteration="onSantaLoop">
