@@ -241,7 +241,9 @@ export default {
         freeSpot(width, extraRanges = []) {
             const bar = this.$el.getBoundingClientRect()
             const blocked = [...this.$el.parentElement.children]
-                .filter(element => element !== this.$el && !element.classList.contains('v-spacer'))
+                // out of the flow (loading bar at the bottom, full width even when hidden): not an obstacle
+                .filter(element => element !== this.$el && !element.classList.contains('v-spacer') &&
+                    !['absolute', 'fixed'].includes(getComputedStyle(element).position))
                 .map(element => element.getBoundingClientRect())
                 .filter(rect => rect.width > 0)
                 .map(rect => [rect.left - bar.left - SANTA_MARGIN, rect.right - bar.left + SANTA_MARGIN])
