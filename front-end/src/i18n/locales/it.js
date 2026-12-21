@@ -15,7 +15,6 @@ export default {
         description: 'Descrizione',
         contact: 'Contatti',
         areYouSure: 'Sei sicuro?',
-        newBadge: 'nuovo',
         deleteTitle: 'Eliminare "{name}"'
     },
     language: {
@@ -26,7 +25,7 @@ export default {
         homeAria: 'Home di Meteor',
         motorDesign: 'Progettazione motore',
         demo: 'Demo',
-        learn: 'Impara la missilistica',
+        learn: 'Impara',
         subtitle: 'Progettazione di razzi e motori',
         rocketDesign: 'Progettazione razzo',
         backup: 'Backup'

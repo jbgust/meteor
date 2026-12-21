@@ -22,12 +22,9 @@
                     <v-icon id="btnBackup" start>mdi-content-save-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.backup') }}</span>
                 </v-btn>
-                <v-btn variant="text" :to="'/learn'" :title="$t('nav.learn')" @click="hideBadgeFct1">
+                <v-btn variant="text" :to="'/learn'" :title="$t('nav.learn')">
                     <v-icon id="btnLearn" start>mdi-school-outline</v-icon>
                     <span class="nav-label">{{ $t('nav.learn') }}</span>
-                    <template v-if="highlightNewsFct1" #append>
-                        <v-badge color="accent" inline :content="$t('common.newBadge')" />
-                    </template>
                 </v-btn>
                 <v-btn variant="text" href="mailto:meteor@open-sky.fr?subject=METEOR" :title="$t('common.contact')">
                     <v-icon id="contactMain" start>mdi-email-edit-outline</v-icon>
@@ -60,11 +57,7 @@
                 <v-list-item :to="'/rocketDesign'" prepend-icon="mdi-rocket-outline" :title="$t('nav.rocketDesign')" />
                 <v-list-item :to="'/demo'" prepend-icon="mdi-play-circle-outline" :title="$t('nav.demo')" />
                 <v-list-item :to="'/backup'" prepend-icon="mdi-content-save-outline" :title="$t('nav.backup')" />
-                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" :title="$t('nav.learn')" @click="hideBadgeFct1">
-                    <template v-if="highlightNewsFct1" #append>
-                        <v-badge color="accent" inline :content="$t('common.newBadge')" />
-                    </template>
-                </v-list-item>
+                <v-list-item :to="'/learn'" prepend-icon="mdi-school-outline" :title="$t('nav.learn')" />
                 <v-list-item href="mailto:meteor@open-sky.fr?subject=METEOR" prepend-icon="mdi-email-edit-outline" :title="$t('common.contact')" />
             </v-list>
         </v-navigation-drawer>
@@ -125,7 +118,6 @@ export default {
         nozzleIcon: NOZZLE_ICON,
         drawer: false,
         group: null,
-        highlightNewsFct1 : !localStorage.getItem('newsFct1Shown'),
         showBackupReminder: false,
         exporting: false,
         routeLoading: false,
@@ -188,10 +180,6 @@ export default {
             } finally {
                 this.exporting = false
             }
-        },
-        hideBadgeFct1() {
-            localStorage.setItem('newsFct1Shown', true)
-            this.highlightNewsFct1 = false
         }
     }
 }
