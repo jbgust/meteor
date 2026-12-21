@@ -7,7 +7,6 @@
 
 <script>
 const BULB_SPACING = 32
-const BULB_COUNT = 90
 const BULB_COLORS = ['#FF4D4D', '#FFC94D', '#4DDB7A', '#4DB8FF', '#FF7AD9']
 
 // deterministic pseudo random values: same garland on every render
@@ -19,17 +18,27 @@ function seeded(index, salt) {
 export default {
     name: 'ChristmasGarland',
     data() {
-        return {
-            bulbs: Array.from({ length: BULB_COUNT }, (_, i) => ({
+        return { width: window.innerWidth }
+    },
+    computed: {
+        // enough bulbs for the width of the screen, no more: each animated bulb has a cost
+        bulbs() {
+            return Array.from({ length: Math.ceil(this.width / BULB_SPACING) }, (_, i) => ({
                 id: i,
                 style: {
                     left: `${i * BULB_SPACING + BULB_SPACING / 2 - 3}px`,
                     '--bulb-color': BULB_COLORS[i % BULB_COLORS.length],
-                    animationDelay: `-${(seeded(i, 8) * 2.4).toFixed(2)}s`,
-                    animationDuration: `${(1.6 + seeded(i, 9) * 1.6).toFixed(2)}s`
+                    opacity: (0.7 + seeded(i, 8) * 0.3).toFixed(2)
                 }
             }))
         }
+    },
+    mounted() {
+        this.onResize = () => { this.width = window.innerWidth }
+        window.addEventListener('resize', this.onResize)
+    },
+    beforeUnmount() {
+        window.removeEventListener('resize', this.onResize)
     }
 }
 </script>
@@ -56,8 +65,8 @@ export default {
     height: 9px;
     border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
     background: var(--bulb-color);
-    box-shadow: 0 0 6px 1px var(--bulb-color);
-    animation: xmas-twinkle 2s ease-in-out infinite alternate;
+    /* still bulbs: 40 to 90 twinkling bulbs cost a style computation at every frame and make the whole bar stutter */
+    box-shadow: 0 0 7px 1.5px var(--bulb-color);
 }
 .xmas-bulb::before {
     content: '';
@@ -68,15 +77,5 @@ export default {
     height: 3px;
     border-radius: 1px;
     background: #8A8F98;
-}
-@keyframes xmas-twinkle {
-    0% { opacity: .35; box-shadow: 0 0 2px 0 var(--bulb-color); }
-    100% { opacity: 1; box-shadow: 0 0 9px 2px var(--bulb-color); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .xmas-bulb {
-        animation: none;
-    }
 }
 </style>

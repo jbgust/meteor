@@ -1,6 +1,6 @@
 <template>
     <!-- Seasonal garland hanging just below the app bar: icicles, eggs, flags or pumpkins (purely decorative) -->
-    <div :class="['season-garland', `season-garland--${garland.motion}`]" :style="wireStyle" aria-hidden="true">
+    <div class="season-garland" :style="wireStyle" aria-hidden="true">
         <!-- eslint-disable vue/no-v-html -- drawings written in seasonThemes.mjs, never user data -->
         <svg v-for="item in items" :key="`item-${item.id}`" class="sg-item" :viewBox="item.art.viewBox"
              :style="item.style" v-html="item.art.body" />
@@ -11,18 +11,13 @@
 <script>
 import { SEASON_THEMES } from '../modules/seasonThemes.mjs'
 
-// enough items for a 2800 px wide screen
-const GARLAND_WIDTH = 2800
-
-function seeded(index, salt) {
-    const x = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453
-    return x - Math.floor(x)
-}
-
 export default {
     name: 'SeasonGarland',
     props: {
         season: { type: String, required: true, validator: value => value in SEASON_THEMES }
+    },
+    data() {
+        return { width: window.innerWidth }
     },
     computed: {
         garland() {
@@ -30,7 +25,7 @@ export default {
         },
         wireStyle() {
             const { wire, sag, spacing, glow } = this.garland
-            const style = { '--glow': glow || 'transparent' }
+            const style = glow ? { '--glow': glow } : {}
             if (wire) {
                 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spacing}" height="14"><path d="M0 1 Q${spacing / 2} ${1 + 2 * sag} ${spacing} 1" fill="none" stroke="${wire}" stroke-width="1.5"/></svg>`
                 style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
@@ -40,7 +35,8 @@ export default {
         },
         items() {
             const { items, spacing, top } = this.garland
-            return Array.from({ length: Math.ceil(GARLAND_WIDTH / spacing) }, (_, i) => {
+            // enough items for the width of the screen, no more: each animated item has a cost
+            return Array.from({ length: Math.ceil(this.width / spacing) }, (_, i) => {
                 const art = items[i % items.length]
                 // the drawings of the garlands are made at the scale of the screen: one unit = one pixel
                 const [, , w, h] = art.viewBox.split(' ').map(Number)
@@ -51,13 +47,18 @@ export default {
                         left: `${(i * spacing + (spacing - w) / 2).toFixed(1)}px`,
                         top: `${top}px`,
                         width: `${w}px`,
-                        height: `${h}px`,
-                        animationDelay: `-${(seeded(i, 8) * 2.4).toFixed(2)}s`,
-                        animationDuration: `${(1.6 + seeded(i, 9) * 1.6).toFixed(2)}s`
+                        height: `${h}px`
                     }
                 }
             })
         }
+    },
+    mounted() {
+        this.onResize = () => { this.width = window.innerWidth }
+        window.addEventListener('resize', this.onResize)
+    },
+    beforeUnmount() {
+        window.removeEventListener('resize', this.onResize)
     }
 }
 </script>
@@ -79,35 +80,9 @@ export default {
     position: absolute;
     overflow: visible;
 }
-/* eggs and flags swinging from their hook */
-.season-garland--swing .sg-item {
-    transform-origin: 50% 0;
-    animation: sg-swing ease-in-out infinite alternate;
-}
-@keyframes sg-swing {
-    from { transform: rotate(-7deg); }
-    to { transform: rotate(7deg); }
-}
-/* icicles glittering */
-.season-garland--shimmer .sg-item {
-    animation: sg-shimmer ease-in-out infinite alternate;
-}
-@keyframes sg-shimmer {
-    from { opacity: .55; }
-    to { opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .9)); }
-}
-/* lanterns lighting up */
-.season-garland--twinkle .sg-item {
-    animation: sg-twinkle ease-in-out infinite alternate;
-}
-@keyframes sg-twinkle {
-    from { opacity: .6; filter: drop-shadow(0 0 1px var(--glow)); }
-    to { opacity: 1; filter: drop-shadow(0 0 5px var(--glow)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sg-item {
-        animation: none !important;
-    }
+/* still garland, with a halo: an animated garland (dozens of items) costs a style computation at every frame and
+   makes the whole bar stutter */
+.season-garland[style*="--glow"] .sg-item {
+    filter: drop-shadow(0 0 3px var(--glow));
 }
 </style>

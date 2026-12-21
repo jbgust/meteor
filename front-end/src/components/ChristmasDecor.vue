@@ -291,9 +291,10 @@ export default {
     animation-iteration-count: infinite, infinite;
     animation-direction: normal, alternate;
 }
+/* falling with translate (not top): run by the compositor, without layout or style work at every frame */
 @keyframes xmas-fall {
-    from { top: -8px; }
-    to { top: 72px; }
+    from { translate: 0 0; }
+    to { translate: 0 80px; }
 }
 @keyframes xmas-sway {
     from { transform: translateX(-6px); }
