@@ -6,6 +6,8 @@ export const useComputationStore = defineStore('computation', {
     state: () => ({
         previousComputation: null,
         currentComputation: null,
+        // the current computation is the one of the demo, not a motor of the user
+        demoComputation: false,
         compareWithPrevious: false,
         useAsRef: false,
         previousMotors: [],
@@ -16,8 +18,9 @@ export const useComputationStore = defineStore('computation', {
         getPreviousMotorComputation: (state) => ({ ...state.previousMotors[1] })
     },
     actions: {
-        setCurrentComputation(currentComputation) {
+        setCurrentComputation(currentComputation, demo = false) {
             this.currentComputation = currentComputation
+            this.demoComputation = demo
         },
         switchResults() {
             const lastComputation = this.currentComputation

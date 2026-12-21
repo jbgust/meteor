@@ -175,6 +175,8 @@ import { useComputationStore } from '@/stores/computation.js'
 
 // ECharts is loaded with the chart, after the form: the form is displayed at once
 const ThrustGraphicalResult = defineAsyncComponent(() => import('./result/ThrustGraphicalResult.vue'))
+// motor being designed, kept in the browser: it is displayed again when coming back to the page
+export const DRAFT_STORAGE_KEY = 'meteor-motor-design'
 
 export default {
     name: 'MotorDesignTool',
@@ -203,7 +205,9 @@ export default {
             saveLoading: false,
             displaySuccess: false,
             successMessage: null,
-            showUseRefBtn: false
+            showUseRefBtn: false,
+            // request of the displayed results, kept with the draft for the RASP export
+            lastRequest: null
         }
     },
     computed: {
@@ -211,7 +215,7 @@ export default {
             const previousMotors = this.previousMotors
             return !(previousMotors.length > 1 && !!previousMotors[1])
         },
-        ...mapState(useComputationStore, ['useAsRef', 'previousMotors', 'compareWithPrevious']),
+        ...mapState(useComputationStore, ['useAsRef', 'previousMotors', 'compareWithPrevious', 'currentComputation', 'demoComputation']),
         showComparison: {
             get() {
                 return this.compareWithPrevious
@@ -233,12 +237,16 @@ export default {
             }
         },
         demo(newValue) {
-            // if leave demo
-            if (newValue !== undefined && !newValue) {
+            if (newValue) {
+                // the page is reused for the demo: keep the motor of the user first
+                this.writeDraft()
+            } else if (newValue !== undefined) {
+                // if leave demo
                 this.hasResult = false
-                this.$refs.form.loadForm()
                 this.$refs.form.disabledControls(false)
-
+                if (!this.restoreDraft()) {
+                    this.$refs.form.loadForm()
+                }
                 this.importInProgress = true
                 nextTick(() => {
                     this.importInProgress = false
@@ -251,11 +259,26 @@ export default {
             this.$refs.form.disabledControls(true)
             this.$refs.form.loadForm(this.demoForm)
             this.unitSelected = SI_UNITS
-            this.setCurrentComputation(this.demoResultData)
+            this.setCurrentComputation(this.demoResultData, true)
             this.loadResult()
         } else {
-            this.openMotorFromUrl()
+            // a motor opened from another screen replaces the draft, unless it is the motor of the draft
+            const motorId = this.$route?.query?.motorId
+            if (motorId && this.readDraft()?.motorId === motorId) {
+                this.$router.replace({ query: {} })
+                this.restoreDraft()
+            } else if (motorId) {
+                this.openMotorFromUrl()
+            } else {
+                this.restoreDraft()
+            }
         }
+        // closing or reloading the tab does not unmount the page
+        window.addEventListener('pagehide', this.saveDraft)
+    },
+    beforeUnmount() {
+        window.removeEventListener('pagehide', this.saveDraft)
+        this.saveDraft()
     },
     methods: {
         ...mapActions(useComputationStore, ['setCurrentComputation', 'switchResults', 'setCurrentMotorId', 'setCompareWithPrevious', 'toggleUseAsRef']),
@@ -279,6 +302,63 @@ export default {
                     this.errorMessage = this.$t('motors.loadFailed')
                     this.displayImportError = true
                 })
+        },
+        saveDraft() {
+            if (!this.demo) {
+                this.writeDraft()
+            }
+        },
+        writeDraft() {
+            const form = this.$refs.form
+            if (!form) return
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+                    form: form.formValue,
+                    extraConfig: form.extraConfig,
+                    motorId: this.motorId,
+                    nozzleDesign: this.nozzleDesignValue,
+                    showPerformanceInfo: this.showPerformanceInfo,
+                    hasResult: this.hasResult,
+                    request: this.hasResult ? this.lastRequest : null
+                }))
+            } catch (error) {
+                // localStorage unavailable (blocked cookies) or full: the draft is not kept
+                console.error(error)
+            }
+        },
+        readDraft() {
+            try {
+                const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY))
+                return draft?.form ? draft : null
+            } catch {
+                return null
+            }
+        },
+        // displays again the motor being designed, as it was when leaving the page
+        restoreDraft() {
+            const draft = this.readDraft()
+            if (!draft) return false
+            const form = this.$refs.form
+            form.loadForm(draft.form, draft.extraConfig || form.getDefaultAdvanceConfig())
+            this.motorId = draft.motorId || null
+            if (draft.nozzleDesign) {
+                this.nozzleDesignValue = draft.nozzleDesign
+            }
+            this.showPerformanceInfo = draft.showPerformanceInfo !== false
+            if (draft.hasResult) {
+                if (this.currentComputation && !this.demoComputation && draft.request) {
+                    // same session: the store still holds the results, displayed as they were
+                    nextTick(() => this.loadResult(draft.request, false))
+                } else {
+                    // after a reload, the results are computed again
+                    this.importInProgress = true
+                    nextTick(() => {
+                        form.runComputation()
+                        this.importInProgress = false
+                    })
+                }
+            }
+            return true
         },
         exportRASP() {
             this.$refs.form.exportRASP()
@@ -327,7 +407,7 @@ export default {
                 scope.displayImportError = true
             }
         },
-        loadResult(request) {
+        loadResult(request, scroll = true) {
             if (!this.demo) {
                 this.$refs.rasp.setComputationRequest(this.$refs.form.getGrainType(), request)
             } else {
@@ -337,8 +417,10 @@ export default {
             }
 
             this.displayImportError = false
+            this.lastRequest = request || null
             this.chartFilePrefix = this.$refs.form.getMotorName()
             this.hasResult = true
+            if (!scroll) return
             nextTick(() => {
                 // location.hash= '#performanceInfosToolbar'
                 scrollToElement('runComputationToolbar')
