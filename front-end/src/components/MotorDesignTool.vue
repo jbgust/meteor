@@ -260,7 +260,7 @@ export default {
             this.$refs.form.loadForm(this.demoForm)
             this.unitSelected = SI_UNITS
             this.setCurrentComputation(this.demoResultData, true)
-            this.loadResult()
+            this.loadResult(undefined, false)
         } else {
             // a motor opened from another screen replaces the draft, unless it is the motor of the draft
             const motorId = this.$route?.query?.motorId
@@ -422,8 +422,7 @@ export default {
             this.hasResult = true
             if (!scroll) return
             nextTick(() => {
-                // location.hash= '#performanceInfosToolbar'
-                scrollToElement('runComputationToolbar')
+                scrollToElement('performanceInfosToolbar')
             })
         },
         duplicateMotor() {
@@ -537,6 +536,10 @@ export default {
         align-items: center;
         gap: 12px;
         padding: 18px 20px 8px;
+    }
+    #performanceInfosToolbar {
+        /* below the 64px app bar when scrolled to after a computation */
+        scroll-margin-top: 80px;
     }
     .result-title {
         font-size: 1.3rem;
