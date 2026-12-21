@@ -15,6 +15,14 @@ describe('Navigation check', function() {
             expect(appBar.right - $bell[0].getBoundingClientRect().right).to.be.lessThan(40)
         })
     })
+    it('Should leave free spots in the app bar for the seasonal decoration', function() {
+        // the loading bar, full width even when hidden, must not be taken for an obstacle: else no free spot
+        // is left and the island (on large screens) and the characters peeking from the bar never show
+        cy.viewport(1400, 800)
+        cy.visit('/home?saison=summer')
+        cy.get('.sd-scenery--island').should('be.visible')
+        cy.get('.sd-scenery--sun').should('not.exist')
+    })
 
     it('Should open meteor from menu', function() {
         cy.visit('/')

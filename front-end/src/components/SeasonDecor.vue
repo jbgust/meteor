@@ -16,7 +16,7 @@
         <span v-for="particle in particles" :key="`particle-${particle.id}`"
               :class="['sd-particle', { 'sd-particle--snow': !particle.art }]" :style="particle.style">
             <!-- eslint-disable-next-line vue/no-v-html -- drawings written in seasonThemes.mjs, never user data -->
-            <svg v-if="particle.art" class="sd-particle__art" :viewBox="particle.art.viewBox" :style="particle.spin" v-html="particle.art.body" />
+            <svg v-if="particle.art" class="sd-particle__art" :viewBox="particle.art.viewBox" :style="particle.tilt" v-html="particle.art.body" />
         </span>
 
         <!-- eslint-disable vue/no-v-html -- drawings written in seasonThemes.mjs, never user data -->
@@ -88,10 +88,8 @@ export default {
                         animationDuration: `${((art ? 6 : 4) + seeded(i, 4) * 6).toFixed(2)}s, ${(2 + seeded(i, 5) * 2).toFixed(2)}s`,
                         animationDelay: `-${(seeded(i, 6) * 10).toFixed(2)}s, -${(seeded(i, 7) * 4).toFixed(2)}s`
                     },
-                    spin: {
-                        animationDuration: `${(2.5 + seeded(i, 8) * 3).toFixed(2)}s`,
-                        animationDirection: seeded(i, 9) < 0.5 ? 'normal' : 'reverse'
-                    }
+                    // still tilt: a spinning drawing costs a style computation at every frame
+                    tilt: { transform: `rotate(${Math.round(seeded(i, 8) * 360)}deg)` }
                 }
             })
         },
@@ -255,7 +253,9 @@ export default {
         freeGaps(extraRanges = []) {
             const bar = this.$el.getBoundingClientRect()
             const blocked = [...this.$el.parentElement.children]
-                .filter(element => element !== this.$el && !element.classList.contains('v-spacer'))
+                // out of the flow (loading bar at the bottom, full width even when hidden): not an obstacle
+                .filter(element => element !== this.$el && !element.classList.contains('v-spacer') &&
+                    !['absolute', 'fixed'].includes(getComputedStyle(element).position))
                 .map(element => element.getBoundingClientRect())
                 .filter(rect => rect.width > 0)
                 .map(rect => [rect.left - bar.left - MARGIN, rect.right - bar.left + MARGIN])
@@ -381,11 +381,11 @@ export default {
     display: block;
     width: 100%;
     height: 100%;
-    animation: sd-spin linear infinite;
 }
+/* falling with translate (not top): run by the compositor, without layout or style work at every frame */
 @keyframes sd-fall {
-    from { top: -12px; }
-    to { top: 72px; }
+    from { translate: 0 0; }
+    to { translate: 0 84px; }
 }
 @keyframes sd-sway {
     from { transform: translateX(-7px); }

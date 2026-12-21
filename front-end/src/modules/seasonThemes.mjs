@@ -8,7 +8,7 @@
 //   crossers   characters crossing the whole bar now and then: { art, width, height, path: [y start, y middle, y end] }
 //              { art, place: 'free', width, minWidth } is centered in the largest free zone of the bar (no text)
 //              { art, fallback: true } is only shown when no 'free' drawing found a zone
-//   garland    optional, { wire: color | null, sag, spacing, top, motion: 'swing' | 'twinkle' | 'shimmer', glow, items: [art...] }
+//   garland    optional, { wire: color | null, sag, spacing, top, glow: halo color, items: [art...] }, still
 //
 // An art is { viewBox, body }: the inner markup of an <svg>, written here (never user data). Inner animations use the
 // classes sd-palm, sd-blink, sd-flap, sd-flutter, sd-bob, sd-spin-slow, sd-legs, sd-glow, sd-wiggle (styles in SeasonDecor).
@@ -272,7 +272,7 @@ export const SEASON_THEMES = Object.freeze({
         ],
         crossers: [{ art: SKIER, width: 80, height: 48, path: [2, 12, 22], speed: 230 }],
         garland: {
-            wire: '#E3F2FD', sag: 2, spacing: 18, top: 1, motion: 'shimmer',
+            wire: '#E3F2FD', sag: 2, spacing: 18, top: 1, glow: 'rgba(255, 255, 255, .9)',
             items: [icicle(14), icicle(9), SNOWFLAKE, icicle(18), icicle(11), icicle(7), SNOWFLAKE, icicle(15), icicle(10)]
         }
     },
@@ -320,7 +320,7 @@ export const SEASON_THEMES = Object.freeze({
             { art: WITCH, width: 84, height: 65, path: [-2, -8, 0], speed: 160 }
         ],
         garland: {
-            wire: '#4A3560', sag: 6, spacing: 28, top: 5, motion: 'twinkle', glow: '#FF9800',
+            wire: '#4A3560', sag: 6, spacing: 28, top: 5, glow: '#FF9800',
             items: [tinyPumpkin, tinyPumpkin, tinyGhost]
         }
     }

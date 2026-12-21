@@ -17,7 +17,6 @@ export default {
         description: 'Description',
         contact: 'Contact',
         areYouSure: 'Are you sure ?',
-        newBadge: 'new',
         deleteTitle: 'Delete "{name}"'
     },
     language: {
@@ -28,7 +27,7 @@ export default {
         homeAria: 'Meteor home',
         motorDesign: 'Motor design',
         demo: 'Demo',
-        learn: 'Learn rocketry',
+        learn: 'Learn',
         subtitle: 'Rocket and motor design',
         rocketDesign: 'Rocket design',
         backup: 'Backup'
