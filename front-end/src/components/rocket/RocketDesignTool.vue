@@ -150,9 +150,12 @@
                         </div>
                     </div>
 
-                    <div v-if="errorMessage || (result && result.warnings.length) || !hasMotor(form)" class="px-5 pb-4">
+                    <div v-if="invalidForm || errorMessage || (result && result.warnings.length) || !hasMotor(form)" class="px-5 pb-4">
                         <v-alert v-if="!hasMotor(form)" id="rocketNoMotor" type="info" density="compact" class="mb-2">
                             {{ $t('rocket.motorMissing') }}
+                        </v-alert>
+                        <v-alert v-if="invalidForm" id="rocketInvalidForm" type="error" density="compact" class="mb-2">
+                            {{ $t('rocket.invalidForm') }}
                         </v-alert>
                         <v-alert v-if="errorMessage" id="rocketError" type="error" density="compact" class="mb-2">
                             {{ errorMessage }}<span v-if="errorDetail"> : {{ errorDetail }}</span>
@@ -622,6 +625,8 @@ export default {
             saving: false,
             // computation of the saved motor chosen for the rocket
             motorLoading: false,
+            // a field is invalid: the results displayed are not updated
+            invalidForm: false,
             errorMessage: null,
             errorDetail: null,
             tab: 'structure',
@@ -789,6 +794,7 @@ export default {
                 { key: 'burnoutAltitude', value: `${round(f.burnoutAltitude, 0)} m` },
                 { key: 'optimalEjectionDelay', value: `${round(f.optimalEjectionDelay, 1)} s` },
                 { key: 'deploymentAltitude', value: f.deploymentAltitude == null ? '-' : `${round(f.deploymentAltitude, 0)} m` },
+                { key: 'deploymentVelocity', value: f.deploymentVelocity == null ? '-' : `${round(f.deploymentVelocity, 1)} m/s` },
                 { key: 'flightTime', value: `${round(f.flightTime, 0)} s` }
             ]
         }
@@ -836,6 +842,7 @@ export default {
             this.rocketName = demoRocketName
             this.rocketDescription = null
             this.result = demoRocketResult
+            this.invalidForm = false
             this.errorMessage = null
             this.stale = false
             this.$nextTick(() => {
@@ -901,6 +908,7 @@ export default {
             this.rocketName = name
             this.rocketDescription = description
             this.result = null
+            this.invalidForm = false
             this.errorMessage = null
             this.$nextTick(() => {
                 this.dirty = false
@@ -1043,6 +1051,7 @@ export default {
         async compute() {
             if (this.demo || !this.form || !hasMotor(this.form)) return
             const { valid } = await this.$refs.rocketForm.validate()
+            this.invalidForm = !valid
             if (!valid) return
             this.loading = true
             try {

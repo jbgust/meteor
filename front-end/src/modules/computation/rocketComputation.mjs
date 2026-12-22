@@ -228,8 +228,9 @@ const flightPoint = (time, altitude, velocity, acceleration) => ({ time, altitud
  * @param {string} deploymentEvent 'BURNOUT' or 'APOGEE'
  * @return {Object|null} the flight, null when the rocket doesn't lift off
  */
-export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoefficient, dragModel, railLength, launchAltitude,
-    parachuteDragArea, ejectionDelay, deploymentEvent }) {
+export function simulateFlight(parameters) {
+    const { motor, liftoffMass, referenceArea, dragCoefficient, dragModel, railLength, launchAltitude,
+        parachuteDragArea, ejectionDelay, deploymentEvent } = parameters
     const rocketDragCoefficient = dragModel || constantDrag(dragCoefficient)
     let liftoff = false
     let deployed = false
@@ -303,6 +304,11 @@ export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoeffici
             const landingTime = time + ratio * step
             const landingVelocity = velocity + ratio * (nextVelocity - velocity)
             trajectory.push(flightPoint(landingTime, 0, landingVelocity, nextAcceleration))
+            // a parachute opened during the ascent brings the apogee forward: the optimal delay is the one of the flight
+            // without parachute, otherwise it would depend on the delay entered
+            const coastingApogeeTime = parachuteDragArea > 0 && deploymentTime < apogeeTime
+                ? simulateFlight({ ...parameters, parachuteDragArea: 0 }).timeToApogee
+                : apogeeTime
             return {
                 apogee,
                 timeToApogee: apogeeTime,
@@ -312,7 +318,7 @@ export function simulateFlight({ motor, liftoffMass, referenceArea, dragCoeffici
                 railExitVelocity: railExitVelocity ?? 0,
                 burnoutTime: burnTime,
                 burnoutAltitude: burnoutAltitude ?? apogee,
-                optimalEjectionDelay: Math.max(apogeeTime - burnTime, 0),
+                optimalEjectionDelay: Math.max(coastingApogeeTime - burnTime, 0),
                 ejectionDelay: deploymentTime !== null ? deploymentTime - burnTime : Math.max(apogeeTime - burnTime, 0),
                 deploymentAltitude,
                 deploymentVelocity,
