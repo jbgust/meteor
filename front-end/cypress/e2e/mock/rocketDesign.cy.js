@@ -267,6 +267,21 @@ describe('Rocket design', function() {
         cy.get('#rocketWarnings').contains('The landing velocity is above 7 m/s')
     })
 
+    it('Explains that an invalid field blocks the update of the results', function() {
+        cy.get('#rocketInvalidForm').should('not.exist')
+        cy.get('#tabFlight').click()
+        cy.get('#flight-dragCoefficient').clear()
+        // displayed from every tab
+        cy.get('#tabStructure').click()
+        cy.get('#rocketInvalidForm').contains('A field is invalid')
+
+        cy.get('#tabFlight').click()
+        cy.get('#flight-dragCoefficient').type('0.5')
+        cy.get('#rocketInvalidForm').should('not.exist')
+        cy.get('#result-deploymentVelocity').contains('0.1 m/s')
+        cy.get('#tabStructure').click()
+    })
+
     it('Displays the computation error', function() {
         cy.mockApi('POST', '/rocket/compute', {
             statusCode: 400,

@@ -602,6 +602,7 @@ export default {
         editMotor: 'Edit the motor',
         goToMotorDesign: 'Design a motor',
         noMotorName: 'Motor without name',
+        invalidForm: 'A field is invalid: correct it (in red in the tabs below) to update the results.',
         motorMissing: 'No thrust curve: choose one of your saved motors, use the motor of your last computation or design a motor.',
         useLastMotor: 'Use the last computed motor ({name})',
         chooseMotor: 'Choose a saved motor',
@@ -781,6 +782,7 @@ export default {
             burnoutAltitude: 'Burnout altitude',
             optimalEjectionDelay: 'Optimal ejection delay',
             deploymentAltitude: 'Deployment altitude',
+            deploymentVelocity: 'Velocity at deployment',
             flightTime: 'Flight time'
         },
         status: {

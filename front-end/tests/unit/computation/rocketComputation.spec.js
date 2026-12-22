@@ -54,6 +54,36 @@ describe('Calcul fusée (/rocket/compute)', () => {
         expect(warnings).toContain('NO_PARACHUTE')
     })
 
+    describe('délai d\'éjection du moteur', () => {
+        const flightWithDelay = ejectionDelayInSecond => {
+            const rocket = defaultRocket()
+            rocket.flight = { ...rocket.flight, ejectionDelayInSecond, deploymentEvent: 'BURNOUT' }
+            return computeRocket(rocket).flight
+        }
+
+        it('garde le même retard optimal quel que soit le délai saisi', () => {
+            const optimal = flightWithDelay(null).optimalEjectionDelay
+            for (const delay of [0, 3, 6, 10, 14]) {
+                expect(flightWithDelay(delay).optimalEjectionDelay).toBeCloseTo(optimal, 6)
+            }
+        })
+
+        it('met à jour le vol quand le délai change', () => {
+            const early = flightWithDelay(3)
+            const optimal = flightWithDelay(early.optimalEjectionDelay)
+            const late = flightWithDelay(14)
+
+            expect(early.apogee).toBeLessThan(optimal.apogee)
+            expect(early.deploymentVelocity).toBeGreaterThan(20)
+            expect(optimal.deploymentVelocity).toBeLessThan(1)
+            // after apogee, only the deployment and the descent change
+            expect(late.apogee).toBeCloseTo(optimal.apogee, 6)
+            expect(late.deploymentAltitude).toBeLessThan(optimal.deploymentAltitude)
+            expect(late.deploymentVelocity).toBeGreaterThan(20)
+            expect(late.flightTime).toBeLessThan(optimal.flightTime)
+        })
+    })
+
     it('ne décolle pas avec une poussée inférieure au poids', () => {
         const rocket = defaultRocket()
         rocket.motor.thrustCurve = [{ timeInSecond: 0, thrustInNewton: 0 }, { timeInSecond: 1, thrustInNewton: 1 }]

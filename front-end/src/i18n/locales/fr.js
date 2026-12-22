@@ -600,6 +600,7 @@ export default {
         editMotor: 'Modifier le moteur',
         goToMotorDesign: 'Concevoir un moteur',
         noMotorName: 'Moteur sans nom',
+        invalidForm: 'Un champ est invalide : corrigez-le (en rouge dans les onglets ci-dessous) pour mettre à jour les résultats.',
         motorMissing: 'Pas de courbe de poussée : choisissez un de vos moteurs enregistrés, utilisez le moteur de votre dernier calcul ou concevez un moteur.',
         useLastMotor: 'Utiliser le dernier moteur calculé ({name})',
         chooseMotor: 'Choisir un moteur enregistré',
@@ -779,6 +780,7 @@ export default {
             burnoutAltitude: 'Altitude en fin de combustion',
             optimalEjectionDelay: 'Retard d\'éjection optimal',
             deploymentAltitude: 'Altitude d\'ouverture',
+            deploymentVelocity: 'Vitesse à l\'ouverture',
             flightTime: 'Durée du vol'
         },
         status: {
